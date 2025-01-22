@@ -1,0 +1,1 @@
+<footer class="footer">© {{ date_format(now(),'Y')  }} Copy right</footer>

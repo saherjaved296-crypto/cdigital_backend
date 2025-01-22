@@ -1,0 +1,22 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use App\Traits\Creator;
+use App\Traits\Updator;
+
+class ChartOfAccount extends Model
+{
+    use SoftDeletes,Creator,Updator;
+    protected $guarded=[];
+    public function parent(){
+        return $this->belongsTo(Type::class,'parent_id','id');
+    }
+    public function types()
+    {
+        return $this->hasONe(Type::class, 'type_id', 'id');
+    }
+
+}
