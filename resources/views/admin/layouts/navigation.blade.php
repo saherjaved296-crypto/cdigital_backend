@@ -2,7 +2,7 @@
  <div class="topbar">
      <nav class="navbar-custom">
          <div class="float-left text-white px-4 pt-3">
-             <h5>Welcome {{ Auth::user()->name }}</h5>
+             <h5>Welcome Superadmin</h5>
          </div>
          <ul class="list-inline float-right mb-0">
              <!-- language-->
