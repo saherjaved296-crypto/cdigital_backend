@@ -8,6 +8,8 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
+use App\Models\User;
+use Carbon\Carbon;
 
 class AuthenticatedSessionController extends Controller
 {
@@ -29,6 +31,33 @@ class AuthenticatedSessionController extends Controller
         $request->session()->regenerate();
 
         return redirect()->intended(route('dashboard', absolute: false));
+    }
+
+    public function login(LoginRequest $request)
+    {
+        $credentials = $request->validate([
+            'email' => 'required|email',
+            'password' => 'required',
+        ]);
+
+        if (Auth::attempt($credentials)) {
+            $user = User::where('email',$request->email)->first();
+            if (! $token = Auth::attempt($credentials, ['exp' => Carbon::now()->addDays(365)->timestamp])) {
+                return response()->json(['error' => 'Unauthorized'], 401);
+            }
+            $roles = $user->getRoleNames(); 
+            $permissions = $user->getAllPermissions();
+
+            $token = $user->createToken('cdigital_accounts')->plainTextToken;
+            return response()->json([
+                'token'=>$token,
+                'user'=>$user,
+                'roles'=>$roles,
+                'permissionss'=>$permissions,
+            ],200);
+        }
+
+        return response()->json(['message' => 'Invalid credentials'], 401);
     }
 
     /**
