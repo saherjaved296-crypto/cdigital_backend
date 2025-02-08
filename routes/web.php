@@ -14,16 +14,15 @@ use App\Http\Controllers\Admin\ChartOfAccountsController;
 use App\Http\Controllers\Admin\BankReconcilationController;
 
 Route::get('/', function () {
-    return redirect()->to('login');
+    return redirect()->to('dashboard');
     // return view('welcome');
 });
 
 Route::get('/dashboard', function () {
     return view('admin.dashboard');
-})->middleware(['auth', 'verified','permission'])->name('dashboard');
+})->name('dashboard');
 
 
-Route::prefix('en')->middleware(['auth','permission'])->group(function() {
     Route::resource('users',UserController::class);
     Route::resource('role',RoleController::class);
     Route::resource('module',ModuleController::class);
@@ -37,11 +36,8 @@ Route::prefix('en')->middleware(['auth','permission'])->group(function() {
     Route::resource('chart-of-accounts',ChartOfAccountsController::class);
     Route::get('/settings', [ProfileController::class, 'settings'])->name('settings.index');
 
-});
-Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
-});
 
-require __DIR__.'/auth.php';
+// require __DIR__.'/auth.php';
