@@ -18,11 +18,11 @@ class ChartOfAccountsController extends Controller
             abort(400, 'The per-page parameter must be an integer between 1 and 100.');
         }
 
-        return view('admin.chart_of_accounts.index', [
+        return response()->json([
             'types'=>getChildTypes('account_nature'),
             'companies'=>Company::get(),
             'natures'=>getChildTypes('account_types'),
-            'chart_of_accounts' => ChartOfAccount::orderBy('id','DESC')->paginate($row)->appends(request()->query()),
+            'chart_of_accounts' => ChartOfAccount::with('type','nature','company')->orderBy('id','DESC')->paginate($row)->appends(request()->query()),
         ]);
     }
     public function store(ChartOfAccountRequest $request){
