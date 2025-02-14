@@ -28,7 +28,7 @@ Route::get('/dashboard', function () {
     Route::resource('module',ModuleController::class);
     Route::resource('type',TypeController::class);
     Route::resource('company',CompanyController::class);
-    Route::resource('customer',CustomerController::class);
+    // Route::resource('customer',CustomerController::class);
     Route::resource('vendor',VendorController::class);
     Route::resource('budget',BudgetController::class);
     Route::resource('bank-reconcilation',BankReconcilationController::class);

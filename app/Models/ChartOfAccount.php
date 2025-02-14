@@ -14,9 +14,18 @@ class ChartOfAccount extends Model
     public function parent(){
         return $this->belongsTo(Type::class,'parent_id','id');
     }
-    public function types()
+    public function type()
     {
-        return $this->hasONe(Type::class, 'type_id', 'id');
+        return $this->belongsTo(Type::class, 'type_id', 'id');
+    }
+    public function nature()
+    {
+        return $this->belongsTo(Type::class, 'nature_id', 'id');
+    }
+
+    public function company()
+    {
+        return $this->belongsTo(Company::class, 'company_id', 'id');
     }
 
 }
