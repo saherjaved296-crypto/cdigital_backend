@@ -18,6 +18,7 @@ Route::get('/', function () {
     // return view('welcome');
 });
 
+
 Route::get('/dashboard', function () {
     return view('admin.dashboard');
 })->middleware(['auth', 'verified','permission'])->name('dashboard');
@@ -36,7 +37,6 @@ Route::prefix('en')->middleware(['auth','permission'])->group(function() {
     Route::resource('group-account',VendorController::class);
     Route::resource('chart-of-accounts',ChartOfAccountsController::class);
     Route::get('/settings', [ProfileController::class, 'settings'])->name('settings.index');
-
 });
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
@@ -44,4 +44,4 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
-// require __DIR__.'/auth.php';
+require __DIR__.'/auth.php';
