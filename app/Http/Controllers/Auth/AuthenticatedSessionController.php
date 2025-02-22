@@ -31,6 +31,20 @@ class AuthenticatedSessionController extends Controller
         $request->session()->regenerate();
 
         return redirect()->intended(route('dashboard', absolute: false));
+
+    }
+
+    public function getUser(Request $request){
+        $user =  $request->user();
+
+        $roles = $user->getRoleNames(); 
+        $permissions = $user->getAllPermissions();
+
+        return response()->json([
+            'user'=>$user,
+            // 'roles'=>$roles,
+            // 'permissionss'=>$permissions,
+        ],200);
     }
 
     public function login(LoginRequest $request)
@@ -65,12 +79,18 @@ class AuthenticatedSessionController extends Controller
      */
     public function destroy(Request $request): RedirectResponse
     {
-        Auth::guard('web')->logout();
+        // Auth::guard('web')->logout();
 
+        // $request->session()->invalidate();
+
+        // $request->session()->regenerateToken();
+
+        // return redirect('/');
+
+        // Vue 
+        Auth::logout();
         $request->session()->invalidate();
-
         $request->session()->regenerateToken();
-
-        return redirect('/');
+        return response()->json(['message' => 'Logged out successfully']);
     }
 }
