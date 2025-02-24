@@ -2,9 +2,9 @@
 
 return [
 
-    'paths' => ['api/*', 'sanctum/csrf-cookie','/login','/logout','dashboard'], // Add your routes here
+    'paths' => ['api/*', 'sanctum/csrf-cookie','/login','/logout'], // Add your routes here
     'allowed_methods' => ['*'],
-    'allowed_origins' => ['http://localhost:5173'], // Replace with your SPA's URL
+    'allowed_origins' => ['*'], // Replace with your SPA's URL
     'allowed_origins_patterns' => [],
     'allowed_headers' => ['*'],
     'exposed_headers' => [],
