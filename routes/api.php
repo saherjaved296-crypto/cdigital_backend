@@ -8,11 +8,16 @@ use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Admin\CustomerController;
 
 
-
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/user', [AuthenticatedSessionController::class, 'getUser']);
+
+    // categories
+    Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');
+    Route::get('/categories/{id}', [CategoryController::class, 'show'])->name('categories.show');
+    Route::post('/categories/store', [CategoryController::class, 'store'])->name('categories.store');
+    Route::put('/categories/{id}', [CategoryController::class, 'update'])->name('categories.update');
+    Route::delete('/categories/{id}', [CategoryController::class, 'destroy'])->name('categories.destroy');
 });
-Route::resource('customer',CustomerController::class);
+Route::resource('customer', CustomerController::class);
 
-Route::resource('chart-of-account',ChartOfAccountsController::class);
-
+Route::resource('chart-of-account', ChartOfAccountsController::class);
