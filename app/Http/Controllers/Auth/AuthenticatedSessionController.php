@@ -30,7 +30,7 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->intended(route('dashboard', absolute: false));
+        return response()->json(['login successfully'],200);
 
     }
 
@@ -42,8 +42,6 @@ class AuthenticatedSessionController extends Controller
 
         return response()->json([
             'user'=>$user,
-            // 'roles'=>$roles,
-            // 'permissionss'=>$permissions,
         ],200);
     }
 
@@ -77,7 +75,7 @@ class AuthenticatedSessionController extends Controller
     /**
      * Destroy an authenticated session.
      */
-    public function destroy(Request $request): RedirectResponse
+    public function destroy(Request $request)
     {
         // Auth::guard('web')->logout();
 
