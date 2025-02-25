@@ -4,9 +4,11 @@ namespace App\Providers;
 
 use App\Repositories\RoleRepository;
 use Illuminate\Pagination\Paginator;
+use App\Repositories\ModuleRepository;
 use App\Repositories\CompanyRepository;
 use Illuminate\Support\ServiceProvider;
 use App\Repositories\Interfaces\RoleRepositoryInterface;
+use App\Repositories\Interfaces\ModuleRepositoryInterface;
 use App\Repositories\Interfaces\CompanyRepositoryInterface;
 
 class AppServiceProvider extends ServiceProvider
@@ -18,6 +20,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->app->bind(RoleRepositoryInterface::class, RoleRepository::class);
         $this->app->bind(CompanyRepositoryInterface::class, CompanyRepository::class);
+        $this->app->bind(ModuleRepositoryInterface::class, ModuleRepository::class);
     }
 
     /**

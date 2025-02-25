@@ -1,9 +1,8 @@
 <?php
 
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\RoleController;
+use App\Http\Controllers\ModuleController;
 use App\Http\Controllers\CompanyController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\ChartOfAccountsController;
@@ -27,18 +26,25 @@ Route::resource('chart-of-account', ChartOfAccountsController::class);
 Route::group(['prefix'=> 'v1'], function () {
 
     // Role and Permission
-    Route::get('/roles', [RoleController::class, 'index']);
-    Route::post('/roles', [RoleController::class, 'store']);
+    Route::get('/role', [RoleController::class, 'index']);
+    Route::post('/role', [RoleController::class, 'store']);
     Route::get('/role/{role_id}', [RoleController::class, 'show']);
     Route::put('/role/{role_id}', [RoleController::class, 'update']);
     Route::delete('/role/{role_id}', [RoleController::class, 'destroy']);
 
-    // Role and Permission
+    // Company
     Route::get('/company', [CompanyController::class, 'index']);
     Route::post('/company', [CompanyController::class, 'store']);
     Route::get('/company/{company_id}', [CompanyController::class, 'show']);
     Route::put('/company/{company_id}', [CompanyController::class, 'update']);
     Route::delete('/company/{company_id}', [CompanyController::class, 'destroy']);
+
+    // Company
+    Route::get('/module', [ModuleController::class, 'index']);
+    Route::post('/module', [ModuleController::class, 'store']);
+    Route::get('/module/{module_id}', [ModuleController::class, 'show']);
+    Route::put('/module/{module_id}', [ModuleController::class, 'update']);
+    Route::delete('/module/{module_id}', [ModuleController::class, 'destroy']);
 });
 
 
