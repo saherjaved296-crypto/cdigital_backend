@@ -2,6 +2,14 @@
 
 return [
 
+    'paths' => ['api/*', 'sanctum/csrf-cookie','/login','/logout'], // Add your routes here
+    'allowed_methods' => ['*'],
+    'allowed_origins' => ['*'], // Replace with your SPA's URL
+    'allowed_origins_patterns' => [],
+    'allowed_headers' => ['*'],
+    'exposed_headers' => [],
+    'max_age' => 0,
+    'supports_credentials' => true,
     /*
     |--------------------------------------------------------------------------
     | Cross-Origin Resource Sharing (CORS) Configuration
@@ -15,20 +23,20 @@ return [
     |
     */
 
-    'paths' => ['api/*', 'sanctum/csrf-cookie','/login','/logout'],
+    // 'paths' => ['api/*', 'sanctum/csrf-cookie','/login','/logout'],
 
-    'allowed_methods' => ['*'],
+    // 'allowed_methods' => ['*'],
 
-    'allowed_origins' => ['*'],
+    // 'allowed_origins' => ['http://localhost:5173'],
 
-    'allowed_origins_patterns' => [],
+    // 'allowed_origins_patterns' => [],
 
-    'allowed_headers' => ['*'],
+    // 'allowed_headers' => ['*'],
 
-    'exposed_headers' => [],
+    // 'exposed_headers' => [],
 
-    'max_age' => 0,
+    // 'max_age' => 0,
 
-    'supports_credentials' => true,
+    // 'supports_credentials' => true,
 
 ];

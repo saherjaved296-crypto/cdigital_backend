@@ -18,17 +18,18 @@ Route::get('/', function () {
     // return view('welcome');
 });
 
+
 Route::get('/dashboard', function () {
     return view('admin.dashboard');
 })->name('dashboard');
 
 
-    Route::resource('users',UserController::class);
+    // Route::resource('users',UserController::class);
     Route::resource('role',RoleController::class);
     Route::resource('module',ModuleController::class);
     Route::resource('type',TypeController::class);
     Route::resource('company',CompanyController::class);
-    Route::resource('customer',CustomerController::class);
+    // Route::resource('customer',CustomerController::class);
     Route::resource('vendor',VendorController::class);
     Route::resource('budget',BudgetController::class);
     Route::resource('bank-reconcilation',BankReconcilationController::class);
@@ -36,8 +37,4 @@ Route::get('/dashboard', function () {
     Route::resource('chart-of-accounts',ChartOfAccountsController::class);
     Route::get('/settings', [ProfileController::class, 'settings'])->name('settings.index');
 
-    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
-// require __DIR__.'/auth.php';

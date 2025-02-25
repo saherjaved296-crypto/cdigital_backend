@@ -1,0 +1,88 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Repositories\Interfaces\CategoryRepositoryInterface;
+use Illuminate\Http\Request;
+
+class CategoryController extends Controller
+{
+    protected $categoryRepository;
+
+    public function __construct(CategoryRepositoryInterface $categoryRepository)
+    {
+        $this->categoryRepository = $categoryRepository;
+    }
+
+    public function index()
+    {
+        $categories = $this->categoryRepository->all();
+        return response()->json([
+            'success' => true,
+            'data' => $categories,
+        ]);
+    }
+
+    public function show($id)
+    {
+        $category = $this->categoryRepository->find($id);
+
+        if (!$category) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Category not found',
+            ], 404);
+        }
+
+        return response()->json([
+            'success' => true,
+            'data' => $category,
+        ]);
+    }
+
+    public function store(CategoryRequest $request)
+    {
+        $category = $this->categoryRepository->create($request->validated());
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Category created successfully',
+            'data' => $category,
+        ], 201);
+    }
+
+    public function update(CategoryRequest $request, $id)
+    {
+        $category = $this->categoryRepository->update($id, $request->validated());
+
+        if (!$category) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Category not found or update failed',
+            ], 404);
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Category updated successfully',
+            'data' => $category,
+        ]);
+    }
+
+    public function destroy($id)
+    {
+        $deleted = $this->categoryRepository->delete($id);
+
+        if (!$deleted) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Category not found or delete failed',
+            ], 404);
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Category deleted successfully',
+        ], 204);
+    }
+}

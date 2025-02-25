@@ -8,6 +8,8 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
+use App\Models\User;
+use Carbon\Carbon;
 
 class AuthenticatedSessionController extends Controller
 {
@@ -28,20 +30,65 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->intended(route('dashboard', absolute: false));
+        return response()->json(['login successfully'],200);
+
+    }
+
+    public function getUser(Request $request){
+        $user =  $request->user();
+
+        $roles = $user->getRoleNames(); 
+        $permissions = $user->getAllPermissions();
+
+        return response()->json([
+            'user'=>$user,
+        ],200);
+    }
+
+    public function login(LoginRequest $request)
+    {
+        $credentials = $request->validate([
+            'email' => 'required|email',
+            'password' => 'required',
+        ]);
+
+        if (Auth::attempt($credentials)) {
+            $user = User::where('email',$request->email)->first();
+            if (! $token = Auth::attempt($credentials, ['exp' => Carbon::now()->addDays(365)->timestamp])) {
+                return response()->json(['error' => 'Unauthorized'], 401);
+            }
+            $roles = $user->getRoleNames(); 
+            $permissions = $user->getAllPermissions();
+
+            $token = $user->createToken('cdigital_accounts')->plainTextToken;
+            return response()->json([
+                'token'=>$token,
+                'user'=>$user,
+                'roles'=>$roles,
+                'permissionss'=>$permissions,
+            ],200);
+        }
+
+        return response()->json(['message' => 'Invalid credentials'], 401);
     }
 
     /**
      * Destroy an authenticated session.
      */
-    public function destroy(Request $request): RedirectResponse
+    public function destroy(Request $request)
     {
-        Auth::guard('web')->logout();
+        // Auth::guard('web')->logout();
 
+        // $request->session()->invalidate();
+
+        // $request->session()->regenerateToken();
+
+        // return redirect('/');
+
+        // Vue 
+        Auth::logout();
         $request->session()->invalidate();
-
         $request->session()->regenerateToken();
-
-        return redirect('/');
+        return response()->json(['message' => 'Logged out successfully']);
     }
 }
