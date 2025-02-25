@@ -5,6 +5,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\RoleController;
 use App\Http\Controllers\Admin\CustomerController;
 
 
@@ -21,3 +22,13 @@ Route::middleware('auth:sanctum')->group(function () {
 Route::resource('customer', CustomerController::class);
 
 Route::resource('chart-of-account', ChartOfAccountsController::class);
+
+Route::group(['prefix'=> 'v1'], function () {
+
+    // Role and Permission
+    Route::get('/roles-and-permissions', [RoleController::class, 'index']);
+    
+    Route::post('/roles-and-permissions', [RoleController::class, 'store']);
+});
+
+
