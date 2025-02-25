@@ -1,12 +1,13 @@
 <?php
 
-use App\Http\Controllers\Admin\ChartOfAccountsController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\RoleController;
+use App\Http\Controllers\CompanyController;
 use App\Http\Controllers\Admin\CustomerController;
+use App\Http\Controllers\Admin\ChartOfAccountsController;
+use App\Http\Controllers\Auth\AuthenticatedSessionController;
 
 
 Route::middleware('auth:sanctum')->group(function () {
@@ -31,6 +32,13 @@ Route::group(['prefix'=> 'v1'], function () {
     Route::get('/role/{role_id}', [RoleController::class, 'show']);
     Route::put('/role/{role_id}', [RoleController::class, 'update']);
     Route::delete('/role/{role_id}', [RoleController::class, 'destroy']);
+
+    // Role and Permission
+    Route::get('/company', [CompanyController::class, 'index']);
+    Route::post('/company', [CompanyController::class, 'store']);
+    Route::get('/company/{company_id}', [CompanyController::class, 'show']);
+    Route::put('/company/{company_id}', [CompanyController::class, 'update']);
+    Route::delete('/company/{company_id}', [CompanyController::class, 'destroy']);
 });
 
 

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Helpers\ResponseHelper;
 use App\Repositories\Interfaces\{{ModelName}}RepositoryInterface;
 use Illuminate\Http\Request;
 
@@ -17,30 +18,30 @@ class {{ModelName}}Controller extends Controller
     public function index()
     {
         ${{modelName}}s = $this->{{modelName}}Repository->all();
-        return response()->json(${{modelName}}s);
+        return ResponseHelper::success(${{modelName}}s);
     }
 
     public function show($id)
     {
         ${{modelName}} = $this->{{modelName}}Repository->find($id);
-        return response()->json(${{modelName}});
+        return ResponseHelper::success(${{modelName}});
     }
 
     public function store(Request $request)
     {
         ${{modelName}} = $this->{{modelName}}Repository->create($request->all());
-        return response()->json(${{modelName}}, 201);
+        return ResponseHelper::success(${{modelName}},201);
     }
 
     public function update(Request $request, $id)
     {
         ${{modelName}} = $this->{{modelName}}Repository->update($id, $request->all());
-        return response()->json(${{modelName}});
+        return ResponseHelper::success(${{modelName}});
     }
 
     public function destroy($id)
     {
         $this->{{modelName}}Repository->delete($id);
-        return response()->json(null, 204);
+        return ResponseHelper::success(null);
     }
 }
