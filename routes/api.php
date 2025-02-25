@@ -26,9 +26,11 @@ Route::resource('chart-of-account', ChartOfAccountsController::class);
 Route::group(['prefix'=> 'v1'], function () {
 
     // Role and Permission
-    Route::get('/roles-and-permissions', [RoleController::class, 'index']);
-    
-    Route::post('/roles-and-permissions', [RoleController::class, 'store']);
+    Route::get('/roles', [RoleController::class, 'index']);
+    Route::post('/roles', [RoleController::class, 'store']);
+    Route::get('/role/{role_id}', [RoleController::class, 'show']);
+    Route::put('/role/{role_id}', [RoleController::class, 'update']);
+    Route::delete('/role/{role_id}', [RoleController::class, 'destroy']);
 });
 
 

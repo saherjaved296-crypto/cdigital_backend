@@ -14,7 +14,8 @@ class RoleRequest extends FormRequest
     public function rules()
     {
         return [
-            // Define your validation rules here
+           "name" => "required|string",
+           "company_id" => "required|integer",
         ];
     }
 }

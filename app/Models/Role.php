@@ -3,12 +3,11 @@
 namespace App\Models;
 
 use App\Traits\CompanyFilterTrait;
-use Illuminate\Database\Eloquent\SoftDeletes;
 use Spatie\Permission\Models\Role as SpatieRole;
 
 class Role extends SpatieRole
 {
-    use softDeletes,CompanyFilterTrait;
+    use CompanyFilterTrait;
     protected $guarded=[];
 
     //
