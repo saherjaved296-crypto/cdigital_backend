@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::table('users', function (Blueprint $table) {
             //
-            $table->foreignId('company_id')->nullable()->constrained('companies','id');
+            $table->foreignId('company_id')->nullable()->constrained('companies','id')->after('id');
 
         });
     }
@@ -26,7 +26,7 @@ return new class extends Migration
         Schema::table('users', function (Blueprint $table) {
             //
             $table->dropForeign('company_id');
-
+            $table->dropColumn('company_id');
         });
     }
 };

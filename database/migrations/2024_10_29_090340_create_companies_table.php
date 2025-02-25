@@ -20,7 +20,6 @@ return new class extends Migration
             $table->string('status')->default('active');
             $table->text('address')->nullable();
             $table->string('logo')->nullable();
-
             $table->foreignId('created_by_id')->nullable()->constrained('users','id');
             $table->foreignId('updated_by_id')->nullable()->constrained('users','id');
             $table->softDeletes();
