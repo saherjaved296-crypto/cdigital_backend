@@ -18,7 +18,12 @@ class RoleSeeder extends Seeder
             'name' => 'Super Admin'
         ]);
         Role::create([
-            'name' => 'Account'
+            'company_id' => 1,
+            'name' => 'Company Admin'
+        ]);
+        Role::create([
+            'company_id' => 1,
+            'name' => 'Company DEO'
         ]);
     }
 }

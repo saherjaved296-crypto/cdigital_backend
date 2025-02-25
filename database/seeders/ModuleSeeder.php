@@ -17,6 +17,7 @@ class ModuleSeeder extends Seeder
     {
         //
         $modules = [
+            'Dashboard',
             'User',
             'Role',
             'Company',
@@ -24,22 +25,18 @@ class ModuleSeeder extends Seeder
             'Type',
             'Journal',
             'Ledger',
-
         ];
-        // Create an instance of Faker
-        // $faker = Faker::create();
 
-        // Generate fake module names
-        // $modules = [];
-        // for ($i = 0; $i < 1000; $i++) { // Adjust the count as needed
-        //     $modules[] = $faker->unique()->words(2, true); // Two random words combined
-        // }
-
+        $modules_array = [];
         foreach ($modules as $module) {
-            Module::create([
+            array_push($modules_array, [
                 'name' => $module,
                 'slug' => Str::slug($module),
+                'created_at' => now(),
+                'updated_at' => now(),
             ]);
         }
+
+        Module::insert($modules_array);
     }
 }
