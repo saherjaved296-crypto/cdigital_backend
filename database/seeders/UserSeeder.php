@@ -17,15 +17,26 @@ class UserSeeder extends Seeder
     {
         //
         DB::beginTransaction();
-        $admin = User::create([
+        $super_admin = User::create([
             'name' => 'Super Admin',
             'username' => 'admin',
             'email' => 'superadmin@gmail.com',
             'password' => Hash::make('password'),
-            'status' => 'Active',
+            'status' => 'ACTIVE',
         ]);
 
-        $admin->assignRole('Super Admin');
+        $super_admin->assignRole('Super Admin');
+
+        $company_admin = User::create([
+            'name' => 'Comany Admin',
+            'username' => 'company_admin',
+            'email' => 'companyadmin@gmail.com',
+            'password' => Hash::make('password'),
+            'status' => 'ACTIVE',
+        ]);
+
+        $company_admin->assignRole('Company Admin');
+
         DB::commit();
     
     }

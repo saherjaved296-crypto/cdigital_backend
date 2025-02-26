@@ -1,0 +1,48 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use App\Helpers\ResponseHelper;
+use App\Http\Requests\CompanyRequest;
+use App\Repositories\Interfaces\CompanyRepositoryInterface;
+
+class CompanyController extends Controller
+{
+    protected $companyRepository;
+
+    public function __construct(CompanyRepositoryInterface $companyRepository)
+    {
+        $this->companyRepository = $companyRepository;
+    }
+
+    public function index()
+    {
+        $companies = $this->companyRepository->all();
+        return ResponseHelper::success($companies);
+    }
+
+    public function show($id)
+    {
+        $company = $this->companyRepository->find($id);
+        return ResponseHelper::success($company);
+    }
+
+    public function store(CompanyRequest $request)
+    {
+        $company = $this->companyRepository->create($request->all());
+        return ResponseHelper::success($company,201);
+    }
+
+    public function update(CompanyRequest $request, $id)
+    {
+        $company = $this->companyRepository->update($id, $request->all());
+        return ResponseHelper::success($company);
+    }
+
+    public function destroy($id)
+    {
+        $this->companyRepository->delete($id);
+        return ResponseHelper::success(null);
+    }
+}
