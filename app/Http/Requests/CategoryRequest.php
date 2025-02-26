@@ -14,10 +14,12 @@ class CategoryRequest extends FormRequest
     public function rules()
     {
         return [
-            'name' => 'required|string|max:255|unique:categories,name',
-            'parent' => 'nullable|exists:categories,id',
+            'name' => 'required|string|max:255',
+            'parent' => 'nullable',
             'status' => 'required',
             'description' => 'nullable|string|max:500',
+            'created_by_id' => 'nullable|integer',
+            'updated_by_id' => 'nullable|integer',
         ];
     }
 }

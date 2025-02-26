@@ -4,12 +4,12 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\TypeController;
-use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\BudgetController;
 use App\Http\Controllers\Admin\ModuleController;
 use App\Http\Controllers\Admin\VendorController;
 use App\Http\Controllers\Admin\CompanyController;
 use App\Http\Controllers\Admin\CustomerController;
+use App\Http\Controllers\UserController;
 use App\Http\Controllers\Admin\ChartOfAccountsController;
 use App\Http\Controllers\Admin\BankReconcilationController;
 
@@ -24,7 +24,7 @@ Route::get('/dashboard', function () {
 })->name('dashboard');
 
 
-    // Route::resource('users',UserController::class);
+    Route::resource('users',UserController::class);
     Route::resource('role',RoleController::class);
     Route::resource('module',ModuleController::class);
     Route::resource('type',TypeController::class);

@@ -34,7 +34,7 @@
                      class="dropdown-menu dropdown-menu-right profile-dropdown">
                      <!-- item-->
 
-                     <a class="dropdown-item" href="{{ route('profile.edit') }}"><i
+                     <a class="dropdown-item" href="#"><i
                              class="mdi mdi-account-circle m-r-5 text-muted"></i>
                          Profile</a>
 
