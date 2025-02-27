@@ -14,9 +14,9 @@ class CategoryRepository implements CategoryRepositoryInterface
         $this->model = $model;
     }
 
-    public function all()
+    public function all($itemsPerPage = 10)
     {
-        return $this->model->all();
+        return $this->model->paginate($itemsPerPage);
     }
 
     public function find($id)

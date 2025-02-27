@@ -36,6 +36,7 @@ Route::post('/items/store', [ItemController::class, 'store'])->name('items.store
 Route::put('/items/{id}/update', [ItemController::class, 'update'])->name('items.update');
 Route::delete('/items/{id}/delete', [ItemController::class, 'destroy'])->name('items.destroy');
 
+Route::get('/get-categories', [ItemController::class, 'getCategories']);
 Route::get('/units', [ItemController::class, 'getUnits'])->name('units.index');
 
 Route::group(['prefix'=> 'v1'], function () {
