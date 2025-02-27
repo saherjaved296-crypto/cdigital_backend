@@ -15,12 +15,13 @@ class CategoryController extends Controller
         $this->categoryRepository = $categoryRepository;
     }
 
-    public function index()
+    public function index(Request $request)
     {
-        $categories = $this->categoryRepository->all();
+        $categories = $this->categoryRepository->all($request->input('itemsPerPage', 10));
+        
         return response()->json([
             'success' => true,
-            'data' => $categories,
+            'data' => $categories, // Ensure this contains pagination metadata
         ]);
     }
 

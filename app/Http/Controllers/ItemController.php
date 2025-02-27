@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Category;
 use App\Models\Type;
 use App\Repositories\Interfaces\ItemRepositoryInterface;
 use Illuminate\Http\Request;
@@ -15,12 +16,14 @@ class ItemController extends Controller
         $this->itemRepository = $itemRepository;
     }
 
-    public function index()
+    public function index(Request $request)
     {
-        $items = $this->itemRepository->all();
+        $itemsPerPage = $request->input('itemsPerPage', 10); // Get items per page, default to 10
+        $items = $this->itemRepository->all($itemsPerPage);
+
         return response()->json([
             'success' => true,
-            'data' => $items,
+            'data' => $items, // Laravel paginate() will include metadata (total, current_page, etc.)
         ]);
     }
 
@@ -82,6 +85,15 @@ class ItemController extends Controller
             'success' => true,
             'message' => 'Item deleted successfully',
         ], 204);
+    }
+
+    public function getCategories()
+    {
+        $units = Category::all();
+        return response()->json([
+            'success' => true,
+            'data' => $units,
+        ]);
     }
 
     public function getUnits()
