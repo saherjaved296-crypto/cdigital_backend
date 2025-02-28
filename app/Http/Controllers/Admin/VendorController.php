@@ -39,51 +39,28 @@ class VendorController extends Controller
      */
     public function store(Request $request)
     {
-        $rules = [
-            'name' => 'required|max:50',
-            'legal_name' => 'nullable',
-            'code' => 'required|min:3|max:25|unique:companies,code',
-            'description' => 'nullable|min:4',
-            'logo' => 'required|image|max:500',
-            'phone.*' => 'required|string|min:7|max:15', // Validate each phone input
-            'fax.*'   => 'required|string',
+        $data = [
+            'name' => $request->name,
+            'email' => $request->email,
+            'telephone_no' => $request->telephone_no,
+            'ntn_no' => $request->ntn_no,
+            'management_notes'=>$request->management_notes,
+            'address'=>$request->address,
+            'contact_person'=>$request->contact_person,
+            'designation'=>$request->designation,
+            'fax'=>$request->fax,
+            'type'=>'VENDOR',
+            'country_id'=>$request->mycountry,
+            'city_id'=>$request->mycity,
+            'created_by_id'=>Auth::user()->id,
+            'updated_by_id'=>Auth::user()->id,
         ];
-        
-        $validatedData = $request->validate($rules);  
-        
-        if ($file = $request->file('logo')) {
-            $imageName = $request->file('logo')->store('company', 'public');
-
-            $imageURL = request()->getSchemeAndHttpHost() . '/storage/' .$imageName;
-        }else{
-            return back()->with('error', 'File Not Found');
-        }
-        
-        $company = CustomerAndVendor::create([
-            'name' => $validatedData['name'],
-            'legal_name' => $validatedData['legal_name'],
-            'code' => $validatedData['code'],
-            'description' => $validatedData['description'],
-            'logo' => $imageURL,
-            'created_by_id' => Auth::id(),
-            'updated_by_id' => Auth::id(),
+       
+        $customer = $this->customerRepository->create($data);
+        return response()->json([
+            'message'=>'Vendor created successfully',
         ]);
-    
-        // Save 'phone' and 'fax' arrays if provided
-        if ($request->has('phone') && $request->has('fax')) {
-            foreach ($request->phone as $index => $phone) {
-                $fax = $request->fax[$index] ?? null;
-    
-                // Save phone and fax to a related table (example: 'company_contacts')
-                $company->contacts()->create([
-                    'telephone_no' => $phone,
-                    'fax_no'   => $fax,
-                ]);
-            }
-        }
-
-
-        return Redirect::route('company.index')->with('success', 'New Company has been created!');
+       
     }
 
     /**

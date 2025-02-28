@@ -7,6 +7,12 @@ use Illuminate\Pagination\Paginator;
 use App\Repositories\ModuleRepository;
 use App\Repositories\CompanyRepository;
 use Illuminate\Support\ServiceProvider;
+use App\Repositories\Interfaces\CustomerRepositoryInterface;
+use App\Repositories\CustomerRepository;
+use App\Repositories\Interfaces\VendorRepositoryInterface;
+use App\Repositories\VendorRepository;
+use App\Repositories\Interfaces\ProjectRepositoryInterface;
+use App\Repositories\ProjectRepository;
 use App\Repositories\Interfaces\CategoryRepositoryInterface;
 use App\Repositories\CategoryRepository;
 use App\Repositories\Interfaces\ItemRepositoryInterface;
@@ -22,6 +28,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        $this->app->bind(CustomerRepositoryInterface::class, CustomerRepository::class);
+        $this->app->bind(VendorRepositoryInterface::class, VendorRepository::class);
+        $this->app->bind(ProjectRepositoryInterface::class, ProjectRepository::class);
         $this->app->bind(CategoryRepositoryInterface::class, CategoryRepository::class);
         $this->app->bind(ItemRepositoryInterface::class, ItemRepository::class);
         $this->app->bind(RoleRepositoryInterface::class, RoleRepository::class);
