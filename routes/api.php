@@ -6,13 +6,15 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Admin\CustomerController;
-
+use App\Http\Controllers\VendorController;
 
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/user', [AuthenticatedSessionController::class, 'getUser']);
 });
 Route::resource('customer',CustomerController::class);
+
+Route::resource('vendor',VendorController::class);
 
 Route::resource('chart-of-account',ChartOfAccountsController::class);
 
