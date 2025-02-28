@@ -17,10 +17,9 @@ return new class extends Migration
             $table->string('legal_name')->nullable();
             $table->string('code');
             $table->longText('description')->nullable();
-            $table->string('status')->default('active');
+            $table->enum('status',['ACTIVE','BLOCKED'])->default('ACTIVE');
             $table->text('address')->nullable();
             $table->string('logo')->nullable();
-
             $table->foreignId('created_by_id')->nullable()->constrained('users','id');
             $table->foreignId('updated_by_id')->nullable()->constrained('users','id');
             $table->softDeletes();

@@ -28,13 +28,13 @@ class PermissionSeeder extends Seeder
                 $permissions = Permission::where('module_id', $module->id)->get();
 
                 if ($permissions->isEmpty()) {
-                    $permissions = ['index', 'create', 'show', 'edit', 'update', 'store', 'destroy', 'approve', 'download', 'all'];
+                    $permissions = ['read', 'write', 'edit', 'delete', 'approve', 'download', 'all'];
 
                     $permission_array = [];
 
                     foreach ($permissions as $permission) {
                         array_push($permission_array, [
-                            'name' => "$module->slug.$permission",
+                            'name' => $permission."-".$module->slug,
                             'module_id' => $module->id,
                             'guard_name' => 'web',
                             'created_at' => Carbon::now(),
