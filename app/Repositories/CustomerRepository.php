@@ -30,9 +30,7 @@ class CustomerRepository implements CustomerRepositoryInterface
 
         $customers =  $this->model::where('type','CUSTOMER')->select('id','name','ntn_no','email','telephone_no')->filter(request(['search']))->paginate($row)->appends(request()->query());
        
-        foreach ($customers as $key =>  $value) {
-           $value->actions = '';
-        }
+        
         return $customers;
     }
 

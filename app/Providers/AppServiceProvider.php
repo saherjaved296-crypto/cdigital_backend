@@ -10,6 +10,9 @@ use App\Repositories\CustomerRepository;
 use App\Repositories\Interfaces\VendorRepositoryInterface;
 use App\Repositories\VendorRepository;
 
+use App\Repositories\Interfaces\ProjectRepositoryInterface;
+use App\Repositories\ProjectRepository;
+
 class AppServiceProvider extends ServiceProvider
 {
     /**
@@ -19,6 +22,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->app->bind(CustomerRepositoryInterface::class, CustomerRepository::class);
         $this->app->bind(VendorRepositoryInterface::class, VendorRepository::class);
+        $this->app->bind(ProjectRepositoryInterface::class, ProjectRepository::class);
     }
 
     /**

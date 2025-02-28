@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\VendorController;
+use App\Http\Controllers\ProjectController;
 
 
 Route::middleware('auth:sanctum')->group(function () {
@@ -15,6 +16,8 @@ Route::middleware('auth:sanctum')->group(function () {
 Route::resource('customer',CustomerController::class);
 
 Route::resource('vendor',VendorController::class);
+
+Route::resource('project',ProjectController::class);
 
 Route::resource('chart-of-account',ChartOfAccountsController::class);
 

@@ -24,9 +24,8 @@ class CustomerController extends Controller
     }
     public function index()
     {    
-        return response()->json([
-            'customers' => $this->customerRepository->all(),
-         ]);
+         $customers = $this->customerRepository->all();
+         return response()->json($customers);
     }
 
     /**
@@ -59,9 +58,7 @@ class CustomerController extends Controller
             // 'updated_by_id'=>Auth::user()->id,
         ];
         $customer = $this->customerRepository->create($data);
-        return response()->json([
-            'message'=>'Customer created successfully',
-        ]);
+        return response()->json($customer);
     }
 
     /**
