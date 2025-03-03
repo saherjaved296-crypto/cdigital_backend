@@ -18,12 +18,13 @@ class ItemController extends Controller
 
     public function index(Request $request)
     {
-        $itemsPerPage = $request->input('itemsPerPage', 10); // Get items per page, default to 10
-        $items = $this->itemRepository->all($itemsPerPage);
+        $itemsPerPage = $request->input('itemsPerPage', 10);
+        $search = $request->input('search', '');
+        $items = $this->itemRepository->all($itemsPerPage, $search);
 
         return response()->json([
             'success' => true,
-            'data' => $items, // Laravel paginate() will include metadata (total, current_page, etc.)
+            'data' => $items, 
         ]);
     }
 
