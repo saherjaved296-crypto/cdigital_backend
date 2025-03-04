@@ -42,24 +42,26 @@ Route::group(['prefix'=> 'v1'], function () {
 
     // Role and Permission
     Route::get('/role', [RoleController::class, 'index']);
+    Route::get('/role/create', [RoleController::class, 'create']);
     Route::post('/role', [RoleController::class, 'store']);
-    Route::get('/role/{role_id}', [RoleController::class, 'show']);
-    Route::put('/role/{role_id}', [RoleController::class, 'update']);
-    Route::delete('/role/{role_id}', [RoleController::class, 'destroy']);
+    Route::get('/role/{role_id}/show', [RoleController::class, 'show']);
+    Route::get('/role/{role_id}/edit', [RoleController::class, 'edit']);
+    Route::put('/role/{role_id}/update', [RoleController::class, 'update']);
+    Route::delete('/role/{role_id}/delete', [RoleController::class, 'destroy']);
 
     // Company
     Route::get('/company', [CompanyController::class, 'index']);
     Route::post('/company', [CompanyController::class, 'store']);
-    Route::get('/company/{company_id}', [CompanyController::class, 'show']);
-    Route::put('/company/{company_id}', [CompanyController::class, 'update']);
-    Route::delete('/company/{company_id}', [CompanyController::class, 'destroy']);
+    Route::get('/company/{company_id}/show', [CompanyController::class, 'show']);
+    Route::put('/company/{company_id}/update', [CompanyController::class, 'update']);
+    Route::delete('/company/{company_id}/delete', [CompanyController::class, 'destroy']);
 
     // Company
     Route::get('/module', [ModuleController::class, 'index']);
     Route::post('/module', [ModuleController::class, 'store']);
-    Route::get('/module/{module_id}', [ModuleController::class, 'show']);
-    Route::put('/module/{module_id}', [ModuleController::class, 'update']);
-    Route::delete('/module/{module_id}', [ModuleController::class, 'destroy']);
+    Route::get('/module/{module_id}/show', [ModuleController::class, 'show']);
+    Route::put('/module/{module_id}/update', [ModuleController::class, 'update']);
+    Route::delete('/module/{module_id}/delete', [ModuleController::class, 'destroy']);
 });
 
 

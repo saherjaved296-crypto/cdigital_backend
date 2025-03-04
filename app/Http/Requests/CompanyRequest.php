@@ -17,9 +17,9 @@ class CompanyRequest extends FormRequest
             'name' => 'required|string',
             'legal_name' => 'required|string',
             'code' => 'required|string',
-            'description' => 'required|string',
-            'status' => 'required|string',
-            'address' => 'required|string',
+            'phone' => 'required|string',
+            'fix' => 'nullable|string',
+            'description' => 'nullable|string',
             'logo' => 'nullable|image',
         ];
     }

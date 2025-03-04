@@ -16,6 +16,8 @@ return new class extends Migration
             $table->string('name');
             $table->string('legal_name')->nullable();
             $table->string('code');
+            $table->string('phone')->nullable();
+            $table->string('fax')->nullable();
             $table->longText('description')->nullable();
             $table->enum('status',['ACTIVE','BLOCKED'])->default('ACTIVE');
             $table->text('address')->nullable();
