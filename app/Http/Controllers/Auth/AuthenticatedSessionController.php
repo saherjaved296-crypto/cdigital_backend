@@ -35,14 +35,37 @@ class AuthenticatedSessionController extends Controller
     }
 
     public function getUser(Request $request){
-        $user =  $request->user();
-
-        $roles = $user->getRoleNames(); 
+        $user = $request->user();
+        $roles = $user->getRoleNames();
         $permissions = $user->getAllPermissions();
-
+        
+        // Transform permissions into abilityRules
+        if($roles[0] == 'Super Admin'){
+            $abilityRules = [
+                [
+                    'action' => 'manage',
+                    'subject' => 'all',
+                ],
+                
+            ];
+        }else{
+            $abilityRules = collect($permissions)->map(function ($permission) {
+                $parts = explode('-', $permission->name, 2);
+                return [
+                    'action' => $parts[0] ?? '',
+                    'subject' => ucfirst($parts[1] ?? ''),
+                ];
+            })->toArray();
+        }
+       
+        
         return response()->json([
-            'user'=>$user,
-        ],200);
+            'user' => $user,
+            'roles' => $roles,
+            'abilityRules' => $abilityRules,
+        ], 200);
+        
+
     }
 
     public function login(LoginRequest $request)
