@@ -9,6 +9,8 @@ use App\Http\Controllers\RoleController;
 use App\Http\Controllers\ModuleController;
 use App\Http\Controllers\CompanyController;
 use App\Http\Controllers\Admin\CustomerController;
+use App\Http\Controllers\VendorController;
+use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\Admin\ChartOfAccountsController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 
@@ -63,4 +65,9 @@ Route::group(['prefix'=> 'v1'], function () {
     Route::delete('/module/{module_id}', [ModuleController::class, 'destroy']);
 });
 
+Route::resource('vendor',VendorController::class);
+
+Route::resource('project',ProjectController::class);
+
+Route::resource('chart-of-account',ChartOfAccountsController::class);
 

@@ -14,9 +14,13 @@ class CategoryRepository implements CategoryRepositoryInterface
         $this->model = $model;
     }
 
-    public function all($itemsPerPage = 10)
+    public function all($itemsPerPage = 10, $search = '')
     {
-        return $this->model->paginate($itemsPerPage);
+        return $this->model
+            ->when($search, function ($query) use ($search) {
+                $query->where('name', 'LIKE', "%{$search}%");
+            })
+            ->paginate($itemsPerPage);
     }
 
     public function find($id)

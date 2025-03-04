@@ -14,9 +14,13 @@ class ItemRepository implements ItemRepositoryInterface
         $this->model = $model;
     }
 
-    public function all($itemsPerPage = 10)
+    public function all($itemsPerPage = 10, $search = '')
     {
-        return $this->model->with(['unit', 'subCategory'])->paginate($itemsPerPage);
+        return $this->model
+        ->when($search, function ($query) use ($search) {
+            $query->where('name', 'LIKE', "%{$search}%");
+        })
+        ->with(['unit', 'subCategory'])->paginate($itemsPerPage);
     }
 
     public function find($id)
