@@ -13,6 +13,8 @@ use App\Http\Controllers\VendorController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\Admin\ChartOfAccountsController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\BankReconcilitionController;
+
 
 
 Route::middleware('auth:sanctum')->group(function () {
@@ -68,6 +70,8 @@ Route::group(['prefix'=> 'v1'], function () {
 Route::resource('vendor',VendorController::class);
 
 Route::resource('project',ProjectController::class);
+
+Route::resource('bank-reconcilation',BankReconcilitionController::class);
 
 Route::resource('chart-of-account',ChartOfAccountsController::class);
 
