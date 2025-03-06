@@ -11,12 +11,18 @@ class BankReconcilition extends Model
     protected $guarded=[];
 
     //
+    public function bank_reconcilation_payments(){
+        return $this->hasMany(BankReconcilitionPayment::class);
+    }
     public function scopeFilter($query, array $filters)
     {
         $query->when($filters['search'] ?? false, function ($query, $search) {
-            return $query->where('name', 'like', '%' . $search . '%')
-            ->orWhere('code', 'like', '%' . $search . '%')
-            ->orWhere('legal_name', 'like', '%' . $search . '%');
+            return $query->where('bank_name', 'like', '%' . $search . '%')
+            ->orWhere('balance_books', 'like', '%' . $search . '%')
+            ->orWhere('cheque_no', 'like', '%' . $search . '%');
         });
     }
+   
+
+   
 }
