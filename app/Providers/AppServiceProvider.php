@@ -21,6 +21,11 @@ use App\Repositories\Interfaces\RoleRepositoryInterface;
 use App\Repositories\Interfaces\ModuleRepositoryInterface;
 use App\Repositories\Interfaces\CompanyRepositoryInterface;
 
+use App\Repositories\Interfaces\BankReconcilitionRepositoryInterface;
+use App\Repositories\BankReconcilitionRepository;
+
+
+
 class AppServiceProvider extends ServiceProvider
 {
     /**
@@ -36,6 +41,8 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(RoleRepositoryInterface::class, RoleRepository::class);
         $this->app->bind(CompanyRepositoryInterface::class, CompanyRepository::class);
         $this->app->bind(ModuleRepositoryInterface::class, ModuleRepository::class);
+        $this->app->bind(BankReconcilitionRepositoryInterface::class, BankReconcilitionRepository::class);
+        
     }
 
     /**

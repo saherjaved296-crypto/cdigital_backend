@@ -32,7 +32,7 @@ Route::prefix('en')->middleware(['auth','permission'])->group(function() {
     // Route::resource('customer',CustomerController::class);
     
     Route::resource('budget',BudgetController::class);
-    Route::resource('bank-reconcilation',BankReconcilationController::class);
+    // Route::resource('bank-reconcilation',BankReconcilationController::class);
     Route::resource('group-account',VendorController::class);
     Route::resource('chart-of-accounts',ChartOfAccountsController::class);
     Route::get('/settings', [ProfileController::class, 'settings'])->name('settings.index');
