@@ -9,6 +9,4 @@ class Product extends Model
 {
     use softDeletes;
     protected $guarded=[];
-
-    //
 }
