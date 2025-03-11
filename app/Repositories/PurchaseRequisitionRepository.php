@@ -1,0 +1,153 @@
+<?php
+
+namespace App\Repositories;
+
+use Illuminate\Support\Facades\DB;
+use App\Models\PurchaseRequisition;
+use Illuminate\Support\Facades\Auth;
+use App\Models\PurchaseRequisitionItem;
+use App\Repositories\Interfaces\PurchaseRequisitionRepositoryInterface;
+
+class PurchaseRequisitionRepository implements PurchaseRequisitionRepositoryInterface
+{
+    protected $model;
+
+    public function __construct(PurchaseRequisition $model)
+    {
+        $this->model = $model;
+    }
+
+    public function all($itemsPerPage = 10, $search = '')
+    {
+        return $this->model
+        ->when($search, function ($query) use ($search) {
+            $query->where('title', 'LIKE', "%{$search}%");
+        })
+        ->with(['project', 'items'])->paginate($itemsPerPage);
+    }
+
+    public function find($id)
+    {
+        return $this->model->findOrFail($id);
+    }
+
+    public function create(array $data)
+    {
+        DB::beginTransaction();
+        
+        try {
+            // Generate PR Number
+            $pr_no = generateRandomNo('purchase_requisitions', 'pr_no', 8, 'PR-');
+
+            // Create Purchase Requisition
+            $purchaseRequisition = $this->model->create([
+                'title'            => $data['title'],
+                'pr_no'            => $pr_no ?? null,
+                'requisition_date' => $data['requisition_date'] ?? null,
+                'type_id'          => $data['type_id'] ?? null,
+                'project_id'       => $data['project_id'] ?? null,
+                'site_id'          => $data['site_id'] ?? null,
+                'expense_amount'   => $data['expense_amount'] ?? null,
+                'created_by_id'    => Auth::id(),
+                'updated_by_id'    => Auth::id(),
+                'created_at'       => now(),
+                'updated_at'       => now(),
+            ]);
+
+            // Prepare Purchase Requisition Items for Bulk Insert
+            $items = [];
+
+            if (!empty($data['purchase_requisition_item'])) {
+                foreach ($data['purchase_requisition_item'] as $item) {
+                    $items[] = [
+                        'purchase_requisition_id' => $purchaseRequisition->id,
+                        'item_id'                 => $item['item_id'] ?? null,
+                        'item_detail'             => $item['item_detail'] ?? null,
+                        'estimate_price'          => $item['estimate_price'] ?? null,
+                        'quantity'                => $item['quantity'] ?? null,
+                        'created_by_id'           => Auth::id(),
+                        'updated_by_id'           => Auth::id(),
+                        'created_at'              => now(),
+                        'updated_at'              => now(),
+                    ];
+                }
+            }
+
+            // Bulk Insert Purchase Requisition Items
+            if (!empty($items)) {
+                PurchaseRequisitionItem::insert($items);
+            }
+
+            DB::commit();
+            return $purchaseRequisition;
+        } catch (\Exception $e) {
+            DB::rollBack();
+            throw $e;
+        }
+    }
+
+    
+
+    public function update($id, array $data)
+    {
+        $model = $this->model->findOrFail($id);
+        DB::beginTransaction();
+        
+        try {
+
+            // Update Purchase Requisition
+            $model->update([
+                'title'            => $data['title'],
+                'requisition_date' => $data['requisition_date'] ?? null,
+                'type_id'          => $data['type_id'] ?? null,
+                'project_id'       => $data['project_id'] ?? null,
+                'site_id'          => $data['site_id'] ?? null,
+                'expense_amount'   => $data['expense_amount'] ?? null,
+                'created_by_id'           => Auth::id(),
+                'updated_by_id'    => Auth::id(),
+                'updated_at'       => now(),
+            ]);
+
+            // Prepare Purchase Requisition Items for Bulk Insert
+            $items = [];
+
+            if (!empty($data['purchase_requisition_item'])) {
+
+                // Delete old items against this purchase requisition if new items are present
+                PurchaseRequisitionItem::where('purchase_requisition_id', $id)->delete();
+                
+                foreach ($data['purchase_requisition_item'] as $item) {
+                    $items[] = [
+                        'purchase_requisition_id' => $id,
+                        'item_id'                 => $item['item_id'] ?? null,
+                        'item_detail'             => $item['item_detail'] ?? null,
+                        'estimate_price'          => $item['estimate_price'] ?? null,
+                        'quantity'                => $item['quantity'] ?? null,
+                        'created_by_id'           => Auth::id(),
+                        'updated_by_id'           => Auth::id(),
+                        'updated_at'              => now(),
+                    ];
+                }
+            }
+
+            // Bulk Insert Purchase Requisition Items
+            if (!empty($items)) {
+                PurchaseRequisitionItem::insert($items);
+            }
+
+            DB::commit();
+        } catch (\Exception $e) {
+            DB::rollBack();
+            throw $e;
+        }
+
+        return $model;
+    }
+
+    public function delete($id)
+    {
+        $model = $this->model->findOrFail($id);
+        $model->delete();
+        return $model;
+    }
+}

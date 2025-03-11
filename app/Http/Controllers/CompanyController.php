@@ -30,6 +30,7 @@ class CompanyController extends Controller
 
     public function store(CompanyRequest $request)
     {
+        // $code = generateRandomNo('companies','code','CD-',8);
         $company = $this->companyRepository->create($request->all());
         return ResponseHelper::success($company,201);
     }
