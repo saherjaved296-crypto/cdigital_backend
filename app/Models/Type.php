@@ -16,8 +16,10 @@ class Type extends Model
     protected $guarded=[];
 
     public function parent(){
-        return $this->belongsTo(Type::class,'parent_id','id');
+        // return $this->belongsTo(Type::class,'parent_id');
+        return $this->belongsTo(Type::class);
     }
+    
 
 
     public function scopeFilter($query, array $filters)
