@@ -32,7 +32,7 @@ class ProjectRepository implements ProjectRepositoryInterface
 
     public function find($id)
     {
-        return $this->model->findOrFail($id);
+        return $this->model->with('focal_persons','project_sites','project_boqs')->findOrFail($id);
     }
 
     public function create(array $data)
@@ -49,8 +49,12 @@ class ProjectRepository implements ProjectRepositoryInterface
 
     public function delete($id)
     {
-        $model = $this->model->findOrFail($id);
-        $model->delete();
-        return $model;
+         $model = $this->model->findOrFail($id);
+        
+         $model->focal_persons()->delete();
+         $model->project_sites()->delete();
+         $model->project_boqs()->delete();
+         $model->delete();
+         return $model;
     }
 }

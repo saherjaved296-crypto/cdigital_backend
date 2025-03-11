@@ -15,7 +15,8 @@ use App\Http\Controllers\BankReconcilitionController;
 use App\Http\Controllers\PurchaseRequisitionController;
 use App\Http\Controllers\Admin\ChartOfAccountsController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
-
+use App\Http\Controllers\BankReconcilitionController;
+use App\Http\Controllers\TypeController;
 
 
 Route::middleware('auth:sanctum')->group(function () {
@@ -76,6 +77,10 @@ Route::group(['prefix'=> 'v1'], function () {
 });
 
 Route::resource('vendor',VendorController::class);
+
+Route::resource('type',TypeController::class);
+
+Route::get('type-parent', [TypeController::class, 'types_parent']);
 
 Route::resource('project',ProjectController::class);
 
