@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Category;
+use App\Models\Item;
 use App\Models\Type;
 use App\Repositories\Interfaces\ItemRepositoryInterface;
 use Illuminate\Http\Request;
@@ -91,6 +92,15 @@ class ItemController extends Controller
     public function getCategories()
     {
         $units = Category::all();
+        return response()->json([
+            'success' => true,
+            'data' => $units,
+        ]);
+    }
+
+    public function getItems()
+    {
+        $units = Item::all();
         return response()->json([
             'success' => true,
             'data' => $units,

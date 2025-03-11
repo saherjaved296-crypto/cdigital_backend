@@ -11,16 +11,15 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('purchase_requisition_budget_statuses', function (Blueprint $table) {
+        Schema::create('purchase_requisitions', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('pr_id')->comment('Purchase Requsition_id')->nullable()->constrained('purchase_requisitions','id');
-            $table->foreignId('product_id')->nullable()->constrained('products','id');
-            $table->string('code');
-            $table->longText('description');
-            $table->double('amount');
-            $table->date('from_date');
-            $table->date('to_date');
-            $table->date('month');
+            $table->string('title');
+            $table->string('pr_no')->nullable();
+            $table->date('requisition_date')->nullable();
+            $table->foreignId('type_id')->nullable()->constrained('types','id');
+            $table->foreignId('project_id')->nullable()->constrained('projects','id');
+            $table->tinyInteger('site_id')->nullable();
+            $table->integer('expense_amount')->nullable();
             $table->foreignId('created_by_id')->nullable()->constrained('users','id');
             $table->foreignId('updated_by_id')->nullable()->constrained('users','id');
             $table->softDeletes();
@@ -33,6 +32,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('purchase_requisition_budget_statuses');
+        Schema::dropIfExists('purchase_requisitions');
     }
 };

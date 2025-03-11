@@ -10,5 +10,13 @@ class PurchaseRequisition extends Model
     use softDeletes;
     protected $guarded=[];
 
-    //
+    public function project()
+    {
+        return $this->belongsTo(Projects::class, 'project_id')->select('id', 'name');
+    }
+
+    public function items()
+    {
+        return $this->hasMany(PurchaseRequisitionItem::class, 'purchase_requisition_id');
+    }
 }
