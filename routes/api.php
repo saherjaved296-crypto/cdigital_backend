@@ -4,12 +4,14 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ItemController;
-use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\RoleController;
+use App\Http\Controllers\TypeController;
 use App\Http\Controllers\ModuleController;
 use App\Http\Controllers\CompanyController;
+use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\GlobalSettingController;
 use App\Http\Controllers\Admin\CustomerController;
-use App\Http\Controllers\Admin\ChartOfAccountsController;
+use App\Http\Controllers\ChartOfAccountController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 
 
@@ -20,7 +22,7 @@ Route::middleware('auth:sanctum')->group(function () {
 });
 Route::resource('customer', CustomerController::class);
 
-Route::resource('chart-of-account', ChartOfAccountsController::class);
+// Route::resource('chart-of-account', ChartOfAccountController::class);
 
 
 // categories
@@ -62,6 +64,17 @@ Route::group(['prefix'=> 'v1'], function () {
     Route::get('/module/{module_id}/show', [ModuleController::class, 'show']);
     Route::put('/module/{module_id}/update', [ModuleController::class, 'update']);
     Route::delete('/module/{module_id}/delete', [ModuleController::class, 'destroy']);
+
+    // Chart of Account
+    Route::get('/chart-of-account', [ChartOfAccountController::class, 'index']);
+    Route::post('/chart-of-account', [ChartOfAccountController::class, 'store']);
+    Route::get('/chart-of-account/{chart_of_account_id}/show', [ChartOfAccountController::class, 'show']); 
+    Route::get('/get-parent-chart-of-account', [ChartOfAccountController::class, 'getParent']);
+
+    // Types
+    Route::get('get_child_types/{parent_type_name}', [TypeController::class, 'getChildType']);
+
+    Route::get('/global-settings', [GlobalSettingController::class, 'index']);
 });
 
 
