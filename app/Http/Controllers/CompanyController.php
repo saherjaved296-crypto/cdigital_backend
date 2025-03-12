@@ -36,9 +36,14 @@ class CompanyController extends Controller
 
     public function store(CompanyRequest $request)
     {
-        // $code = generateRandomNo('companies','code','CD-',8);
         $company = $this->companyRepository->create($request->all());
         return ResponseHelper::success($company,201);
+    }
+
+    public function edit($id)
+    {
+        $company = $this->companyRepository->find($id);
+        return ResponseHelper::success($company);
     }
 
     public function update(CompanyRequest $request, $id)
