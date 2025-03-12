@@ -15,13 +15,14 @@ return new class extends Migration
             $table->id();
             $table->string('name');
             $table->string('code');
+            $table->tinyInteger('level')->default(1);
+            $table->foreignId('parent_id')->nullable()->constrained('chart_of_accounts','id');
             $table->foreignId('type_id')->nullable()->comment('type')->constrained('types','id');
             $table->foreignId('nature_id')->nullable()->comment('table=>types,name=>nature')->constrained('types','id');
             $table->foreignId('link_with')->nullable()->comment('table=>types,name=>link to type')->constrained('types','id');
             $table->foreignId('company_id')->nullable()->comment('company')->constrained('companies','id');
-            $table->integer('credit_days');
+            $table->integer('credit_days')->default(0);
             $table->enum('open_item',['YES','NO'])->default('NO');
-            $table->enum('active',['YES','NO'])->default('YES');
             $table->enum('allow_negative_balance',['YES','NO'])->default('NO');
             $table->foreignId('created_by_id')->nullable()->constrained('users','id');
             $table->foreignId('updated_by_id')->nullable()->constrained('users','id');

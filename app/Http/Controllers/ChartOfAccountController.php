@@ -1,0 +1,52 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Helpers\ResponseHelper;
+use App\Repositories\Interfaces\ChartOfAccountRepositoryInterface;
+use Illuminate\Http\Request;
+
+class ChartOfAccountController extends Controller
+{
+    protected $chartOfAccountRepository;
+
+    public function __construct(ChartOfAccountRepositoryInterface $chartOfAccountRepository)
+    {
+        $this->chartOfAccountRepository = $chartOfAccountRepository;
+    }
+
+    public function index()
+    {
+        $chartOfAccounts = $this->chartOfAccountRepository->all();
+        return ResponseHelper::success($chartOfAccounts);
+    }
+
+    public function show($id)
+    {
+        $chartOfAccount = $this->chartOfAccountRepository->find($id);
+        return ResponseHelper::success($chartOfAccount);
+    }
+    public function getParent()
+    {
+        $chartOfAccount = $this->chartOfAccountRepository->getParent();
+        return ResponseHelper::success($chartOfAccount);
+    }
+
+    public function store(Request $request)
+    {
+        $chartOfAccount = $this->chartOfAccountRepository->create($request->all());
+        return ResponseHelper::success($chartOfAccount,201);
+    }
+
+    public function update(Request $request, $id)
+    {
+        $chartOfAccount = $this->chartOfAccountRepository->update($id, $request->all());
+        return ResponseHelper::success($chartOfAccount);
+    }
+
+    public function destroy($id)
+    {
+        $this->chartOfAccountRepository->delete($id);
+        return ResponseHelper::success(null);
+    }
+}

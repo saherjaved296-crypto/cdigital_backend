@@ -73,7 +73,7 @@
 
                                             <td>
                                                 <div class="d-flex align-items-center list-action">
-                                                    <x-action-buttons :canEdit="auth()->user()->haspermission('type.edit')" :canDelete="auth()->user()->haspermission('type.destroy')" :editRoute="route('type.edit', $item)"
+                                                    <x-action-buttons  :editRoute="route('type.edit', $item)"
                                                         :deleteRoute="route('type.destroy', $item)" :currentPage="$types->currentPage()" />
                                                 </div>
                                             </td>
