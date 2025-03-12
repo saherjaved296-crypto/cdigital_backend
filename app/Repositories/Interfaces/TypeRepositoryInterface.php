@@ -5,7 +5,8 @@ namespace App\Repositories\Interfaces;
 interface TypeRepositoryInterface
 {
     public function all();
-    public function parent();
+    public function getChildType($parent_type_name);
+//     public function parent();
     public function find($id);
     public function create(array $data);
     public function update($id, array $data);

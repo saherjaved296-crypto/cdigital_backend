@@ -28,6 +28,17 @@ class RoleController extends Controller
         return ResponseHelper::success($role);
     }
 
+    public function create(){
+        $modules = $this->roleRepository->getModules();
+
+        return ResponseHelper::success($modules);
+    }
+    public function edit($id){
+        $modules = $this->roleRepository->getModulesForUpdate($id);
+
+        return ResponseHelper::success($modules);
+    }
+
     public function store(RoleRequest $request)
     {
         $role = $this->roleRepository->create($request->all());
