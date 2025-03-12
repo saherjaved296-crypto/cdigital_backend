@@ -16,10 +16,16 @@ class CompanyController extends Controller
         $this->companyRepository = $companyRepository;
     }
 
-    public function index()
+    public function index(Request $request)
     {
-        $companies = $this->companyRepository->all();
-        return ResponseHelper::success($companies);
+        $itemsPerPage = $request->input('itemsPerPage', 10);
+        $search = $request->input('search', '');
+        $companies = $this->companyRepository->all($itemsPerPage, $search);
+
+        return response()->json([
+            'success' => true,
+            'data' => $companies, 
+        ]);
     }
 
     public function show($id)

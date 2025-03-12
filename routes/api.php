@@ -15,7 +15,6 @@ use App\Http\Controllers\BankReconcilitionController;
 use App\Http\Controllers\PurchaseRequisitionController;
 use App\Http\Controllers\Admin\ChartOfAccountsController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
-use App\Http\Controllers\BankReconcilitionController;
 use App\Http\Controllers\TypeController;
 
 
@@ -48,6 +47,13 @@ Route::post('/purchase-requisition/store', [PurchaseRequisitionController::class
 Route::put('/purchase-requisition/{id}/update', [PurchaseRequisitionController::class, 'update'])->name('purchase-requisition.update');
 Route::delete('/purchase-requisition/{id}/delete', [PurchaseRequisitionController::class, 'destroy'])->name('purchase-requisition.destroy');
 
+// Company
+Route::get('/company', [CompanyController::class, 'index']);
+Route::post('/company/store', [CompanyController::class, 'store']);
+Route::get('/company/{company_id}', [CompanyController::class, 'show']);
+Route::put('/company/{company_id}/update', [CompanyController::class, 'update']);
+Route::delete('/company/{company_id}', [CompanyController::class, 'destroy']);
+
 // Route::get('/get-categories', [ItemController::class, 'getCategories']);
 // Route::get('/get-items', [ItemController::class, 'getItems']);
 // Route::get('/units', [ItemController::class, 'getUnits'])->name('units.index');
@@ -61,14 +67,9 @@ Route::group(['prefix'=> 'v1'], function () {
     Route::put('/role/{role_id}', [RoleController::class, 'update']);
     Route::delete('/role/{role_id}', [RoleController::class, 'destroy']);
 
-    // Company
-    Route::get('/company', [CompanyController::class, 'index']);
-    Route::post('/company', [CompanyController::class, 'store']);
-    Route::get('/company/{company_id}', [CompanyController::class, 'show']);
-    Route::put('/company/{company_id}', [CompanyController::class, 'update']);
-    Route::delete('/company/{company_id}', [CompanyController::class, 'destroy']);
+    
 
-    // Company
+    // Module
     Route::get('/module', [ModuleController::class, 'index']);
     Route::post('/module', [ModuleController::class, 'store']);
     Route::get('/module/{module_id}', [ModuleController::class, 'show']);
