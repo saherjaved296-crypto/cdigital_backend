@@ -7,12 +7,21 @@ use App\Http\Controllers\ItemController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\TypeController;
 use App\Http\Controllers\ModuleController;
+use App\Http\Controllers\VendorController;
 use App\Http\Controllers\CompanyController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\GlobalSettingController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\ChartOfAccountController;
+use App\Http\Controllers\ProjectController;
+use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\Admin\CustomerController;
+use App\Http\Controllers\BankReconcilitionController;
+use App\Http\Controllers\PurchaseRequisitionController;
+use App\Http\Controllers\Admin\ChartOfAccountsController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\BankReconcilitionController;
+use App\Http\Controllers\TypeController;
 
 
 Route::middleware('auth:sanctum')->group(function () {
@@ -37,8 +46,16 @@ Route::get('/items/{id}', [ItemController::class, 'show'])->name('items.show');
 Route::post('/items/store', [ItemController::class, 'store'])->name('items.store');
 Route::put('/items/{id}/update', [ItemController::class, 'update'])->name('items.update');
 Route::delete('/items/{id}/delete', [ItemController::class, 'destroy'])->name('items.destroy');
+// Purchase Requisition
+Route::get('/purchase-requisition', [PurchaseRequisitionController::class, 'index'])->name('purchase-requisition.index');
+Route::get('/purchase-requisition/{id}', [PurchaseRequisitionController::class, 'show'])->name('purchase-requisition.show');
+Route::post('/purchase-requisition/store', [PurchaseRequisitionController::class, 'store'])->name('purchase-requisition.store');
+Route::put('/purchase-requisition/{id}/update', [PurchaseRequisitionController::class, 'update'])->name('purchase-requisition.update');
+Route::delete('/purchase-requisition/{id}/delete', [PurchaseRequisitionController::class, 'destroy'])->name('purchase-requisition.destroy');
 
-Route::get('/units', [ItemController::class, 'getUnits'])->name('units.index');
+// Route::get('/get-categories', [ItemController::class, 'getCategories']);
+// Route::get('/get-items', [ItemController::class, 'getItems']);
+// Route::get('/units', [ItemController::class, 'getUnits'])->name('units.index');
 
 Route::group(['prefix'=> 'v1'], function () {
 
@@ -76,5 +93,19 @@ Route::group(['prefix'=> 'v1'], function () {
 
     Route::get('/global-settings', [GlobalSettingController::class, 'index']);
 });
+
+Route::resource('vendor',VendorController::class);
+
+Route::resource('type',TypeController::class);
+
+Route::get('type-parent', [TypeController::class, 'types_parent']);
+
+Route::resource('project',ProjectController::class);
+
+Route::resource('bank-reconcilation',BankReconcilitionController::class);
+
+Route::resource('chart-of-account',ChartOfAccountsController::class);
+
+// Route::resource('purchase-requisition',PurchaseRequisitionController::class);
 
 

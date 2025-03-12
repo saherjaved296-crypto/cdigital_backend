@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Helpers\ResponseHelper;
 use App\Repositories\Interfaces\TypeRepositoryInterface;
 use Illuminate\Http\Request;
+use App\Http\Requests\TypeRequest;
 
 class TypeController extends Controller
 {
@@ -21,9 +22,17 @@ class TypeController extends Controller
         return ResponseHelper::success($types);
     }
 
+
     public function getChildType($parent_type_name){
         $types = $this->typeRepository->getChildType(parent_type_name: $parent_type_name);
         return ResponseHelper::success($types);
+
+    public function edit($id)
+    {
+        $type = $this->typeRepository->find($id);
+        return response()->json($type);
+    }
+
     }
 
     public function show($id)
@@ -31,6 +40,7 @@ class TypeController extends Controller
         $type = $this->typeRepository->find($id);
         return ResponseHelper::success($type);
     }
+
 
     public function store(Request $request)
     {
@@ -41,6 +51,7 @@ class TypeController extends Controller
     public function update(Request $request, $id)
     {
         $type = $this->typeRepository->update($id, $request->all());
+
         return ResponseHelper::success($type);
     }
 

@@ -14,7 +14,9 @@ class TypeRequest extends FormRequest
     public function rules()
     {
         return [
-            // Define your validation rules here
+            "name" => "required|string",
+            "parent_id" => "nullable|integer",
+            "description"=>"nullable",
         ];
     }
 }
