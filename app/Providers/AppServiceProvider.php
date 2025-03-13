@@ -19,17 +19,16 @@ use App\Repositories\BankReconcilitionRepository;
 use App\Repositories\PurchaseRequisitionRepository;
 use App\Repositories\Interfaces\ItemRepositoryInterface;
 use App\Repositories\Interfaces\RoleRepositoryInterface;
-use App\Repositories\Interfaces\TypeRepositoryInterface;
 use App\Repositories\Interfaces\ModuleRepositoryInterface;
 use App\Repositories\Interfaces\VendorRepositoryInterface;
 use App\Repositories\Interfaces\CompanyRepositoryInterface;
-use App\Repositories\Interfaces\CategoryRepositoryInterface;
 use App\Repositories\Interfaces\ChartOfAccountRepositoryInterface;
 use App\Repositories\Interfaces\GlobalSettingRepositoryInterface;
 use App\Repositories\Interfaces\ProjectRepositoryInterface;
 use App\Repositories\Interfaces\CustomerRepositoryInterface;
 use App\Repositories\Interfaces\BankReconcilitionRepositoryInterface;
 use App\Repositories\Interfaces\PurchaseRequisitionRepositoryInterface;
+use App\Repositories\Interfaces\TypeRepositoryInterface;
 
 
 class AppServiceProvider extends ServiceProvider
