@@ -14,8 +14,8 @@ class CategoryRequest extends FormRequest
     public function rules()
     {
         return [
-            'name' => 'required|string|max:255|unique:categories,name',
-            'parent' => 'nullable',
+            'name' => 'required|string|max:255',
+            'parent_id' => 'nullable',
             'status' => 'required',
             'description' => 'nullable|string|max:500',
             'created_by_id' => 'nullable|integer',

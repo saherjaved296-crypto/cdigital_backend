@@ -6,7 +6,6 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ItemController;
 use App\Http\Controllers\RoleController;
-use App\Http\Controllers\TypeController;
 use App\Http\Controllers\ModuleController;
 use App\Http\Controllers\VendorController;
 use App\Http\Controllers\CompanyController;
@@ -39,12 +38,19 @@ Route::get('/categories/{id}', [CategoryController::class, 'show'])->name('categ
 Route::post('/categories/store', [CategoryController::class, 'store'])->name('categories.store');
 Route::put('/categories/{id}/update', [CategoryController::class, 'update'])->name('categories.update');
 Route::delete('/categories/{id}/delete', [CategoryController::class, 'destroy'])->name('categories.destroy');
+Route::get('/parent-categories', [CategoryController::class, 'parentCategories']);
+
+
 // items
 Route::get('/items', [ItemController::class, 'index'])->name('items.index');
 Route::get('/items/{id}', [ItemController::class, 'show'])->name('items.show');
 Route::post('/items/store', [ItemController::class, 'store'])->name('items.store');
 Route::put('/items/{id}/update', [ItemController::class, 'update'])->name('items.update');
 Route::delete('/items/{id}/delete', [ItemController::class, 'destroy'])->name('items.destroy');
+Route::get('/get-categories', [ItemController::class, 'getCategories']);
+Route::get('/get-items', [ItemController::class, 'getItems']);
+Route::get('/units', [ItemController::class, 'getUnits'])->name('units.index');
+
 // Purchase Requisition
 Route::get('/purchase-requisition', [PurchaseRequisitionController::class, 'index'])->name('purchase-requisition.index');
 Route::get('/purchase-requisition/{id}', [PurchaseRequisitionController::class, 'show'])->name('purchase-requisition.show');
@@ -56,12 +62,11 @@ Route::delete('/purchase-requisition/{id}/delete', [PurchaseRequisitionControlle
 Route::get('/company', [CompanyController::class, 'index']);
 Route::post('/company/store', [CompanyController::class, 'store']);
 Route::get('/company/{company_id}', [CompanyController::class, 'show']);
+Route::get('/company/{company_id}/edit', [CompanyController::class, 'edit']);
 Route::put('/company/{company_id}/update', [CompanyController::class, 'update']);
 Route::delete('/company/{company_id}', [CompanyController::class, 'destroy']);
 
-// Route::get('/get-categories', [ItemController::class, 'getCategories']);
-// Route::get('/get-items', [ItemController::class, 'getItems']);
-// Route::get('/units', [ItemController::class, 'getUnits'])->name('units.index');
+
 
 Route::group(['prefix'=> 'v1'], function () {
 
