@@ -38,7 +38,8 @@ class VendorController extends Controller
 
     public function store(CustomerRequest $request)
     {
-        // $vendor = $this->vendorRepository->create($request->all());
+        $validatedData = $request->validated();
+
         
         $data = [
             'name' => $request->name,
@@ -51,21 +52,19 @@ class VendorController extends Controller
             'designation'=>$request->designation,
             'fax'=>$request->fax,
             'type'=>'VENDOR',
-           
-            // 'country_id'=>$request->mycountry,
-            // 'city_id'=>$request->mycity,
-
-            // 'created_by_id'=>Auth::user()->id,
-            // 'updated_by_id'=>Auth::user()->id,
+           'country'=>$request->country_id?$request->country_id:null,
+            'city'=>$request->city_id?$request->city_id:null,uest->mycity,
         ];
         $vendor = $this->vendorRepository->create($data);
-        return response()->json([
-            'message'=>'Vendor created successfully',
-        ],200);
+        if ($vendor) {
+            return ResponseHelper::success($vendor,201);
+        }
     }
 
-    public function update(Request $request, $id)
+    public function update(CustomerRequest $request, $id)
     {
+        $validatedData = $request->validated();
+
         $data = [
             'name' => $request->name,
             'email' => $request->email,
@@ -76,14 +75,16 @@ class VendorController extends Controller
             'contact_person'=>$request->contact_person,
             'designation'=>$request->designation,
             'fax'=>$request->fax,
+            'country'=>$request->country_id?$request->country_id:null,
+            'city'=>$request->city_id?$request->city_id:null,
         ];
         
 
         $vendor = $this->vendorRepository->update($id, $data);
-        return response()->json([
-            'message'=>'Vendor updated successfully',
-            'vendor'=> $vendor,
-        ],200);
+        if ($vendor) {
+            return ResponseHelper::success($vendor,201);
+        }
+
     }
 
     public function destroy($id)

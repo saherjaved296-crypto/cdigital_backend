@@ -15,7 +15,6 @@ use App\Http\Controllers\BankReconcilitionController;
 use App\Http\Controllers\PurchaseRequisitionController;
 use App\Http\Controllers\Admin\ChartOfAccountsController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
-use App\Http\Controllers\BankReconcilitionController;
 use App\Http\Controllers\TypeController;
 
 
@@ -25,6 +24,11 @@ Route::middleware('auth:sanctum')->group(function () {
     
 });
 Route::resource('customer', CustomerController::class);
+
+Route::get('/countries', [CustomerController::class, 'getCountries']);
+
+Route::get('/cities', [CustomerController::class, 'getCities']);
+
 
 Route::resource('chart-of-account', ChartOfAccountsController::class);
 

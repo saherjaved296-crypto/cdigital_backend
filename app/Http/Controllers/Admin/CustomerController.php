@@ -5,11 +5,13 @@ namespace App\Http\Controllers\Admin;
 use Illuminate\Http\Request;
 use App\Repositories\Interfaces\CustomerRepositoryInterface;
 use Illuminate\Validation\Rule;
+use App\Helpers\ResponseHelper;
 use App\Models\CustomerAndVendor;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
 use App\Http\Requests\CustomerRequest;
+use App\Models\Type;
 
 class CustomerController extends Controller
 {
@@ -35,12 +37,22 @@ class CustomerController extends Controller
     {
         return view('admin.customer.create');
     }
+    public function getCountries(){
+        $countries = $this->customerRepository->getCountries();
+        return ResponseHelper::success($countries,201);
+    }
+    public function getCities(){
+        $cities = $this->customerRepository->getCities();
 
+        return ResponseHelper::success($cities,201);
+    }
     /**
      * Store a newly created resource in storage.
      */
     public function store(CustomerRequest $request)
     {
+        $validatedData = $request->validated();
+        
         $data = [
             'name' => $request->name,
             'email' => $request->email,
@@ -52,13 +64,13 @@ class CustomerController extends Controller
             'designation'=>$request->designation,
             'fax'=>$request->fax,
             'type'=>'CUSTOMER',
-            // 'country_id'=>$request->mycountry,
-            // 'city_id'=>$request->mycity,
-            // 'created_by_id'=>Auth::user()->id,
-            // 'updated_by_id'=>Auth::user()->id,
+            'country'=>$request->country_id?$request->country_id:null,
+            'city'=>$request->city_id?$request->city_id:null,
         ];
         $customer = $this->customerRepository->create($data);
-        return response()->json($customer);
+        if ($customer) {
+            return ResponseHelper::success($customer,201);
+        }
     }
 
     /**
@@ -80,8 +92,9 @@ class CustomerController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, $id)
+    public function update(CustomerRequest $request, $id)
     {
+        $validated = $request->validated();
         $data = [
             'name' => $request->name,
             'email' => $request->email,
@@ -92,14 +105,14 @@ class CustomerController extends Controller
             'contact_person'=>$request->contact_person,
             'designation'=>$request->designation,
             'fax'=>$request->fax,
+            'country'=>$request->country_id?$request->country_id:null,
+            'city'=>$request->city_id?$request->city_id:null,
         ];
         
 
         $customer = $this->customerRepository->update($id, $data);
-        return response()->json([
-            'message'=>'Customer updated successfully',
-            'customer'=> $customer,
-        ],200);
+       
+        return ResponseHelper::success($customer,201);
     }
 
     /**

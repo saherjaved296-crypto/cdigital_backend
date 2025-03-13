@@ -26,6 +26,8 @@ class TypeSeeder extends Seeder
         $types = [
             'account_types',
             'account_nature',
+            'countries',
+            'cities',
         ];
 
         $sub_types = [
@@ -44,6 +46,20 @@ class TypeSeeder extends Seeder
                 'types' => [
                     ['name' => 'Group', 'order' => 1],
                     ['name' => 'Detail', 'order' => 2],
+                ],
+            ],
+            [
+                'parent_id' => 3, // For 'stock_status'
+                'types' => [
+                    ['name' => 'Pakistan', 'order' => 1],
+                    ['name' => 'China', 'order' => 2],
+                ],
+            ],
+            [
+                'parent_id' => 4, // For 'stock_status'
+                'types' => [
+                    ['name' => 'Islamabad', 'order' => 1],
+                    ['name' => 'Beijing', 'order' => 2],
                 ],
             ],
             
