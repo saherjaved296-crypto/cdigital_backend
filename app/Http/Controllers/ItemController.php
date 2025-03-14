@@ -91,7 +91,7 @@ class ItemController extends Controller
 
     public function getCategories()
     {
-        $categories = Category::all();
+        $categories = Category::with('parent')->get();
         return response()->json([
             'success' => true,
             'data' => $categories,
