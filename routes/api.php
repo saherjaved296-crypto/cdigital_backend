@@ -6,6 +6,8 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ItemController;
 use App\Http\Controllers\RoleController;
+use App\Http\Controllers\TypeController;
+use App\Http\Controllers\UserController;
 use App\Http\Controllers\ModuleController;
 use App\Http\Controllers\VendorController;
 use App\Http\Controllers\CompanyController;
@@ -28,6 +30,10 @@ Route::middleware('auth:sanctum')->group(function () {
     
 });
 Route::resource('customer', CustomerController::class);
+Route::resource('user', UserController::class);
+Route::get('/get-companies', [UserController::class, 'getCompanies']);
+Route::get('/get-roles', [UserController::class, 'getRoles']);
+
 
 // Route::resource('chart-of-account', ChartOfAccountController::class);
 
@@ -66,10 +72,6 @@ Route::get('/company/{company_id}/edit', [CompanyController::class, 'edit']);
 Route::put('/company/{company_id}/update', [CompanyController::class, 'update']);
 Route::delete('/company/{company_id}', [CompanyController::class, 'destroy']);
 
-
-
-Route::group(['prefix'=> 'v1'], function () {
-
     // Role and Permission
     Route::get('/role', [RoleController::class, 'index']);
     Route::get('/role/create', [RoleController::class, 'create']);
@@ -78,6 +80,10 @@ Route::group(['prefix'=> 'v1'], function () {
     Route::get('/role/{role_id}/edit', [RoleController::class, 'edit']);
     Route::put('/role/{role_id}/update', [RoleController::class, 'update']);
     Route::delete('/role/{role_id}/delete', [RoleController::class, 'destroy']);
+
+Route::group(['prefix'=> 'v1'], function () {
+
+
 
 
     // Company

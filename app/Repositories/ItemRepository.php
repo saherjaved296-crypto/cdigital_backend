@@ -20,7 +20,7 @@ class ItemRepository implements ItemRepositoryInterface
         ->when($search, function ($query) use ($search) {
             $query->where('name', 'LIKE', "%{$search}%");
         })
-        ->with(['unit', 'subCategory'])->paginate($itemsPerPage);
+        ->with(['unit', 'parentCategory', 'subCategory'])->paginate($itemsPerPage);
     }
 
     public function find($id)

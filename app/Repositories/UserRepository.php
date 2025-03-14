@@ -1,0 +1,52 @@
+<?php
+
+namespace App\Repositories;
+
+use App\Models\Role;
+use App\Models\User;
+use App\Repositories\Interfaces\UserRepositoryInterface;
+
+class UserRepository implements UserRepositoryInterface
+{
+    protected $model;
+
+    public function __construct(User $model)
+    {
+        $this->model = $model;
+    }
+
+    public function all($itemsPerPage = 10, $search = '')
+    {
+        return $this->model
+        ->when($search, function ($query) use ($search) {
+            $query->where('name', 'LIKE', "%{$search}%");
+        })->with('roles','company')->paginate($itemsPerPage);
+    }
+
+    public function find($id)
+    {
+        return $this->model->findOrFail($id);
+    }
+
+    public function create(array $data)
+    {
+        $role = Role::find($data['role_id']);
+        $user = $this->model->create($data);
+        $user->assignRole($role->name);
+        return $user;
+    }
+
+    public function update($id, array $data)
+    {
+        $model = $this->model->findOrFail($id);
+        $model->update($data);
+        return $model;
+    }
+
+    public function delete($id)
+    {
+        $model = $this->model->findOrFail($id);
+        $model->delete();
+        return $model;
+    }
+}

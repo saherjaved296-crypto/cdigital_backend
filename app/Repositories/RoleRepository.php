@@ -31,6 +31,7 @@ class RoleRepository implements RoleRepositoryInterface
     {
         return Module::with('permissions')->get();
     }
+
     public function getModulesForUpdate($id){
         return Module::with(['permissions' => function ($query) use ($id) {
             $query->withCount(['rolePermission as is_active' => function ($query) use ($id) {
@@ -39,6 +40,7 @@ class RoleRepository implements RoleRepositoryInterface
         }])->get();
         
     }
+    
     public function create(array $data)
     {
         try {
