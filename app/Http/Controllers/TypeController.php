@@ -23,6 +23,10 @@ class TypeController extends Controller
     }
 
 
+    public function getParentTypes(){
+        $parents = $this->typeRepository->getParentTypes();
+        return ResponseHelper::success($parents,200);
+    }
     public function getChildType($parent_type_name){
         $types = $this->typeRepository->getChildType(parent_type_name: $parent_type_name);
         return ResponseHelper::success($types);
@@ -39,16 +43,17 @@ class TypeController extends Controller
         $type = $this->typeRepository->find($id);
         return ResponseHelper::success($type);
     }
-
-
-    public function store(Request $request)
+    public function store(TypeRequest $request)
     {
+        $validatedData = $request->validated();
         $type = $this->typeRepository->create($request->all());
         return ResponseHelper::success($type,201);
     }
 
-    public function update(Request $request, $id)
+    public function update(TypeRequest $request, $id)
     {
+        $validatedData = $request->validated();
+
         $type = $this->typeRepository->update($id, $request->all());
 
         return ResponseHelper::success($type);
