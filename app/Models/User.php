@@ -12,11 +12,12 @@ use App\Traits\CreatedByModel;
 use App\Traits\Creator;
 use App\Traits\UpdatedByModel;
 use App\Traits\Updator;
+use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
-    use HasFactory, Notifiable,SoftDeletes,HasRoles;
+    use HasFactory, Notifiable,SoftDeletes,HasRoles,HasApiTokens;
 
     /**
      * The attributes that are mass assignable.

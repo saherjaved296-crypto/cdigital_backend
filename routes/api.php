@@ -3,6 +3,7 @@
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ItemController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\TypeController;
@@ -20,6 +21,8 @@ use App\Http\Controllers\PurchaseRequisitionController;
 use App\Http\Controllers\Admin\ChartOfAccountsController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 
+
+Route::post('v1/login', [AuthController::class, 'login']);
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/user', [AuthenticatedSessionController::class, 'getUser']);

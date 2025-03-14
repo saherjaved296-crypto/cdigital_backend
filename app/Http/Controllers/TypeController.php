@@ -26,14 +26,13 @@ class TypeController extends Controller
     public function getChildType($parent_type_name){
         $types = $this->typeRepository->getChildType(parent_type_name: $parent_type_name);
         return ResponseHelper::success($types);
-
+    }
     public function edit($id)
     {
         $type = $this->typeRepository->find($id);
         return response()->json($type);
     }
 
-    }
 
     public function show($id)
     {
