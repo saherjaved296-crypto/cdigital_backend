@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Repositories\Interfaces\VendorRepositoryInterface;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use App\Helpers\ResponseHelper;
 use App\Models\CustomerAndVendor;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
@@ -40,51 +41,19 @@ class VendorController extends Controller
     {
         $validatedData = $request->validated();
 
+        $vendor = $this->vendorRepository->create($request->all());
+       
+        return ResponseHelper::success($vendor,201);
         
-        $data = [
-            'name' => $request->name,
-            'email' => $request->email,
-            'telephone_no' => $request->telephone_no,
-            'ntn_no' => $request->ntn_no,
-            'management_notes'=>$request->management_notes,
-            'address'=>$request->address,
-            'contact_person'=>$request->contact_person,
-            'designation'=>$request->designation,
-            'fax'=>$request->fax,
-            'type'=>'VENDOR',
-           'country'=>$request->country_id?$request->country_id:null,
-            'city'=>$request->city_id?$request->city_id:null,uest->mycity,
-        ];
-        $vendor = $this->vendorRepository->create($data);
-        if ($vendor) {
-            return ResponseHelper::success($vendor,201);
-        }
     }
 
     public function update(CustomerRequest $request, $id)
     {
         $validatedData = $request->validated();
 
-        $data = [
-            'name' => $request->name,
-            'email' => $request->email,
-            'telephone_no' => $request->telephone_no,
-            'ntn_no' => $request->ntn_no,
-            'management_notes'=>$request->management_notes,
-            'address'=>$request->address,
-            'contact_person'=>$request->contact_person,
-            'designation'=>$request->designation,
-            'fax'=>$request->fax,
-            'country'=>$request->country_id?$request->country_id:null,
-            'city'=>$request->city_id?$request->city_id:null,
-        ];
+        $vendor = $this->vendorRepository->update($id, $request->all());
         
-
-        $vendor = $this->vendorRepository->update($id, $data);
-        if ($vendor) {
-            return ResponseHelper::success($vendor,201);
-        }
-
+        return ResponseHelper::success($vendor,201);
     }
 
     public function destroy($id)

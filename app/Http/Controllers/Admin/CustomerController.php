@@ -53,24 +53,10 @@ class CustomerController extends Controller
     {
         $validatedData = $request->validated();
         
-        $data = [
-            'name' => $request->name,
-            'email' => $request->email,
-            'telephone_no' => $request->telephone_no,
-            'ntn_no' => $request->ntn_no,
-            'management_notes'=>$request->management_notes,
-            'address'=>$request->address,
-            'contact_person'=>$request->contact_person,
-            'designation'=>$request->designation,
-            'fax'=>$request->fax,
-            'type'=>'CUSTOMER',
-            'country'=>$request->country_id?$request->country_id:null,
-            'city'=>$request->city_id?$request->city_id:null,
-        ];
-        $customer = $this->customerRepository->create($data);
-        if ($customer) {
-            return ResponseHelper::success($customer,201);
-        }
+        $customer = $this->customerRepository->create($request->all());
+      
+        return ResponseHelper::success($customer,201);
+        
     }
 
     /**
@@ -95,22 +81,8 @@ class CustomerController extends Controller
     public function update(CustomerRequest $request, $id)
     {
         $validated = $request->validated();
-        $data = [
-            'name' => $request->name,
-            'email' => $request->email,
-            'telephone_no' => $request->telephone_no,
-            'ntn_no' => $request->ntn_no,
-            'management_notes'=>$request->management_notes,
-            'address'=>$request->address,
-            'contact_person'=>$request->contact_person,
-            'designation'=>$request->designation,
-            'fax'=>$request->fax,
-            'country'=>$request->country_id?$request->country_id:null,
-            'city'=>$request->city_id?$request->city_id:null,
-        ];
         
-
-        $customer = $this->customerRepository->update($id, $data);
+        $customer = $this->customerRepository->update($id, $request->all());
        
         return ResponseHelper::success($customer,201);
     }
