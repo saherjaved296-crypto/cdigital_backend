@@ -25,7 +25,7 @@ use App\Http\Controllers\Auth\AuthenticatedSessionController;
 Route::post('v1/login', [AuthController::class, 'login']);
 
 Route::middleware('auth:sanctum')->group(function () {
-    Route::get('/user', [AuthenticatedSessionController::class, 'getUser']);
+    Route::get('/me', [AuthenticatedSessionController::class, 'getUser']);
 
     
 });
