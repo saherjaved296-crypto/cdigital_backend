@@ -11,9 +11,13 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('chart_of_accounts', function (Blueprint $table) {
-            //
-            $table->foreignId('parent_id')->nullable()->constrained('chart_of_accounts','id');
+        Schema::create('images', function (Blueprint $table) {
+            $table->id();
+            $table->string('name');
+            $table->string('url');
+            $table->unsignedBigInteger('imageable_id');
+            $table->string('imageable_type');
+            $table->timestamps();
         });
     }
 
@@ -22,9 +26,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('chart_of_accounts', function (Blueprint $table) {
-            //
-            $table->dropForeign('parent_id');
-        });
+        Schema::dropIfExists('images');
     }
 };

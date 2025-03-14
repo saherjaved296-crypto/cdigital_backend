@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Category;
 use Illuminate\Http\Request;
 use App\Http\Requests\CategoryRequest;
 use App\Repositories\Interfaces\CategoryRepositoryInterface;
@@ -90,4 +91,11 @@ class CategoryController extends Controller
             'message' => 'Category deleted successfully',
         ], 204);
     }
+
+    public function parentCategories()
+    {
+        $categories = Category::whereNull('parent_id')->get();
+        return response()->json($categories);
+    }
+
 }

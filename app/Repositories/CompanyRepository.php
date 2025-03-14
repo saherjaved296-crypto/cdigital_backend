@@ -3,6 +3,9 @@
 namespace App\Repositories;
 
 use App\Models\Company;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
+use App\Models\PurchaseRequisitionItem;
 use App\Repositories\Interfaces\CompanyRepositoryInterface;
 
 class CompanyRepository implements CompanyRepositoryInterface
@@ -14,9 +17,13 @@ class CompanyRepository implements CompanyRepositoryInterface
         $this->model = $model;
     }
 
-    public function all()
+    public function all($itemsPerPage = 10, $search = '')
     {
-        return $this->model->all();
+        return $this->model
+        ->when($search, function ($query) use ($search) {
+            $query->where('name', 'LIKE', "%{$search}%");
+        })
+        ->paginate($itemsPerPage);
     }
 
     public function find($id)
@@ -26,7 +33,41 @@ class CompanyRepository implements CompanyRepositoryInterface
 
     public function create(array $data)
     {
-        return $this->model->create($data);
+        DB::beginTransaction();
+        
+        try {
+
+            // Create Company
+            $company = $this->model->create([
+                'name' => $data['name'],
+                'legal_name' => $data['legal_name'] ?? null,
+                'code' => $data['code'] ?? null,
+                'address' => $data['address'] ?? null,
+                'phone' => $data['phone'] ?? null,
+                'fax' => $data['fax'] ?? null,
+                'status' => $data['status'] ?? null,
+                'description' => $data['description'] ?? null,
+                'created_by_id' => Auth::id(),
+                'updated_by_id' => Auth::id(),
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+
+            if (isset($data['logo']) && !empty($data['logo'])) {
+                $image = $data['logo']->store('company/company_logos', 'public');
+                $path = request()->getSchemeAndHttpHost() . '/storage/' . $image;
+                $company->image()->create([
+                    'name' => $image,
+                    'url' => $path,
+                ]);
+            }
+
+            DB::commit();
+            return $company;
+        } catch (\Exception $e) {
+            DB::rollBack();
+            throw $e;
+        }
     }
 
     public function update($id, array $data)

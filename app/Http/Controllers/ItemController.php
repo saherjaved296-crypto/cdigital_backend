@@ -91,25 +91,25 @@ class ItemController extends Controller
 
     public function getCategories()
     {
-        $units = Category::all();
+        $categories = Category::with('parent')->get();
         return response()->json([
             'success' => true,
-            'data' => $units,
+            'data' => $categories,
         ]);
     }
 
     public function getItems()
     {
-        $units = Item::all();
+        $items = Item::all();
         return response()->json([
             'success' => true,
-            'data' => $units,
+            'data' => $items,
         ]);
     }
 
     public function getUnits()
     {
-        $units = Type::all();
+        $units = Type::select('id', 'name')->get();
         return response()->json([
             'success' => true,
             'data' => $units,

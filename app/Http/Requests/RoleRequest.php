@@ -14,8 +14,7 @@ class RoleRequest extends FormRequest
     public function rules()
     {
         return [
-           "name" => "required|string",
-           "company_id" => "required|integer",
+           "name" => "required|string|unique:roles,name",
         ];
     }
 }
