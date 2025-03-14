@@ -34,8 +34,8 @@ Route::resource('user', UserController::class);
 Route::get('/get-companies', [UserController::class, 'getCompanies']);
 Route::get('/get-roles', [UserController::class, 'getRoles']);
 
+Route::resource('chart-of-account', ChartOfAccountsController::class);
 
-// Route::resource('chart-of-account', ChartOfAccountController::class);
 
 
 // categories
@@ -81,7 +81,7 @@ Route::delete('/company/{company_id}', [CompanyController::class, 'destroy']);
     Route::put('/role/{role_id}/update', [RoleController::class, 'update']);
     Route::delete('/role/{role_id}/delete', [RoleController::class, 'destroy']);
 
-Route::group(['prefix'=> 'v1'], function () {
+Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
 
 
 

@@ -3,6 +3,7 @@
 namespace App\Repositories;
 
 use App\Models\CustomerAndVendor;
+use App\Models\Type;
 use App\Repositories\Interfaces\CustomerRepositoryInterface;
 
 use Illuminate\Validation\Rule;
@@ -34,6 +35,14 @@ class CustomerRepository implements CustomerRepositoryInterface
         return $customers;
     }
 
+    public function getCountries(){
+      $countries = Type::where('parent_id',3)->get();
+      return $countries;
+    }
+    public function getCities(){
+      $cities = Type::where('parent_id',4)->get();
+      return $cities;
+    }
     public function find($id)
     {
         return $this->model->findOrFail($id);
