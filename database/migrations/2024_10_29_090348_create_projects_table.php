@@ -15,9 +15,9 @@ return new class extends Migration
             $table->id();
             $table->foreignId('company_id')->constrained('companies','id');
             $table->string('name');
-            $table->string('code');
-            $table->longText('description');
-            $table->string('status')->default('active');
+            $table->string('code')->nullable();
+            $table->longText('description')->nullable();
+            $table->enum('status',['ACTIVE','BLOCKED'])->default('ACTIVE');
             $table->foreignId('created_by_id')->nullable()->constrained('users','id');
             $table->foreignId('updated_by_id')->nullable()->constrained('users','id');
             $table->softDeletes();
