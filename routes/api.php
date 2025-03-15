@@ -34,8 +34,8 @@ Route::resource('user', UserController::class);
 Route::get('/get-companies', [UserController::class, 'getCompanies']);
 Route::get('/get-roles', [UserController::class, 'getRoles']);
 
+Route::resource('chart-of-account', ChartOfAccountsController::class);
 
-// Route::resource('chart-of-account', ChartOfAccountController::class);
 
 
 // categories
@@ -67,20 +67,20 @@ Route::get('/company/{company_id}/edit', [CompanyController::class, 'edit']);
 Route::put('/company/{company_id}/update', [CompanyController::class, 'update']);
 Route::delete('/company/{company_id}', [CompanyController::class, 'destroy']);
 
-    // Role and Permission
-    Route::get('/role', [RoleController::class, 'index']);
-    Route::get('/role/create', [RoleController::class, 'create']);
-    Route::post('/role', [RoleController::class, 'store']);
-    Route::get('/role/{role_id}/show', [RoleController::class, 'show']);
-    Route::get('/role/{role_id}/edit', [RoleController::class, 'edit']);
-    Route::put('/role/{role_id}/update', [RoleController::class, 'update']);
-    Route::delete('/role/{role_id}/delete', [RoleController::class, 'destroy']);
 
-Route::group(['prefix'=> 'v1','middleware' =>['auth:sanctum']], function () {
+
+Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
 
 
 
-
+// Role and Permission
+Route::get('/role', [RoleController::class, 'index']);
+Route::get('/role/create', [RoleController::class, 'create']);
+Route::post('/role', [RoleController::class, 'store']);
+Route::get('/role/{role_id}/show', [RoleController::class, 'show']);
+Route::get('/role/{role_id}/edit', [RoleController::class, 'edit']);
+Route::put('/role/{role_id}/update', [RoleController::class, 'update']);
+Route::delete('/role/{role_id}/delete', [RoleController::class, 'destroy']);
     // Company
 //     Route::get('/company', [CompanyController::class, 'index']);
 //     Route::post('/company', [CompanyController::class, 'store']);
@@ -102,8 +102,7 @@ Route::group(['prefix'=> 'v1','middleware' =>['auth:sanctum']], function () {
     Route::get('/chart-of-account/{chart_of_account_id}/show', [ChartOfAccountController::class, 'show']); 
     Route::get('/get-parent-chart-of-account', [ChartOfAccountController::class, 'getParent']);
 
-    // Types
-    Route::get('get_child_types/{parent_type_name}', [TypeController::class, 'getChildType']);
+    
 
     Route::get('/global-settings', [GlobalSettingController::class, 'index']);
 
@@ -112,11 +111,13 @@ Route::group(['prefix'=> 'v1','middleware' =>['auth:sanctum']], function () {
 
 });
 
+// Types
+Route::get('v1/get_child_types/{parent_type_name}', [TypeController::class, 'getChildType']);
 Route::resource('vendor',VendorController::class);
 
 Route::resource('type',TypeController::class);
 
-Route::get('type-parent', [TypeController::class, 'types_parent']);
+Route::get('get-parent-types', [TypeController::class, 'getParentTypes']);
 
 
 Route::resource('bank-reconcilation',BankReconcilitionController::class);

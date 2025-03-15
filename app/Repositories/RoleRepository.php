@@ -33,11 +33,13 @@ class RoleRepository implements RoleRepositoryInterface
     }
 
     public function getModulesForUpdate($id){
-        return Module::with(['permissions' => function ($query) use ($id) {
+        $data['role'] = Role::find($id);
+        $data['modules'] = Module::with(['permissions' => function ($query) use ($id) {
             $query->withCount(['rolePermission as is_active' => function ($query) use ($id) {
                 $query->where('role_id', $id);
             }]);
         }])->get();
+        return $data;
         
     }
     
@@ -67,6 +69,29 @@ class RoleRepository implements RoleRepositoryInterface
 
     public function update($id, array $data)
     {
+        try {
+            DB::beginTransaction();
+            $role = $this->model->findOrFail($id);
+            $role->update([
+                'name' => $data['name'],
+            ]);
+
+            RolePermission::where('role_id', $id)->delete();
+
+            $permissions = collect($data['permissions'])->map(function ($permission) use ($role) {
+                return [
+                    'role_id' => $role->id,
+                    'permission_id' => $permission
+                ];
+            })->toArray();
+
+            RolePermission::insert($permissions);
+            DB::commit();
+            return $role;
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            throw $th;
+        }
         $model = $this->model->findOrFail($id);
         $model->update($data);
         return $model;
