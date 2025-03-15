@@ -37,6 +37,7 @@ class CompanyController extends Controller
     public function store(CompanyRequest $request)
     {
         $company = $this->companyRepository->create($request->all());
+        
         return ResponseHelper::success($company,201);
     }
 

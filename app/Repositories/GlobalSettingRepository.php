@@ -4,6 +4,8 @@ namespace App\Repositories;
 
 use App\Models\GlobalSetting;
 use App\Repositories\Interfaces\GlobalSettingRepositoryInterface;
+use Illuminate\Support\Facades\Auth;
+use App\Models\User;
 
 class GlobalSettingRepository implements GlobalSettingRepositoryInterface
 {
@@ -16,7 +18,9 @@ class GlobalSettingRepository implements GlobalSettingRepositoryInterface
 
     public function all()
     {
-        return $this->model->first();
+        $authUser = Auth::user();
+        // return $authUser;
+        return $this->model->where('company_id',$authUser->company_id)->first();
     }
 
     public function find($id)
@@ -31,6 +35,7 @@ class GlobalSettingRepository implements GlobalSettingRepositoryInterface
 
     public function update($id, array $data)
     {
+
         $model = $this->model->findOrFail($id);
         $model->update($data);
         return $model;

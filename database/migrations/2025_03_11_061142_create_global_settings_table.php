@@ -13,6 +13,12 @@ return new class extends Migration
     {
         Schema::create('global_settings', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('company_id')
+            ->nullable()
+            ->comment('For Company id')
+            ->constrained('companies', 'id')
+            ->onDelete('cascade')
+            ->unique();
             $table->integer('accounting_days')->default(0);
             $table->integer('budget_max_entery_level')->default(0);
             $table->foreignId('created_by_id')->nullable()->constrained('users','id');

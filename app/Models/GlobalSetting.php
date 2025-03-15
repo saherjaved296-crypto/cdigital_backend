@@ -10,5 +10,7 @@ class GlobalSetting extends Model
     use softDeletes;
     protected $guarded=[];
 
-    //
+    public function company(){
+        return $this->belongsTo(Company::class);
+    }
 }

@@ -26,8 +26,6 @@ Route::post('v1/login', [AuthController::class, 'login']);
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/me', [AuthenticatedSessionController::class, 'getUser']);
-
-    
 });
 Route::resource('customer', CustomerController::class);
 Route::resource('user', UserController::class);
@@ -107,11 +105,12 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
     Route::get('/chart-of-account/{chart_of_account_id}/show', [ChartOfAccountController::class, 'show']); 
     Route::get('/get-parent-chart-of-account', [ChartOfAccountController::class, 'getParent']);
 
-    
-
     Route::get('/global-settings', [GlobalSettingController::class, 'index']);
 });
+Route::get('get-company-global-setting',[GlobalSettingController::class, 'company']);
 
+
+Route::put('/global-setting/{global_setting_id}/update', [GlobalSettingController::class, 'update']);
 // Types
 Route::get('v1/get_child_types/{parent_type_name}', [TypeController::class, 'getChildType']);
 Route::resource('vendor',VendorController::class);

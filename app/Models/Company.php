@@ -31,4 +31,7 @@ class Company extends Model
     public function image(){
         return $this->morphOne(Image::class,'imageable');
     }
+    public function global_setting(){
+        return $this->hasOne(GlobalSetting::class,'company_id','id');
+    }
 }
