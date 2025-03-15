@@ -72,20 +72,20 @@ Route::get('/company/{company_id}/edit', [CompanyController::class, 'edit']);
 Route::put('/company/{company_id}/update', [CompanyController::class, 'update']);
 Route::delete('/company/{company_id}', [CompanyController::class, 'destroy']);
 
-    // Role and Permission
-    Route::get('/role', [RoleController::class, 'index']);
-    Route::get('/role/create', [RoleController::class, 'create']);
-    Route::post('/role', [RoleController::class, 'store']);
-    Route::get('/role/{role_id}/show', [RoleController::class, 'show']);
-    Route::get('/role/{role_id}/edit', [RoleController::class, 'edit']);
-    Route::put('/role/{role_id}/update', [RoleController::class, 'update']);
-    Route::delete('/role/{role_id}/delete', [RoleController::class, 'destroy']);
+    
 
 Route::group(['prefix'=> 'v1'], function () {
 
 
 
-
+// Role and Permission
+Route::get('/role', [RoleController::class, 'index']);
+Route::get('/role/create', [RoleController::class, 'create']);
+Route::post('/role', [RoleController::class, 'store']);
+Route::get('/role/{role_id}/show', [RoleController::class, 'show']);
+Route::get('/role/{role_id}/edit', [RoleController::class, 'edit']);
+Route::put('/role/{role_id}/update', [RoleController::class, 'update']);
+Route::delete('/role/{role_id}/delete', [RoleController::class, 'destroy']);
     // Company
 //     Route::get('/company', [CompanyController::class, 'index']);
 //     Route::post('/company', [CompanyController::class, 'store']);
