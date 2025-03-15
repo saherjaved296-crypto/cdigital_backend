@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\ValidationException;
 
 class TypeRequest extends FormRequest
 {
@@ -18,5 +19,16 @@ class TypeRequest extends FormRequest
             "parent_id" => "nullable|integer",
             "description"=>"nullable",
         ];
+    }
+    public function failedValidation(\Illuminate\Contracts\Validation\Validator $validator)
+    {
+        $errors = $validator->errors()->getMessages();
+        $response = [
+            'success' => false,
+            'message' => 'Validation failed',
+            'errors' => $errors
+        ];
+        
+        throw new ValidationException($validator, response()->json($response, 422));
     }
 }

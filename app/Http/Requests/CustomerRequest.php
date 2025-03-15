@@ -21,7 +21,7 @@ class CustomerRequest extends FormRequest
             'email' => [
                 'required',
                 'email',
-                $id ? 'unique:customer_and_vendors,email,' . $id : 'unique:customer_and_vendors,email',
+            $id ? 'unique:customer_and_vendors,email,' . $id : 'unique:customer_and_vendors,email',
             ],
             'telephone_no' => ['required','integer','digits:11'],
             'ntn_no' => ['required','integer','digits:13'],

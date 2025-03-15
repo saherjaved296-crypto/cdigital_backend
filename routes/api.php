@@ -107,17 +107,18 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
     Route::get('/chart-of-account/{chart_of_account_id}/show', [ChartOfAccountController::class, 'show']); 
     Route::get('/get-parent-chart-of-account', [ChartOfAccountController::class, 'getParent']);
 
-    // Types
-    Route::get('get_child_types/{parent_type_name}', [TypeController::class, 'getChildType']);
+    
 
     Route::get('/global-settings', [GlobalSettingController::class, 'index']);
 });
 
+// Types
+Route::get('v1/get_child_types/{parent_type_name}', [TypeController::class, 'getChildType']);
 Route::resource('vendor',VendorController::class);
 
 Route::resource('type',TypeController::class);
 
-Route::get('type-parent', [TypeController::class, 'types_parent']);
+Route::get('get-parent-types', [TypeController::class, 'getParentTypes']);
 
 Route::resource('project',ProjectController::class);
 
