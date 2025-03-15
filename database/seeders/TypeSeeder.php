@@ -26,6 +26,8 @@ class TypeSeeder extends Seeder
         $types = [
             'account_types',
             'account_nature',
+            'govt_departments',
+            'units',
         ];
 
         $sub_types = [
@@ -46,7 +48,23 @@ class TypeSeeder extends Seeder
                     ['name' => 'Detail', 'order' => 2],
                 ],
             ],
-            
+            [
+                'parent_id' => 3, // For 'stock_status'
+                'types' => [
+                    ['name' => 'Hydromate', 'order' => 1],
+                    ['name' => 'Electricity', 'order' => 2],
+                ],
+            ],
+            [
+                'parent_id' => 4, // For 'stock_status'
+                'types' => [
+                    ['name' => 'Single Item', 'order' => 1],
+                    ['name' => 'Meter', 'order' => 2],
+                    ['name' => 'Liter', 'order' => 3],
+                    ['name' => 'Kilogram', 'order' => 4],
+                    ['name' => 'Cubic Meter', 'order' => 5],
+                ],
+            ],
         ];
 
         foreach ($types as $type) {

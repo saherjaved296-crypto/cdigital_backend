@@ -45,17 +45,12 @@ Route::post('/categories/store', [CategoryController::class, 'store'])->name('ca
 Route::put('/categories/{id}/update', [CategoryController::class, 'update'])->name('categories.update');
 Route::delete('/categories/{id}/delete', [CategoryController::class, 'destroy'])->name('categories.destroy');
 Route::get('/parent-categories', [CategoryController::class, 'parentCategories']);
+Route::get('/sub-categories', [CategoryController::class, 'subCategories']);
 
 
-// items
-Route::get('/items', [ItemController::class, 'index'])->name('items.index');
-Route::get('/items/{id}', [ItemController::class, 'show'])->name('items.show');
-Route::post('/items/store', [ItemController::class, 'store'])->name('items.store');
-Route::put('/items/{id}/update', [ItemController::class, 'update'])->name('items.update');
-Route::delete('/items/{id}/delete', [ItemController::class, 'destroy'])->name('items.destroy');
 Route::get('/get-categories', [ItemController::class, 'getCategories']);
 Route::get('/get-items', [ItemController::class, 'getItems']);
-Route::get('/units', [ItemController::class, 'getUnits'])->name('units.index');
+Route::get('/get-units', [ItemController::class, 'getUnits'])->name('units.index');
 
 // Purchase Requisition
 Route::get('/purchase-requisition', [PurchaseRequisitionController::class, 'index'])->name('purchase-requisition.index');
@@ -81,7 +76,7 @@ Route::delete('/company/{company_id}', [CompanyController::class, 'destroy']);
     Route::put('/role/{role_id}/update', [RoleController::class, 'update']);
     Route::delete('/role/{role_id}/delete', [RoleController::class, 'destroy']);
 
-Route::group(['prefix'=> 'v1'], function () {
+Route::group(['prefix'=> 'v1','middleware' =>['auth:sanctum']], function () {
 
 
 
@@ -111,6 +106,10 @@ Route::group(['prefix'=> 'v1'], function () {
     Route::get('get_child_types/{parent_type_name}', [TypeController::class, 'getChildType']);
 
     Route::get('/global-settings', [GlobalSettingController::class, 'index']);
+
+    Route::resource('project', ProjectController::class);
+    Route::resource('item', ItemController::class);
+
 });
 
 Route::resource('vendor',VendorController::class);
@@ -119,7 +118,6 @@ Route::resource('type',TypeController::class);
 
 Route::get('type-parent', [TypeController::class, 'types_parent']);
 
-Route::resource('project',ProjectController::class);
 
 Route::resource('bank-reconcilation',BankReconcilitionController::class);
 

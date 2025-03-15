@@ -98,4 +98,10 @@ class CategoryController extends Controller
         return response()->json($categories);
     }
 
+    public function subCategories()
+    {
+        $categories = Category::whereNotNull('parent_id')->get();
+        return response()->json($categories);
+    }
+
 }

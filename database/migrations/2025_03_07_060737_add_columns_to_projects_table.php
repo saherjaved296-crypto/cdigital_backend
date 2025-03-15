@@ -14,9 +14,10 @@ return new class extends Migration
         Schema::table('projects', function (Blueprint $table) {
             $table->string('po_no')->nullable()->after('code');
             $table->date('po_date')->nullable()->after('status');
-            $table->string('client_type')->nullable()->after('description');
-            $table->string('department')->nullable()->after('client_type');
-            $table->date('completion_date')->nullable()->after('department');
+            $table->enum('client_type',['GOVERNMENT','PRIVATE'])->nullable()->after('description');
+            $table->foreignId('department_id')->nullable()->constrained('types','id')->after('client_type');
+            $table->string('institute_name')->nullable()->after('department_id');
+            $table->date('completion_date')->nullable()->after('institute_name');
         });
     }
 
@@ -26,12 +27,14 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('projects', function (Blueprint $table) {
+            $table->dropForeign(['department_id']);
             $table->dropColumn([
                 'po_no',
                 'po_date',
                 'client_type',
-                'department',
-                'completion_date',
+                'department_id',
+                'institute_name',
+            'completion_date',
             ]);
         });
     }
