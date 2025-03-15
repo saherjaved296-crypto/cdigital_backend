@@ -128,70 +128,112 @@ class ProjectRepository implements ProjectRepositoryInterface
         }
     }
 
+    public function update($id, array $data)
+    {
+        $model = $this->model->findOrFail($id);
+        DB::beginTransaction();
 
+        try {
+
+            // Update Project
+            $project = $this->model->update([
+                'company_id'            => Auth::user()->company_id,
+                'name'            => $data['name'],
+                'code'            => $data['code'] ?? null,
+                'po_no'            => $data['po_no'] ?? null,
+                'po_date' => $data['po_date'] ?? null,
+                'budget'          => $data['budget'] ?? null,
+                'client_type'       => $data['client_type'] ?? null,
+                'department_id'          => $data['department_id'] ?? null,
+                'completion_date'   => $data['completion_date'] ?? null,
+                'status'   => $data['status'] ?? null,
+                'description'   => $data['description'] ?? null,
+                'created_by_id'    => Auth::id(),
+                'updated_by_id'    => Auth::id(),
+                'created_at'       => now(),
+                'updated_at'       => now(),
+            ]);
+
+            // Prepare FocalPersion for Bulk Insert
+            $focal_persions = [];
+            if (!empty($data['focal_persions'])) {
+
+                FocalPersion::where('project_id', $id)->delete();
+
+                foreach ($data['focal_persions'] as $focal_person) {
+                    array_push($focal_persions, [
+                        'project_id' => $id, 
+                        'name'          => $focal_person['name'],
+                        'designation'   => $focal_person['designation'] ?? null,
+                        'email'   => $focal_person['email'] ?? null,
+                        'contact'   => $focal_person['contact'] ?? null,
+                        'mailing_address'   => $focal_person['mailing_address'] ?? null,
+                        'office_phone'   => $focal_person['office_phone'] ?? null,
+                    ]);
+                }
+            }
+
+            if(!empty($focal_persions)){
+                FocalPersion::insert($focal_persions);
+            }
+
+            // Prepare Sites for Bulk Insert
+            $sites = [];
+            if (!empty($data['sites'])) {
+
+                Site::where('project_id', $id)->delete();
+
+                foreach ($data['sites'] as $site) {
+                    array_push($sites, [
+                        'project_id' => $id, 
+                        'name'          => $site['name'],
+                        'description'   => $site['description'] ?? null,
+                    ]);
+                }
+            }
+
+            if(!empty($sites)){
+                Site::insert($sites);
+            }
+
+            // Prepare Items for Bulk Insert
+            $items = [];
+            if (!empty($data['items'])) {
+
+                ProjectBoq::where('project_id', $id)->delete();
+
+                foreach ($data['items'] as $item) {
+                    array_push($items, [
+                        'project_id' => $id, 
+                        'item_id'          => $item['item_id'],
+                        'code'          => $item['code'] ?? null,
+                        'quantity'          => $item['quantity'] ?? null,
+                        'unit_price'          => $item['unit_price'] ?? null,
+                        'total_price'          => $item['total_price'] ?? null,
+                        'description'   => $item['description'] ?? null,
+                    ]);
+                }
+            }
+
+            if(!empty($items)){
+                ProjectBoq::insert($items);
+            }
+
+            DB::commit();
+        } catch (\Exception $e) {
+            DB::rollBack();
+            throw $e;
+        }
+
+        return $model;
+    }
 
     // public function update($id, array $data)
     // {
     //     $model = $this->model->findOrFail($id);
-    //     DB::beginTransaction();
-
-    //     try {
-
-    //         // Update Purchase Requisition
-    //         $model->update([
-    //             'title'            => $data['title'],
-    //             'requisition_date' => $data['requisition_date'] ?? null,
-    //             'type_id'          => $data['type_id'] ?? null,
-    //             'project_id'       => $data['project_id'] ?? null,
-    //             'site_id'          => $data['site_id'] ?? null,
-    //             'expense_amount'   => $data['expense_amount'] ?? null,
-    //             'created_by_id'           => Auth::id(),
-    //             'updated_by_id'    => Auth::id(),
-    //             'updated_at'       => now(),
-    //         ]);
-
-    //         // Prepare Purchase Requisition Items for Bulk Insert
-    //         $items = [];
-
-    //         if (!empty($data['purchase_requisition_item'])) {
-
-    //             // Delete old items against this purchase requisition if new items are present
-    //             projectItem::where('purchase_requisition_id', $id)->delete();
-
-    //             foreach ($data['purchase_requisition_item'] as $item) {
-    //                 $items[] = [
-    //                     'purchase_requisition_id' => $id,
-    //                     'item_id'                 => $item['item_id'] ?? null,
-    //                     'item_detail'             => $item['item_detail'] ?? null,
-    //                     'estimate_price'          => $item['estimate_price'] ?? null,
-    //                     'quantity'                => $item['quantity'] ?? null,
-    //                     'created_by_id'           => Auth::id(),
-    //                     'updated_by_id'           => Auth::id(),
-    //                     'updated_at'              => now(),
-    //                 ];
-    //             }
-    //         }
-
-    //         // Bulk Insert Purchase Requisition Items
-    //         if (!empty($items)) {
-    //             projectItem::insert($items);
-    //         }
-
-    //         DB::commit();
-    //     } catch (\Exception $e) {
-    //         DB::rollBack();
-    //         throw $e;
-    //     }
-
+    //     $model->update($data);
     //     return $model;
     // }
-
-    public function update($id, array $data)
-    {
-        $model = $this->model->findOrFail($id);
-        $model->update($data);
-        return $model;
-    }
 
     public function delete($id)
     {
