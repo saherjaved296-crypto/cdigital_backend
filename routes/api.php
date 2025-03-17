@@ -51,13 +51,17 @@ Route::get('/sub-categories', [CategoryController::class, 'subCategories']);
 Route::get('/get-categories', [ItemController::class, 'getCategories']);
 Route::get('/get-items', [ItemController::class, 'getItems']);
 Route::get('/get-units', [ItemController::class, 'getUnits'])->name('units.index');
+Route::get('/get-projects', [PurchaseRequisitionController::class, 'getProjects']);
+Route::get('/get-sites/{id}', [PurchaseRequisitionController::class, 'getSites']);
 
 // Purchase Requisition
-Route::get('/purchase-requisition', [PurchaseRequisitionController::class, 'index'])->name('purchase-requisition.index');
-Route::get('/purchase-requisition/{id}', [PurchaseRequisitionController::class, 'show'])->name('purchase-requisition.show');
-Route::post('/purchase-requisition/store', [PurchaseRequisitionController::class, 'store'])->name('purchase-requisition.store');
-Route::put('/purchase-requisition/{id}/update', [PurchaseRequisitionController::class, 'update'])->name('purchase-requisition.update');
-Route::delete('/purchase-requisition/{id}/delete', [PurchaseRequisitionController::class, 'destroy'])->name('purchase-requisition.destroy');
+// Route::get('/purchase-requisition', [PurchaseRequisitionController::class, 'index'])->name('purchase-requisition.index');
+// Route::get('/purchase-requisition/{id}', [PurchaseRequisitionController::class, 'show'])->name('purchase-requisition.show');
+// Route::post('/purchase-requisition/store', [PurchaseRequisitionController::class, 'store'])->name('purchase-requisition.store');
+// Route::put('/purchase-requisition/{id}/update', [PurchaseRequisitionController::class, 'update'])->name('purchase-requisition.update');
+// Route::delete('/purchase-requisition/{id}/delete', [PurchaseRequisitionController::class, 'destroy'])->name('purchase-requisition.destroy');
+
+
 
 // Company
 Route::get('/company', [CompanyController::class, 'index']);
@@ -108,6 +112,8 @@ Route::delete('/role/{role_id}/delete', [RoleController::class, 'destroy']);
 
     Route::resource('project', ProjectController::class);
     Route::resource('item', ItemController::class);
+    Route::resource('purchase-requisition', PurchaseRequisitionController::class);
+
 
 });
 

@@ -15,6 +15,11 @@ class PurchaseRequisition extends Model
         return $this->belongsTo(Projects::class, 'project_id')->select('id', 'name');
     }
 
+    public function site()
+    {
+        return $this->belongsTo(Site::class, 'site_id')->select('id', 'name');
+    }
+
     public function items()
     {
         return $this->hasMany(PurchaseRequisitionItem::class, 'purchase_requisition_id');
