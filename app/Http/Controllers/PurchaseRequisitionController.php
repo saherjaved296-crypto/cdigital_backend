@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
-use App\Helpers\ResponseHelper;
-use App\Repositories\Interfaces\PurchaseRequisitionRepositoryInterface;
 use Illuminate\Http\Request;
+use App\Helpers\ResponseHelper;
+use App\Models\Projects;
+use App\Models\Site;
+use App\Repositories\Interfaces\PurchaseRequisitionRepositoryInterface;
 
 class PurchaseRequisitionController extends Controller
 {
@@ -46,5 +48,17 @@ class PurchaseRequisitionController extends Controller
     {
         $this->purchaseRequisitionRepository->delete($id);
         return ResponseHelper::success(null);
+    }
+
+    public function getProjects()
+    {
+        $projects = Projects::select('id', 'name')->get();
+        return response()->json($projects);
+    }
+
+    public function getSites($id)
+    {
+        $sites = Site::where('project_id', $id)->select('id', 'name')->get();
+        return response()->json($sites);
     }
 }
