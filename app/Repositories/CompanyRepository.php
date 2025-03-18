@@ -36,7 +36,6 @@ class CompanyRepository implements CompanyRepositoryInterface
         DB::beginTransaction();
         
         try {
-
             // Create Company
             $company = $this->model->create([
                 'name' => $data['name'],
@@ -47,6 +46,13 @@ class CompanyRepository implements CompanyRepositoryInterface
                 'fax' => $data['fax'] ?? null,
                 'status' => $data['status'] ?? null,
                 'description' => $data['description'] ?? null,
+                'created_by_id' => Auth::id(),
+                'updated_by_id' => Auth::id(),
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+
+            $company->global_setting()->create([
                 'created_by_id' => Auth::id(),
                 'updated_by_id' => Auth::id(),
                 'created_at' => now(),
