@@ -17,7 +17,7 @@ class PurchaseRequisition extends Model
 
     public function site()
     {
-        return $this->belongsTo(Site::class, 'site_id')->select('id', 'name');
+        return $this->belongsTo(Site::class, 'project_site_id')->select('id', 'name');
     }
 
     public function items()

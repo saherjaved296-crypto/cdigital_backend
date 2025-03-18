@@ -18,8 +18,7 @@ class PurchaseRequisitionRequest extends FormRequest
             'requisition_date' => 'nullable|date',
             'type_id' => 'nullable|integer',
             'project_id' => 'nullable|integer',
-            'site_id' => 'nullable|integer',
-            'expense_amount' => 'nullable|integer',
+            'project_site_id' => 'nullable|integer',
             'created_by_id' => 'nullable|integer',
             'updated_by_id' => 'nullable|integer',
         ];

@@ -13,13 +13,13 @@ return new class extends Migration
     {
         Schema::create('purchase_requisitions', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('company_id')->constrained('companies','id');
             $table->string('title');
             $table->string('pr_no')->nullable();
             $table->date('requisition_date')->nullable();
-            $table->foreignId('type_id')->nullable()->constrained('types','id');
-            $table->foreignId('project_id')->nullable()->constrained('projects','id');
-            $table->tinyInteger('site_id')->nullable();
-            $table->integer('expense_amount')->nullable();
+            $table->foreignId('requisition_type_id')->nullable()->constrained('requisition_types','id')->cascadeOnDelete();
+            $table->foreignId('project_id')->nullable()->constrained('projects','id')->cascadeOnDelete();
+            $table->foreignId('project_site_id')->nullable()->constrained('sites','id')->cascadeOnDelete();
             $table->foreignId('created_by_id')->nullable()->constrained('users','id');
             $table->foreignId('updated_by_id')->nullable()->constrained('users','id');
             $table->softDeletes();

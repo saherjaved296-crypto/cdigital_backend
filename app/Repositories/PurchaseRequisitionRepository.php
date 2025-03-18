@@ -42,13 +42,13 @@ class PurchaseRequisitionRepository implements PurchaseRequisitionRepositoryInte
 
             // Create Purchase Requisition
             $purchaseRequisition = $this->model->create([
+                'company_id'       => Auth::user()->company_id,
                 'title'            => $data['title'],
                 'pr_no'            => $pr_no ?? null,
                 'requisition_date' => $data['requisition_date'] ?? null,
-                'type_id'          => $data['type_id'] ?? null,
+                'requisition_type_id' => $data['requisition_type_id'] ?? null,
                 'project_id'       => $data['project_id'] ?? null,
-                'site_id'          => $data['site_id'] ?? null,
-                'expense_amount'   => $data['expense_amount'] ?? null,
+                'project_site_id'          => $data['project_site_id'] ?? null,
                 'created_by_id'    => Auth::id(),
                 'updated_by_id'    => Auth::id(),
                 'created_at'       => now(),
@@ -64,7 +64,7 @@ class PurchaseRequisitionRepository implements PurchaseRequisitionRepositoryInte
                         'purchase_requisition_id' => $purchaseRequisition->id,
                         'item_id'                 => $item['item_id'] ?? null,
                         'item_detail'             => $item['item_detail'] ?? null,
-                        'estimate_price'          => $item['estimate_price'] ?? null,
+                        'estimated_price'          => $item['estimated_price'] ?? null,
                         'quantity'                => $item['quantity'] ?? null,
                         'created_by_id'           => Auth::id(),
                         'updated_by_id'           => Auth::id(),
@@ -98,12 +98,12 @@ class PurchaseRequisitionRepository implements PurchaseRequisitionRepositoryInte
 
             // Update Purchase Requisition
             $model->update([
+                'company_id'       => Auth::user()->company_id,
                 'title'            => $data['title'],
                 'requisition_date' => $data['requisition_date'] ?? null,
-                'type_id'          => $data['type_id'] ?? null,
+                'requisition_type_id'          => $data['requisition_type_id'] ?? null,
                 'project_id'       => $data['project_id'] ?? null,
-                'site_id'          => $data['site_id'] ?? null,
-                'expense_amount'   => $data['expense_amount'] ?? null,
+                'project_site_id'          => $data['project_site_id'] ?? null,
                 'created_by_id'           => Auth::id(),
                 'updated_by_id'    => Auth::id(),
                 'updated_at'       => now(),
@@ -122,7 +122,7 @@ class PurchaseRequisitionRepository implements PurchaseRequisitionRepositoryInte
                         'purchase_requisition_id' => $id,
                         'item_id'                 => $item['item_id'] ?? null,
                         'item_detail'             => $item['item_detail'] ?? null,
-                        'estimate_price'          => $item['estimate_price'] ?? null,
+                        'estimated_price'          => $item['estimated_price'] ?? null,
                         'quantity'                => $item['quantity'] ?? null,
                         'created_by_id'           => Auth::id(),
                         'updated_by_id'           => Auth::id(),
