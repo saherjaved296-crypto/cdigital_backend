@@ -134,9 +134,8 @@ class ProjectRepository implements ProjectRepositoryInterface
         DB::beginTransaction();
 
         try {
-
             // Update Project
-            $project = $this->model->update([
+            $model->update([
                 'company_id'            => Auth::user()->company_id,
                 'name'            => $data['name'],
                 'code'            => $data['code'] ?? null,
@@ -227,13 +226,6 @@ class ProjectRepository implements ProjectRepositoryInterface
 
         return $model;
     }
-
-    // public function update($id, array $data)
-    // {
-    //     $model = $this->model->findOrFail($id);
-    //     $model->update($data);
-    //     return $model;
-    // }
 
     public function delete($id)
     {

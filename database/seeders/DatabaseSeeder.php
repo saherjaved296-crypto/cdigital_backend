@@ -26,6 +26,8 @@ class DatabaseSeeder extends Seeder
             CategorySeeder::class,
             ItemSeeder::class,
             ProjectSeeder::class,
+            RequisitionTypeSeeder::class,
+            PurchaseRequisitionSeeder::class,
         ]);
     }
 }
