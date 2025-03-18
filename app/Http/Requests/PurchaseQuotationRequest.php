@@ -14,7 +14,13 @@ class PurchaseQuotationRequest extends FormRequest
     public function rules()
     {
         return [
-            // Define your validation rules here
+            'requisition_id' => 'required|integer',
+            'vendor_id' => 'required|integer',
+            'quotation_date' => 'nullable|date',
+            'delivery_date' => 'nullable|date',
+            'payment_terms' => 'nullable|string',
+            'created_by_id' => 'nullable|integer',
+            'updated_by_id' => 'nullable|integer',
         ];
     }
 }

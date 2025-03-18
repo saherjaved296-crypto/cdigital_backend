@@ -13,11 +13,13 @@ return new class extends Migration
     {
         Schema::create('purchase_quotations', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('company_id')->constrained('companies','id');
+            $table->string('pq_no')->nullable();
             $table->foreignId('purchase_requisition_id')->constrained('purchase_requisitions','id');
             $table->foreignId('vendor_id')->constrained('customer_and_vendors','id')->cascadeOnDelete();
             $table->date('quotation_date')->nullable();
             $table->date('delivery_date')->nullable();
-            $table->text('payement_terms')->nullable();
+            $table->text('payment_terms')->nullable();
             $table->foreignId('created_by_id')->nullable()->constrained('users','id');
             $table->foreignId('updated_by_id')->nullable()->constrained('users','id');
             $table->softDeletes();

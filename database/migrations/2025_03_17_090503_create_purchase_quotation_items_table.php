@@ -15,6 +15,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('purchase_quotation_id')->nullable()->constrained('purchase_quotations','id');
             $table->foreignId('purchase_requisition_item_id')->nullable()->constrained('purchase_requisition_items','id');
+            $table->integer('estimated_price')->default(0);
             $table->integer('quotation_price')->default(0);
             $table->foreignId('created_by_id')->nullable()->constrained('users','id');
             $table->foreignId('updated_by_id')->nullable()->constrained('users','id');
