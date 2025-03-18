@@ -28,6 +28,7 @@ return new class extends Migration
             $table->boolean('allow_negative_balance')->default(1);
             $table->boolean('extention')->default(1);
             $table->integer('credit_days')->default(0);
+            $table->decimal('credit_limit', 20, 2)->default(0);
             $table->foreignId('created_by_id')->nullable()->constrained('users','id');
             $table->foreignId('updated_by_id')->nullable()->constrained('users','id');
             $table->softDeletes();
