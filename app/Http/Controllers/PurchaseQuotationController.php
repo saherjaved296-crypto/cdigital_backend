@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Helpers\ResponseHelper;
+use App\Models\CustomerAndVendor;
+use App\Models\PurchaseRequisition;
 use App\Repositories\Interfaces\PurchaseQuotationRepositoryInterface;
 use Illuminate\Http\Request;
 
@@ -43,5 +45,17 @@ class PurchaseQuotationController extends Controller
     {
         $this->purchaseQuotationRepository->delete($id);
         return ResponseHelper::success(null);
+    }
+
+    public function getRequisitions()
+    {
+        $requisitions = PurchaseRequisition::with(['items.item', 'project', 'site'])->get();
+        return response()->json($requisitions);
+    }
+
+    public function getVendors()
+    {
+        $vendors = CustomerAndVendor::where('type', 'VENDOR')->select('id', 'name')->get();
+        return response()->json($vendors);
     }
 }

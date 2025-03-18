@@ -24,7 +24,6 @@ return new class extends Migration
             $table->string('fax');
             $table->string('email')->unique();
             $table->enum('type',['VENDOR','CUSTOMER']);
-            
             $table->foreignId('country_id')->nullable()->constrained('demographies','id');
             $table->foreignId('city_id')->nullable()->constrained('demographies','id');
             $table->foreignId('created_by_id')->nullable()->constrained('users','id');

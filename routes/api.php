@@ -20,7 +20,7 @@ use App\Http\Controllers\BankReconcilitionController;
 use App\Http\Controllers\PurchaseRequisitionController;
 use App\Http\Controllers\Admin\ChartOfAccountsController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
-
+use App\Http\Controllers\PurchaseQuotationController;
 
 Route::post('v1/login', [AuthController::class, 'login']);
 
@@ -51,6 +51,9 @@ Route::get('/get-items', [ItemController::class, 'getItems']);
 Route::get('/get-units', [ItemController::class, 'getUnits'])->name('units.index');
 Route::get('/get-projects', [PurchaseRequisitionController::class, 'getProjects']);
 Route::get('/get-sites/{id}', [PurchaseRequisitionController::class, 'getSites']);
+Route::get('/get-requisitions', [PurchaseQuotationController::class, 'getRequisitions']);
+Route::get('/get-vendors', [PurchaseQuotationController::class, 'getVendors']);
+
 
 // Purchase Requisition
 // Route::get('/purchase-requisition', [PurchaseRequisitionController::class, 'index'])->name('purchase-requisition.index');
@@ -109,15 +112,16 @@ Route::delete('/role/{role_id}/delete', [RoleController::class, 'destroy']);
     Route::resource('project', ProjectController::class);
     Route::resource('item', ItemController::class);
     Route::resource('purchase-requisition', PurchaseRequisitionController::class);
+    Route::resource('purchase-quotation', PurchaseQuotationController::class);
 
-
+    Route::get('get_child_types/{parent_type_name}', [TypeController::class, 'getChildType']);
 });
 Route::get('get-company-global-setting',[GlobalSettingController::class, 'company']);
 
 
 Route::put('/global-setting/{global_setting_id}/update', [GlobalSettingController::class, 'update']);
 // Types
-Route::get('v1/get_child_types/{parent_type_name}', [TypeController::class, 'getChildType']);
+
 Route::resource('vendor',VendorController::class);
 
 Route::resource('type',TypeController::class);
