@@ -32,6 +32,8 @@ use App\Repositories\Interfaces\ChartOfAccountRepositoryInterface;
 use App\Repositories\Interfaces\BankReconcilitionRepositoryInterface;
 use App\Repositories\Interfaces\PurchaseRequisitionRepositoryInterface;
 use App\Repositories\Interfaces\TypeRepositoryInterface;
+use App\Repositories\Interfaces\DemographyRepositoryInterface;
+use App\Repositories\DemographyRepository;
 
 
 class AppServiceProvider extends ServiceProvider
@@ -55,6 +57,9 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(BankReconcilitionRepositoryInterface::class, BankReconcilitionRepository::class);
         $this->app->bind(PurchaseRequisitionRepositoryInterface::class, PurchaseRequisitionRepository::class);
         $this->app->bind(UserRepositoryInterface::class, UserRepository::class);
+        $this->app->bind(DemographyRepositoryInterface::class, DemographyRepository::class);
+
+
     }
 
     /**

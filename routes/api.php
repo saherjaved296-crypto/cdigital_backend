@@ -20,6 +20,8 @@ use App\Http\Controllers\BankReconcilitionController;
 use App\Http\Controllers\PurchaseRequisitionController;
 use App\Http\Controllers\Admin\ChartOfAccountsController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\DemographyController;
+
 
 
 Route::post('v1/login', [AuthController::class, 'login']);
@@ -118,9 +120,7 @@ Route::resource('type',TypeController::class);
 
 Route::get('get-parent-types', [TypeController::class, 'getParentTypes']);
 
-Route::get('v1/get-countries', [TypeController::class, 'getCountries']);
-
-Route::get('v1/get-cities', [TypeController::class, 'getCities']);
+Route::get('v1/demgraphy/{type}', [DemographyController::class, 'getType']);
 
 Route::resource('project',ProjectController::class);
 
