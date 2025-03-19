@@ -10,5 +10,16 @@ class PurchaseVoucher extends Model
     use softDeletes;
     protected $guarded=[];
 
-    //
+    public function company(){
+        return $this->belongsTo(Company::class);
+    }
+    public function purchaseVoucherItems(){
+        return $this->hasMany(PurchaseVoucherItem::class);
+    }
+    public function vendor(){
+        return $this->belongsTo(CustomerAndVendor::class,'vendor_id','id')->where('type','VENDOR');
+    }
+    public function postedBy(){
+        return $this->belongsTo(User::class,'posted_by_id','id');
+    }
 }
