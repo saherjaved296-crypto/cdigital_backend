@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Helpers\ResponseHelper;
+use App\Http\Requests\ChartOfAccountRequest;
 use App\Repositories\Interfaces\ChartOfAccountRepositoryInterface;
 use Illuminate\Http\Request;
 
@@ -32,8 +33,9 @@ class ChartOfAccountController extends Controller
         return ResponseHelper::success($chartOfAccount);
     }
 
-    public function store(Request $request)
+    public function store(ChartOfAccountRequest $request)
     {
+        // return $request->all();
         $chartOfAccount = $this->chartOfAccountRepository->create($request->all());
         return ResponseHelper::success($chartOfAccount,201);
     }

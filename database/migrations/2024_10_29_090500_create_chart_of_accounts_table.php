@@ -22,6 +22,7 @@ return new class extends Migration
             $table->enum('type',['GROUP','DETAIL']);
             $table->string('name');
             $table->string('account_number')->unique();
+            $table->integer('number');
             $table->tinyInteger('level')->default(1);
             $table->boolean('open_item')->default(1);
             $table->boolean('is_active')->default(1);
