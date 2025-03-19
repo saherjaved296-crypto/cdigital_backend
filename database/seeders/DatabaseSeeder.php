@@ -27,6 +27,7 @@ class DatabaseSeeder extends Seeder
             ItemSeeder::class,
             ProjectSeeder::class,
             CustomerAndVendorSeeder::class,
+            DemographySeeder::class,
         ]);
     }
 }
