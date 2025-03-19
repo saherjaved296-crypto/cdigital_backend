@@ -30,9 +30,10 @@ use App\Repositories\Interfaces\CustomerRepositoryInterface;
 use App\Repositories\Interfaces\GlobalSettingRepositoryInterface;
 use App\Repositories\Interfaces\ChartOfAccountRepositoryInterface;
 use App\Repositories\Interfaces\BankReconcilitionRepositoryInterface;
+use App\Repositories\Interfaces\PurchaseQuotationRepositoryInterface;
 use App\Repositories\Interfaces\PurchaseRequisitionRepositoryInterface;
 use App\Repositories\Interfaces\TypeRepositoryInterface;
-
+use App\Repositories\PurchaseQuotationRepository;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -54,7 +55,9 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(ChartOfAccountRepositoryInterface::class, ChartOfAccountRepository::class);
         $this->app->bind(BankReconcilitionRepositoryInterface::class, BankReconcilitionRepository::class);
         $this->app->bind(PurchaseRequisitionRepositoryInterface::class, PurchaseRequisitionRepository::class);
+        $this->app->bind(PurchaseQuotationRepositoryInterface::class, PurchaseQuotationRepository::class);
         $this->app->bind(UserRepositoryInterface::class, UserRepository::class);
+
     }
 
     /**
