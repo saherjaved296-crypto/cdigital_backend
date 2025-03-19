@@ -23,6 +23,7 @@ class CompanySeeder extends Seeder
 
         GlobalSetting::create([
             'company_id'=>$company->id,
+            'budget_max_entery_level' => 4
         ]);
     }
 }
