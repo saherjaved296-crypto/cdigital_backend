@@ -44,7 +44,6 @@ class VendorController extends Controller
         $vendor = $this->vendorRepository->create($request->all());
        
         return ResponseHelper::success($vendor,201);
-        
     }
 
     public function update(CustomerRequest $request, $id)

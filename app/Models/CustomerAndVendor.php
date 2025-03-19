@@ -10,8 +10,6 @@ class CustomerAndVendor extends Model
     use softDeletes;
     protected $guarded=[];
 
-    //
-
     public function scopeFilter($query, array $filters)
     {
         $query->when($filters['search'] ?? false, function ($query, $search) {
@@ -19,5 +17,13 @@ class CustomerAndVendor extends Model
             ->orWhere('code', 'like', '%' . $search . '%')
             ->orWhere('legal_name', 'like', '%' . $search . '%');
         });
+    }
+    public function country()
+    {
+        return $this->belongsTo(Demography::class, 'country_id')->where('type', 'COUNTRY');
+    }
+    public function city()
+    {
+        return $this->belongsTo(Demography::class, 'city_id')->where('type', 'CITY');
     }
 }

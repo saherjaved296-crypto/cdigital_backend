@@ -109,7 +109,6 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
 });
 Route::get('get-company-global-setting',[GlobalSettingController::class, 'company']);
 
-
 Route::put('/global-setting/{global_setting_id}/update', [GlobalSettingController::class, 'update']);
 // Types
 Route::get('v1/get_child_types/{parent_type_name}', [TypeController::class, 'getChildType']);
@@ -118,6 +117,10 @@ Route::resource('vendor',VendorController::class);
 Route::resource('type',TypeController::class);
 
 Route::get('get-parent-types', [TypeController::class, 'getParentTypes']);
+
+Route::get('v1/get-countries', [TypeController::class, 'getCountries']);
+
+Route::get('v1/get-cities', [TypeController::class, 'getCities']);
 
 Route::resource('project',ProjectController::class);
 
