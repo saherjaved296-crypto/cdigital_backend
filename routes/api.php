@@ -20,6 +20,7 @@ use App\Http\Controllers\BankReconcilitionController;
 use App\Http\Controllers\PurchaseRequisitionController;
 use App\Http\Controllers\Admin\ChartOfAccountsController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\DemographyController;
 use App\Http\Controllers\PurchaseQuotationController;
 
 Route::post('v1/login', [AuthController::class, 'login']);
@@ -115,9 +116,10 @@ Route::delete('/role/{role_id}/delete', [RoleController::class, 'destroy']);
     Route::resource('purchase-quotation', PurchaseQuotationController::class);
 
     Route::get('get_child_types/{parent_type_name}', [TypeController::class, 'getChildType']);
+
+    Route::get('v1/demgraphy/{type}', [DemographyController::class, 'getType']);
 });
 Route::get('get-company-global-setting',[GlobalSettingController::class, 'company']);
-
 
 Route::put('/global-setting/{global_setting_id}/update', [GlobalSettingController::class, 'update']);
 // Types
@@ -128,6 +130,7 @@ Route::resource('type',TypeController::class);
 
 Route::get('get-parent-types', [TypeController::class, 'getParentTypes']);
 
+Route::resource('project',ProjectController::class);
 
 Route::resource('bank-reconcilation',BankReconcilitionController::class);
 

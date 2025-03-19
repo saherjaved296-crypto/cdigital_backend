@@ -25,6 +25,8 @@ return new class extends Migration
             $table->date('po_date')->nullable();
             $table->enum('client_type',['GOVERNMENT','PRIVATE'])->nullable();
             $table->date('completion_date')->nullable();
+            $table->date('date_of_creation')->nullable();
+            $table->date('date_of_approval')->nullable();
             $table->foreignId('created_by_id')->nullable()->constrained('users','id');
             $table->foreignId('updated_by_id')->nullable()->constrained('users','id');
             $table->softDeletes();

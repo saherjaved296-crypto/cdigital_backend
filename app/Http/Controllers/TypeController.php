@@ -6,6 +6,7 @@ use App\Helpers\ResponseHelper;
 use App\Repositories\Interfaces\TypeRepositoryInterface;
 use Illuminate\Http\Request;
 use App\Http\Requests\TypeRequest;
+use App\Models\Demography;
 
 class TypeController extends Controller
 {
@@ -21,7 +22,7 @@ class TypeController extends Controller
         $types = $this->typeRepository->all();
         return ResponseHelper::success($types);
     }
-
+   
 
     public function getParentTypes(){
         $parents = $this->typeRepository->getParentTypes();
@@ -50,6 +51,7 @@ class TypeController extends Controller
         return ResponseHelper::success($type,201);
     }
 
+   
     public function update(TypeRequest $request, $id)
     {
         $validatedData = $request->validated();

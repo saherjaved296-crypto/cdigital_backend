@@ -23,7 +23,7 @@ class VendorRepository implements VendorRepositoryInterface
         }
        
 
-        $vendors =  $this->model::where('type','VENDOR')->select('id','name','ntn_no','email','telephone_no')->filter(request(['search']))->paginate($row)->appends(request()->query());
+        $vendors =  $this->model::with('country','city')->where('type','VENDOR')->select('id','name','ntn_no','email','telephone_no','country_id','city_id')->filter(request(['search']))->paginate($row)->appends(request()->query());
        
         return $vendors;
     }
