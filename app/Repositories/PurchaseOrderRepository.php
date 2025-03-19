@@ -1,0 +1,134 @@
+<?php
+
+namespace App\Repositories;
+
+use App\Models\PurchaseOrder;
+use App\Models\PurchaseOrderItem;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
+use App\Repositories\Interfaces\PurchaseOrderRepositoryInterface;
+
+class PurchaseOrderRepository implements PurchaseOrderRepositoryInterface
+{
+    protected $model;
+
+    public function __construct(PurchaseOrder $model)
+    {
+        $this->model = $model;
+    }
+
+    public function all($itemsPerPage = 10, $search = '')
+    {
+        return $this->model
+        ->when($search, function ($query) use ($search) {
+            $query->where('po_number', 'LIKE', "%{$search}%");
+        })->paginate($itemsPerPage);
+    }
+
+    public function find($id)
+    {
+        return $this->model->with('purchaseOrderItems.PurchaseQuotationItem.purchaseRequisitionItem.item')->findOrFail($id);
+    }
+
+
+    public function create(array $data)
+    {
+        DB::beginTransaction();
+        
+        try {
+            // Generate PR Number
+            $po_number = generateRandomNo('purchase_orders', 'po_number', 8, 'PO-');
+
+            // Create Purchase Order
+            $purchaseOrder = $this->model->create([
+                'company_id'       => Auth::user()->company_id,
+                'po_number'            => $po_number ?? null,
+                'purchase_order_date' => $data['purchase_order_date'] ?? null,
+                'purchase_quotation_id' => $data['quotation_id'] ?? null,
+                'status'       => $data['status'] ?? null,
+                'description'          => $data['description'] ?? null,
+                'created_by_id'    => Auth::id(),
+                'updated_by_id'    => Auth::id(),
+                'created_at'       => now(),
+                'updated_at'       => now(),
+            ]);
+
+            // Prepare Purchase Order Items for Bulk Insert
+            $items = [];
+
+            if (!empty($data['purchase_order_items'])) {
+                foreach ($data['purchase_order_items'] as $item) {
+                    $items[] = [
+                        'purchase_order_id' => $purchaseOrder->id,
+                        'purchase_quotation_item_id' => $item['item_id'] ?? null,
+                        'quantity'                => $item['quantity'] ?? null,
+                        'created_by_id'           => Auth::id(),
+                        'updated_by_id'           => Auth::id(),
+                        'created_at'              => now(),
+                        'updated_at'              => now(),
+                    ];
+                }
+            }
+
+            // Bulk Insert Purchase Order Items
+            if (!empty($items)) {
+                PurchaseOrderItem::insert($items);
+            }
+
+            DB::commit();
+            return $purchaseOrder;
+        } catch (\Exception $e) {
+            DB::rollBack();
+            throw $e;
+        }
+    }
+
+    
+
+    public function update($id, array $data)
+    {
+        $model = $this->model->findOrFail($id);
+        DB::beginTransaction();
+        
+        try {
+
+            // Update Purchase Order
+            $model->update([
+                'purchase_order_date' => $data['purchase_order_date'],
+                'description'          => $data['description'],
+                'created_by_id'    => Auth::id(),
+                'updated_by_id'    => Auth::id(),
+                'updated_at'       => now(),
+            ]);
+
+            if (!empty($data['purchase_order_items'])) {
+                
+                foreach ($data['purchase_order_items'] as $item) {
+
+                    PurchaseOrderItem::where('id', $item['purchase_order_item_id'])->update([
+                        'quantity'                => $item['quantity'],
+                        'updated_by_id'           => Auth::id(),
+                        'updated_at'              => now(),
+                    ]);
+                }
+            }
+
+            DB::commit();
+        } catch (\Exception $e) {
+            DB::rollBack();
+            throw $e;
+        }
+
+        return $model;
+    }
+
+
+    public function delete($id)
+    {
+        $model = $this->model->findOrFail($id);
+
+        $model->purchaseOrderItems()->delete();
+        $model->delete();
+        return $model;
+    }
+}

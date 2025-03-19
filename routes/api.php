@@ -20,6 +20,7 @@ use App\Http\Controllers\BankReconcilitionController;
 use App\Http\Controllers\PurchaseRequisitionController;
 use App\Http\Controllers\Admin\ChartOfAccountsController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\PurchaseOrderController;
 use App\Http\Controllers\PurchaseQuotationController;
 
 Route::post('v1/login', [AuthController::class, 'login']);
@@ -113,6 +114,7 @@ Route::delete('/role/{role_id}/delete', [RoleController::class, 'destroy']);
     Route::resource('item', ItemController::class);
     Route::resource('purchase-requisition', PurchaseRequisitionController::class);
     Route::resource('purchase-quotation', PurchaseQuotationController::class);
+    Route::resource('purchase-order', PurchaseOrderController::class);
 
     Route::get('get_child_types/{parent_type_name}', [TypeController::class, 'getChildType']);
 });

@@ -11,14 +11,11 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('purchase_orders', function (Blueprint $table) {
+        Schema::create('purchase_order_items', function (Blueprint $table) {
             $table->id();
-            $table->string('year');
-            $table->date('from_date');
-            $table->date('to_date');            
-            $table->foreignId('vendor_id')->nullable()->constrained('customer_and_vendors','id');
-            $table->longText('narration');
-            $table->date('po_date');
+            $table->foreignId('purchase_order_id')->constrained('purchase_orders','id')->cascadeOnDelete();
+            $table->foreignId('purchase_quotation_item_id')->constrained('purchase_quotation_items','id')->cascadeOnDelete();
+            $table->integer('quantity')->nullable();
             $table->foreignId('created_by_id')->nullable()->constrained('users','id');
             $table->foreignId('updated_by_id')->nullable()->constrained('users','id');
             $table->softDeletes();
@@ -31,6 +28,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('purchase_orders');
+        Schema::dropIfExists('purchase_order_items');
     }
 };
