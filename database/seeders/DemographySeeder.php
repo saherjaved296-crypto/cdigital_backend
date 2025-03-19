@@ -57,6 +57,6 @@ class DemographySeeder extends Seeder
             ],
         ];
 
-        CustomerAndVendor::insert($demography);
+        Demography::insert($demography);
     }
 }
