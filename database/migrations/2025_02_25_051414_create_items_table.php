@@ -18,7 +18,7 @@ return new class extends Migration
             $table->foreignId('unit_id')->nullable()->constrained('types','id');
             $table->foreignId('category_id')->nullable()->constrained('categories','id');
             $table->foreignId('sub_category_id')->nullable()->constrained('categories','id');
-            $table->tinyInteger('status')->nullable()->default(1);
+            $table->enum('status',['ACTIVE','BLOCKED'])->default('ACTIVE');
             $table->text('description')->nullable();
             $table->foreignId('created_by_id')->nullable()->constrained('users','id');
             $table->foreignId('updated_by_id')->nullable()->constrained('users','id');

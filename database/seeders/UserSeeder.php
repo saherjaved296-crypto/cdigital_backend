@@ -33,6 +33,7 @@ class UserSeeder extends Seeder
             'email' => 'companyadmin@gmail.com',
             'password' => Hash::make('password'),
             'status' => 'ACTIVE',
+            'company_id' => 1,
         ]);
 
         $company_admin->assignRole('Company Admin');
