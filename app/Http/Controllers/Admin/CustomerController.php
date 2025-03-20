@@ -93,17 +93,6 @@ class CustomerController extends Controller
     public function destroy(Request $request,CustomerAndVendor $customer)
     {
         $this->customerRepository->delete($customer->id);
-
-        return response()->json([
-            'customers' => $this->customerRepository->all(),
-            'message'=>'Customer deleted successfully',
-        ],200);
-
-        // $customer->delete();
-        // $customer->contacts()->delete();
-        // $paginator = CustomerAndVendor::select('id')->paginate(15);
-        // $redirect = ($request->page <= $paginator->lastPage()) ? $request->page :$paginator->lastPage() ;
-        // return redirect()->route('company.index',['page'=>$redirect])->with('success', 'Company Delete Successfully.');
-        
+        return response()->json(null);
     }
 }

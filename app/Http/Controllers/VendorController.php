@@ -58,6 +58,6 @@ class VendorController extends Controller
     public function destroy($id)
     {
         $this->vendorRepository->delete($id);
-        return response()->json($vendors);
+        return response()->json(null);
     }
 }
