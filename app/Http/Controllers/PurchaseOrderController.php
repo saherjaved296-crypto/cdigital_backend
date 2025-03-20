@@ -2,9 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Http\Request;
+use App\Models\PurchaseOrder;
 use App\Helpers\ResponseHelper;
 use App\Repositories\Interfaces\PurchaseOrderRepositoryInterface;
-use Illuminate\Http\Request;
 
 class PurchaseOrderController extends Controller
 {
@@ -43,5 +44,14 @@ class PurchaseOrderController extends Controller
     {
         $this->purchaseOrderRepository->delete($id);
         return ResponseHelper::success(null);
+    }
+
+    public function getPurchaseOrder($id)
+    {
+        $purchaseOrder = PurchaseOrder::
+        with(['purchaseOrderItems.PurchaseQuotationItem.purchaseRequisitionItem.item',
+            'purchaseQuotation.vendor'
+        ])->findOrFail($id);
+        return ResponseHelper::success($purchaseOrder);
     }
 }

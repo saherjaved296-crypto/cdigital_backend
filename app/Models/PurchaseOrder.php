@@ -14,4 +14,9 @@ class PurchaseOrder extends Model
     {
         return $this->hasMany(PurchaseOrderItem::class, 'purchase_order_id','id');
     }
+
+    public function purchaseQuotation()
+    {
+        return $this->belongsTo(PurchaseQuotation::class, 'purchase_quotation_id','id');
+    }
 }

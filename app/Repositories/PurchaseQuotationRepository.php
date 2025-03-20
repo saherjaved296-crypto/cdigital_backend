@@ -62,7 +62,6 @@ class PurchaseQuotationRepository implements PurchaseQuotationRepositoryInterfac
                     $items[] = [
                         'purchase_quotation_id' => $purchaseQuotation->id,
                         'purchase_requisition_item_id' => $item['item_id'] ?? null,
-                        'item_id' => $item['item_id'] ?? null,
                         'estimated_price'       => $item['estimated_price'] ?? null,
                         'quotation_price'       => $item['quotation_price'] ?? null,
                         'created_by_id'         => Auth::id(),
@@ -121,7 +120,6 @@ class PurchaseQuotationRepository implements PurchaseQuotationRepositoryInterfac
                     $items[] = [
                         'purchase_quotation_id' => $id,
                         'purchase_requisition_item_id' => $item['item_id'] ?? null,
-                        'item_id' => $item['item_id'] ?? null,
                         'estimated_price'       => $item['estimated_price'] ?? null,
                         'quotation_price'       => $item['quotation_price'] ?? null,
                         'created_by_id'         => Auth::id(),
