@@ -14,8 +14,8 @@ class CustomerAndVendor extends Model
     {
         $query->when($filters['search'] ?? false, function ($query, $search) {
             return $query->where('name', 'like', '%' . $search . '%')
-            ->orWhere('code', 'like', '%' . $search . '%')
-            ->orWhere('legal_name', 'like', '%' . $search . '%');
+            ->orWhere('email', 'like', '%' . $search . '%')
+            ->orWhere('ntn_no', 'like', '%' . $search . '%');
         });
     }
     public function country()
