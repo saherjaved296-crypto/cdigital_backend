@@ -18,7 +18,7 @@ class ChartOfAccountRepository implements ChartOfAccountRepositoryInterface
 
     public function all()
     {
-        return $this->model->all();
+        return $this->model->orderBy('account_number')->get();
     }
 
     public function find($id)
@@ -27,11 +27,12 @@ class ChartOfAccountRepository implements ChartOfAccountRepositoryInterface
     }
     public function getParent()
     {
-        return $this->model->where('parent_id',null)->get();
+        return $this->model->where('type',"GROUP")->orderBy('account_number','ASC')->get();
     }
 
     public function create(array $data)
     {
+        return $data;
         $company_id = Company::where('id',Auth::user()->company_id)->first();
         $response = $this->generateAccountNumber($company_id,$data['parent_id']);
         // return $response;
@@ -75,6 +76,20 @@ class ChartOfAccountRepository implements ChartOfAccountRepositoryInterface
            
         }
 
+        
+        $chartOfAccount = $this->model->where('company_id',$company->id)->where('level',$parentAccount->level+1)->orderBy('number','desc')->first();
+                if(!$chartOfAccount){
+                    return [
+                        'account_number' => $parentAccount->account_number.'-'.'01',
+                        'number' => 1,
+                        'level' => $parentAccount->level+1
+                    ];
+                }
+                return [
+                    'account_number' => $parentAccount->account_number.'-0'.$chartOfAccount->number + 1,
+                    'number' => $chartOfAccount->number + 1,
+                    'level' => $parentAccount->level+1
+                ];
         
         switch ($parentAccount->level) {
             case 1:

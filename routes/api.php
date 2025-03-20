@@ -91,6 +91,7 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::get('/company/{company_id}/edit', [CompanyController::class, 'edit']);
         Route::put('/company/{company_id}/update', [CompanyController::class, 'update']);
         Route::delete('/company/{company_id}', [CompanyController::class, 'destroy']);
+        
         // Chart of Account
         Route::get('/chart-of-account', [ChartOfAccountController::class, 'index']);
         Route::post('/chart-of-account', [ChartOfAccountController::class, 'store']);
