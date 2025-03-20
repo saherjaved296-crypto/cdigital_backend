@@ -35,6 +35,8 @@ use App\Repositories\Interfaces\PurchaseQuotationRepositoryInterface;
 use App\Repositories\Interfaces\PurchaseRequisitionRepositoryInterface;
 use App\Repositories\Interfaces\TypeRepositoryInterface;
 use App\Repositories\PurchaseOrderRepository;
+use App\Repositories\Interfaces\DemographyRepositoryInterface;
+use App\Repositories\DemographyRepository;
 use App\Repositories\PurchaseQuotationRepository;
 
 class AppServiceProvider extends ServiceProvider
@@ -60,6 +62,8 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(PurchaseQuotationRepositoryInterface::class, PurchaseQuotationRepository::class);
         $this->app->bind(PurchaseOrderRepositoryInterface::class, PurchaseOrderRepository::class);
         $this->app->bind(UserRepositoryInterface::class, UserRepository::class);
+        $this->app->bind(DemographyRepositoryInterface::class,DemographyRepository::class);
+
 
     }
 
