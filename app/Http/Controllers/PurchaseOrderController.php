@@ -48,10 +48,7 @@ class PurchaseOrderController extends Controller
 
     public function getPurchaseOrder($id)
     {
-        $purchaseOrder = PurchaseOrder::
-        with(['purchaseOrderItems.PurchaseQuotationItem.purchaseRequisitionItem.item',
-            'purchaseQuotation.vendor'
-        ])->findOrFail($id);
+        $purchaseOrder = $this->purchaseOrderRepository->getPurchaseOrder($id);
         return ResponseHelper::success($purchaseOrder);
     }
 }
