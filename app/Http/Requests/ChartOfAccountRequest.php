@@ -26,7 +26,6 @@ class ChartOfAccountRequest extends FormRequest
                     return $query->where('company_id', $companyId); // Ensure name is unique per company
                 }),
             ],
-            'level' => 'required|integer|min:1',
             'parent_id' => 'nullable|integer|exists:chart_of_accounts,id',
             'type' => 'required|in:GROUP,DETAIL',
             'account_nature' => 'required|in:ASSETS,LIABILITIES,EQUITY,INCOME,EXPENSE,NONE',
