@@ -10,5 +10,8 @@ class PurchaseOrder extends Model
     use softDeletes;
     protected $guarded=[];
 
-    //
+    public function purchaseOrderItems()
+    {
+        return $this->hasMany(PurchaseOrderItem::class, 'purchase_order_id','id');
+    }
 }

@@ -10,5 +10,8 @@ class PurchaseQuotationItem extends Model
     use softDeletes;
     protected $guarded=[];
 
-    //
+    public function purchaseRequisitionItem()
+    {
+        return $this->belongsTo(PurchaseRequisitionItem::class, 'item_id','id');
+    }
 }

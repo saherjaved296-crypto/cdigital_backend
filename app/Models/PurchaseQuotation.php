@@ -12,11 +12,11 @@ class PurchaseQuotation extends Model
 
     public function purchase_requisition()
     {
-        return $this->belongsTo(PurchaseRequisition::class, 'purchase_requisition_id')->select('id', 'title');
+        return $this->belongsTo(PurchaseRequisition::class, 'purchase_requisition_id');
     }
 
-    public function items()
+    public function purchaseQuotationItems()
     {
-        return $this->hasMany(PurchaseRequisitionItem::class, 'purchase_requisition_id');
+        return $this->hasMany(PurchaseQuotationItem::class, 'purchase_quotation_id','id');
     }
 }

@@ -20,6 +20,7 @@ use App\Http\Controllers\BankReconcilitionController;
 use App\Http\Controllers\PurchaseRequisitionController;
 use App\Http\Controllers\Admin\ChartOfAccountsController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\PurchaseOrderController;
 use App\Http\Controllers\DemographyController;
 use App\Http\Controllers\PurchaseQuotationController;
 
@@ -117,6 +118,7 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
 
         Route::put('/global-setting/{global_setting_id}/update', [GlobalSettingController::class, 'update']);
         Route::resource('bank-reconcilation',BankReconcilitionController::class);
+
 });
 
 

@@ -23,12 +23,12 @@ class PurchaseRequisitionRepository implements PurchaseRequisitionRepositoryInte
         ->when($search, function ($query) use ($search) {
             $query->where('title', 'LIKE', "%{$search}%");
         })
-        ->with(['project', 'site', 'items'])->paginate($itemsPerPage);
+        ->with(['project', 'site', 'purchaseRequisitionItems'])->paginate($itemsPerPage);
     }
 
     public function find($id)
     {
-        return $this->model->with('items')->findOrFail($id);
+        return $this->model->with('purchaseRequisitionItems')->findOrFail($id);
     }
 
 
@@ -150,7 +150,7 @@ class PurchaseRequisitionRepository implements PurchaseRequisitionRepositoryInte
     {
         $model = $this->model->findOrFail($id);
 
-        $model->items()->delete();
+        $model->purchaseRequisitionItems()->delete();
         $model->delete();
         return $model;
     }
