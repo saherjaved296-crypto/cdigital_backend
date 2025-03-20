@@ -95,6 +95,7 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         // Chart of Account
         Route::get('/chart-of-account', [ChartOfAccountController::class, 'index']);
         Route::post('/chart-of-account', [ChartOfAccountController::class, 'store']);
+        Route::put('/chart-of-account/{chart_of_account_idd}', [ChartOfAccountController::class, 'update']);
         Route::get('/chart-of-account/{chart_of_account_id}/show', [ChartOfAccountController::class, 'show']); 
         Route::get('/get-parent-chart-of-account', [ChartOfAccountController::class, 'getParent']);
 

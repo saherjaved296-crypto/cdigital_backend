@@ -32,106 +32,41 @@ class ChartOfAccountRepository implements ChartOfAccountRepositoryInterface
 
     public function create(array $data)
     {
-        return $data;
-        $company_id = Company::where('id',Auth::user()->company_id)->first();
-        $response = $this->generateAccountNumber($company_id,$data['parent_id']);
-        // return $response;
-        $account_number = '1';
+        $company = Company::where('id',Auth::user()->company_id)->first();
+        $response = $this->generateAccountNumber($company,$data);
         return $this->model->create([
             'company_id' => Auth::user()->company_id,
             'parent_id' => $data['parent_id'],
-            'account_type_id' => $data['account_type_id'],
-            'account_nature_id' => $data['account_nature_id'],
-            // 'account_category_id' => $data['account_category_id'],
+            'account_type' => $data['account_type'],
+            'account_nature' => $data['account_nature'],
             'type' => $data['type'],
             'name' => $data['name'],
             'account_number' => $response['account_number'],
             'level' => $response['level'],
             'number' => $response['number'],
-            'open_item' => $data['open_item'],
-            'is_active' => $data['active'],
+            'extention' => $data['extention'],
+            'active' => $data['active'],
             'allow_negative_balance' => $data['allow_negative_balance'],
-            // 'extention' => $data['extention'],
             'credit_days' => $data['credit_days'],
-            // 'credit_limit' => $data['credit_limit'],
+            'credit_limit' => $data['credit_limit'],
         ]);
-    }
-
-    private function generateAccountNumber(Company $company,$parent_id){
-        $parentAccount = ChartOfAccount::where('id',$parent_id)->first();
-        if(!$parentAccount){
-            $chartOfAccount = $this->model->where('company_id',$company->id)->orderBy('number','desc')->first();
-            if(!$chartOfAccount){
-                return [
-                    'account_number' => $company->id.'1',
-                    'number' => 1,
-                    'level' => 1
-                ];
-            }
-            return [
-                'account_number' => $company->id.$chartOfAccount->number + 1,
-                'number' => $chartOfAccount->number + 1,
-                'level' => 1
-            ];
-           
-        }
-
-        
-        $chartOfAccount = $this->model->where('company_id',$company->id)->where('level',$parentAccount->level+1)->orderBy('number','desc')->first();
-                if(!$chartOfAccount){
-                    return [
-                        'account_number' => $parentAccount->account_number.'-'.'01',
-                        'number' => 1,
-                        'level' => $parentAccount->level+1
-                    ];
-                }
-                return [
-                    'account_number' => $parentAccount->account_number.'-0'.$chartOfAccount->number + 1,
-                    'number' => $chartOfAccount->number + 1,
-                    'level' => $parentAccount->level+1
-                ];
-        
-        switch ($parentAccount->level) {
-            case 1:
-                $chartOfAccount = $this->model->where('company_id',$company->id)->where('level',$parentAccount->level+1)->orderBy('number','desc')->first();
-                if(!$chartOfAccount){
-                    return [
-                        'account_number' => $parentAccount->account_number.'-'.'01',
-                        'number' => 1,
-                        'level' => $parentAccount->level+1
-                    ];
-                }
-                return [
-                    'account_number' => $parentAccount->account_number.'-0'.$chartOfAccount->number + 1,
-                    'number' => $chartOfAccount->number + 1,
-                    'level' => $parentAccount->level+1
-                ];
-                break;
-            case 2:
-                return 0;
-                break;
-            case 3:
-                return 0;
-                break;
-            case 4:
-                return 0;
-                break;
-            case 5:
-                return 0;
-                break;
-            
-            default:
-                return 0;
-                break;
-        }
-        return 0;
-        $chartOfAccount = $this->model->where('company_id',$company->id)->where('parent_id',$parent_id)->orderBy('number','desc')->first();
     }
 
     public function update($id, array $data)
     {
         $model = $this->model->findOrFail($id);
-        $model->update($data);
+        $model->update([
+            'parent_id' => $data['parent_id'],
+            'account_type' => $data['account_type'],
+            'account_nature' => $data['account_nature'],
+            'type' => $data['type'],
+            'name' => $data['name'],
+            'extention' => $data['extention'],
+            'active' => $data['active'],
+            'allow_negative_balance' => $data['allow_negative_balance'],
+            'credit_days' => $data['credit_days'],
+            'credit_limit' => $data['credit_limit'],
+        ]);
         return $model;
     }
 
@@ -140,5 +75,64 @@ class ChartOfAccountRepository implements ChartOfAccountRepositoryInterface
         $model = $this->model->findOrFail($id);
         $model->delete();
         return $model;
+    }
+
+    private function generateAccountNumber(Company $company, $data) {
+        $parentAccount = ChartOfAccount::where('id', $data['parent_id'])->first();
+    
+        if ($data['type'] == 'GROUP') {
+            if (!$parentAccount) {
+                $chartOfAccount = $this->model->where('company_id', $company->id)->orderBy('number', 'desc')->first();
+                if (!$chartOfAccount) {
+                    return [
+                        'account_number' => $company->id . '1',
+                        'number' => 1,
+                        'level' => 1
+                    ];
+                }
+                $nextNumber = $chartOfAccount->number + 1;
+                return [
+                    'account_number' => $company->id . $nextNumber,
+                    'number' => $nextNumber,
+                    'level' => 1
+                ];
+            }
+    
+            $chartOfAccount = $this->model->where('company_id', $company->id)->where(['parent_id' => $parentAccount->id])->orderBy('number', 'desc')->first();
+    
+            if (!$chartOfAccount) {
+                return [
+                    'account_number' => $parentAccount->account_number . '-01',
+                    'number' => 1,
+                    'level' => $parentAccount->level + 1
+                ];
+            }
+    
+            $nextNumber = $chartOfAccount->number + 1;
+            $leadingZeros = str_pad('', 2 - strlen($nextNumber), '0'); // Ensure 2 digits
+            return [
+                'account_number' => $parentAccount->account_number . '-' . $leadingZeros . $nextNumber,
+                'number' => $nextNumber,
+                'level' => $parentAccount->level + 1
+            ];
+        }
+    
+        $chartOfAccount = $this->model->where('company_id', $company->id)->where(['parent_id' => $parentAccount->id])->orderBy('number', 'desc')->first();
+    
+        if (!$chartOfAccount) {
+            return [
+                'account_number' => $parentAccount->account_number . '-001',
+                'number' => 1,
+                'level' => $parentAccount->level + 1
+            ];
+        }
+    
+        $nextNumber = $chartOfAccount->number + 1;
+        $leadingZeros = str_pad('', 3 - strlen($nextNumber), '0'); // Ensure 3 digits
+        return [
+            'account_number' => $parentAccount->account_number . '-' . $leadingZeros . $nextNumber,
+            'number' => $nextNumber,
+            'level' => $parentAccount->level + 1
+        ];
     }
 }
