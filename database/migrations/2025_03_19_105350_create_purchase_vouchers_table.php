@@ -34,7 +34,7 @@ return new class extends Migration
             // $table->date('end_date');
             // $table->string('pv_chief');
             $table->date('posted_date')->nullable();
-            $table->foreign('posted_by_id')->nullable()->constrained('users','id')->setNullOnDelete();
+            $table->foreignId('posted_by_id')->nullable()->constrained('users','id')->setNullOnDelete();
             $table->enum('status',['PENDING','POSTED','CANCELLED'])->default('PENDING');
             $table->foreignId('created_by_id')->nullable()->constrained('users','id');
             $table->foreignId('updated_by_id')->nullable()->constrained('users','id');
