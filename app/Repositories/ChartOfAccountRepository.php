@@ -32,29 +32,49 @@ class ChartOfAccountRepository implements ChartOfAccountRepositoryInterface
 
     public function create(array $data)
     {
-        // return $data;
         $company = Company::where('id',Auth::user()->company_id)->first();
         $response = $this->generateAccountNumber($company,$data);
-        // return $response;
-        // $account_number = '1';
         return $this->model->create([
             'company_id' => Auth::user()->company_id,
             'parent_id' => $data['parent_id'],
             'account_type' => $data['account_type'],
             'account_nature' => $data['account_nature'],
-            // 'account_category_id' => $data['account_category_id'],
             'type' => $data['type'],
             'name' => $data['name'],
             'account_number' => $response['account_number'],
             'level' => $response['level'],
             'number' => $response['number'],
-            'open_item' => $data['open_item'],
-            'is_active' => $data['active'],
+            'extention' => $data['extention'],
+            'active' => $data['active'],
             'allow_negative_balance' => $data['allow_negative_balance'],
-            // 'extention' => $data['extention'],
             'credit_days' => $data['credit_days'],
-            // 'credit_limit' => $data['credit_limit'],
+            'credit_limit' => $data['credit_limit'],
         ]);
+    }
+
+    public function update($id, array $data)
+    {
+        $model = $this->model->findOrFail($id);
+        $model->update([
+            'parent_id' => $data['parent_id'],
+            'account_type' => $data['account_type'],
+            'account_nature' => $data['account_nature'],
+            'type' => $data['type'],
+            'name' => $data['name'],
+            'extention' => $data['extention'],
+            'active' => $data['active'],
+            'allow_negative_balance' => $data['allow_negative_balance'],
+            'credit_days' => $data['credit_days'],
+            'credit_limit' => $data['credit_limit'],
+        ]);
+        return $model;
+    }
+
+    public function delete($id)
+    {
+        $model = $this->model->findOrFail($id);
+        $model->delete();
+        return $model;
     }
 
     private function generateAccountNumber(Company $company, $data) {
@@ -114,19 +134,5 @@ class ChartOfAccountRepository implements ChartOfAccountRepositoryInterface
             'number' => $nextNumber,
             'level' => $parentAccount->level + 1
         ];
-    }
-
-    public function update($id, array $data)
-    {
-        $model = $this->model->findOrFail($id);
-        $model->update($data);
-        return $model;
-    }
-
-    public function delete($id)
-    {
-        $model = $this->model->findOrFail($id);
-        $model->delete();
-        return $model;
     }
 }

@@ -24,7 +24,7 @@ return new class extends Migration
             $table->integer('number');
             $table->tinyInteger('level')->default(1);
             $table->boolean('open_item')->default(1);
-            $table->boolean('is_active')->default(1);
+            $table->boolean('active')->default(1);
             $table->boolean('allow_negative_balance')->default(0);
             $table->boolean('extention')->default(1);
             $table->integer('credit_days')->default(0);

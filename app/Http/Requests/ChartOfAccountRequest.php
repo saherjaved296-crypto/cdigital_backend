@@ -31,10 +31,9 @@ class ChartOfAccountRequest extends FormRequest
             'account_nature' => 'required|in:ASSETS,LIABILITIES,EQUITY,INCOME,EXPENSE,NONE',
             'account_type' => 'nullable|in:RECEIVABLE_ACCOUNT,PAYABLE_ACCOUNT,BANK_ACCOUNT,NORMAL_ACCOUNT',
             'account_category_id' => 'nullable|integer|exists:types,id',
-            'open_item' => 'required|boolean',
-            'active' => 'required|boolean',
-            'allow_negative_balance' => 'required|boolean',
-            'credit_days' => 'required|integer|min:0',
+            'active' => 'nullable|boolean',
+            'allow_negative_balance' => 'nullable|boolean',
+            'credit_days' => 'nullable|integer|min:0',
         ];
     }
 }
