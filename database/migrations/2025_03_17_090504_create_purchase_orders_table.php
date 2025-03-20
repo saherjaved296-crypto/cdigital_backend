@@ -15,7 +15,6 @@ return new class extends Migration
             $table->id();
             $table->foreignId('company_id')->constrained('companies','id')->cascadeOnDelete();
             $table->foreignId('purchase_quotation_id')->constrained('purchase_quotations','id')->cascadeOnDelete();
-            $table->foreignId('item_id')->constrained('items','id')->cascadeOnDelete();
             $table->string('po_number')->nullable();
             $table->date('purchase_order_date')->nullable();
             $table->enum('status',['PENDING','COMPLETED'])->nullable()->default('PENDING');

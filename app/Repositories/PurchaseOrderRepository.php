@@ -96,7 +96,6 @@ class PurchaseOrderRepository implements PurchaseOrderRepositoryInterface
             $model->update([
                 'purchase_order_date' => $data['purchase_order_date'],
                 'description'          => $data['description'],
-                'created_by_id'    => Auth::id(),
                 'updated_by_id'    => Auth::id(),
                 'updated_at'       => now(),
             ]);
