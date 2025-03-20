@@ -120,7 +120,13 @@ class PurchaseOrderRepository implements PurchaseOrderRepositoryInterface
 
         return $model;
     }
-
+    public function getPurchaseOrder($id){
+       return  $this->model->
+            with(['purchaseOrderItems.PurchaseQuotationItem.purchaseRequisitionItem.item',
+                'purchaseQuotation.vendor'
+            ])->findOrFail($id);
+    }
+    
 
     public function delete($id)
     {
