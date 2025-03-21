@@ -46,18 +46,19 @@ class ProjectRepository implements ProjectRepositoryInterface
         try {
 
             // Create Project
+            // return Auth::user();
             $project = $this->model->create([
                 'company_id'            => Auth::user()->company_id,
                 'name'            => $data['name'],
-                'code'            => $data['code'] ?? null,
-                'po_no'            => $data['po_no'] ?? null,
-                'po_date' => $data['po_date'] ?? null,
-                'budget'          => $data['budget'] ?? null,
-                'client_type'       => $data['client_type'] ?? null,
-                'department_id'          => $data['department_id'] ?? null,
-                'completion_date'   => $data['completion_date'] ?? null,
-                'status'   => $data['status'] ?? null,
-                'description'   => $data['description'] ?? null,
+                'code'            => $data['code'] ,
+                'po_no'            => $data['po_no'] ,
+                'po_date' => $data['po_date'] ,
+                'budget'          => $data['budget'] ,
+                'client_type'       => $data['client_type'] ,
+                'department_id'          => $data['department_id'] ,
+                'completion_date'   => $data['completion_date'] ,
+                'status'   => $data['status'] ,
+                'description'   => $data['description'] ,
                 'created_by_id'    => Auth::id(),
                 'updated_by_id'    => Auth::id(),
                 'created_at'       => now(),
