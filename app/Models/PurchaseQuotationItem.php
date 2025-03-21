@@ -12,6 +12,6 @@ class PurchaseQuotationItem extends Model
 
     public function purchaseRequisitionItem()
     {
-        return $this->belongsTo(PurchaseRequisitionItem::class, 'item_id','id');
+        return $this->belongsTo(PurchaseRequisitionItem::class, 'purchase_requisition_item_id','id');
     }
 }

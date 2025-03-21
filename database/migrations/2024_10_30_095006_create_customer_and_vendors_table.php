@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('customer_and_vendors', function (Blueprint $table) {
             $table->id();
-
+            $table->foreignId('chart_of_account_id')->nullable()->unique()->constrained('chart_of_accounts','id')->cascadeOnDelete();
             $table->string('name');
             $table->longText('management_notes');
             $table->longText('address');
