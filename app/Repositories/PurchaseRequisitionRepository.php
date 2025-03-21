@@ -34,9 +34,9 @@ class PurchaseRequisitionRepository implements PurchaseRequisitionRepositoryInte
 
     public function create(array $data)
     {
-        DB::beginTransaction();
-        
+        // return $data;
         try {
+            DB::beginTransaction();
             // Generate PR Number
             $pr_no = generateRandomNo('purchase_requisitions', 'pr_no', 8, 'PR-');
 
@@ -45,14 +45,12 @@ class PurchaseRequisitionRepository implements PurchaseRequisitionRepositoryInte
                 'company_id'       => Auth::user()->company_id,
                 'title'            => $data['title'],
                 'pr_no'            => $pr_no ?? null,
-                'requisition_date' => $data['requisition_date'] ?? null,
-                'requisition_type_id' => $data['requisition_type_id'] ?? null,
-                'project_id'       => $data['project_id'] ?? null,
-                'project_site_id'          => $data['project_site_id'] ?? null,
+                'requisition_date' => $data['requisition_date'],
+                'requisition_type_id' => $data['requisition_type_id'],
+                'project_id'       => $data['project_id'],
+                'project_site_id'          => $data['project_site_id'],
                 'created_by_id'    => Auth::id(),
                 'updated_by_id'    => Auth::id(),
-                'created_at'       => now(),
-                'updated_at'       => now(),
             ]);
 
             // Prepare Purchase Requisition Items for Bulk Insert
@@ -62,20 +60,17 @@ class PurchaseRequisitionRepository implements PurchaseRequisitionRepositoryInte
                 foreach ($data['purchase_requisition_item'] as $item) {
                     $items[] = [
                         'purchase_requisition_id' => $purchaseRequisition->id,
-                        'item_id'                 => $item['item_id'] ?? null,
-                        'item_detail'             => $item['item_detail'] ?? null,
-                        'estimated_price'          => $item['estimated_price'] ?? null,
-                        'quantity'                => $item['quantity'] ?? null,
+                        'item_id'                 => $item['item_id'],
+                        'item_detail'             => $item['item_detail'] ,
+                        'estimated_price'          => $item['estimated_price'],
+                        'quantity'                => $item['quantity'],
                         'created_by_id'           => Auth::id(),
                         'updated_by_id'           => Auth::id(),
                         'created_at'              => now(),
                         'updated_at'              => now(),
                     ];
                 }
-            }
 
-            // Bulk Insert Purchase Requisition Items
-            if (!empty($items)) {
                 PurchaseRequisitionItem::insert($items);
             }
 
@@ -92,9 +87,9 @@ class PurchaseRequisitionRepository implements PurchaseRequisitionRepositoryInte
     public function update($id, array $data)
     {
         $model = $this->model->findOrFail($id);
-        DB::beginTransaction();
         
         try {
+            DB::beginTransaction();
 
             // Update Purchase Requisition
             $model->update([

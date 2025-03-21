@@ -51,4 +51,10 @@ class ChartOfAccountController extends Controller
         $this->chartOfAccountRepository->delete($id);
         return ResponseHelper::success(null);
     }
+
+    public function getChartOfAccounts()
+    {
+        $chartOfAccounts = $this->chartOfAccountRepository->getChartOfAccounts();
+        return ResponseHelper::success($chartOfAccounts);
+    }
 }

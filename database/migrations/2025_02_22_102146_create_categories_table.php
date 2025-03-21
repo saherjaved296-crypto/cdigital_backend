@@ -13,6 +13,7 @@ return new class extends Migration
     {
         Schema::create('categories', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('chart_of_account_id')->nullable()->unique()->constrained('chart_of_accounts','id')->cascadeOnDelete();
             $table->string('name');
             $table->foreignId('parent_id')->nullable()->constrained('categories', 'id')->onDelete('cascade');
             $table->enum('status',['ACTIVE','BLOCKED'])->default('ACTIVE');

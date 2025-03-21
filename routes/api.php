@@ -107,6 +107,7 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::resource('purchase-quotation', PurchaseQuotationController::class);
         Route::resource('purchase-order', PurchaseOrderController::class);
         Route::get('get-purchase-order/{id}', [PurchaseOrderController::class, 'getPurchaseOrder']);
+        Route::get('get-chart-of-accounts', [ChartOfAccountController::class, 'getChartOfAccounts']);
 
         Route::get('get_child_types/{parent_type_name}', [TypeController::class, 'getChildType']);
 

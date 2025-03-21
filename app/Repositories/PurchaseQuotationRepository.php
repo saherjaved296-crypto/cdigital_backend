@@ -33,25 +33,23 @@ class PurchaseQuotationRepository implements PurchaseQuotationRepositoryInterfac
 
     public function create(array $data)
     {
-        DB::beginTransaction();
-        
+        // return $data;
         try {
+            DB::beginTransaction();
             // Generate PQ Number
             $pq_no = generateRandomNo('purchase_quotations', 'pq_no', 8, 'PQ-');
 
             // Create Purchase Quotation
             $purchaseQuotation = $this->model->create([
                 'company_id'       => Auth::user()->company_id,
-                'pq_no'            => $pq_no ?? null,
-                'purchase_requisition_id'   => $data['requisition_id'] ?? null,
-                'vendor_id'        => $data['vendor_id'] ?? null,
-                'quotation_date'   => $data['quotation_date'] ?? null,
-                'delivery_date'    => $data['delivery_date'] ?? null,
-                'payment_terms'    => $data['payment_terms'] ?? null,
+                'pq_no'            => $pq_no,
+                'purchase_requisition_id'   => $data['requisition_id'],
+                'vendor_id'        => $data['vendor_id'],
+                'quotation_date'   => $data['quotation_date'],
+                'delivery_date'    => $data['delivery_date'],
+                'payment_terms'    => $data['payment_terms'],
                 'created_by_id'    => Auth::id(),
                 'updated_by_id'    => Auth::id(),
-                'created_at'       => now(),
-                'updated_at'       => now(),
             ]);
 
             // Prepare Purchase Quotation Items for Bulk Insert
@@ -61,19 +59,14 @@ class PurchaseQuotationRepository implements PurchaseQuotationRepositoryInterfac
                 foreach ($data['purchase_quotation_items'] as $item) {
                     $items[] = [
                         'purchase_quotation_id' => $purchaseQuotation->id,
-                        'purchase_requisition_item_id' => $item['item_id'] ?? null,
-                        'estimated_price'       => $item['estimated_price'] ?? null,
-                        'quotation_price'       => $item['quotation_price'] ?? null,
+                        'purchase_requisition_item_id' => $item['item_id'] ,
+                        'quotation_price'       => $item['quotation_price'],
                         'created_by_id'         => Auth::id(),
                         'updated_by_id'         => Auth::id(),
                         'created_at'            => now(),
                         'updated_at'            => now(),
                     ];
                 }
-            }
-
-            // Bulk Insert Purchase Quotation Items
-            if (!empty($items)) {
                 PurchaseQuotationItem::insert($items);
             }
 
