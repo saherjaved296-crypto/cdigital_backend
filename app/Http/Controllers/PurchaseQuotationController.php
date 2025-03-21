@@ -49,7 +49,7 @@ class PurchaseQuotationController extends Controller
 
     public function getRequisitions()
     {
-        $requisitions = PurchaseRequisition::with(['items.item', 'project', 'site'])->get();
+        $requisitions = PurchaseRequisition::with(['purchaseRequisitionItems.item', 'project', 'site'])->get();
         return response()->json($requisitions);
     }
 
