@@ -15,8 +15,8 @@ return new class extends Migration
             $table->id();
             $table->foreignId('company_id')->constrained('companies','id')->cascadeOnDelete();
             $table->foreignId('vendor_id')->constrained('customer_and_vendors','id')->setNullOnDelete();
-            $table->foreignId('purchase_order_id')->nullable()->constrained('purchase_orders','id')->cascadeOnDelete();
-            $table->string('code')->comment('PV-YY-XXXX');
+            $table->foreignId('purchase_order_id')->unique()->nullable()->constrained('purchase_orders','id')->cascadeOnDelete();
+            $table->string('code')->unique()->comment('PV-YY-XXXX');
             $table->date('date');
             $table->date('bill_invoice_date')->nullable();
             $table->string('bill_invoice_number')->nullable();
