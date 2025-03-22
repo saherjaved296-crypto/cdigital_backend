@@ -31,6 +31,32 @@ class PurchaseQuotationRepository implements PurchaseQuotationRepositoryInterfac
         return $this->model->with('purchaseQuotationItems.purchaseRequisitionItem.item')->findOrFail($id);
     }
 
+    public function approve($id){
+        $model = $this->model->findOrFail($id);
+        try {
+            DB::beginTransaction();
+           
+            if ($model->status=='PENDING') {
+                
+                // Update Purchase Requisition Status
+                $model->update([
+                    'status'       => 'APPROVED',
+                    'approved_by_id' => Auth::id(),
+                    'updated_by_id'    => Auth::id(),
+                    'updated_at'       => now(),
+                ]);
+            }
+
+            DB::commit();
+        } catch (\Exception $e) {
+            DB::rollBack();
+            throw $e;
+        }
+
+        return $model;
+    }
+
+
     public function create(array $data)
     {
         // return $data;

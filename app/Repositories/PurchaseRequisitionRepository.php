@@ -81,9 +81,30 @@ class PurchaseRequisitionRepository implements PurchaseRequisitionRepositoryInte
             throw $e;
         }
     }
+    public function approve($id){
+        $model = $this->model->findOrFail($id);
+        try {
+            DB::beginTransaction();
+           
+            if ($model->status=='PENDING') {
+                
+                // Update Purchase Requisition Status
+                $model->update([
+                    'status'       => 'APPROVED',
+                    'approved_by_id' => Auth::id(),
+                    'updated_by_id'    => Auth::id(),
+                    'updated_at'       => now(),
+                ]);
+            }
 
-    
+            DB::commit();
+        } catch (\Exception $e) {
+            DB::rollBack();
+            throw $e;
+        }
 
+        return $model;
+    }
     public function update($id, array $data)
     {
         $model = $this->model->findOrFail($id);
