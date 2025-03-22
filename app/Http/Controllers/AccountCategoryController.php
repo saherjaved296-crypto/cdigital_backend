@@ -15,9 +15,12 @@ class AccountCategoryController extends Controller
         $this->accountCategoryRepository = $accountCategoryRepository;
     }
 
-    public function index()
+    public function index(Request $request)
     {
-        $accountCategorys = $this->accountCategoryRepository->all();
+        $itemsPerPage = $request->input('itemsPerPage', 10);
+        $search = $request->input('search', '');
+
+        $accountCategorys = $this->accountCategoryRepository->all($itemsPerPage, $search);
         return ResponseHelper::success($accountCategorys);
     }
 

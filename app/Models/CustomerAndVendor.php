@@ -26,4 +26,9 @@ class CustomerAndVendor extends Model
     {
         return $this->belongsTo(Demography::class, 'city_id')->where('type', 'CITY');
     }
+
+    public function chartOfAccount()
+    {
+        return $this->belongsTo(ChartOfAccount::class, 'chart_of_account_id', 'id');
+    }
 }

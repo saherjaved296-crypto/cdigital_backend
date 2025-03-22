@@ -57,4 +57,11 @@ class ChartOfAccountController extends Controller
         $chartOfAccounts = $this->chartOfAccountRepository->getChartOfAccounts();
         return ResponseHelper::success($chartOfAccounts);
     }
+
+    public function singleChartOfAccount($id)
+    {
+        return $id;
+        $chartOfAccounts = $this->chartOfAccountRepository->singleChartOfAccount($id);
+        return ResponseHelper::success($chartOfAccounts);
+    }
 }

@@ -141,7 +141,13 @@ class ChartOfAccountRepository implements ChartOfAccountRepositoryInterface
         return $this->model->where('type', 'DETAIL')
             ->whereDoesntHave('customerAndVendors')
             ->whereDoesntHave('categories')
-            ->whereDoesntHave('accountCategories');
+            ->whereDoesntHave('accountCategories')
+            ->get();
+    }
+
+    public function singleChartOfAccount($id)
+    {
+        return $this->model->where('id', $id)->first();
     }
 
 }
