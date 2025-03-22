@@ -31,6 +31,7 @@ class CategoryRepository implements CategoryRepositoryInterface
 
     public function create(array $data)
     {
+        // return $data;
         return $this->model->create($data);
     }
 
@@ -56,7 +57,7 @@ class CategoryRepository implements CategoryRepositoryInterface
             $model->delete();
 
             DB::commit();
-            return response()->json(['message' => 'Category and its children deleted successfully']);
+            return response()->json(['message' => 'Category and its Sub Categories deleted successfully']);
         } catch (\Exception $e) {
             DB::rollBack(); 
             return response()->json(['error' => 'Failed to delete category'], 500);

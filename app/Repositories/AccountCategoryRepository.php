@@ -14,9 +14,13 @@ class AccountCategoryRepository implements AccountCategoryRepositoryInterface
         $this->model = $model;
     }
 
-    public function all()
+    public function all($itemsPerPage = 10, $search = '')
     {
-        return $this->model->all();
+        return $this->model
+            ->when($search, function ($query) use ($search) {
+                $query->where('name', 'LIKE', "%{$search}%");
+            })
+            ->paginate($itemsPerPage);
     }
 
     public function find($id)

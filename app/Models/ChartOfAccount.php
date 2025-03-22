@@ -30,17 +30,17 @@ class ChartOfAccount extends Model
 
     public function customerAndVendors()
     {
-        return $this->hasOne(CustomerAndVendor::class, 'chart_of_account_id');
+        return $this->hasOne(CustomerAndVendor::class, 'chart_of_account_id', 'id');
     }
 
     public function categories()
     {
-        return $this->hasOne(Category::class, 'chart_of_account_id');
+        return $this->hasOne(Category::class, 'chart_of_account_id', 'id');
     }
 
     public function accountCategories()
     {
-        return $this->hasOne(AccountCategory::class, 'chart_of_account_id');
+        return $this->hasOne(AccountCategory::class, 'chart_of_account_id', 'id');
     }
 
 }

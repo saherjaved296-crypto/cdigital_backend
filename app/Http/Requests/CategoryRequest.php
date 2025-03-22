@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use Illuminate\Validation\Rule;
 use Illuminate\Foundation\Http\FormRequest;
 
 class CategoryRequest extends FormRequest
@@ -18,8 +19,12 @@ class CategoryRequest extends FormRequest
             'parent_id' => 'nullable',
             'status' => 'required',
             'description' => 'nullable|string|max:500',
-            'created_by_id' => 'nullable|integer',
-            'updated_by_id' => 'nullable|integer',
+            'chart_of_account_id' => [
+            'required',
+            'integer',
+            Rule::unique('categories')
+                ->where(fn ($query) => $query->whereNull('deleted_at')),
+        ],
         ];
     }
 }

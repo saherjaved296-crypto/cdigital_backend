@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Repositories\AccountCategoryRepository;
 use App\Repositories\ItemRepository;
 use App\Repositories\RoleRepository;
 use App\Repositories\TypeRepository;
@@ -37,6 +38,7 @@ use App\Repositories\Interfaces\TypeRepositoryInterface;
 use App\Repositories\PurchaseOrderRepository;
 use App\Repositories\Interfaces\DemographyRepositoryInterface;
 use App\Repositories\DemographyRepository;
+use App\Repositories\Interfaces\AccountCategoryRepositoryInterface;
 use App\Repositories\PurchaseQuotationRepository;
 
 class AppServiceProvider extends ServiceProvider
@@ -63,6 +65,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(PurchaseOrderRepositoryInterface::class, PurchaseOrderRepository::class);
         $this->app->bind(UserRepositoryInterface::class, UserRepository::class);
         $this->app->bind(DemographyRepositoryInterface::class,DemographyRepository::class);
+        $this->app->bind(AccountCategoryRepositoryInterface::class,AccountCategoryRepository::class);
 
 
     }
