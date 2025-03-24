@@ -16,19 +16,15 @@ class CustomerRequest extends FormRequest
         $id = $this->route('customer');
         return [
             'name' => ['required','string'],
-            // 'email' => ['required','unique:customer_and_vendors,email'],
-            'email' => [
-                'required',
-                'email',
-            $id ? 'unique:customer_and_vendors,email,' . $id : 'unique:customer_and_vendors,email',
-            ],
+            'chart_of_account_id'=>['required','integer'],
+            'email' => ['nullable','email'],
             'telephone_no' => ['required','digits:11'],
-            'ntn_no' => ['required','integer','digits:13'],
-            'management_notes'=>['required'],
+            'ntn_no' => ['nullable','integer','digits:13'],
             'address'=>['required'],
             'contact_person'=>['required','integer','digits:11'],
-            'designation'=>['required','string'],
             'fax'=>['required'],
+            'country_id'=>['required'],
+            'city_id'=>['required'],
         ];
     }
     public function failedValidation(\Illuminate\Contracts\Validation\Validator $validator)
