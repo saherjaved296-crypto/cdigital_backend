@@ -41,6 +41,12 @@ class PurchaseQuotationController extends Controller
         return ResponseHelper::success($purchaseQuotation);
     }
 
+    public function approve($id){
+        $this->purchaseQuotationRepository->approve($id);
+        return ResponseHelper::success(null);
+    }
+   
+
     public function destroy($id)
     {
         $this->purchaseQuotationRepository->delete($id);

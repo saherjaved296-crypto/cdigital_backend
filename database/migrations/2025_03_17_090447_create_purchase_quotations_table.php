@@ -20,6 +20,8 @@ return new class extends Migration
             $table->date('quotation_date')->nullable();
             $table->date('delivery_date')->nullable();
             $table->text('payment_terms')->nullable();
+            $table->foreignId('approved_by_id')->nullable()->constrained('users','id');
+            $table->enum('status',['PENDING','APPROVED','REJECTED','CANCELLED'])->default('PENDING');
             $table->foreignId('created_by_id')->nullable()->constrained('users','id');
             $table->foreignId('updated_by_id')->nullable()->constrained('users','id');
             $table->softDeletes();
