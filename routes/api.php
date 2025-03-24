@@ -24,6 +24,7 @@ use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\PurchaseOrderController;
 use App\Http\Controllers\DemographyController;
 use App\Http\Controllers\PurchaseQuotationController;
+use App\Http\Controllers\PurchaseVoucherController;
 
 Route::post('v1/login', [AuthController::class, 'login']);
 
@@ -124,6 +125,12 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::resource('category', CategoryController::class);
 
         Route::resource('account-category', AccountCategoryController::class);
+
+        Route::resource('purchase-voucher', PurchaseVoucherController::class);
+
+        Route::get('voucher-sub-categories', [PurchaseVoucherController::class, 'voucherSubCategories']);
+        
+        Route::post('post-purchase-voucher/{id}', [PurchaseVoucherController::class, 'postPurchaseVoucher']);
 
         Route::get('get-parent-types', [TypeController::class, 'getParentTypes']);
 
