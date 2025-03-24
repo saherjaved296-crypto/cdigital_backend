@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AccountCategoryController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -111,6 +112,9 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::resource('purchase-order', PurchaseOrderController::class);
         Route::get('get-purchase-order/{id}', [PurchaseOrderController::class, 'getPurchaseOrder']);
 
+        Route::get('get-chart-of-accounts', [ChartOfAccountController::class, 'getChartOfAccounts']);
+        Route::get('single-chart-of-account/{id}', [ChartOfAccountController::class, 'singleChartOfAccount']);
+
         Route::get('get_child_types/{parent_type_name}', [TypeController::class, 'getChildType']);
 
         Route::get('demgraphy/{type}', [DemographyController::class, 'getType']);
@@ -120,6 +124,10 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::resource('vendor',VendorController::class);
 
         Route::resource('type',TypeController::class);
+
+        Route::resource('category', CategoryController::class);
+
+        Route::resource('account-category', AccountCategoryController::class);
 
         Route::get('get-parent-types', [TypeController::class, 'getParentTypes']);
 

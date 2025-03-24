@@ -10,6 +10,10 @@ class PurchaseVoucher extends Model
     use softDeletes;
     protected $guarded=[];
 
+
+    public function transaction(){
+        return $this->morphOne(Transaction::class,'transactionable');
+    }
     public function company(){
         return $this->belongsTo(Company::class);
     }
