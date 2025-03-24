@@ -21,8 +21,8 @@ class DemographyController extends Controller
         return ResponseHelper::success($demographys);
     }
 
-    public function getType($type){
-        $types = $this->demographyRepository->getType(type: $type);
+    public function getType($type,$id=null){
+        $types = $this->demographyRepository->getType(type: $type, id:$id);
         return ResponseHelper::success($types);
     }
 

@@ -18,7 +18,13 @@ class DemographyRepository implements DemographyRepositoryInterface
     {
         return $this->model->all();
     }
-    public function getType($type){
+    public function getType($type,$id=null){
+        if (!empty($id)) {
+            return $this->model->where([
+                 'type'=>$type,
+                 'parent_id'=>$id,
+            ])->get();
+        }
         return $this->model->where('type', $type)->get();
     }
 
