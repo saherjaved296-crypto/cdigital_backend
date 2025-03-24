@@ -10,7 +10,7 @@ use App\Models\CustomerAndVendor;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
-use App\Http\Requests\CustomerRequest;
+use App\Http\Requests\VendorRequest;
 class VendorController extends Controller
 {
     protected $vendorRepository;
