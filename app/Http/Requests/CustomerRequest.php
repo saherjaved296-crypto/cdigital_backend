@@ -22,7 +22,7 @@ class CustomerRequest extends FormRequest
             'ntn_no' => ['nullable','integer','digits:13'],
             'address'=>['required'],
             'contact_person'=>['required','integer','digits:11'],
-            'fax'=>['required'],
+            'fax'=>['nullable'],
             'country_id'=>['required'],
             'city_id'=>['required'],
         ];
