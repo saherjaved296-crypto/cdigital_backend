@@ -3,7 +3,8 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
-
+use Illuminate\Validation\ValidationException;
+use App\Helpers\ResponseHelper;
 class VendorRequest extends FormRequest
 {
     public function authorize()
@@ -13,8 +14,10 @@ class VendorRequest extends FormRequest
 
     public function rules()
     {
+        $id = $this->route('vendor');
         return [
             'name' => ['required','string'],
+            'chart_of_account_id'=>['nullable'],
             'email' => ['nullable','email'],
             'telephone_no' => ['required','digits:11'],
             'ntn_no' => ['nullable','integer','digits:13'],

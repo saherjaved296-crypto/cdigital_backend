@@ -21,7 +21,7 @@ return new class extends Migration
             $table->text('telephone_no');
             $table->string('ntn_no')->nullable();
             $table->string('designation')->nullable();
-            $table->string('fax');
+            $table->string('fax')->nullable();
             $table->string('email')->nullable();
             $table->enum('type',['VENDOR','CUSTOMER']);
             $table->foreignId('country_id')->nullable()->constrained('demographies','id');
