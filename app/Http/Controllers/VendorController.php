@@ -37,7 +37,7 @@ class VendorController extends Controller
         return response()->json($vendor);
     }
 
-    public function store(CustomerRequest $request)
+    public function store(VendorRequest $request)
     {
         $validatedData = $request->validated();
 
@@ -46,7 +46,7 @@ class VendorController extends Controller
         return ResponseHelper::success($vendor,201);
     }
 
-    public function update(CustomerRequest $request, $id)
+    public function update(VendorRequest $request, $id)
     {
         $validatedData = $request->validated();
 
