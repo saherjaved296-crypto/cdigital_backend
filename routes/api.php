@@ -47,7 +47,6 @@ Route::resource('chart-of-account', ChartOfAccountsController::class);
 // Route::put('/purchase-requisition/{id}/update', [PurchaseRequisitionController::class, 'update'])->name('purchase-requisition.update');
 // Route::delete('/purchase-requisition/{id}/delete', [PurchaseRequisitionController::class, 'destroy'])->name('purchase-requisition.destroy');
 
-
 Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
 
         // Role and Permission
@@ -113,6 +112,10 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::get('get-purchase-order/{id}', [PurchaseOrderController::class, 'getPurchaseOrder']);
 
         Route::get('get-chart-of-accounts', [ChartOfAccountController::class, 'getChartOfAccounts']);
+
+        
+        Route::get('get-chart-of-accounts-for-edit/{id}', [ChartOfAccountController::class, 'getChartOfAccountForEdit']);
+
         Route::get('single-chart-of-account/{id}', [ChartOfAccountController::class, 'singleChartOfAccount']);
 
         Route::get('get_child_types/{parent_type_name}', [TypeController::class, 'getChildType']);

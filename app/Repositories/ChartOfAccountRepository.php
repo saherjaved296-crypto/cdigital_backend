@@ -145,6 +145,16 @@ class ChartOfAccountRepository implements ChartOfAccountRepositoryInterface
             ->get();
     }
 
+    public function getChartOfAccountForEdit($id){
+       return $query = ChartOfAccount::where('type', 'DETAIL')
+       ->whereDoesntHave('customerAndVendors')
+       ->whereDoesntHave('categories')
+       ->whereDoesntHave('accountCategories')
+       ->orwhere(function ($query) use ($id) {
+            $query->where('id', $id);
+        })
+       ->get();
+    }
     public function singleChartOfAccount($id)
     {
         return $this->model->where('id', $id)->first();
