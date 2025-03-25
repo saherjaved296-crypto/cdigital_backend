@@ -10,5 +10,7 @@ class BankReconcilitionPayment extends Model
     use softDeletes;
     protected $guarded=[];
 
-    //
+    public function bank_reconcilation(){
+        $this->belongsTo(BankReconcilition::class);
+    }
 }

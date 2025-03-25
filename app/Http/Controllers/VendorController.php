@@ -5,11 +5,12 @@ namespace App\Http\Controllers;
 use App\Repositories\Interfaces\VendorRepositoryInterface;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use App\Helpers\ResponseHelper;
 use App\Models\CustomerAndVendor;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
-use App\Http\Requests\CustomerRequest;
+use App\Http\Requests\VendorRequest;
 class VendorController extends Controller
 {
     protected $vendorRepository;
@@ -36,59 +37,27 @@ class VendorController extends Controller
         return response()->json($vendor);
     }
 
-    public function store(CustomerRequest $request)
+    public function store(VendorRequest $request)
     {
-        // $vendor = $this->vendorRepository->create($request->all());
-        
-        $data = [
-            'name' => $request->name,
-            'email' => $request->email,
-            'telephone_no' => $request->telephone_no,
-            'ntn_no' => $request->ntn_no,
-            'management_notes'=>$request->management_notes,
-            'address'=>$request->address,
-            'contact_person'=>$request->contact_person,
-            'designation'=>$request->designation,
-            'fax'=>$request->fax,
-            'type'=>'VENDOR',
-           
-            // 'country_id'=>$request->mycountry,
-            // 'city_id'=>$request->mycity,
+        $validatedData = $request->validated();
 
-            // 'created_by_id'=>Auth::user()->id,
-            // 'updated_by_id'=>Auth::user()->id,
-        ];
-        $vendor = $this->vendorRepository->create($data);
-        return response()->json([
-            'message'=>'Vendor created successfully',
-        ],200);
+        $vendor = $this->vendorRepository->create($request->all());
+       
+        return ResponseHelper::success($vendor,201);
     }
 
-    public function update(Request $request, $id)
+    public function update(VendorRequest $request, $id)
     {
-        $data = [
-            'name' => $request->name,
-            'email' => $request->email,
-            'telephone_no' => $request->telephone_no,
-            'ntn_no' => $request->ntn_no,
-            'management_notes'=>$request->management_notes,
-            'address'=>$request->address,
-            'contact_person'=>$request->contact_person,
-            'designation'=>$request->designation,
-            'fax'=>$request->fax,
-        ];
-        
+        $validatedData = $request->validated();
 
-        $vendor = $this->vendorRepository->update($id, $data);
-        return response()->json([
-            'message'=>'Vendor updated successfully',
-            'vendor'=> $vendor,
-        ],200);
+        $vendor = $this->vendorRepository->update($id, $request->all());
+        
+        return ResponseHelper::success($vendor,201);
     }
 
     public function destroy($id)
     {
         $this->vendorRepository->delete($id);
-        return response()->json($vendors);
+        return response()->json(null);
     }
 }

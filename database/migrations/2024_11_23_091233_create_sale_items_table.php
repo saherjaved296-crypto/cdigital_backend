@@ -11,16 +11,12 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('purchase_requisition_budget_statuses', function (Blueprint $table) {
+        Schema::create('sale_items', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('pr_id')->comment('Purchase Requsition_id')->nullable()->constrained('purchase_requisitions','id');
-            $table->foreignId('product_id')->nullable()->constrained('products','id');
-            $table->string('code');
-            $table->longText('description');
+            $table->foreignId('sale_id')->constrained('sales','id')->cascadeOnDelete();
+            $table->foreignId('project_id')->nullable()->constrained('projects','id')->setNullOnDelete();
+            $table->longtext('description')->nullable();
             $table->double('amount');
-            $table->date('from_date');
-            $table->date('to_date');
-            $table->date('month');
             $table->foreignId('created_by_id')->nullable()->constrained('users','id');
             $table->foreignId('updated_by_id')->nullable()->constrained('users','id');
             $table->softDeletes();
@@ -33,6 +29,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('purchase_requisition_budget_statuses');
+        Schema::dropIfExists('sale_projects');
     }
 };

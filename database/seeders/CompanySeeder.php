@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\Company;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use App\Models\GlobalSetting;
 
 class CompanySeeder extends Seeder
 {
@@ -13,11 +14,16 @@ class CompanySeeder extends Seeder
      */
     public function run(): void
     {
-        Company::create([
+        $company = Company::create([
             "name"=> "CDigital",
             'code' => 'CDG',
             'description' => 'CDigital is a software development company',
             'status' => 'ACTIVE',
+        ]);
+
+        GlobalSetting::create([
+            'company_id'=>$company->id,
+            'budget_max_entery_level' => 4
         ]);
     }
 }

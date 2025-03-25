@@ -1,0 +1,175 @@
+<?php
+
+namespace App\Repositories;
+
+use App\Models\PurchaseQuotation;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
+use App\Models\PurchaseQuotationItem;
+use App\Repositories\Interfaces\PurchaseQuotationRepositoryInterface;
+
+class PurchaseQuotationRepository implements PurchaseQuotationRepositoryInterface
+{
+    protected $model;
+
+    public function __construct(PurchaseQuotation $model)
+    {
+        $this->model = $model;
+    }
+
+    public function all($itemsPerPage = 10, $search = '')
+    {
+        return $this->model
+        ->when($search, function ($query) use ($search) {
+            $query->where('payment_terms', 'LIKE', "%{$search}%");
+        })
+        ->with(['purchase_requisition'])->paginate($itemsPerPage);
+    }
+
+    public function find($id)
+    {
+        return $this->model->with('purchaseQuotationItems.purchaseRequisitionItem.item')->findOrFail($id);
+    }
+
+    public function approve($id){
+        $model = $this->model->findOrFail($id);
+        try {
+            DB::beginTransaction();
+           
+            if ($model->status=='PENDING') {
+                
+                // Update Purchase Requisition Status
+                $model->update([
+                    'status'       => 'APPROVED',
+                    'approved_by_id' => Auth::id(),
+                    'updated_by_id'    => Auth::id(),
+                    'updated_at'       => now(),
+                ]);
+            }
+
+            DB::commit();
+        } catch (\Exception $e) {
+            DB::rollBack();
+            throw $e;
+        }
+
+        return $model;
+    }
+
+
+    public function create(array $data)
+    {
+        // return $data;
+        try {
+            DB::beginTransaction();
+            // Generate PQ Number
+            $pq_no = generateRandomNo('purchase_quotations', 'pq_no', 8, 'PQ-');
+
+            // Create Purchase Quotation
+            $purchaseQuotation = $this->model->create([
+                'company_id'       => Auth::user()->company_id,
+                'pq_no'            => $pq_no,
+                'purchase_requisition_id'   => $data['requisition_id'],
+                'vendor_id'        => $data['vendor_id'],
+                'quotation_date'   => $data['quotation_date'],
+                'delivery_date'    => $data['delivery_date'],
+                'payment_terms'    => $data['payment_terms'],
+                'created_by_id'    => Auth::id(),
+                'updated_by_id'    => Auth::id(),
+            ]);
+
+            // Prepare Purchase Quotation Items for Bulk Insert
+            $items = [];
+
+            if (!empty($data['purchase_quotation_items'])) {
+                foreach ($data['purchase_quotation_items'] as $item) {
+                    $items[] = [
+                        'purchase_quotation_id' => $purchaseQuotation->id,
+                        'purchase_requisition_item_id' => $item['item_id'] ,
+                        'quotation_price'       => $item['quotation_price'],
+                        'created_by_id'         => Auth::id(),
+                        'updated_by_id'         => Auth::id(),
+                        'created_at'            => now(),
+                        'updated_at'            => now(),
+                    ];
+                }
+                PurchaseQuotationItem::insert($items);
+            }
+
+            DB::commit();
+            return $purchaseQuotation;
+        } catch (\Exception $e) {
+            DB::rollBack();
+            throw $e;
+        }
+    }
+
+    
+
+    public function update($id, array $data)
+    {
+        $model = $this->model->findOrFail($id);
+        DB::beginTransaction();
+        
+        try {
+
+            // Update Purchase Quotation
+            $model->update([
+                'company_id'       => Auth::user()->company_id,
+                'purchase_requisition_id'   => $data['requisition_id'] ?? null,
+                'vendor_id'        => $data['vendor_id'] ?? null,
+                'quotation_date'   => $data['quotation_date'] ?? null,
+                'delivery_date'    => $data['delivery_date'] ?? null,
+                'payment_terms'    => $data['payment_terms'] ?? null,
+                'created_by_id'    => Auth::id(),
+                'updated_by_id'    => Auth::id(),
+                'created_at'       => now(),
+                'updated_at'       => now(),
+            ]);
+
+            // Prepare Purchase Quotation Items for Bulk Insert
+            $items = [];
+
+            if (!empty($data['purchase_quotation_items'])) {
+
+                // Delete old items against this purchase requisition if new items are present
+                PurchaseQuotationItem::where('purchase_quotation_id', $id)->delete();
+
+                foreach ($data['purchase_quotation_items'] as $item) {
+                    $items[] = [
+                        'purchase_quotation_id' => $id,
+                        'purchase_requisition_item_id' => $item['item_id'] ?? null,
+                        'estimated_price'       => $item['estimated_price'] ?? null,
+                        'quotation_price'       => $item['quotation_price'] ?? null,
+                        'created_by_id'         => Auth::id(),
+                        'updated_by_id'         => Auth::id(),
+                        'created_at'            => now(),
+                        'updated_at'            => now(),
+                    ];
+                }
+            }
+
+            // Bulk Insert Purchase Quotation Items
+            if (!empty($items)) {
+                PurchaseQuotationItem::insert($items);
+            }
+
+            DB::commit();
+        } catch (\Exception $e) {
+            DB::rollBack();
+            throw $e;
+        }
+
+        return $model;
+    }
+
+
+    public function delete($id)
+    {
+        $model = $this->model->findOrFail($id);
+
+        $model->purchaseQuotationItems()->delete();
+        $model->delete();
+        return $model;
+    }
+}

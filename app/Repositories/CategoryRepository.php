@@ -3,6 +3,7 @@
 namespace App\Repositories;
 
 use App\Models\Category;
+use Illuminate\Support\Facades\DB;
 use App\Repositories\Interfaces\CategoryRepositoryInterface;
 
 class CategoryRepository implements CategoryRepositoryInterface
@@ -20,7 +21,7 @@ class CategoryRepository implements CategoryRepositoryInterface
             ->when($search, function ($query) use ($search) {
                 $query->where('name', 'LIKE', "%{$search}%");
             })
-            ->paginate($itemsPerPage);
+            ->with('parent')->paginate($itemsPerPage);
     }
 
     public function find($id)
@@ -30,6 +31,7 @@ class CategoryRepository implements CategoryRepositoryInterface
 
     public function create(array $data)
     {
+        // return $data;
         return $this->model->create($data);
     }
 
@@ -42,8 +44,23 @@ class CategoryRepository implements CategoryRepositoryInterface
 
     public function delete($id)
     {
-        $model = $this->model->findOrFail($id);
-        $model->delete();
-        return $model;
+        DB::beginTransaction(); 
+
+        try {
+            $model = $this->model->findOrFail($id);
+
+            if ($model->parent_id === null) {
+                $this->model->where('parent_id', $id)->delete();
+            }
+
+            // Delete the main category
+            $model->delete();
+
+            DB::commit();
+            return response()->json(['message' => 'Category and its Sub Categories deleted successfully']);
+        } catch (\Exception $e) {
+            DB::rollBack(); 
+            return response()->json(['error' => 'Failed to delete category'], 500);
+        }
     }
 }

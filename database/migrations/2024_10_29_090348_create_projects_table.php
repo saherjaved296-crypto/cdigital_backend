@@ -14,10 +14,19 @@ return new class extends Migration
         Schema::create('projects', function (Blueprint $table) {
             $table->id();
             $table->foreignId('company_id')->constrained('companies','id');
+            $table->foreignId('department_id')->nullable()->constrained('types','id');
             $table->string('name');
-            $table->string('code');
-            $table->longText('description');
-            $table->string('status')->default('active');
+            $table->string('code')->nullable();
+            $table->integer('budget')->nullable();
+            $table->longText('description')->nullable();
+            $table->string('institute_name')->nullable();
+            $table->enum('status',['ACTIVE','BLOCKED','COMPLETED'])->default('ACTIVE');
+            $table->string('po_no')->nullable();
+            $table->date('po_date')->nullable();
+            $table->enum('client_type',['GOVERNMENT','PRIVATE'])->nullable();
+            $table->date('completion_date')->nullable();
+            $table->date('date_of_creation')->nullable();
+            $table->date('date_of_approval')->nullable();
             $table->foreignId('created_by_id')->nullable()->constrained('users','id');
             $table->foreignId('updated_by_id')->nullable()->constrained('users','id');
             $table->softDeletes();

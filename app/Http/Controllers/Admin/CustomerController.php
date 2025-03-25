@@ -5,11 +5,13 @@ namespace App\Http\Controllers\Admin;
 use Illuminate\Http\Request;
 use App\Repositories\Interfaces\CustomerRepositoryInterface;
 use Illuminate\Validation\Rule;
+use App\Helpers\ResponseHelper;
 use App\Models\CustomerAndVendor;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
 use App\Http\Requests\CustomerRequest;
+use App\Models\Type;
 
 class CustomerController extends Controller
 {
@@ -35,30 +37,26 @@ class CustomerController extends Controller
     {
         return view('admin.customer.create');
     }
+    public function getCountries(){
+        $countries = $this->customerRepository->getCountries();
+        return ResponseHelper::success($countries,201);
+    }
+    public function getCities(){
+        $cities = $this->customerRepository->getCities();
 
+        return ResponseHelper::success($cities,201);
+    }
     /**
      * Store a newly created resource in storage.
      */
     public function store(CustomerRequest $request)
     {
-        $data = [
-            'name' => $request->name,
-            'email' => $request->email,
-            'telephone_no' => $request->telephone_no,
-            'ntn_no' => $request->ntn_no,
-            'management_notes'=>$request->management_notes,
-            'address'=>$request->address,
-            'contact_person'=>$request->contact_person,
-            'designation'=>$request->designation,
-            'fax'=>$request->fax,
-            'type'=>'CUSTOMER',
-            // 'country_id'=>$request->mycountry,
-            // 'city_id'=>$request->mycity,
-            // 'created_by_id'=>Auth::user()->id,
-            // 'updated_by_id'=>Auth::user()->id,
-        ];
-        $customer = $this->customerRepository->create($data);
-        return response()->json($customer);
+        $validatedData = $request->validated();
+        
+        $customer = $this->customerRepository->create($request->all());
+      
+        return ResponseHelper::success($customer,201);
+        
     }
 
     /**
@@ -80,26 +78,13 @@ class CustomerController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, $id)
+    public function update(CustomerRequest $request, $id)
     {
-        $data = [
-            'name' => $request->name,
-            'email' => $request->email,
-            'telephone_no' => $request->telephone_no,
-            'ntn_no' => $request->ntn_no,
-            'management_notes'=>$request->management_notes,
-            'address'=>$request->address,
-            'contact_person'=>$request->contact_person,
-            'designation'=>$request->designation,
-            'fax'=>$request->fax,
-        ];
+        $validated = $request->validated();
         
-
-        $customer = $this->customerRepository->update($id, $data);
-        return response()->json([
-            'message'=>'Customer updated successfully',
-            'customer'=> $customer,
-        ],200);
+        $customer = $this->customerRepository->update($id, $request->all());
+       
+        return ResponseHelper::success($customer,201);
     }
 
     /**
@@ -108,17 +93,6 @@ class CustomerController extends Controller
     public function destroy(Request $request,CustomerAndVendor $customer)
     {
         $this->customerRepository->delete($customer->id);
-
-        return response()->json([
-            'customers' => $this->customerRepository->all(),
-            'message'=>'Customer deleted successfully',
-        ],200);
-
-        // $customer->delete();
-        // $customer->contacts()->delete();
-        // $paginator = CustomerAndVendor::select('id')->paginate(15);
-        // $redirect = ($request->page <= $paginator->lastPage()) ? $request->page :$paginator->lastPage() ;
-        // return redirect()->route('company.index',['page'=>$redirect])->with('success', 'Company Delete Successfully.');
-        
+        return response()->json(null);
     }
 }

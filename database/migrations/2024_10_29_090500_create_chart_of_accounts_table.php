@@ -13,16 +13,23 @@ return new class extends Migration
     {
         Schema::create('chart_of_accounts', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('company_id')->comment('company')->constrained('companies','id');
+            $table->foreignId('parent_id')->nullable()->constrained('chart_of_accounts','id');
+            $table->foreignId('account_category_id')->nullable()->comment('type')->constrained('types','id');
+            $table->enum('type',['GROUP','DETAIL']);
+            $table->enum('account_nature',['ASSETS','LIABILITIES','EQUITY','INCOME','EXPENSE','NONE']);
+            $table->enum('account_type',['RECEIVABLE_ACCOUNT','PAYABLE_ACCOUNT','BANK_ACCOUNT','NORMAL_ACCOUNT'])->nullable();
             $table->string('name');
-            $table->string('code');
-            $table->foreignId('type_id')->nullable()->comment('type')->constrained('types','id');
-            $table->foreignId('nature_id')->nullable()->comment('table=>types,name=>nature')->constrained('types','id');
-            $table->foreignId('link_with')->nullable()->comment('table=>types,name=>link to type')->constrained('types','id');
-            $table->foreignId('company_id')->nullable()->comment('company')->constrained('companies','id');
-            $table->integer('credit_days');
-            $table->enum('open_item',['YES','NO'])->default('NO');
-            $table->enum('active',['YES','NO'])->default('YES');
-            $table->enum('allow_negative_balance',['YES','NO'])->default('NO');
+            $table->string('account_number')->unique();
+            $table->integer('number');
+            $table->tinyInteger('level')->default(1);
+            $table->boolean('open_item')->default(1);
+            $table->boolean('active')->default(1);
+            $table->boolean('allow_negative_balance')->default(0);
+            $table->boolean('extention')->default(1);
+            $table->integer('credit_days')->default(0);
+            $table->decimal('credit_limit', 20, 2)->default(0);
+            $table->decimal('rate', 20, 2)->default(0);
             $table->foreignId('created_by_id')->nullable()->constrained('users','id');
             $table->foreignId('updated_by_id')->nullable()->constrained('users','id');
             $table->softDeletes();

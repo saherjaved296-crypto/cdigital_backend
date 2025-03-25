@@ -15,8 +15,13 @@ class Item extends Model
         return $this->belongsTo(Type::class, 'unit_id')->select('id', 'name');
     }
 
-    public function subCategory()
+    public function parentcategory()
     {
-        return $this->belongsTo(Category::class, 'sub_category_id')->select('id', 'name');
+        return $this->belongsTo(Category::class, 'category_id');
+    }
+
+    public function subcategory()
+    {
+        return $this->belongsTo(Category::class, 'sub_category_id');
     }
 }

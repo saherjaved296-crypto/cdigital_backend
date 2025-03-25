@@ -28,4 +28,19 @@ class ChartOfAccount extends Model
         return $this->belongsTo(Company::class, 'company_id', 'id');
     }
 
+    public function customerAndVendors()
+    {
+        return $this->hasOne(CustomerAndVendor::class, 'chart_of_account_id', 'id');
+    }
+
+    public function categories()
+    {
+        return $this->hasOne(Category::class, 'chart_of_account_id', 'id');
+    }
+
+    public function accountCategories()
+    {
+        return $this->hasOne(AccountCategory::class, 'chart_of_account_id', 'id');
+    }
+
 }

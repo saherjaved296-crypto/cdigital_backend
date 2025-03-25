@@ -11,4 +11,14 @@ class Demography extends Model
     protected $guarded=[];
 
     //
+    
+
+    public function customers_countries()
+    {
+        return $this->hasMany(CustomerAndVendor::class, 'country_id');
+    }
+    public function customers_cities()
+    {
+        return $this->hasMany(CustomerAndVendor::class, 'city_id');
+    }
 }

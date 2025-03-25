@@ -3,6 +3,7 @@
 namespace App\Repositories;
 
 use App\Models\CustomerAndVendor;
+use App\Models\Type;
 use App\Repositories\Interfaces\CustomerRepositoryInterface;
 
 use Illuminate\Validation\Rule;
@@ -26,7 +27,6 @@ class CustomerRepository implements CustomerRepositoryInterface
         if ($row < 1 || $row > 100) {
             abort(400, 'The per-page parameter must be an integer between 1 and 100.');
         }
-        // return $this->model->select('id','name','ntn_no','email','telephone_no')->where('type','CUSTOMER')->get();
 
         $customers =  $this->model::where('type','CUSTOMER')->select('id','name','ntn_no','email','telephone_no')->filter(request(['search']))->paginate($row)->appends(request()->query());
        

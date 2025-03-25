@@ -3,6 +3,7 @@
 namespace App\Repositories;
 
 use App\Models\Item;
+use Illuminate\Support\Facades\Auth;
 use App\Repositories\Interfaces\ItemRepositoryInterface;
 
 class ItemRepository implements ItemRepositoryInterface
@@ -20,7 +21,7 @@ class ItemRepository implements ItemRepositoryInterface
         ->when($search, function ($query) use ($search) {
             $query->where('name', 'LIKE', "%{$search}%");
         })
-        ->with(['unit', 'subCategory'])->paginate($itemsPerPage);
+        ->with(['unit', 'parentcategory', 'subcategory'])->paginate($itemsPerPage);
     }
 
     public function find($id)
@@ -35,8 +36,20 @@ class ItemRepository implements ItemRepositoryInterface
 
     public function update($id, array $data)
     {
+        // return $data;
         $model = $this->model->findOrFail($id);
-        $model->update($data);
+        $model->update([
+                'name'            => $data['name'],
+                'code'            => $data['code'] ?? null,
+                'unit_id'            => $data['unit_id'] ?? null,
+                'category_id' => $data['category_id'] ?? null,
+                'sub_category_id'          => $data['sub_category_id'] ?? null,
+                'status'       => $data['status'] ?? null,
+                'description'          => $data['description'] ?? null,
+                'updated_by_id'    => Auth::id(),
+                'created_at'       => now(),
+                'updated_at'       => now(),
+        ]);
         return $model;
     }
 

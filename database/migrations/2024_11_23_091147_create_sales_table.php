@@ -13,15 +13,19 @@ return new class extends Migration
     {
         Schema::create('sales', function (Blueprint $table) {
             $table->id();
-            $table->string('sn')->unique();
-            $table->date('sale_date');
-            $table->string('other_inv_no');
-            $table->enum('type',['SALE','FC_SALE','OTHER'])->default('sale');
+            $table->foreignId('company_id')->constrained('companies','id')->cascadeOnDelete();
+            $table->foreignId('customer_id')->constrained('customer_and_vendors','id');
+            $table->foreignId('other_sale_account_id')->nullable()->constrained('chart_of_accounts','id')->cascadeOnDelete();
+            $table->string('code')->unique()->message('SI-YY-XXXX');
+            $table->date('date');
+            $table->string('invoice_number');
             $table->longText('description')->nullable();
             $table->double('total_amount');
-            $table->longText('balance');
-            $table->foreignId('customer_id')->nullable()->constrained('customer_and_vendors','id');
-            $table->foreignId('chart_of_account_id')->nullable()->constrained('chart_of_accounts','id');
+            $table->boolean('is_advance_adjust')->default(false);
+            $table->boolean('is_credit_note_adjust')->default(false);
+            $table->date('approved_date')->nullable();
+            $table->foreignId('approved_by_id')->nullable()->constrained('users','id');
+            $table->enum('status',['PENDING','APPROVED','CANCELLED'])->default('PENDING');
             $table->foreignId('created_by_id')->nullable()->constrained('users','id');
             $table->foreignId('updated_by_id')->nullable()->constrained('users','id');
             $table->softDeletes();
