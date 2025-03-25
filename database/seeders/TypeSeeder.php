@@ -26,6 +26,7 @@ class TypeSeeder extends Seeder
         $types = [
             'account_types',
             'account_nature',
+            'unit',
         ];
 
         $sub_types = [
@@ -44,6 +45,21 @@ class TypeSeeder extends Seeder
                 'types' => [
                     ['name' => 'Group', 'order' => 1],
                     ['name' => 'Detail', 'order' => 2],
+                ],
+            ],
+            [
+                'parent_id' => 3, // For 'stock_status'
+                'types' => [
+                    ['name' => 'Kilogram', 'order' => 1],
+                    ['name' => 'Gram', 'order' => 2],
+                    ['name' => 'Liter', 'order' => 3],
+                    ['name' => 'Milliliter', 'order' => 4],
+                    ['name' => 'Meter', 'order' => 5],
+                    ['name' => 'Centimeter', 'order' => 6],
+                    ['name' => 'Piece', 'order' => 7],
+                    ['name' => 'Box', 'order' => 8],
+                    ['name' => 'Pack', 'order' => 9],
+                    ['name' => 'Dozen', 'order' => 10],
                 ],
             ],
             
