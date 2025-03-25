@@ -15,6 +15,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('company_id')->constrained('companies','id')->cascadeOnDelete();
             $table->foreignId('customer_id')->constrained('customer_and_vendors','id');
+            $table->foreignId('other_sale_account_id')->nullable()->constrained('chart_of_accounts','id')->cascadeOnDelete();
             $table->string('code')->unique()->message('SI-YY-XXXX');
             $table->date('date');
             $table->string('invoice_number');
