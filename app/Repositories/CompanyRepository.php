@@ -28,8 +28,9 @@ class CompanyRepository implements CompanyRepositoryInterface
 
     public function find($id)
     {
-        return $this->model->findOrFail($id);
+        return $this->model->with('image')->findOrFail($id);
     }
+
 
     public function create(array $data)
     {
