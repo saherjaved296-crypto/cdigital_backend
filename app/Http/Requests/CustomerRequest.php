@@ -19,7 +19,7 @@ class CustomerRequest extends FormRequest
             'chart_of_account_id'=>['required','integer'],
             'email' => ['nullable','email'],
             'telephone_no' => ['required','digits:11'],
-            'ntn_no' => ['nullable','integer','digits:13'],
+            'ntn_no' => ['nullable'],
             'address'=>['required'],
             'contact_person'=>['required','integer','digits:11'],
             'fax'=>['nullable'],
