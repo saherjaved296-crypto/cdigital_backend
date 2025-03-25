@@ -10,7 +10,7 @@ use App\Models\CustomerAndVendor;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
-use App\Http\Requests\CustomerRequest;
+use App\Http\Requests\VendorRequest;
 class VendorController extends Controller
 {
     protected $vendorRepository;
@@ -37,7 +37,7 @@ class VendorController extends Controller
         return response()->json($vendor);
     }
 
-    public function store(CustomerRequest $request)
+    public function store(VendorRequest $request)
     {
         $validatedData = $request->validated();
 
@@ -46,7 +46,7 @@ class VendorController extends Controller
         return ResponseHelper::success($vendor,201);
     }
 
-    public function update(CustomerRequest $request, $id)
+    public function update(VendorRequest $request, $id)
     {
         $validatedData = $request->validated();
 
