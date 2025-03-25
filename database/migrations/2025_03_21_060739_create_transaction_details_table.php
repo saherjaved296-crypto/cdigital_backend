@@ -18,6 +18,7 @@ return new class extends Migration
             $table->decimal('amount', 20, 2)->default(0);
             $table->enum('type',['DEBIT','CREDIT']);
             $table->text('description')->nullable();
+            $table->text('referance')->nullable();
             $table->foreignId('created_by_id')->nullable()->constrained('users','id');
             $table->foreignId('updated_by_id')->nullable()->constrained('users','id');
             $table->softDeletes();
