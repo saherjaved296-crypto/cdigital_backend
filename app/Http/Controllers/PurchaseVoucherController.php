@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Helpers\ResponseHelper;
+use App\Http\Requests\PurchaseVoucherRequest;
 use App\Repositories\Interfaces\PurchaseVoucherRepositoryInterface;
 use Illuminate\Http\Request;
 
@@ -30,13 +31,19 @@ class PurchaseVoucherController extends Controller
         return ResponseHelper::success($purchaseVoucher);
     }
 
-    public function store(Request $request)
+    public function store(PurchaseVoucherRequest $request)
     {
-        $purchaseVoucher = $this->purchaseVoucherRepository->create($request->all());
-        return ResponseHelper::success($purchaseVoucher,201);
+        $reponse = $this->purchaseVoucherRepository->create($request->all());
+
+        if($reponse['success'] == true){
+            return ResponseHelper::success($reponse['purchaseVoucher'],201);
+        }
+
+        return ResponseHelper::error($reponse['message'],400);
+        
     }
 
-    public function update(Request $request, $id)
+    public function update(PurchaseVoucherRequest $request, $id)
     {
         $purchaseVoucher = $this->purchaseVoucherRepository->update($id, $request->all());
         return ResponseHelper::success($purchaseVoucher);
@@ -57,8 +64,12 @@ class PurchaseVoucherController extends Controller
 
     public function postPurchaseVoucher($id)
     {
-        $purchaseVoucher = $this->purchaseVoucherRepository->postPurchaseVoucher($id);
-        return ResponseHelper::success($purchaseVoucher);
+        $reponse = $this->purchaseVoucherRepository->postPurchaseVoucher($id);
+        if($reponse['success'] == true){
+            return ResponseHelper::success($reponse['purchaseVoucher'],200);
+        }
+
+        return ResponseHelper::error($reponse['message'],400);
     }
 
 

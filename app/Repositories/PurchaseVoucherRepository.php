@@ -3,13 +3,14 @@
 namespace App\Repositories;
 
 use App\Models\Category;
-use App\Models\CustomerAndVendor;
-use App\Models\PurchaseOrder;
-use App\Models\PurchaseVoucher;
-use App\Models\PurchaseVoucherItem;
 use App\Models\Transaction;
+use App\Models\PurchaseOrder;
+use App\Helpers\ResponseHelper;
+use App\Models\PurchaseVoucher;
+use App\Models\CustomerAndVendor;
 use App\Models\TransactionDetail;
 use Illuminate\Support\Facades\DB;
+use App\Models\PurchaseVoucherItem;
 use Illuminate\Support\Facades\Auth;
 use App\Repositories\Interfaces\PurchaseVoucherRepositoryInterface;
 
@@ -32,7 +33,11 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
 
     public function find($id)
     {
-        return $this->model->findOrFail($id);
+        return $this->model->with(
+            [
+                'vendor.chartOfAccount',
+                'purchaseVoucherItems.account.categories'
+            ])->findOrFail($id);
     }
 
     public function create(array $data)
@@ -49,6 +54,14 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
 
             $purchase_order = PurchaseOrder::where('id', $data['purchase_order_id'])
             ->with('purchaseQuotation.vendor')->first();
+
+            if ($purchase_order->id == $data['purchase_order_id']) {
+                return [
+                    'success' => false,
+                    'message' => "Purchase Voucher already available for this Purchase Order"
+                ];
+            }
+            
 
             $vendor_id = $purchase_order->purchaseQuotation->vendor->id;
 
@@ -87,7 +100,10 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
             }
 
             DB::commit();
-            return $purchaseVoucher;
+            return [
+                'success' => true,
+                'purchaseVoucher' => $purchaseVoucher
+            ];
         } catch (\Exception $e) {
             DB::rollBack();
             throw $e;
@@ -104,6 +120,22 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
 
             DB::beginTransaction();
 
+            if ($purchase_voucher->id == $id) {
+                return [
+                    'success' => false,
+                    'message' => "Purchase Voucher already posted"
+                ];
+            }
+
+            $total_debit = collect($purchase_voucher->purchaseVoucherItems)->sum('amount');
+            $total_credit = $purchase_voucher->total_amount;
+
+            if ($total_debit !== $total_credit) {
+                return [
+                    'success' => false,
+                    'message' => "Debit amount and Credit amount must be equal."
+                ];
+            }
             
             $purchase_voucher->update([
                 'status' => 'POSTED'
@@ -113,6 +145,8 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
                 'company_id' => Auth::user()->company_id,
                 'transactionable_id' => $purchase_voucher->id,
                 'transactionable_type' => PurchaseVoucher::class,
+                'description' => $purchase_voucher->description,
+                'reference' => $purchase_voucher->code,
                 'created_by_id'    => Auth::id(),
                 'updated_by_id'    => Auth::id(),
             ]);
@@ -125,7 +159,6 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
                 'type' => 'CREDIT',
             ]);
 
-            $items = [];
 
             // category transaction
             foreach ($purchase_voucher->purchaseVoucherItems as $item) {
@@ -136,9 +169,13 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
                     'type' => 'DEBIT',
                 ]);
             }
+
             
             DB::commit();
-            return $purchase_voucher;
+            return [
+                'success' => true,
+                'purchaseVoucher' => $purchase_voucher
+            ];
         } catch (\Exception $e) {
             DB::rollBack();
             throw $e;
