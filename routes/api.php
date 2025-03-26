@@ -25,6 +25,7 @@ use App\Http\Controllers\PurchaseOrderController;
 use App\Http\Controllers\DemographyController;
 use App\Http\Controllers\PurchaseQuotationController;
 use App\Http\Controllers\PurchaseVoucherController;
+use App\Http\Controllers\VendorBankPaymentController;
 
 Route::post('v1/login', [AuthController::class, 'login']);
 
@@ -139,6 +140,8 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::post('post-purchase-voucher/{id}', [PurchaseVoucherController::class, 'postPurchaseVoucher']);
 
         Route::get('get-parent-types', [TypeController::class, 'getParentTypes']);
+
+        Route::get('get-purchase-vouchers', [VendorBankPaymentController::class, 'getPurchaseVouchers']);
 
         Route::put('/global-setting/{global_setting_id}/update', [GlobalSettingController::class, 'update']);
         Route::resource('bank-reconcilation',BankReconcilitionController::class);
