@@ -52,7 +52,7 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
             $purchase_order = PurchaseOrder::where('id', $data['purchase_order_id'])
             ->with('purchaseQuotation.vendor')->first();
 
-            if ($purchase_order->id == $data['purchase_order_id']) {
+            if ($purchase_order->id != $data['purchase_order_id']) {
                 return [
                     'success' => false,
                     'message' => "Purchase Voucher already available for this Purchase Order"
