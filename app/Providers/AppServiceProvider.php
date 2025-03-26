@@ -39,7 +39,9 @@ use App\Repositories\PurchaseOrderRepository;
 use App\Repositories\Interfaces\DemographyRepositoryInterface;
 use App\Repositories\DemographyRepository;
 use App\Repositories\Interfaces\AccountCategoryRepositoryInterface;
+use App\Repositories\Interfaces\PurchaseVoucherRepositoryInterface;
 use App\Repositories\PurchaseQuotationRepository;
+use App\Repositories\PurchaseVoucherRepository;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -66,6 +68,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(UserRepositoryInterface::class, UserRepository::class);
         $this->app->bind(DemographyRepositoryInterface::class,DemographyRepository::class);
         $this->app->bind(AccountCategoryRepositoryInterface::class,AccountCategoryRepository::class);
+        $this->app->bind(PurchaseVoucherRepositoryInterface::class,PurchaseVoucherRepository::class);
 
 
     }
