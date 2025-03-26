@@ -116,7 +116,7 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         
         Route::get('get-chart-of-accounts-for-edit/{id}', [ChartOfAccountController::class, 'getChartOfAccountForEdit']);
 
-        Route::get('single-chart-of-account/{id}', [ChartOfAccountController::class, 'singleChartOfAccount']);
+        Route::get('get-banks', [ChartOfAccountController::class, 'getBanks']);
 
         Route::get('get_child_types/{parent_type_name}', [TypeController::class, 'getChildType']);
 

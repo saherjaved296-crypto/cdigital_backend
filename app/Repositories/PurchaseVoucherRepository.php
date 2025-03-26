@@ -6,6 +6,7 @@ use App\Models\Category;
 use App\Models\Transaction;
 use App\Models\PurchaseOrder;
 use App\Helpers\ResponseHelper;
+use App\Models\ChartOfAccount;
 use App\Models\PurchaseVoucher;
 use App\Models\CustomerAndVendor;
 use App\Models\TransactionDetail;
@@ -43,11 +44,7 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
     public function create(array $data)
     {
 
-        
-        try {
-            DB::beginTransaction();
-            
-            $current_year = date('y');
+        $current_year = date('y');
 
             // Generate Voucher Code
             $code = generateVoucherCode('purchase_vouchers', 'code', 10, 'PV-', $current_year);
@@ -63,18 +60,29 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
             }
             
 
-            $vendor_id = $purchase_order->purchaseQuotation->vendor->id;
+            $vendor = $purchase_order->purchaseQuotation->vendor;
+
+            $vendorAccount = ChartOfAccount::find($vendor->chart_of_account_id);
+
+            $tax_amount = ($data['amount'] * $vendorAccount->rate) / 100;
+        
+        try {
+            DB::beginTransaction();
+            
+            
+
 
             // Create Purchase Voucher
             $purchaseVoucher = $this->model->create([
                 'company_id' => Auth::user()->company_id,
-                'vendor_id' => $vendor_id,
+                'vendor_id' => $vendor->id,
                 'purchase_order_id' => $data['purchase_order_id'],
                 'code' => $code,
                 'date' => formatDateYmd($data['date']),
                 'bill_invoice_date' => formatDateYmd($data['bill_invoice_date']),
                 'bill_invoice_number' => $data['bill_invoice_number'],
                 'total_amount' => $data['amount'],
+                'tax_amount' => $tax_amount,
                 'description'          => $data['description'],
                 'created_by_id'    => Auth::id(),
                 'updated_by_id'    => Auth::id(),
@@ -215,8 +223,8 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
                         'purchase_voucher_id' => $id,
                         'account_id' => $item['account_id'],
                         'amount'                => $item['amount'],
-                        'created_by_id'           => Auth::id(),
                         'updated_by_id'           => Auth::id(),
+                        'updated_at'       => now(),
                     ];
                 }
 

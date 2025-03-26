@@ -61,7 +61,9 @@ class PurchaseQuotationController extends Controller
 
     public function getVendors()
     {
-        $vendors = CustomerAndVendor::where('type', 'VENDOR')->select('id', 'name')->get();
+        $vendors = CustomerAndVendor::where('type', 'VENDOR')
+        ->whereHas('chartOfAccount')
+        ->get();
         return response()->json($vendors);
     }
 }

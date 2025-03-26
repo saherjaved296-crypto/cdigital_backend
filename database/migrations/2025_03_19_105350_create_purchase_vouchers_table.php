@@ -24,8 +24,8 @@ return new class extends Migration
             $table->double('total_amount');
             $table->boolean('is_advance_adjust')->default(false);
             $table->boolean('is_debit_note_adjust')->default(false);
-            $table->double('amount_paid')->default(0);
-            $table->double('tax_paid')->default(0);
+            $table->double('paid_amount')->default(0);
+            $table->double('tax_amount')->default(0);
             // $table->date('paid_date')->nullable();
             // $table->string('lease')->nullable();
             // $table->string('org_station');

@@ -12,6 +12,6 @@ interface ChartOfAccountRepositoryInterface
     public function delete($id);
     public function getChartOfAccounts();
     public function getChartOfAccountForEdit($id);
-    public function singleChartOfAccount($id);
+    public function getBanks();
 
 }
