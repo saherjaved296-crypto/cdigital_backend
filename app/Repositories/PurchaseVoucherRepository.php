@@ -120,7 +120,7 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
 
             DB::beginTransaction();
 
-            if ($purchase_voucher->id == $id) {
+            if ($purchase_voucher->id == $id && $purchase_voucher->status == 'POSTED') {
                 return [
                     'success' => false,
                     'message' => "Purchase Voucher already posted"
@@ -145,8 +145,6 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
                 'company_id' => Auth::user()->company_id,
                 'transactionable_id' => $purchase_voucher->id,
                 'transactionable_type' => PurchaseVoucher::class,
-                'description' => $purchase_voucher->description,
-                'reference' => $purchase_voucher->code,
                 'created_by_id'    => Auth::id(),
                 'updated_by_id'    => Auth::id(),
             ]);
@@ -157,6 +155,8 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
                 'chart_of_account_id' => $purchase_voucher->vendor->chart_of_account_id,
                 'amount' => $purchase_voucher->total_amount,
                 'type' => 'CREDIT',
+                'description' => $purchase_voucher->description,
+                'reference' => $purchase_voucher->code,
             ]);
 
 
@@ -167,6 +167,8 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
                     'chart_of_account_id' => $item->account_id,
                     'amount' => $item->amount,
                     'type' => 'DEBIT',
+                    'description' => $purchase_voucher->description,
+                    'reference' => $purchase_voucher->code,
                 ]);
             }
 
@@ -185,8 +187,51 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
     public function update($id, array $data)
     {
         $model = $this->model->findOrFail($id);
-        $model->update($data);
-        return $model;
+        try {
+            DB::beginTransaction();
+
+            // Update Purchase Voucher
+            $purchaseVoucher = $model->update([
+                'date' => formatDateYmd($data['date']),
+                'bill_invoice_date' => formatDateYmd($data['bill_invoice_date']),
+                'bill_invoice_number' => $data['bill_invoice_number'],
+                'total_amount' => $data['amount'],
+                'description'          => $data['description'],
+                'created_by_id'    => Auth::id(),
+                'updated_by_id'    => Auth::id(),
+                'created_at'       => now(),
+                'updated_at'       => now(),
+            ]);
+
+            // Prepare Purchase Voucher Items for Bulk Insert
+            $items = [];
+
+            if (!empty($data['account_info'])) {
+
+                PurchaseVoucherItem::where('purchase_voucher_id', $id)->delete();
+
+                foreach ($data['account_info'] as $item) {
+                    $items[] = [
+                        'purchase_voucher_id' => $id,
+                        'account_id' => $item['account_id'],
+                        'amount'                => $item['amount'],
+                        'created_by_id'           => Auth::id(),
+                        'updated_by_id'           => Auth::id(),
+                    ];
+                }
+
+                PurchaseVoucherItem::insert($items);
+            }
+
+            DB::commit();
+            return [
+                'success' => true,
+                'purchaseVoucher' => $purchaseVoucher
+            ];
+        } catch (\Exception $e) {
+            DB::rollBack();
+            throw $e;
+        }
     }
 
     public function delete($id)
