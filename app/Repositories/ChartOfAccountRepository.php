@@ -44,11 +44,11 @@ class ChartOfAccountRepository implements ChartOfAccountRepositoryInterface
             'account_number' => $response['account_number'],
             'level' => $response['level'],
             'number' => $response['number'],
-            'extention' => $data['extention'],
-            'active' => $data['active'],
-            'allow_negative_balance' => $data['allow_negative_balance'],
-            'credit_days' => $data['credit_days'],
-            'credit_limit' => $data['credit_limit'],
+            'extention' => $data['extention'] ?? false,
+            'active' => $data['active'] ?? true,
+            'allow_negative_balance' => $data['allow_negative_balance'] ?? false,
+            'credit_days' => $data['credit_days'] ?? 0,
+            'credit_limit' => $data['credit_limit'] ?? 0,
         ]);
     }
 
@@ -61,11 +61,11 @@ class ChartOfAccountRepository implements ChartOfAccountRepositoryInterface
             'account_nature' => $data['account_nature'],
             'type' => $data['type'],
             'name' => $data['name'],
-            'extention' => $data['extention'],
-            'active' => $data['active'],
-            'allow_negative_balance' => $data['allow_negative_balance'],
-            'credit_days' => $data['credit_days'],
-            'credit_limit' => $data['credit_limit'],
+            'extention' => $data['extention'] ?? false,
+            'active' => $data['active'] ?? true,
+            'allow_negative_balance' => $data['allow_negative_balance'] ?? false,
+            'credit_days' => $data['credit_days'] ?? 0,
+            'credit_limit' => $data['credit_limit'] ?? 0,
         ]);
         return $model;
     }
