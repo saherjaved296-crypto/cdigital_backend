@@ -25,6 +25,7 @@ use App\Http\Controllers\PurchaseOrderController;
 use App\Http\Controllers\DemographyController;
 use App\Http\Controllers\PurchaseQuotationController;
 use App\Http\Controllers\PurchaseVoucherController;
+use App\Http\Controllers\BankPaymentController;
 
 Route::post('v1/login', [AuthController::class, 'login']);
 
@@ -133,6 +134,8 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::resource('account-category', AccountCategoryController::class);
 
         Route::resource('purchase-voucher', PurchaseVoucherController::class);
+
+        Route::resource('other-bank-payment', BankPaymentController::class);
 
         Route::get('voucher-sub-categories', [PurchaseVoucherController::class, 'voucherSubCategories']);
         

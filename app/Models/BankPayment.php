@@ -9,6 +9,9 @@ class BankPayment extends Model
 {
     use softDeletes;
     protected $guarded=[];
+    public function bank_payment_items(){
+        return $this->hasMany(BankPaymetItem::class);
+    }
 
     //
 }
