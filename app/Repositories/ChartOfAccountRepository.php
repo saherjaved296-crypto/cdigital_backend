@@ -135,14 +135,17 @@ class ChartOfAccountRepository implements ChartOfAccountRepositoryInterface
             'level' => $parentAccount->level + 1
         ];
     }
-
-    public function getChartOfAccounts()
+    
+    public function getChartOfAccounts($account_type=null)
     {
         return $this->model->where('type', 'DETAIL')
-            ->whereDoesntHave('customerAndVendors')
-            ->whereDoesntHave('categories')
-            ->whereDoesntHave('accountCategories')
-            ->get();
+        ->whereDoesntHave('customerAndVendors')
+        ->whereDoesntHave('categories')
+        ->whereDoesntHave('accountCategories')
+        ->when($account_type, function ($query) use ($account_type) {
+            return $query->where('account_type', $account_type);
+        })
+        ->get();
     }
 
     public function getChartOfAccountForEdit($id){
