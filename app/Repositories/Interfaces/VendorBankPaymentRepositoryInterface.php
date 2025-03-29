@@ -10,4 +10,6 @@ interface VendorBankPaymentRepositoryInterface
     public function update($id, array $data);
     public function delete($id);
     public function getPurchaseVouchers();
+    public function postVendorBankPayment($id);
+
 }

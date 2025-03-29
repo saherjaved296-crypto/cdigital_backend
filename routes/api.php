@@ -141,6 +141,10 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
 
         Route::get('get-parent-types', [TypeController::class, 'getParentTypes']);
 
+        Route::resource('vendor-bank-payment', VendorBankPaymentController::class);
+
+        Route::post('post-vendor-bank-payment/{id}', [VendorBankPaymentController::class, 'postVendorBankPayment']);
+
         Route::get('get-purchase-vouchers', [VendorBankPaymentController::class, 'getPurchaseVouchers']);
 
         Route::put('/global-setting/{global_setting_id}/update', [GlobalSettingController::class, 'update']);

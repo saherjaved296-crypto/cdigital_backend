@@ -158,7 +158,7 @@ class ChartOfAccountRepository implements ChartOfAccountRepositoryInterface
 
     public function getBanks()
     {
-        return $this->model->where('name', 'LIKE', '%bank%')->get();
+        return $this->model->where('account_type', 'BANK_ACCOUNT')->get();
     }    
 
 }
