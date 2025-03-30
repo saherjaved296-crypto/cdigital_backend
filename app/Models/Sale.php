@@ -10,5 +10,11 @@ class Sale extends Model
     use softDeletes;
     protected $guarded=[];
 
-    //
+    public function saleItems(){
+        return $this->hasMany(SaleItem::class);
+    }
+
+    public function customer(){
+        return $this->belongsTo(CustomerAndVendor::class,'customer_id','id');
+    }
 }

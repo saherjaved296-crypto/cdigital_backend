@@ -50,15 +50,16 @@ class ProjectRepository implements ProjectRepositoryInterface
             $project = $this->model->create([
                 'company_id'            => Auth::user()->company_id,
                 'name'            => $data['name'],
-                'code'            => $data['code'] ,
-                'po_no'            => $data['po_no'] ,
-                'po_date' => $data['po_date'] ,
-                'budget'          => $data['budget'] ,
-                'client_type'       => $data['client_type'] ,
-                'department_id'          => $data['department_id'] ,
-                'completion_date'   => $data['completion_date'] ,
-                'status'   => $data['status'] ,
-                'description'   => $data['description'] ,
+                'code'            => $data['code'],
+                'po_no'            => $data['po_no'],
+                'po_date' => $data['po_date'],
+                'budget'          => $data['budget'],
+                'client_type'       => $data['client_type'],
+                'department_id'          => $data['department_id'],
+                'completion_date'   => $data['completion_date'],
+                'customer_id'            => $data['customer_id'],
+                'status'   => $data['status'],
+                'description'   => $data['description'],
                 'created_by_id'    => Auth::id(),
                 'updated_by_id'    => Auth::id(),
                 'created_at'       => now(),
@@ -72,11 +73,11 @@ class ProjectRepository implements ProjectRepositoryInterface
                     array_push($focal_persions, [
                         'project_id' => $project->id, 
                         'name'          => $focal_person['name'],
-                        'designation'   => $focal_person['designation'] ?? null,
-                        'email'   => $focal_person['email'] ?? null,
-                        'contact'   => $focal_person['contact'] ?? null,
-                        'mailing_address'   => $focal_person['mailing_address'] ?? null,
-                        'office_phone'   => $focal_person['office_phone'] ?? null,
+                        'designation'   => $focal_person['designation'],
+                        'email'   => $focal_person['email'],
+                        'contact'   => $focal_person['contact'],
+                        'mailing_address'   => $focal_person['mailing_address'],
+                        'office_phone'   => $focal_person['office_phone'],
                     ]);
                 }
             }
@@ -92,7 +93,7 @@ class ProjectRepository implements ProjectRepositoryInterface
                     array_push($sites, [
                         'project_id' => $project->id, 
                         'name'          => $site['name'],
-                        'description'   => $site['description'] ?? null,
+                        'description'   => $site['description'],
                     ]);
                 }
             }
@@ -108,11 +109,11 @@ class ProjectRepository implements ProjectRepositoryInterface
                     array_push($items, [
                         'project_id' => $project->id, 
                         'item_id'          => $item['item_id'],
-                        'code'          => $item['code'] ?? null,
-                        'quantity'          => $item['quantity'] ?? null,
-                        'unit_price'          => $item['unit_price'] ?? null,
-                        'total_price'          => $item['total_price'] ?? null,
-                        'description'   => $item['description'] ?? null,
+                        'code'          => $item['code'],
+                        'quantity'          => $item['quantity'],
+                        'unit_price'          => $item['unit_price'],
+                        'total_price'          => $item['total_price'],
+                        'description'   => $item['description'],
                     ]);
                 }
             }
@@ -139,15 +140,16 @@ class ProjectRepository implements ProjectRepositoryInterface
             $model->update([
                 'company_id'            => Auth::user()->company_id,
                 'name'            => $data['name'],
-                'code'            => $data['code'] ?? null,
-                'po_no'            => $data['po_no'] ?? null,
-                'po_date' => $data['po_date'] ?? null,
-                'budget'          => $data['budget'] ?? null,
-                'client_type'       => $data['client_type'] ?? null,
-                'department_id'          => $data['department_id'] ?? null,
-                'completion_date'   => $data['completion_date'] ?? null,
-                'status'   => $data['status'] ?? null,
-                'description'   => $data['description'] ?? null,
+                'code'            => $data['code'],
+                'po_no'            => $data['po_no'],
+                'po_date' => $data['po_date'],
+                'budget'          => $data['budget'],
+                'client_type'       => $data['client_type'],
+                'department_id'          => $data['department_id'],
+                'completion_date'   => $data['completion_date'],
+                'customer_id'            => $data['customer_id'],
+                'status'   => $data['status'],
+                'description'   => $data['description'],
                 'created_by_id'    => Auth::id(),
                 'updated_by_id'    => Auth::id(),
                 'created_at'       => now(),
@@ -164,11 +166,11 @@ class ProjectRepository implements ProjectRepositoryInterface
                     array_push($focal_persions, [
                         'project_id' => $id, 
                         'name'          => $focal_person['name'],
-                        'designation'   => $focal_person['designation'] ?? null,
-                        'email'   => $focal_person['email'] ?? null,
-                        'contact'   => $focal_person['contact'] ?? null,
-                        'mailing_address'   => $focal_person['mailing_address'] ?? null,
-                        'office_phone'   => $focal_person['office_phone'] ?? null,
+                        'designation'   => $focal_person['designation'],
+                        'email'   => $focal_person['email'],
+                        'contact'   => $focal_person['contact'],
+                        'mailing_address'   => $focal_person['mailing_address'],
+                        'office_phone'   => $focal_person['office_phone'],
                     ]);
                 }
             }
@@ -187,7 +189,7 @@ class ProjectRepository implements ProjectRepositoryInterface
                     array_push($sites, [
                         'project_id' => $id, 
                         'name'          => $site['name'],
-                        'description'   => $site['description'] ?? null,
+                        'description'   => $site['description'],
                     ]);
                 }
             }
@@ -206,11 +208,11 @@ class ProjectRepository implements ProjectRepositoryInterface
                     array_push($items, [
                         'project_id' => $id, 
                         'item_id'          => $item['item_id'],
-                        'code'          => $item['code'] ?? null,
-                        'quantity'          => $item['quantity'] ?? null,
-                        'unit_price'          => $item['unit_price'] ?? null,
-                        'total_price'          => $item['total_price'] ?? null,
-                        'description'   => $item['description'] ?? null,
+                        'code'          => $item['code'],
+                        'quantity'          => $item['quantity'],
+                        'unit_price'          => $item['unit_price'],
+                        'total_price'          => $item['total_price'],
+                        'description'   => $item['description'],
                     ]);
                 }
             }
@@ -238,4 +240,11 @@ class ProjectRepository implements ProjectRepositoryInterface
         $model->delete();
         return $model;
     }
+
+    public function getCustomerProjects($id)
+    {
+        return $this->model->where('customer_id', $id)->get();
+    }
+
+
 }

@@ -5,7 +5,6 @@ namespace App\Repositories;
 use App\Models\CustomerAndVendor;
 use App\Models\Type;
 use App\Repositories\Interfaces\CustomerRepositoryInterface;
-
 use Illuminate\Validation\Rule;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
@@ -58,4 +57,9 @@ class CustomerRepository implements CustomerRepositoryInterface
         // $model->contacts()->delete();
         return $model;
     }
+
+    public function getCustomers()
+    {
+        return $this->model->where('type', 'CUSTOMER')->get();
+    } 
 }

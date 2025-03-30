@@ -25,6 +25,7 @@ use App\Http\Controllers\PurchaseOrderController;
 use App\Http\Controllers\DemographyController;
 use App\Http\Controllers\PurchaseQuotationController;
 use App\Http\Controllers\PurchaseVoucherController;
+use App\Http\Controllers\SaleInvoiceController;
 use App\Http\Controllers\VendorBankPaymentController;
 
 Route::post('v1/login', [AuthController::class, 'login']);
@@ -83,6 +84,8 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::get('/get-units', [ItemController::class, 'getUnits'])->name('units.index');
         Route::get('/get-projects', [PurchaseRequisitionController::class, 'getProjects']);
         Route::get('/get-sites/{id}', [PurchaseRequisitionController::class, 'getSites']);
+        Route::get('/get-customers', [CustomerController::class, 'getCustomers']);
+        Route::get('/get-customer-projects/{id}', [ProjectController::class, 'getCustomerProjects']);
 
         // Company
         Route::get('/company', [CompanyController::class, 'index']);
@@ -146,6 +149,10 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::post('post-vendor-bank-payment/{id}', [VendorBankPaymentController::class, 'postVendorBankPayment']);
 
         Route::get('get-purchase-vouchers', [VendorBankPaymentController::class, 'getPurchaseVouchers']);
+
+        Route::resource('sale-invoice', SaleInvoiceController::class);
+
+        Route::post('post-sale-invoice/{id}', [SaleInvoiceController::class, 'postSaleInvoice']);
 
         Route::put('/global-setting/{global_setting_id}/update', [GlobalSettingController::class, 'update']);
         Route::resource('bank-reconcilation',BankReconcilitionController::class);

@@ -15,6 +15,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('company_id')->constrained('companies','id')->cascadeOnDelete();
             $table->foreignId('customer_id')->constrained('customer_and_vendors','id');
+            $table->foreignId('project_id')->nullable()->constrained('projects','id')->setNullOnDelete();
             $table->foreignId('other_sale_account_id')->nullable()->constrained('chart_of_accounts','id')->cascadeOnDelete();
             $table->string('code')->unique()->message('SI-YY-XXXX');
             $table->date('date');
@@ -25,7 +26,7 @@ return new class extends Migration
             $table->boolean('is_credit_note_adjust')->default(false);
             $table->date('approved_date')->nullable();
             $table->foreignId('approved_by_id')->nullable()->constrained('users','id');
-            $table->enum('status',['PENDING','APPROVED','CANCELLED'])->default('PENDING');
+            $table->enum('status',['PENDING','POSTED','APPROVED','CANCELLED'])->default('PENDING');
             $table->foreignId('created_by_id')->nullable()->constrained('users','id');
             $table->foreignId('updated_by_id')->nullable()->constrained('users','id');
             $table->softDeletes();
