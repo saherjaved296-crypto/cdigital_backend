@@ -4,6 +4,8 @@ namespace App\Repositories;
 
 use App\Models\BankPayment;
 use App\Models\BankPaymetItem;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use App\Repositories\Interfaces\BankPaymentRepositoryInterface;
 
 class BankPaymentRepository implements BankPaymentRepositoryInterface
@@ -17,36 +19,44 @@ class BankPaymentRepository implements BankPaymentRepositoryInterface
 
     public function all()
     {
-        return $this->model->all();
+        // return $this->model->all();
+
+        $row = (int) request('row', 10);
+
+        if ($row < 1 || $row > 100) {
+            abort(400, 'The per-page parameter must be an integer between 1 and 100.');
+        }
+        $otherBankPayment =  $this->model::with('bank_payment_items')->filter(request(['search']))->paginate($row)->appends(request()->query());
+
+        return $otherBankPayment;
     }
 
     public function find($id)
     {
-        return $this->model->findOrFail($id);
+        return $this->model->with('bank_payment_items')->findOrFail($id);
     }
 
     public function create(array $data)
     {
         $current_year = date('y');
-
         // check that company has record or not
         $exists = $this->model->where('company_id', Auth::user()->company_id)->exists();
         if ($exists) {
             // Get company's last record 
             $company_last_record = $this->model->where('company_id', Auth::user()->company_id)->latest()->first();
 
-            $code = $company_last_record->code;
+            $get_code = $company_last_record->code;
 
+            $code_number = explode('-',$get_code);
 
+            $newCode = (int) $code_number[2]+1;
+
+            $use_code = str_pad($newCode, 4, '0', STR_PAD_LEFT);
+
+            $code = "BPV-{$current_year}-$use_code";
+        }else{
+             $code = "BPV-{$current_year}-0001";
         }
-
-        
-        
-        // Pad the counter to be 4 digits with leading zeros
-        $formattedCounter = str_pad($counter, 4, '0', STR_PAD_LEFT);
-
-        $code = "BPV-{$current_year}-{$formattedCounter}";
-
         try {
             DB::beginTransaction();
             // Create Purchase Voucher
@@ -86,7 +96,7 @@ class BankPaymentRepository implements BankPaymentRepositoryInterface
             DB::commit();
             return [
                 'success' => true,
-                'purchaseVoucher' => $purchaseVoucher
+                'BankPayment' => $bankPayment
             ];
         } catch (\Exception $e) {
             DB::rollBack();
@@ -97,8 +107,50 @@ class BankPaymentRepository implements BankPaymentRepositoryInterface
     public function update($id, array $data)
     {
         $model = $this->model->findOrFail($id);
-        $model->update($data);
-        return $model;
+        // $model->update($data);
+        // return $model;
+        try {
+            DB::beginTransaction();
+            // Create Purchase Voucher
+            $bankPayment = $model->update([
+                'bank_account_id' => $data['chart_of_account_id'],
+                'date' =>  $data['date'],
+                'cheque_number' => $data['check_no'], 
+                'total_amount' => $data['amount'], 
+                'outstanding_amount' => $data['amount'], 
+                'balance' => $data['balance'],
+                'description'          => $data['description'],
+                'updated_by_id'    => Auth::id(),
+                'updated_at'       => now(),
+            ]);
+
+            // Prepare Purchase Voucher Items for Bulk Insert
+            $items = [];
+            
+            if (!empty($data['bank_payment_items'])) {
+                BankPaymetItem::where('bank_payment_id', $id)->delete();
+                foreach ($data['bank_payment_items'] as $item) {
+                    $items[] = [
+                        'bank_payment_id' =>  $id,
+                        'account_id' => $item['account_id'],
+                        'amount'                => $item['amount'],
+                        'created_by_id'           => Auth::id(),
+                        'updated_by_id'           => Auth::id(),
+                    ];
+                }
+
+                BankPaymetItem::insert($items);
+            }
+
+            DB::commit();
+            return [
+                'success' => true,
+                'BankPayment' => $bankPayment
+            ];
+        } catch (\Exception $e) {
+            DB::rollBack();
+            throw $e;
+        }
     }
 
     public function delete($id)
