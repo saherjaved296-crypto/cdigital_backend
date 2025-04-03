@@ -19,7 +19,6 @@ return new class extends Migration
             $table->date('date');
             $table->string('cheque_number');
             $table->double('total_amount');
-            $table->double('balance');
             $table->double('outstanding_amount');
             $table->longText('description');
             $table->integer('number')->default(1);
