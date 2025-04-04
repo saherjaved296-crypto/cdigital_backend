@@ -26,14 +26,14 @@ class BankPaymentRepository implements BankPaymentRepositoryInterface
         if ($row < 1 || $row > 100) {
             abort(400, 'The per-page parameter must be an integer between 1 and 100.');
         }
-        $otherBankPayment =  $this->model::with('bank_payment_items')->filter(request(['search']))->paginate($row)->appends(request()->query());
+        $otherBankPayment =  $this->model::with('bank_payment_items','company')->filter(request(['search']))->paginate($row)->appends(request()->query());
 
         return $otherBankPayment;
     }
 
     public function find($id)
     {
-        return $this->model->with('bank_payment_items')->findOrFail($id);
+        return $this->model->with('bank_payment_items.account')->findOrFail($id);
     }
 
     public function create(array $data)
@@ -150,7 +150,30 @@ class BankPaymentRepository implements BankPaymentRepositoryInterface
             throw $e;
         }
     }
+    public function updateOtherBankPaymentStatus($id,$status){
+        $model = $this->model->findOrFail($id);
+        try {
+            DB::beginTransaction();
+           
+            if ($model->status=='PENDING') {
+                
+                // Update Purchase Requisition Status
+                $model->update([
+                    'status'       => $status,
+                    'approved_by_id' => Auth::id(),
+                    'updated_by_id'    => Auth::id(),
+                    'updated_at'       => now(),
+                ]);
+            }
 
+            DB::commit();
+        } catch (\Exception $e) {
+            DB::rollBack();
+            throw $e;
+        }
+
+        return $model;
+    }
     public function delete($id)
     {
         $model = $this->model->findOrFail($id);

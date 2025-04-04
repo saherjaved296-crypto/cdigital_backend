@@ -17,11 +17,10 @@ class BankPaymentRequest extends FormRequest
     public function rules()
     {
         return [
-            'bank_account_id' => 'required|integer',
-            'code' => 'required|date',
+            'chart_of_account_id' => 'required|integer',
             'date' => 'required|date',
-            'cheque_number' => 'required',
-            'total_amount' => 'required|integer',
+            'check_no' => 'required',
+            'amount' => 'required|integer',
             'description' => 'required|string|max:500',
         ];
     }

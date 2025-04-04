@@ -20,8 +20,6 @@ class BankPayment extends Model
         return $this->belongsTo(Company::class, 'company_id', 'id');
     }
     public function bank_payment_items(){
-        return $this->hasMany(BankPaymetItem::class);
+        return $this->hasMany(BankPaymetItem::class,'bank_payment_id','id');
     }
-
-    //
 }

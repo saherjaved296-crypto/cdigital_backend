@@ -38,6 +38,10 @@ class BankPaymentController extends Controller
         $bankPayment = $this->bankPaymentRepository->update($id, $request->all());
         return ResponseHelper::success($bankPayment);
     }
+    public function updateOtherBankPaymentStatus($id,$status){
+        $this->bankPaymentRepository->updateOtherBankPaymentStatus($id,$status);
+        return ResponseHelper::success(null);
+    }
     public function destroy($id)
     {
         $this->bankPaymentRepository->delete($id);
