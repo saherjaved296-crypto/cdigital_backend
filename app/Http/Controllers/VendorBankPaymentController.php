@@ -15,9 +15,12 @@ class VendorBankPaymentController extends Controller
         $this->vendorBankPaymentRepository = $vendorBankPaymentRepository;
     }
 
-    public function index()
+    public function index(Request $request)
     {
-        $vendorBankPayments = $this->vendorBankPaymentRepository->all();
+        $itemsPerPage = $request->input('itemsPerPage', 10);
+        $search = $request->input('search', '');
+
+        $vendorBankPayments = $this->vendorBankPaymentRepository->all($itemsPerPage, $search);
         return ResponseHelper::success($vendorBankPayments);
     }
 
@@ -49,5 +52,14 @@ class VendorBankPaymentController extends Controller
     {
         $vouchers = $this->vendorBankPaymentRepository->getPurchaseVouchers();
         return ResponseHelper::success($vouchers);
+    }
+
+    public function postVendorBankPayment($id)
+    {
+        $response = $this->vendorBankPaymentRepository->postVendorBankPayment($id);
+        if($response['success'] == true){
+            return ResponseHelper::success($response['vendorBankPayment'],200);
+        }
+        return ResponseHelper::error($response['message'],400);
     }
 }

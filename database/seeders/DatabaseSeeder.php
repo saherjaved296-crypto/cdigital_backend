@@ -25,12 +25,11 @@ class DatabaseSeeder extends Seeder
             TypeSeeder::class,
             CategorySeeder::class,
             ItemSeeder::class,
-            ProjectSeeder::class,
             CustomerAndVendorSeeder::class,
+            ProjectSeeder::class,
             DemographySeeder::class,
             RequisitionTypeSeeder::class,
             PurchaseRequisitionSeeder::class,
-            VendorSeeder::class,
         ]);
     }
 }
