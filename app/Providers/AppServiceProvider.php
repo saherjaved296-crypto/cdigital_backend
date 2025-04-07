@@ -48,6 +48,9 @@ use App\Repositories\BankPaymentRepository;
 use App\Repositories\Interfaces\BankPaymentRepositoryInterface;
 use App\Repositories\SaleInvoiceRepository;
 use App\Repositories\VendorBankPaymentRepository;
+use App\Repositories\Interfaces\TaxPaymentRepositoryInterface;
+use App\Repositories\TaxPaymentRepository;
+
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -78,6 +81,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(BankPaymentRepositoryInterface::class,BankPaymentRepository::class);
         $this->app->bind(VendorBankPaymentRepositoryInterface::class,VendorBankPaymentRepository::class);
         $this->app->bind(SaleInvoiceRepositoryInterface::class,SaleInvoiceRepository::class);
+        $this->app->bind(TaxPaymentRepositoryInterface::class,TaxPaymentRepository::class);
 
 
     }
