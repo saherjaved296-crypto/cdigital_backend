@@ -33,7 +33,7 @@ class BankPaymentRepository implements BankPaymentRepositoryInterface
 
     public function find($id)
     {
-        return $this->model->with('bank_payment_items.account')->findOrFail($id);
+        return $this->model->with('bank_payment_items.account','bank_account')->findOrFail($id);
     }
 
     public function create(array $data)
