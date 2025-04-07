@@ -95,4 +95,9 @@ class CustomerController extends Controller
         $this->customerRepository->delete($customer->id);
         return response()->json(null);
     }
+
+    public function getCustomers(){
+        $customers = $this->customerRepository->getCustomers();
+        return ResponseHelper::success($customers);
+    }
 }

@@ -52,4 +52,10 @@ class ProjectController extends Controller
          $this->projectRepository->delete($id);
          return response()->json(null, 204);
     }
+
+    public function getCustomerProjects($id)
+    {
+        $projects = $this->projectRepository->getCustomerProjects($id);
+        return response()->json($projects);
+    }
 }

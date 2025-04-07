@@ -18,6 +18,7 @@ class ProjectSeeder extends Seeder
         DB::table('projects')->insert([
             [
                 'company_id' => 1,
+                'customer_id' => 1,
                 'name' => 'Project Alpha',
                 'code' => 'PA001',
                 'description' => 'Description for Project Alpha',
@@ -33,6 +34,7 @@ class ProjectSeeder extends Seeder
             ],
             [
                 'company_id' => 1,
+                'customer_id' => 2,
                 'name' => 'Project Beta',
                 'code' => 'PB002',
                 'description' => 'Description for Project Beta',
@@ -48,6 +50,7 @@ class ProjectSeeder extends Seeder
             ],
             [
                 'company_id' => 1,
+                'customer_id' => 3,
                 'name' => 'Project Gamma',
                 'code' => 'PG003',
                 'description' => 'Description for Project Gamma',
@@ -63,6 +66,7 @@ class ProjectSeeder extends Seeder
             ],
             [
                 'company_id' => 1,
+                'customer_id' => 1,
                 'name' => 'Project Delta',
                 'code' => 'PD004',
                 'description' => 'Description for Project Delta',
@@ -78,6 +82,7 @@ class ProjectSeeder extends Seeder
             ],
             [
                 'company_id' => 1,
+                'customer_id' => 2,
                 'name' => 'Project Epsilon',
                 'code' => 'PE005',
                 'description' => 'Description for Project Epsilon',

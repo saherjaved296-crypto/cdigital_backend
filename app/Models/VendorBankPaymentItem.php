@@ -10,5 +10,7 @@ class VendorBankPaymentItem extends Model
     use softDeletes;
     protected $guarded=[];
 
-    //
+    public function purchaseVoucher(){
+        return $this->belongsTo(PurchaseVoucher::class,'purchase_voucher_id','id');
+    }
 }
