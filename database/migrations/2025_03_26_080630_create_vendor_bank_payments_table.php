@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('vendor_bank_payments', function (Blueprint $table) {
             $table->id();
             $table->foreignId('company_id')->constrained('companies','id')->cascadeOnDelete();
-            $table->foreignId('vendor_account_id')->constrained('customer_and_vendors','id')->cascadeOnDelete();
+            $table->foreignId('vendor_account_id')->constrained('chart_of_accounts','id')->cascadeOnDelete();
             $table->foreignId('bank_account_id')->constrained('chart_of_accounts','id')->cascadeOnDelete();
             $table->foreignId('less_tax_account_id')->nullable()->constrained('chart_of_accounts','id')->cascadeOnDelete();
             $table->string('code')->message('BPV-YY-XXXX');

@@ -43,7 +43,7 @@ class PurchaseOrderRepository implements PurchaseOrderRepositoryInterface
             $purchaseOrder = $this->model->create([
                 'company_id'       => Auth::user()->company_id,
                 'po_number'            => $po_number ?? null,
-                'purchase_order_date' => $data['purchase_order_date'] ?? null,
+                'purchase_order_date' => formatDateYmd($data['purchase_order_date']),
                 'purchase_quotation_id' => $data['quotation_id'] ?? null,
                 'status'       => $data['status'] ?? null,
                 'description'          => $data['description'] ?? null,
@@ -94,7 +94,7 @@ class PurchaseOrderRepository implements PurchaseOrderRepositoryInterface
 
             // Update Purchase Order
             $model->update([
-                'purchase_order_date' => $data['purchase_order_date'],
+                'purchase_order_date' => formatDateYmd($data['purchase_order_date']),
                 'description'          => $data['description'],
                 'updated_by_id'    => Auth::id(),
                 'updated_at'       => now(),
