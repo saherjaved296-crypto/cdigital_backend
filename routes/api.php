@@ -24,6 +24,10 @@ use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\PurchaseOrderController;
 use App\Http\Controllers\DemographyController;
 use App\Http\Controllers\PurchaseQuotationController;
+use App\Http\Controllers\PurchaseVoucherController;
+use App\Http\Controllers\BankPaymentController;
+use App\Http\Controllers\SaleInvoiceController;
+use App\Http\Controllers\VendorBankPaymentController;
 
 Route::post('v1/login', [AuthController::class, 'login']);
 
@@ -46,8 +50,6 @@ Route::resource('chart-of-account', ChartOfAccountsController::class);
 // Route::post('/purchase-requisition/store', [PurchaseRequisitionController::class, 'store'])->name('purchase-requisition.store');
 // Route::put('/purchase-requisition/{id}/update', [PurchaseRequisitionController::class, 'update'])->name('purchase-requisition.update');
 // Route::delete('/purchase-requisition/{id}/delete', [PurchaseRequisitionController::class, 'destroy'])->name('purchase-requisition.destroy');
-
-
 Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
 
         // Role and Permission
@@ -83,6 +85,8 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::get('/get-units', [ItemController::class, 'getUnits'])->name('units.index');
         Route::get('/get-projects', [PurchaseRequisitionController::class, 'getProjects']);
         Route::get('/get-sites/{id}', [PurchaseRequisitionController::class, 'getSites']);
+        Route::get('/get-customers', [CustomerController::class, 'getCustomers']);
+        Route::get('/get-customer-projects/{id}', [ProjectController::class, 'getCustomerProjects']);
 
         // Company
         Route::get('/company', [CompanyController::class, 'index']);
@@ -112,8 +116,12 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::resource('purchase-order', PurchaseOrderController::class);
         Route::get('get-purchase-order/{id}', [PurchaseOrderController::class, 'getPurchaseOrder']);
 
-        Route::get('get-chart-of-accounts', [ChartOfAccountController::class, 'getChartOfAccounts']);
-        Route::get('single-chart-of-account/{id}', [ChartOfAccountController::class, 'singleChartOfAccount']);
+        Route::get('get-chart-of-accounts/{account_type?}', [ChartOfAccountController::class, 'getChartOfAccounts']);
+
+        
+        Route::get('get-chart-of-accounts-for-edit/{id}', [ChartOfAccountController::class, 'getChartOfAccountForEdit']);
+
+        Route::get('get-banks', [ChartOfAccountController::class, 'getBanks']);
 
         Route::get('get_child_types/{parent_type_name}', [TypeController::class, 'getChildType']);
 
@@ -129,7 +137,26 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
 
         Route::resource('account-category', AccountCategoryController::class);
 
+        Route::resource('purchase-voucher', PurchaseVoucherController::class);
+
+        Route::resource('other-bank-payment', BankPaymentController::class);
+        Route::get('update-other-bank-payment-status/{id}/{status}',[BankPaymentController::class,'updateOtherBankPaymentStatus']);
+
+        Route::get('voucher-sub-categories', [PurchaseVoucherController::class, 'voucherSubCategories']);
+        
+        Route::post('post-purchase-voucher/{id}', [PurchaseVoucherController::class, 'postPurchaseVoucher']);
+
         Route::get('get-parent-types', [TypeController::class, 'getParentTypes']);
+
+        Route::resource('vendor-bank-payment', VendorBankPaymentController::class);
+
+        Route::post('post-vendor-bank-payment/{id}', [VendorBankPaymentController::class, 'postVendorBankPayment']);
+
+        Route::get('get-purchase-vouchers', [VendorBankPaymentController::class, 'getPurchaseVouchers']);
+
+        Route::resource('sale-invoice', SaleInvoiceController::class);
+
+        Route::post('post-sale-invoice/{id}', [SaleInvoiceController::class, 'postSaleInvoice']);
 
         Route::put('/global-setting/{global_setting_id}/update', [GlobalSettingController::class, 'update']);
         Route::resource('bank-reconcilation',BankReconcilitionController::class);

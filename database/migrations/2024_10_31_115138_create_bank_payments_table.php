@@ -13,13 +13,18 @@ return new class extends Migration
     {
         Schema::create('bank_payments', function (Blueprint $table) {
             $table->id();
-            $table->string('code');
+            $table->foreignId('company_id')->constrained('companies','id')->cascadeOnDelete();
+            $table->foreignId('bank_account_id')->constrained('chart_of_accounts','id')->onDeleteCascade();
+            $table->string('code')->comment('BPV-YY-XXXX');
             $table->date('date');
-            $table->string('bill_no');
-            $table->string('cheque_no');
-            $table->double('balance');
+            $table->string('cheque_number');
+            $table->double('total_amount');
+            $table->double('outstanding_amount');
             $table->longText('description');
-            $table->foreignId('chart_of_account_id')->nullable()->comment('Bank Name')->constrained('chart_of_accounts','id');
+            $table->integer('number')->default(1);
+            $table->enum('status',['PENDING','APPROVED','REJECTED'])->default('PENDING');
+            $table->date('approved_date')->nullable();
+            $table->foreignId('approved_by_id')->nullable()->constrained('users','id');
             $table->foreignId('created_by_id')->nullable()->constrained('users','id');
             $table->foreignId('updated_by_id')->nullable()->constrained('users','id');
             $table->softDeletes();

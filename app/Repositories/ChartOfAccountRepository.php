@@ -44,11 +44,11 @@ class ChartOfAccountRepository implements ChartOfAccountRepositoryInterface
             'account_number' => $response['account_number'],
             'level' => $response['level'],
             'number' => $response['number'],
-            'extention' => $data['extention'],
-            'active' => $data['active'],
-            'allow_negative_balance' => $data['allow_negative_balance'],
-            'credit_days' => $data['credit_days'],
-            'credit_limit' => $data['credit_limit'],
+            'extention' => $data['extention'] ?? false,
+            'active' => $data['active'] ?? true,
+            'allow_negative_balance' => $data['allow_negative_balance'] ?? false,
+            'credit_days' => $data['credit_days'] ?? 0,
+            'credit_limit' => $data['credit_limit'] ?? 0,
         ]);
     }
 
@@ -61,11 +61,11 @@ class ChartOfAccountRepository implements ChartOfAccountRepositoryInterface
             'account_nature' => $data['account_nature'],
             'type' => $data['type'],
             'name' => $data['name'],
-            'extention' => $data['extention'],
-            'active' => $data['active'],
-            'allow_negative_balance' => $data['allow_negative_balance'],
-            'credit_days' => $data['credit_days'],
-            'credit_limit' => $data['credit_limit'],
+            'extention' => $data['extention'] ?? false,
+            'active' => $data['active'] ?? true,
+            'allow_negative_balance' => $data['allow_negative_balance'] ?? false,
+            'credit_days' => $data['credit_days'] ?? 0,
+            'credit_limit' => $data['credit_limit'] ?? 0,
         ]);
         return $model;
     }
@@ -135,19 +135,33 @@ class ChartOfAccountRepository implements ChartOfAccountRepositoryInterface
             'level' => $parentAccount->level + 1
         ];
     }
-
-    public function getChartOfAccounts()
+    
+    public function getChartOfAccounts($account_type=null)
     {
         return $this->model->where('type', 'DETAIL')
-            ->whereDoesntHave('customerAndVendors')
-            ->whereDoesntHave('categories')
-            ->whereDoesntHave('accountCategories')
-            ->get();
+        ->whereDoesntHave('customerAndVendors')
+        ->whereDoesntHave('categories')
+        ->whereDoesntHave('accountCategories')
+        ->when($account_type, function ($query) use ($account_type) {
+            return $query->where('account_type', $account_type);
+        })
+        ->get();
     }
 
-    public function singleChartOfAccount($id)
-    {
-        return $this->model->where('id', $id)->first();
+    public function getChartOfAccountForEdit($id){
+       return $query = ChartOfAccount::where('type', 'DETAIL')
+       ->whereDoesntHave('customerAndVendors')
+       ->whereDoesntHave('categories')
+       ->whereDoesntHave('accountCategories')
+       ->orwhere(function ($query) use ($id) {
+            $query->where('id', $id);
+        })
+       ->get();
     }
+
+    public function getBanks()
+    {
+        return $this->model->where('account_type', 'BANK_ACCOUNT')->get();
+    }    
 
 }

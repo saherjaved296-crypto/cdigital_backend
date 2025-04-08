@@ -39,7 +39,15 @@ use App\Repositories\PurchaseOrderRepository;
 use App\Repositories\Interfaces\DemographyRepositoryInterface;
 use App\Repositories\DemographyRepository;
 use App\Repositories\Interfaces\AccountCategoryRepositoryInterface;
+use App\Repositories\Interfaces\PurchaseVoucherRepositoryInterface;
+use App\Repositories\Interfaces\SaleInvoiceRepositoryInterface;
+use App\Repositories\Interfaces\VendorBankPaymentRepositoryInterface;
 use App\Repositories\PurchaseQuotationRepository;
+use App\Repositories\PurchaseVoucherRepository;
+use App\Repositories\BankPaymentRepository;
+use App\Repositories\Interfaces\BankPaymentRepositoryInterface;
+use App\Repositories\SaleInvoiceRepository;
+use App\Repositories\VendorBankPaymentRepository;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -66,6 +74,10 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(UserRepositoryInterface::class, UserRepository::class);
         $this->app->bind(DemographyRepositoryInterface::class,DemographyRepository::class);
         $this->app->bind(AccountCategoryRepositoryInterface::class,AccountCategoryRepository::class);
+        $this->app->bind(PurchaseVoucherRepositoryInterface::class,PurchaseVoucherRepository::class);
+        $this->app->bind(BankPaymentRepositoryInterface::class,BankPaymentRepository::class);
+        $this->app->bind(VendorBankPaymentRepositoryInterface::class,VendorBankPaymentRepository::class);
+        $this->app->bind(SaleInvoiceRepositoryInterface::class,SaleInvoiceRepository::class);
 
 
     }
