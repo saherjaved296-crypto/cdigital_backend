@@ -9,8 +9,13 @@ class TaxPayment extends Model
 {
     use softDeletes;
     protected $guarded=[];
-
-    //
+    public function scopeFilter($query, array $filters)
+    {
+        $query->when($filters['search'] ?? false, function ($query, $search) {
+            return $query->where('cheque_number', 'like', '%' . $search . '%')
+            ->orWhere('code', 'like', '%' . $search . '%');
+        });
+    }
 
     public function company(){
         return $this->belongsTo(Company::class, 'company_id', 'id');

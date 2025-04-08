@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Helpers\ResponseHelper;
 use App\Repositories\Interfaces\TaxPaymentRepositoryInterface;
 use Illuminate\Http\Request;
+use App\Http\Requests\TaxPaymentRequest;
 
 class TaxPaymentController extends Controller
 {
@@ -30,14 +31,18 @@ class TaxPaymentController extends Controller
         $vendorBankPayments = $this->taxPaymentRepository->getVendorBankPayments();
         return ResponseHelper::success($vendorBankPayments);
     }
+    public function updateTaxPaymentStatus($id,$status){
+        $this->taxPaymentRepository->updateTaxPaymentStatus($id,$status);
+        return ResponseHelper::success(null);
+    }
 
-    public function store(Request $request)
+    public function store(TaxPaymentRequest $request)
     {
         $taxPayment = $this->taxPaymentRepository->create($request->all());
         return ResponseHelper::success($taxPayment,201);
     }
 
-    public function update(Request $request, $id)
+    public function update(TaxPaymentRequest $request, $id)
     {
         $taxPayment = $this->taxPaymentRepository->update($id, $request->all());
         return ResponseHelper::success($taxPayment);
