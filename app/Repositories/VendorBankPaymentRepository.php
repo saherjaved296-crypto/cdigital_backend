@@ -41,8 +41,7 @@ class VendorBankPaymentRepository implements VendorBankPaymentRepositoryInterfac
         $current_year = date('y');
         $code = generateVoucherCode('vendor_bank_payments', 'code', 10, 'BPV-', $current_year);
         $vendor = CustomerAndVendor::where('id', $data['vendor_id'])->first();
-        $lessTax = AccountCategory::where('name', 'LIKE', "%less tax%")->first();
-
+        $lessTax = ChartOfAccount::where('name', 'LIKE', "%less tax%")->first();
         try {
             DB::beginTransaction();
 
@@ -51,7 +50,7 @@ class VendorBankPaymentRepository implements VendorBankPaymentRepositoryInterfac
                 'company_id' => Auth::user()->company_id,
                 'vendor_account_id' => $vendor->chart_of_account_id,
                 'bank_account_id' => $data['bank_account_id'],
-                'less_tax_account_id' => $lessTax->chart_of_account_id,
+                'less_tax_account_id' => $lessTax->id,
                 'code' => $code,
                 'date' => formatDateYmd($data['date']),
                 'cheque_number' => $data['cheque_number'],
@@ -95,7 +94,7 @@ class VendorBankPaymentRepository implements VendorBankPaymentRepositoryInterfac
     {
         $model = $this->model->findOrFail($id);
         $vendor = CustomerAndVendor::where('id', $data['vendor_id'])->first();
-        $lessTax = AccountCategory::where('name', 'LIKE', "%less tax%")->first();
+        $lessTax = ChartOfAccount::where('name', 'LIKE', "%less tax%")->first();
 
         try {
             DB::beginTransaction();
@@ -104,7 +103,7 @@ class VendorBankPaymentRepository implements VendorBankPaymentRepositoryInterfac
             $vendorBankPayment = $model->update([
                 'vendor_account_id' => $vendor->chart_of_account_id,
                 'bank_account_id' => $data['bank_account_id'],
-                'less_tax_account_id' => $lessTax->chart_of_account_id,
+                'less_tax_account_id' => $lessTax->id,
                 'date' => formatDateYmd($data['date']),
                 'cheque_number' => $data['cheque_number'],
                 'description'          => $data['description'],

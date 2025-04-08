@@ -195,6 +195,11 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
     public function update($id, array $data)
     {
         $model = $this->model->findOrFail($id);
+        $vendor = $model->vendor;
+
+            $vendorAccount = ChartOfAccount::find($vendor->chart_of_account_id);
+
+            $tax_amount = ($data['amount'] * $vendorAccount->rate) / 100;
         try {
             DB::beginTransaction();
 
@@ -204,6 +209,7 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
                 'bill_invoice_date' => formatDateYmd($data['bill_invoice_date']),
                 'bill_invoice_number' => $data['bill_invoice_number'],
                 'total_amount' => $data['amount'],
+                'tax_amount' => $tax_amount,
                 'description'          => $data['description'],
                 'created_by_id'    => Auth::id(),
                 'updated_by_id'    => Auth::id(),
