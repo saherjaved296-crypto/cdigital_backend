@@ -3,7 +3,8 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
-
+use Illuminate\Validation\ValidationException;
+use App\Helpers\ResponseHelper;
 class VendorRequest extends FormRequest
 {
     public function authorize()
@@ -13,8 +14,29 @@ class VendorRequest extends FormRequest
 
     public function rules()
     {
+        $id = $this->route('vendor');
         return [
-            // Define your validation rules here
+            'name' => ['required','string'],
+            'chart_of_account_id'=>['nullable'],
+            'email' => ['nullable','email'],
+            'telephone_no' => ['required'],
+            'ntn_no' => ['nullable'],
+            'address'=>['required'],
+            'contact_person'=>['required','integer'],
+            'fax'=>['nullable'],
+            'country_id'=>['required'],
+            'city_id'=>['required'],
         ];
+    }
+    public function failedValidation(\Illuminate\Contracts\Validation\Validator $validator)
+    {
+        $errors = $validator->errors()->getMessages();
+        $response = [
+            'success' => false,
+            'message' => 'Validation failed',
+            'errors' => $errors
+        ];
+        
+        throw new ValidationException($validator, response()->json($response, 422));
     }
 }

@@ -1,0 +1,70 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Helpers\ResponseHelper;
+use App\Http\Requests\ChartOfAccountRequest;
+use App\Repositories\Interfaces\ChartOfAccountRepositoryInterface;
+use Illuminate\Http\Request;
+
+class ChartOfAccountController extends Controller
+{
+    protected $chartOfAccountRepository;
+
+    public function __construct(ChartOfAccountRepositoryInterface $chartOfAccountRepository)
+    {
+        $this->chartOfAccountRepository = $chartOfAccountRepository;
+    }
+
+    public function index()
+    {
+        $chartOfAccounts = $this->chartOfAccountRepository->all();
+        return ResponseHelper::success($chartOfAccounts);
+    }
+
+    public function show($id)
+    {
+        $chartOfAccount = $this->chartOfAccountRepository->find($id);
+        return ResponseHelper::success($chartOfAccount);
+    }
+    public function getParent()
+    {
+        $chartOfAccount = $this->chartOfAccountRepository->getParent();
+        return ResponseHelper::success($chartOfAccount);
+    }
+
+    public function store(ChartOfAccountRequest $request)
+    {
+        // return $request->all();
+        $chartOfAccount = $this->chartOfAccountRepository->create($request->all());
+        return ResponseHelper::success($chartOfAccount,201);
+    }
+
+    public function update(Request $request, $id)
+    {
+        $chartOfAccount = $this->chartOfAccountRepository->update($id, $request->all());
+        return ResponseHelper::success($chartOfAccount);
+    }
+
+    public function destroy($id)
+    {
+        $this->chartOfAccountRepository->delete($id);
+        return ResponseHelper::success(null);
+    }
+
+    public function getChartOfAccounts($account_type=null)
+    {
+        $chartOfAccounts = $this->chartOfAccountRepository->getChartOfAccounts(account_type:$account_type);
+        return ResponseHelper::success($chartOfAccounts);
+    }
+    public function getChartOfAccountForEdit($id){
+        $chartOfAccounts = $this->chartOfAccountRepository->getChartOfAccountForEdit($id);
+        return ResponseHelper::success($chartOfAccounts);
+    }
+
+    public function getBanks()
+    {
+        $banks = $this->chartOfAccountRepository->getBanks();
+        return ResponseHelper::success($banks);
+    }
+}

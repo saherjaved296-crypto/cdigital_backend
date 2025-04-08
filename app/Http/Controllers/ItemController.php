@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Helpers\ResponseHelper;
 use App\Models\Category;
+use App\Models\Item;
 use App\Models\Type;
 use App\Repositories\Interfaces\ItemRepositoryInterface;
 use Illuminate\Http\Request;
@@ -55,21 +57,10 @@ class ItemController extends Controller
     }
 
     public function update(Request $request, $id)
-    {
-        
+    {        
         $item = $this->itemRepository->update($id, $request->all());
-        if (!$item) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Item not found or update failed',
-            ], 404);
-        }
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Item updated successfully',
-            'data' => $item,
-        ]);
+        return ResponseHelper::success($item,200,'Item updated Succussfully.');
     }
 
     public function destroy($id)
@@ -90,19 +81,22 @@ class ItemController extends Controller
 
     public function getCategories()
     {
-        $units = Category::all();
+        $categories = Category::with('parent')->get();
         return response()->json([
             'success' => true,
-            'data' => $units,
+            'data' => $categories,
         ]);
+    }
+
+    public function getItems()
+    {
+        $items = Item::select('id', 'name')->get();
+        return response()->json($items);
     }
 
     public function getUnits()
     {
-        $units = Type::all();
-        return response()->json([
-            'success' => true,
-            'data' => $units,
-        ]);
+        $units = Type::where('parent_id', 4)->select('id', 'name')->get();
+        return response()->json($units);
     }
 }

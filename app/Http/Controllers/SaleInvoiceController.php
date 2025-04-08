@@ -1,0 +1,59 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Helpers\ResponseHelper;
+use App\Repositories\Interfaces\SaleInvoiceRepositoryInterface;
+use Illuminate\Http\Request;
+
+class SaleInvoiceController extends Controller
+{
+    protected $saleInvoiceRepository;
+
+    public function __construct(SaleInvoiceRepositoryInterface $saleInvoiceRepository)
+    {
+        $this->saleInvoiceRepository = $saleInvoiceRepository;
+    }
+
+    public function index(Request $request)
+    {
+        $itemsPerPage = $request->input('itemsPerPage', 10);
+        $search = $request->input('search', '');
+
+        $saleInvoices = $this->saleInvoiceRepository->all($itemsPerPage, $search);
+        return ResponseHelper::success($saleInvoices);
+    }
+
+    public function show($id)
+    {
+        $saleInvoice = $this->saleInvoiceRepository->find($id);
+        return ResponseHelper::success($saleInvoice);
+    }
+
+    public function store(Request $request)
+    {
+        $saleInvoice = $this->saleInvoiceRepository->create($request->all());
+        return ResponseHelper::success($saleInvoice,201);
+    }
+
+    public function update(Request $request, $id)
+    {
+        $saleInvoice = $this->saleInvoiceRepository->update($id, $request->all());
+        return ResponseHelper::success($saleInvoice);
+    }
+
+    public function destroy($id)
+    {
+        $this->saleInvoiceRepository->delete($id);
+        return ResponseHelper::success(null);
+    }
+
+    public function postSaleInvoice($id)
+    {
+        $response = $this->saleInvoiceRepository->postSaleInvoice($id);
+        if($response['success'] == true){
+            return ResponseHelper::success($response['saleInvoice'],200);
+        }
+        return ResponseHelper::error($response['message'],400);
+    }
+}

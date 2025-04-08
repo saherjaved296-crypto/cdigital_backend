@@ -2,34 +2,38 @@
 
 namespace App\Http\Requests;
 
+use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Foundation\Http\FormRequest;
-
 
 class ChartOfAccountRequest extends FormRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     */
-    public function authorize(): bool
+    public function authorize()
     {
         return true;
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
-     */
-    public function rules(): array
+    public function rules()
     {
+        $companyId = Auth::user()->company_id; // Get company_id from the logged-in user
+
         return [
-            'nature_id' => 'nullable|exists:types,id', 
-            'name' => 'required|string|max:255',
-            'code' => 'required',
-            'type_id' => 'required|integer',
-            'nature_id' => 'nullable|integer',
-            'credit_days' => 'nullable|integer',
-            'company_id' => 'nullable|integer',
+            'name' => [
+                'required',
+                'string',
+                'max:255',
+                Rule::unique('chart_of_accounts')->where(function ($query) use ($companyId) {
+                    return $query->where('company_id', $companyId); // Ensure name is unique per company
+                }),
+            ],
+            'parent_id' => 'nullable|integer|exists:chart_of_accounts,id',
+            'type' => 'required|in:GROUP,DETAIL',
+            'account_nature' => 'required|in:ASSETS,LIABILITIES,EQUITY,INCOME,EXPENSE,NONE',
+            'account_type' => 'nullable|in:RECEIVABLE_ACCOUNT,PAYABLE_ACCOUNT,BANK_ACCOUNT,NORMAL_ACCOUNT',
+            'account_category_id' => 'nullable|integer|exists:types,id',
+            'active' => 'nullable|boolean',
+            'allow_negative_balance' => 'nullable|boolean',
+            'credit_days' => 'nullable|integer|min:0',
         ];
     }
 }

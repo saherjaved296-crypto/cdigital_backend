@@ -2,29 +2,52 @@
 
 namespace App\Providers;
 
+use App\Repositories\AccountCategoryRepository;
+use App\Repositories\ItemRepository;
 use App\Repositories\RoleRepository;
+use App\Repositories\TypeRepository;
+use App\Repositories\UserRepository;
 use Illuminate\Pagination\Paginator;
 use App\Repositories\ModuleRepository;
-use App\Repositories\CompanyRepository;
-use Illuminate\Support\ServiceProvider;
-use App\Repositories\Interfaces\CustomerRepositoryInterface;
-use App\Repositories\CustomerRepository;
-use App\Repositories\Interfaces\VendorRepositoryInterface;
 use App\Repositories\VendorRepository;
-use App\Repositories\Interfaces\ProjectRepositoryInterface;
+use App\Repositories\CompanyRepository;
 use App\Repositories\ProjectRepository;
-use App\Repositories\Interfaces\CategoryRepositoryInterface;
+use Illuminate\Support\ServiceProvider;
 use App\Repositories\CategoryRepository;
-use App\Repositories\Interfaces\ItemRepositoryInterface;
-use App\Repositories\ItemRepository;
-use App\Repositories\Interfaces\RoleRepositoryInterface;
-use App\Repositories\Interfaces\ModuleRepositoryInterface;
-use App\Repositories\Interfaces\CompanyRepositoryInterface;
-
-use App\Repositories\Interfaces\BankReconcilitionRepositoryInterface;
+use App\Repositories\CustomerRepository;
+use App\Repositories\GlobalSettingRepository;
+use App\Repositories\ChartOfAccountRepository;
 use App\Repositories\BankReconcilitionRepository;
-
-
+use App\Repositories\PurchaseRequisitionRepository;
+use App\Repositories\Interfaces\ItemRepositoryInterface;
+use App\Repositories\Interfaces\RoleRepositoryInterface;
+use App\Repositories\Interfaces\UserRepositoryInterface;
+use App\Repositories\Interfaces\ModuleRepositoryInterface;
+use App\Repositories\Interfaces\VendorRepositoryInterface;
+use App\Repositories\Interfaces\CompanyRepositoryInterface;
+use App\Repositories\Interfaces\ProjectRepositoryInterface;
+use App\Repositories\Interfaces\CategoryRepositoryInterface;
+use App\Repositories\Interfaces\CustomerRepositoryInterface;
+use App\Repositories\Interfaces\GlobalSettingRepositoryInterface;
+use App\Repositories\Interfaces\ChartOfAccountRepositoryInterface;
+use App\Repositories\Interfaces\BankReconcilitionRepositoryInterface;
+use App\Repositories\Interfaces\PurchaseOrderRepositoryInterface;
+use App\Repositories\Interfaces\PurchaseQuotationRepositoryInterface;
+use App\Repositories\Interfaces\PurchaseRequisitionRepositoryInterface;
+use App\Repositories\Interfaces\TypeRepositoryInterface;
+use App\Repositories\PurchaseOrderRepository;
+use App\Repositories\Interfaces\DemographyRepositoryInterface;
+use App\Repositories\DemographyRepository;
+use App\Repositories\Interfaces\AccountCategoryRepositoryInterface;
+use App\Repositories\Interfaces\PurchaseVoucherRepositoryInterface;
+use App\Repositories\Interfaces\SaleInvoiceRepositoryInterface;
+use App\Repositories\Interfaces\VendorBankPaymentRepositoryInterface;
+use App\Repositories\PurchaseQuotationRepository;
+use App\Repositories\PurchaseVoucherRepository;
+use App\Repositories\BankPaymentRepository;
+use App\Repositories\Interfaces\BankPaymentRepositoryInterface;
+use App\Repositories\SaleInvoiceRepository;
+use App\Repositories\VendorBankPaymentRepository;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -41,8 +64,22 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(RoleRepositoryInterface::class, RoleRepository::class);
         $this->app->bind(CompanyRepositoryInterface::class, CompanyRepository::class);
         $this->app->bind(ModuleRepositoryInterface::class, ModuleRepository::class);
+        $this->app->bind(TypeRepositoryInterface::class, TypeRepository::class);
+        $this->app->bind(GlobalSettingRepositoryInterface::class, GlobalSettingRepository::class);
+        $this->app->bind(ChartOfAccountRepositoryInterface::class, ChartOfAccountRepository::class);
         $this->app->bind(BankReconcilitionRepositoryInterface::class, BankReconcilitionRepository::class);
-        
+        $this->app->bind(PurchaseRequisitionRepositoryInterface::class, PurchaseRequisitionRepository::class);
+        $this->app->bind(PurchaseQuotationRepositoryInterface::class, PurchaseQuotationRepository::class);
+        $this->app->bind(PurchaseOrderRepositoryInterface::class, PurchaseOrderRepository::class);
+        $this->app->bind(UserRepositoryInterface::class, UserRepository::class);
+        $this->app->bind(DemographyRepositoryInterface::class,DemographyRepository::class);
+        $this->app->bind(AccountCategoryRepositoryInterface::class,AccountCategoryRepository::class);
+        $this->app->bind(PurchaseVoucherRepositoryInterface::class,PurchaseVoucherRepository::class);
+        $this->app->bind(BankPaymentRepositoryInterface::class,BankPaymentRepository::class);
+        $this->app->bind(VendorBankPaymentRepositoryInterface::class,VendorBankPaymentRepository::class);
+        $this->app->bind(SaleInvoiceRepositoryInterface::class,SaleInvoiceRepository::class);
+
+
     }
 
     /**

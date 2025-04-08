@@ -2,15 +2,11 @@
 
 namespace App\Http\Controllers;
 
-use App\Repositories\Interfaces\ProjectRepositoryInterface;
 use Illuminate\Http\Request;
-
-use Illuminate\Validation\Rule;
-use App\Models\Projects;
+use App\Helpers\ResponseHelper;
 use App\Http\Controllers\Controller;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Redirect;
 use App\Http\Requests\ProjectRequest;
+use App\Repositories\Interfaces\ProjectRepositoryInterface;
 
 class ProjectController extends Controller
 {
@@ -41,32 +37,25 @@ class ProjectController extends Controller
 
     public function store(ProjectRequest $request)
     {
-        $data = [
-            'company_id' => 1,
-            'name' => $request->name,
-            'code' => $request->code,
-            'status' => $request->status,
-            'description'=>$request->status,
-           
-            // 'country_id'=>$request->mycountry,
-            // 'city_id'=>$request->mycity,
-
-            // 'created_by_id'=>Auth::user()->id,
-            // 'updated_by_id'=>Auth::user()->id,
-        ];
-        $project = $this->projectRepository->create($data);
-        return response()->json($project, 201);
+        $project = $this->projectRepository->create($request->all());
+        return ResponseHelper::success($project,201);
     }
 
     public function update(Request $request, $id)
     {
         $project = $this->projectRepository->update($id, $request->all());
-        return response()->json($project);
+        return ResponseHelper::success($project);
     }
 
     public function destroy($id)
     {
-        $this->projectRepository->delete($id);
-        return response()->json(null, 204);
+         $this->projectRepository->delete($id);
+         return response()->json(null, 204);
+    }
+
+    public function getCustomerProjects($id)
+    {
+        $projects = $this->projectRepository->getCustomerProjects($id);
+        return response()->json($projects);
     }
 }

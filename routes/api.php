@@ -1,77 +1,171 @@
 <?php
 
+use App\Http\Controllers\AccountCategoryController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ItemController;
-use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\RoleController;
+use App\Http\Controllers\TypeController;
+use App\Http\Controllers\UserController;
 use App\Http\Controllers\ModuleController;
-use App\Http\Controllers\CompanyController;
-use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\VendorController;
+use App\Http\Controllers\CompanyController;
 use App\Http\Controllers\ProjectController;
+use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\GlobalSettingController;
+use App\Http\Controllers\Admin\CustomerController;
+use App\Http\Controllers\ChartOfAccountController;
+use App\Http\Controllers\BankReconcilitionController;
+use App\Http\Controllers\PurchaseRequisitionController;
 use App\Http\Controllers\Admin\ChartOfAccountsController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
-use App\Http\Controllers\BankReconcilitionController;
+use App\Http\Controllers\PurchaseOrderController;
+use App\Http\Controllers\DemographyController;
+use App\Http\Controllers\PurchaseQuotationController;
+use App\Http\Controllers\PurchaseVoucherController;
+use App\Http\Controllers\BankPaymentController;
+use App\Http\Controllers\SaleInvoiceController;
+use App\Http\Controllers\VendorBankPaymentController;
 
-
+Route::post('v1/login', [AuthController::class, 'login']);
 
 Route::middleware('auth:sanctum')->group(function () {
-    Route::get('/user', [AuthenticatedSessionController::class, 'getUser']);
-
-    
+    Route::get('/me', [AuthenticatedSessionController::class, 'getUser']);
 });
-Route::resource('customer', CustomerController::class);
+Route::resource('user', UserController::class);
+Route::get('/get-companies', [UserController::class, 'getCompanies']);
+Route::get('/get-roles', [UserController::class, 'getRoles']);
 
 Route::resource('chart-of-account', ChartOfAccountsController::class);
 
 
-// categories
-Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');
-Route::get('/categories/{id}', [CategoryController::class, 'show'])->name('categories.show');
-Route::post('/categories/store', [CategoryController::class, 'store'])->name('categories.store');
-Route::put('/categories/{id}/update', [CategoryController::class, 'update'])->name('categories.update');
-Route::delete('/categories/{id}/delete', [CategoryController::class, 'destroy'])->name('categories.destroy');
-// items
-Route::get('/items', [ItemController::class, 'index'])->name('items.index');
-Route::get('/items/{id}', [ItemController::class, 'show'])->name('items.show');
-Route::post('/items/store', [ItemController::class, 'store'])->name('items.store');
-Route::put('/items/{id}/update', [ItemController::class, 'update'])->name('items.update');
-Route::delete('/items/{id}/delete', [ItemController::class, 'destroy'])->name('items.destroy');
 
-Route::get('/get-categories', [ItemController::class, 'getCategories']);
-Route::get('/units', [ItemController::class, 'getUnits'])->name('units.index');
 
-Route::group(['prefix'=> 'v1'], function () {
 
-    // Role and Permission
-    Route::get('/role', [RoleController::class, 'index']);
-    Route::post('/role', [RoleController::class, 'store']);
-    Route::get('/role/{role_id}', [RoleController::class, 'show']);
-    Route::put('/role/{role_id}', [RoleController::class, 'update']);
-    Route::delete('/role/{role_id}', [RoleController::class, 'destroy']);
+// Purchase Requisition
+// Route::get('/purchase-requisition', [PurchaseRequisitionController::class, 'index'])->name('purchase-requisition.index');
+// Route::get('/purchase-requisition/{id}', [PurchaseRequisitionController::class, 'show'])->name('purchase-requisition.show');
+// Route::post('/purchase-requisition/store', [PurchaseRequisitionController::class, 'store'])->name('purchase-requisition.store');
+// Route::put('/purchase-requisition/{id}/update', [PurchaseRequisitionController::class, 'update'])->name('purchase-requisition.update');
+// Route::delete('/purchase-requisition/{id}/delete', [PurchaseRequisitionController::class, 'destroy'])->name('purchase-requisition.destroy');
+Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
 
-    // Company
-    Route::get('/company', [CompanyController::class, 'index']);
-    Route::post('/company', [CompanyController::class, 'store']);
-    Route::get('/company/{company_id}', [CompanyController::class, 'show']);
-    Route::put('/company/{company_id}', [CompanyController::class, 'update']);
-    Route::delete('/company/{company_id}', [CompanyController::class, 'destroy']);
+        // Role and Permission
+        Route::get('/role', [RoleController::class, 'index']);
+        Route::get('/role/create', [RoleController::class, 'create']);
+        Route::post('/role', [RoleController::class, 'store']);
+        Route::get('/role/{role_id}/show', [RoleController::class, 'show']);
+        Route::get('/role/{role_id}/edit', [RoleController::class, 'edit']);
+        Route::put('/role/{role_id}/update', [RoleController::class, 'update']);
+        Route::delete('/role/{role_id}/delete', [RoleController::class, 'destroy']);
+      
+        // Module
+        Route::get('/module', [ModuleController::class, 'index']);
+        Route::post('/module', [ModuleController::class, 'store']);
+        Route::get('/module/{module_id}/show', [ModuleController::class, 'show']);
+        Route::put('/module/{module_id}/update', [ModuleController::class, 'update']);
+        Route::delete('/module/{module_id}/delete', [ModuleController::class, 'destroy']);
 
-    // Company
-    Route::get('/module', [ModuleController::class, 'index']);
-    Route::post('/module', [ModuleController::class, 'store']);
-    Route::get('/module/{module_id}', [ModuleController::class, 'show']);
-    Route::put('/module/{module_id}', [ModuleController::class, 'update']);
-    Route::delete('/module/{module_id}', [ModuleController::class, 'destroy']);
+        // categories
+        Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');
+        Route::get('/categories/{id}', [CategoryController::class, 'show'])->name('categories.show');
+        Route::post('/categories/store', [CategoryController::class, 'store'])->name('categories.store');
+        Route::put('/categories/{id}/update', [CategoryController::class, 'update'])->name('categories.update');
+        Route::delete('/categories/{id}/delete', [CategoryController::class, 'destroy'])->name('categories.destroy');
+        Route::get('/parent-categories', [CategoryController::class, 'parentCategories']);
+        Route::get('/sub-categories', [CategoryController::class, 'subCategories']);
+
+        Route::get('/get-vendors', [PurchaseQuotationController::class, 'getVendors']);
+        Route::get('/get-requisitions', [PurchaseQuotationController::class, 'getRequisitions']);
+        
+        Route::get('/get-categories', [ItemController::class, 'getCategories']);
+        Route::get('/get-items', [ItemController::class, 'getItems']);
+        Route::get('/get-units', [ItemController::class, 'getUnits'])->name('units.index');
+        Route::get('/get-projects', [PurchaseRequisitionController::class, 'getProjects']);
+        Route::get('/get-sites/{id}', [PurchaseRequisitionController::class, 'getSites']);
+        Route::get('/get-customers', [CustomerController::class, 'getCustomers']);
+        Route::get('/get-customer-projects/{id}', [ProjectController::class, 'getCustomerProjects']);
+
+        // Company
+        Route::get('/company', [CompanyController::class, 'index']);
+        Route::post('/company/store', [CompanyController::class, 'store']);
+        Route::get('/company/{company_id}', [CompanyController::class, 'show']);
+        Route::get('/company/{company_id}/edit', [CompanyController::class, 'edit']);
+        Route::put('/company/{company_id}/update', [CompanyController::class, 'update']);
+        Route::delete('/company/{company_id}', [CompanyController::class, 'destroy']);
+        
+        // Chart of Account
+        Route::get('/chart-of-account', [ChartOfAccountController::class, 'index']);
+        Route::post('/chart-of-account', [ChartOfAccountController::class, 'store']);
+        Route::put('/chart-of-account/{chart_of_account_idd}', [ChartOfAccountController::class, 'update']);
+        Route::get('/chart-of-account/{chart_of_account_id}/show', [ChartOfAccountController::class, 'show']); 
+        Route::get('/get-parent-chart-of-account', [ChartOfAccountController::class, 'getParent']);
+
+        Route::get('/global-settings', [GlobalSettingController::class, 'index']);
+
+        Route::resource('project', ProjectController::class);
+        Route::resource('item', ItemController::class);
+        Route::resource('purchase-requisition', PurchaseRequisitionController::class);
+        Route::get('purchase-requisition-approve/{id}',[PurchaseRequisitionController::class,'approve']);
+
+        Route::resource('purchase-quotation', PurchaseQuotationController::class);
+        Route::get('purchase-quotation-approve/{id}',[PurchaseQuotationController::class,'approve']);
+
+        Route::resource('purchase-order', PurchaseOrderController::class);
+        Route::get('get-purchase-order/{id}', [PurchaseOrderController::class, 'getPurchaseOrder']);
+
+        Route::get('get-chart-of-accounts/{account_type?}', [ChartOfAccountController::class, 'getChartOfAccounts']);
+
+        
+        Route::get('get-chart-of-accounts-for-edit/{id}', [ChartOfAccountController::class, 'getChartOfAccountForEdit']);
+
+        Route::get('get-banks', [ChartOfAccountController::class, 'getBanks']);
+
+        Route::get('get_child_types/{parent_type_name}', [TypeController::class, 'getChildType']);
+
+        Route::get('demgraphy/{type}/{id?}', [DemographyController::class, 'getType']);
+
+        Route::resource('customer', CustomerController::class);
+
+        Route::resource('vendor',VendorController::class);
+
+        Route::resource('type',TypeController::class);
+
+        Route::resource('category', CategoryController::class);
+
+        Route::resource('account-category', AccountCategoryController::class);
+
+        Route::resource('purchase-voucher', PurchaseVoucherController::class);
+
+        Route::resource('other-bank-payment', BankPaymentController::class);
+        Route::get('update-other-bank-payment-status/{id}/{status}',[BankPaymentController::class,'updateOtherBankPaymentStatus']);
+
+        Route::get('voucher-sub-categories', [PurchaseVoucherController::class, 'voucherSubCategories']);
+        
+        Route::post('post-purchase-voucher/{id}', [PurchaseVoucherController::class, 'postPurchaseVoucher']);
+
+        Route::get('get-parent-types', [TypeController::class, 'getParentTypes']);
+
+        Route::resource('vendor-bank-payment', VendorBankPaymentController::class);
+
+        Route::post('post-vendor-bank-payment/{id}', [VendorBankPaymentController::class, 'postVendorBankPayment']);
+
+        Route::get('get-purchase-vouchers', [VendorBankPaymentController::class, 'getPurchaseVouchers']);
+
+        Route::resource('sale-invoice', SaleInvoiceController::class);
+
+        Route::post('post-sale-invoice/{id}', [SaleInvoiceController::class, 'postSaleInvoice']);
+
+        Route::put('/global-setting/{global_setting_id}/update', [GlobalSettingController::class, 'update']);
+        Route::resource('bank-reconcilation',BankReconcilitionController::class);
+
 });
 
-Route::resource('vendor',VendorController::class);
-
-Route::resource('project',ProjectController::class);
-
-Route::resource('bank-reconcilation',BankReconcilitionController::class);
 
 Route::resource('chart-of-account',ChartOfAccountsController::class);
+
+// Route::resource('purchase-requisition',PurchaseRequisitionController::class);
+
 

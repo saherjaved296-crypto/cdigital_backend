@@ -1,0 +1,167 @@
+<?php
+
+namespace App\Repositories;
+
+use App\Models\ChartOfAccount;
+use App\Models\Company;
+use Illuminate\Support\Facades\Auth;
+use App\Repositories\Interfaces\ChartOfAccountRepositoryInterface;
+
+class ChartOfAccountRepository implements ChartOfAccountRepositoryInterface
+{
+    protected $model;
+
+    public function __construct(ChartOfAccount $model)
+    {
+        $this->model = $model;
+    }
+
+    public function all()
+    {
+        return $this->model->orderBy('account_number')->get();
+    }
+
+    public function find($id)
+    {
+        return $this->model->findOrFail($id);
+    }
+    public function getParent()
+    {
+        return $this->model->where('type',"GROUP")->orderBy('account_number','ASC')->get();
+    }
+
+    public function create(array $data)
+    {
+        $company = Company::where('id',Auth::user()->company_id)->first();
+        $response = $this->generateAccountNumber($company,$data);
+        return $this->model->create([
+            'company_id' => Auth::user()->company_id,
+            'parent_id' => $data['parent_id'],
+            'account_type' => $data['account_type'],
+            'account_nature' => $data['account_nature'],
+            'type' => $data['type'],
+            'name' => $data['name'],
+            'account_number' => $response['account_number'],
+            'level' => $response['level'],
+            'number' => $response['number'],
+            'extention' => $data['extention'] ?? false,
+            'active' => $data['active'] ?? true,
+            'allow_negative_balance' => $data['allow_negative_balance'] ?? false,
+            'credit_days' => $data['credit_days'] ?? 0,
+            'credit_limit' => $data['credit_limit'] ?? 0,
+        ]);
+    }
+
+    public function update($id, array $data)
+    {
+        $model = $this->model->findOrFail($id);
+        $model->update([
+            'parent_id' => $data['parent_id'],
+            'account_type' => $data['account_type'],
+            'account_nature' => $data['account_nature'],
+            'type' => $data['type'],
+            'name' => $data['name'],
+            'extention' => $data['extention'] ?? false,
+            'active' => $data['active'] ?? true,
+            'allow_negative_balance' => $data['allow_negative_balance'] ?? false,
+            'credit_days' => $data['credit_days'] ?? 0,
+            'credit_limit' => $data['credit_limit'] ?? 0,
+        ]);
+        return $model;
+    }
+
+    public function delete($id)
+    {
+        $model = $this->model->findOrFail($id);
+        $model->delete();
+        return $model;
+    }
+
+    private function generateAccountNumber(Company $company, $data) {
+        $parentAccount = ChartOfAccount::where('id', $data['parent_id'])->first();
+    
+        if ($data['type'] == 'GROUP') {
+            if (!$parentAccount) {
+                $chartOfAccount = $this->model->where('company_id', $company->id)->orderBy('number', 'desc')->first();
+                if (!$chartOfAccount) {
+                    return [
+                        'account_number' => $company->id . '1',
+                        'number' => 1,
+                        'level' => 1
+                    ];
+                }
+                $nextNumber = $chartOfAccount->number + 1;
+                return [
+                    'account_number' => $company->id . $nextNumber,
+                    'number' => $nextNumber,
+                    'level' => 1
+                ];
+            }
+    
+            $chartOfAccount = $this->model->where('company_id', $company->id)->where(['parent_id' => $parentAccount->id])->orderBy('number', 'desc')->first();
+    
+            if (!$chartOfAccount) {
+                return [
+                    'account_number' => $parentAccount->account_number . '-01',
+                    'number' => 1,
+                    'level' => $parentAccount->level + 1
+                ];
+            }
+    
+            $nextNumber = $chartOfAccount->number + 1;
+            $leadingZeros = str_pad('', 2 - strlen($nextNumber), '0'); // Ensure 2 digits
+            return [
+                'account_number' => $parentAccount->account_number . '-' . $leadingZeros . $nextNumber,
+                'number' => $nextNumber,
+                'level' => $parentAccount->level + 1
+            ];
+        }
+    
+        $chartOfAccount = $this->model->where('company_id', $company->id)->where(['parent_id' => $parentAccount->id])->orderBy('number', 'desc')->first();
+    
+        if (!$chartOfAccount) {
+            return [
+                'account_number' => $parentAccount->account_number . '-001',
+                'number' => 1,
+                'level' => $parentAccount->level + 1
+            ];
+        }
+    
+        $nextNumber = $chartOfAccount->number + 1;
+        $leadingZeros = str_pad('', 3 - strlen($nextNumber), '0'); // Ensure 3 digits
+        return [
+            'account_number' => $parentAccount->account_number . '-' . $leadingZeros . $nextNumber,
+            'number' => $nextNumber,
+            'level' => $parentAccount->level + 1
+        ];
+    }
+    
+    public function getChartOfAccounts($account_type=null)
+    {
+        return $this->model->where('type', 'DETAIL')
+        ->whereDoesntHave('customerAndVendors')
+        ->whereDoesntHave('categories')
+        ->whereDoesntHave('accountCategories')
+        ->when($account_type, function ($query) use ($account_type) {
+            return $query->where('account_type', $account_type);
+        })
+        ->get();
+    }
+
+    public function getChartOfAccountForEdit($id){
+       return $query = ChartOfAccount::where('type', 'DETAIL')
+       ->whereDoesntHave('customerAndVendors')
+       ->whereDoesntHave('categories')
+       ->whereDoesntHave('accountCategories')
+       ->orwhere(function ($query) use ($id) {
+            $query->where('id', $id);
+        })
+       ->get();
+    }
+
+    public function getBanks()
+    {
+        return $this->model->where('account_type', 'BANK_ACCOUNT')->get();
+    }    
+
+}

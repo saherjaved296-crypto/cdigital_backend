@@ -100,11 +100,6 @@ class BankReconcilitionController extends Controller
     public function destroy($id)
     {
         $this->bankReconcilitionRepository->delete($id);
-
-
-
-        $company->contacts()->delete();
-
         return ResponseHelper::success(null);
     }
 }

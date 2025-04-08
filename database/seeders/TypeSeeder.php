@@ -24,8 +24,13 @@ class TypeSeeder extends Seeder
        
 
         $types = [
+            'account_natures',
             'account_types',
-            'account_nature',
+            'govt_departments',
+            'units',
+            'countries',
+            'cities',
+            'account_categories',
         ];
 
         $sub_types = [
@@ -42,11 +47,57 @@ class TypeSeeder extends Seeder
             [
                 'parent_id' => 2, // For 'stock_status'
                 'types' => [
-                    ['name' => 'Group', 'order' => 1],
-                    ['name' => 'Detail', 'order' => 2],
+                    ['name' => 'Receivable A/c', 'order' => 1],
+                    ['name' => 'Payable A/c', 'order' => 2],
+                    ['name' => 'Bank A/c', 'order' => 3],
+                    ['name' => 'Normal', 'order' => 4],
+                ],
+            ],
+            [
+                'parent_id' => 7, // For 'stock_status'
+                'types' => [
+                    ['name' => 'Bank', 'order' => 1],
+                    ['name' => 'Supplier Tax', 'order' => 2],
+                    ['name' => 'Group Sale', 'order' => 3],
+                    ['name' => 'Customer Tax', 'order' => 4],
+                ],
+            ],
+            [
+                'parent_id' => 3, // For 'stock_status'
+                'types' => [
+                    ['name' => 'Hydromate', 'order' => 1],
+                    ['name' => 'Electricity', 'order' => 2],
+                    
+                ],
+            ],
+           [
+                'parent_id' => 4, // For 'stock_status'
+                'types' => [
+
+                    ['name' => 'Single Item', 'order' => 1],
+                    ['name' => 'Meter', 'order' => 2],
+                    ['name' => 'Liter', 'order' => 3],
+                    ['name' => 'Kilogram', 'order' => 4],
+                    ['name' => 'Cubic Meter', 'order' => 5],
+                ],
+            ],
+            [
+                'parent_id' => 5, // For 'stock_status'
+                'types' => [
+                    ['name' => 'Pakistan', 'order' => 1],
+                    ['name' => 'China', 'order' => 2],
                 ],
             ],
             
+             [
+                'parent_id' => 6, // For 'stock_status'
+                'types' => [
+                    ['name' => 'Islamabad', 'order' => 1],
+                    ['name' => 'Beijing', 'order' => 2],
+                ],
+            ],
+            
+
         ];
 
         foreach ($types as $type) {

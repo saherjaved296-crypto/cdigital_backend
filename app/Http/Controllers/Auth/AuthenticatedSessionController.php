@@ -40,25 +40,31 @@ class AuthenticatedSessionController extends Controller
         $permissions = $user->getAllPermissions();
         
         // Transform permissions into abilityRules
-        if($roles[0] == 'Super Admin'){
-            $abilityRules = [
-                [
-                    'action' => 'manage',
-                    'subject' => 'all',
-                ],
+        // if($roles[0] == 'Super Admin'){
+        //     $abilityRules = [
+        //         [
+        //             'action' => 'manage',
+        //             'subject' => 'all',
+        //         ],
                 
-            ];
-        }else{
-            $abilityRules = collect($permissions)->map(function ($permission) {
-                $parts = explode('-', $permission->name, 2);
-                return [
-                    'action' => $parts[0] ?? '',
-                    'subject' => ucfirst($parts[1] ?? ''),
-                ];
-            })->toArray();
-        }
+        //     ];
+        // }else{
+        //     $abilityRules = collect($permissions)->map(function ($permission) {
+        //         $parts = explode('-', $permission->name, 2);
+        //         return [
+        //             'action' => $parts[0] ?? '',
+        //             'subject' => ucfirst($parts[1] ?? ''),
+        //         ];
+        //     })->toArray();
+        // }
        
-        
+        $abilityRules = [
+            [
+                'action' => 'manage',
+                'subject' => 'all',
+            ],
+            
+        ];
         return response()->json([
             'user' => $user,
             'roles' => $roles,

@@ -1,0 +1,27 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+class TaxPayment extends Model
+{
+    use softDeletes;
+    protected $guarded=[];
+
+    //
+
+    public function company(){
+        return $this->belongsTo(Company::class, 'company_id', 'id');
+    }
+    public function tax_payment_items(){
+        return $this->hasMany(TaxPaymentItem::class,'tax_payment_id','id');
+    }
+    public function bank_account(){
+        return $this->belongsTo(ChartOfAccount::class, 'bank_account_id', 'id');
+    }
+    public function approved_by(){
+        return $this->belongsTo(User::class, 'approved_by_id', 'id');
+    }
+}
