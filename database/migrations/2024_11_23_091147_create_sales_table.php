@@ -26,7 +26,7 @@ return new class extends Migration
             $table->boolean('is_credit_note_adjust')->default(false);
             $table->date('approved_date')->nullable();
             $table->foreignId('approved_by_id')->nullable()->constrained('users','id');
-            $table->enum('status',['PENDING','POSTED','APPROVED','CANCELLED'])->default('PENDING');
+            $table->enum('status',['PENDING','APPROVED','CANCELLED'])->default('PENDING');
             $table->foreignId('created_by_id')->nullable()->constrained('users','id');
             $table->foreignId('updated_by_id')->nullable()->constrained('users','id');
             $table->softDeletes();

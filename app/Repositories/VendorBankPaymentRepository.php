@@ -33,7 +33,14 @@ class VendorBankPaymentRepository implements VendorBankPaymentRepositoryInterfac
 
     public function find($id)
     {
-        return $this->model->with(['vendorBankPaymentItems.purchaseVoucher', 'chartOfAccount.customerAndVendors'])->findOrFail($id);
+        return $this->model->with([
+            'vendorBankPaymentItems.purchaseVoucher',
+            'chartOfAccount',
+            'bankChartOfAccount',
+            'lessTaxChartOfAccount',
+            'creator',
+            'approved_by'
+            ])->findOrFail($id);
     }
 
     public function create(array $data)
@@ -41,7 +48,15 @@ class VendorBankPaymentRepository implements VendorBankPaymentRepositoryInterfac
         $current_year = date('y');
         $code = generateVoucherCode('vendor_bank_payments', 'code', 10, 'BPV-', $current_year);
         $vendor = CustomerAndVendor::where('id', $data['vendor_id'])->first();
-        $lessTax = ChartOfAccount::where('name', 'LIKE', "%less tax%")->first();
+        $lessTax = AccountCategory::where('name', 'LIKE', "%less tax%")->first();
+
+        if (!$lessTax) {
+            return [
+                'success' => false,
+                'message' => "Less Tax account does not exists"
+            ];
+        }
+
         try {
             DB::beginTransaction();
 
@@ -50,7 +65,7 @@ class VendorBankPaymentRepository implements VendorBankPaymentRepositoryInterfac
                 'company_id' => Auth::user()->company_id,
                 'vendor_account_id' => $vendor->chart_of_account_id,
                 'bank_account_id' => $data['bank_account_id'],
-                'less_tax_account_id' => $lessTax->id,
+                'less_tax_account_id' => $lessTax->chart_of_account_id,
                 'code' => $code,
                 'date' => formatDateYmd($data['date']),
                 'cheque_number' => $data['cheque_number'],
@@ -94,7 +109,6 @@ class VendorBankPaymentRepository implements VendorBankPaymentRepositoryInterfac
     {
         $model = $this->model->findOrFail($id);
         $vendor = CustomerAndVendor::where('id', $data['vendor_id'])->first();
-        $lessTax = ChartOfAccount::where('name', 'LIKE', "%less tax%")->first();
 
         try {
             DB::beginTransaction();
@@ -103,7 +117,6 @@ class VendorBankPaymentRepository implements VendorBankPaymentRepositoryInterfac
             $vendorBankPayment = $model->update([
                 'vendor_account_id' => $vendor->chart_of_account_id,
                 'bank_account_id' => $data['bank_account_id'],
-                'less_tax_account_id' => $lessTax->id,
                 'date' => formatDateYmd($data['date']),
                 'cheque_number' => $data['cheque_number'],
                 'description'          => $data['description'],
@@ -157,15 +170,15 @@ class VendorBankPaymentRepository implements VendorBankPaymentRepositoryInterfac
 
             DB::beginTransaction();
 
-            if ($vendorBankPayment->id == $id && $vendorBankPayment->status == 'POSTED') {
+            if ($vendorBankPayment->id == $id && $vendorBankPayment->status == 'APPROVED') {
                 return [
                     'success' => false,
                     'message' => "Vendor Bank Payment already posted"
                 ];
             }
 
-            $total_debit = (float) collect($vendorBankPayment->vendorBankPaymentItems)->sum('amount');
-            $total_credit = (float) $vendorBankPayment->total_amount;
+            $total_debit = (float) $vendorBankPayment->total_amount;
+            $total_credit = (float) $vendorBankPayment->cheque_amount + $vendorBankPayment->less_tax_amount;
 
             if ($total_debit !== $total_credit) {
                 return [
@@ -176,7 +189,9 @@ class VendorBankPaymentRepository implements VendorBankPaymentRepositoryInterfac
 
 
             $vendorBankPayment->update([
-                'status' => 'POSTED'
+                'status' => 'APPROVED',
+                'approved_by_id' => Auth::id(),
+                'approved_date' => now(),
             ]);
 
             $transaction = Transaction::create([

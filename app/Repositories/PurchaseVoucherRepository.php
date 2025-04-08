@@ -128,7 +128,7 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
 
             DB::beginTransaction();
 
-            if ($purchase_voucher->id == $id && $purchase_voucher->status == 'POSTED') {
+            if ($purchase_voucher->id == $id && $purchase_voucher->status == 'APPROVED') {
                 return [
                     'success' => false,
                     'message' => "Purchase Voucher already posted"
@@ -146,7 +146,9 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
             }
             
             $purchase_voucher->update([
-                'status' => 'POSTED'
+                'status' => 'APPROVED',
+                'approved_by_id' => Auth::id(),
+                'approved_date' => now(),
             ]);
 
             $transaction = Transaction::create([
