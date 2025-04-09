@@ -26,6 +26,7 @@ use App\Http\Controllers\DemographyController;
 use App\Http\Controllers\PurchaseQuotationController;
 use App\Http\Controllers\PurchaseVoucherController;
 use App\Http\Controllers\BankPaymentController;
+use App\Http\Controllers\BankTransferVoucherController;
 use App\Http\Controllers\SaleInvoiceController;
 use App\Http\Controllers\VendorBankPaymentController;
 use App\Http\Controllers\TaxPaymentController;
@@ -137,6 +138,8 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::resource('account-category', AccountCategoryController::class);
 
         Route::resource('purchase-voucher', PurchaseVoucherController::class);
+        Route::resource('bank-transfer-voucher', BankTransferVoucherController::class);
+        Route::post('post-bank-transfer-voucher/{id}', [BankTransferVoucherController::class, 'postBankTransferVoucher']);
 
         Route::resource('other-bank-payment', BankPaymentController::class);
         Route::get('update-other-bank-payment-status/{id}/{status}',[BankPaymentController::class,'updateOtherBankPaymentStatus']);
