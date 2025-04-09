@@ -11,4 +11,9 @@ class AccountCategory extends Model
     protected $guarded=[];
 
     //
+
+    public function chartOfAccount()
+    {
+        return $this->belongsTo(ChartOfAccount::class,'chart_of_account_id','id');
+    }
 }

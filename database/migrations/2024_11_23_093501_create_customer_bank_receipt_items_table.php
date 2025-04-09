@@ -11,11 +11,11 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('sale_bank_receipts', function (Blueprint $table) {
+        Schema::create('customer_bank_receipt_items', function (Blueprint $table) {
             $table->id();
-
-            $table->foreignId('sale_id')->nullable()->constrained('sales','id');
-            $table->foreignId('bank_receipt_id')->nullable()->constrained('bank_receipts','id');
+            $table->foreignId('customer_bank_receipt_id')->constrained('customer_bank_receipts','id')->cascadeOnDelete();
+            $table->foreignId('sale_id')->constrained('sales','id')->cascadeOnDelete();
+            $table->double('amount');
             $table->foreignId('created_by_id')->nullable()->constrained('users','id');
             $table->foreignId('updated_by_id')->nullable()->constrained('users','id');
             $table->softDeletes();
@@ -28,6 +28,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('sale_bank_receipts');
+        Schema::dropIfExists('bank_receipt_vouchers');
     }
 };

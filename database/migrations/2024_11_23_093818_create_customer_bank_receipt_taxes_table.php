@@ -11,15 +11,11 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('bank_receipt_vouchers', function (Blueprint $table) {
+        Schema::create('customer_bank_receipt_taxes', function (Blueprint $table) {
             $table->id();
-            $table->string('voucher_no');
-            $table->string('title');
+            $table->foreignId('customer_bank_receipt_id')->constrained('customer_bank_receipts','id');
+            $table->foreignId('tax_account_id')->constrained('account_categories','id');
             $table->double('amount');
-            $table->double('outstanding_amount');
-            $table->double('current_voucher_recipts');
-            
-            $table->foreignId('bank_receipt_id')->nullable()->constrained('bank_receipts','id');
             $table->foreignId('created_by_id')->nullable()->constrained('users','id');
             $table->foreignId('updated_by_id')->nullable()->constrained('users','id');
             $table->softDeletes();
@@ -32,6 +28,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('bank_receipt_vouchers');
+        Schema::dropIfExists('sale_bank_receipts');
     }
 };
