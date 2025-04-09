@@ -28,6 +28,8 @@ use App\Http\Controllers\PurchaseVoucherController;
 use App\Http\Controllers\BankPaymentController;
 use App\Http\Controllers\SaleInvoiceController;
 use App\Http\Controllers\VendorBankPaymentController;
+use App\Http\Controllers\TaxPaymentController;
+
 
 Route::post('v1/login', [AuthController::class, 'login']);
 
@@ -141,6 +143,11 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
 
         Route::resource('other-bank-payment', BankPaymentController::class);
         Route::get('update-other-bank-payment-status/{id}/{status}',[BankPaymentController::class,'updateOtherBankPaymentStatus']);
+        
+        // vendor-bank-payments
+        Route::resource('tax-payment', TaxPaymentController::class);
+        Route::get('get-vendor-bank-payments', [TaxPaymentController::class, 'getVendorBankPayments']);
+        Route::get('update-tax-payment-status/{id}/{status}',[TaxPaymentController::class,'updateTaxPaymentStatus']);
 
         Route::get('voucher-sub-categories', [PurchaseVoucherController::class, 'voucherSubCategories']);
         
