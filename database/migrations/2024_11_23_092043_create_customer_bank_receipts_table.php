@@ -16,7 +16,7 @@ return new class extends Migration
             $table->foreignId('company_id')->constrained('companies','id')->cascadeOnDelete();
             $table->foreignId('customer_id')->constrained('customer_and_vendors','id');
             $table->foreignId('bank_account_id')->constrained('chart_of_accounts','id');
-            $table->string('code')->comment('BR-YY-XXXX')->unique();
+            $table->string('code')->comment('CBRV-YY-XXXX')->unique();
             $table->date('date');
             $table->string('cheque_number');
             $table->double('total_amount');
@@ -36,6 +36,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('receipts');
+        Schema::dropIfExists('customer_bank_receipts');
     }
 };

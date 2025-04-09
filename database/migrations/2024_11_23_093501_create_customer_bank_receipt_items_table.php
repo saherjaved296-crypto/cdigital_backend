@@ -28,6 +28,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('bank_receipt_vouchers');
+        Schema::dropIfExists('customer_bank_receipt_items');
     }
 };
