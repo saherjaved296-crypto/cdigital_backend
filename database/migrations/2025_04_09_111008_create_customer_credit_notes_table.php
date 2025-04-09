@@ -15,7 +15,9 @@ return new class extends Migration
             $table->id();
             $table->foreignId('company_id')->constrained('companies','id')->cascadeOnDelete();
             $table->foreignId('customer_id')->constrained('customer_and_vendors','id');
+            $table->foreignId('sale_account_id')->constrained('chart_of_accounts','id');
             $table->foreignId('sale_id')->constrained('sales','id');
+            $table->string('code')->unique()->message('CCN-YY-XXXX');
             $table->text('description');
             $table->double('total_amount');
             $table->integer('number')->default(1);
