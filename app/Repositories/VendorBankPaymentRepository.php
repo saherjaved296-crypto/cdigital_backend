@@ -187,13 +187,6 @@ class VendorBankPaymentRepository implements VendorBankPaymentRepositoryInterfac
                 ];
             }
 
-
-            $vendorBankPayment->update([
-                'status' => 'APPROVED',
-                'approved_by_id' => Auth::id(),
-                'approved_date' => now(),
-            ]);
-
             $transaction = Transaction::create([
                 'company_id' => Auth::user()->company_id,
                 'transactionable_id' => $vendorBankPayment->id,
@@ -207,21 +200,44 @@ class VendorBankPaymentRepository implements VendorBankPaymentRepositoryInterfac
                 'transaction_id' => $transaction->id,
                 'chart_of_account_id' => $vendorBankPayment->vendor_account_id,
                 'amount' => $vendorBankPayment->total_amount,
+                'type' => 'DEBIT',
+                'description' => $vendorBankPayment->description,
+                'referance' => $vendorBankPayment->code,
+            ]);
+            
+            // bank transaction
+            TransactionDetail::create([
+                'transaction_id' => $transaction->id,
+                'chart_of_account_id' => $vendorBankPayment->bank_account_id,
+                'amount' => $vendorBankPayment->cheque_amount,
                 'type' => 'CREDIT',
                 'description' => $vendorBankPayment->description,
                 'referance' => $vendorBankPayment->code,
             ]);
 
-
-            // category transaction
-            foreach ($vendorBankPayment->vendorBankPaymentItems as $item) {
+            // less Tax transaction
+            if($vendorBankPayment->less_tax_amount != 0 && $vendorBankPayment->cheque_amount == $vendorBankPayment->total_amount){
                 TransactionDetail::create([
                     'transaction_id' => $transaction->id,
-                    'chart_of_account_id' => $vendorBankPayment->bank_account_id,
-                    'amount' => $item->amount,
-                    'type' => 'DEBIT',
+                    'chart_of_account_id' => $vendorBankPayment->less_tax_account_id,
+                    'amount' => $vendorBankPayment->less_tax_amount,
+                    'type' => 'CREDIT',
                     'description' => $vendorBankPayment->description,
                     'referance' => $vendorBankPayment->code,
+                ]);
+            }
+            
+            $vendorBankPayment->update([
+                'status' => 'APPROVED',
+                'approved_by_id' => Auth::id(),
+                'approved_date' => now(),
+            ]);
+
+            // category transaction
+            foreach ($vendorBankPayment->vendorBankPaymentItems as $vendorBankPaymentItem) {
+                $purchaseVoucher = PurchaseVoucher::where('id',$vendorBankPaymentItem->purchase_voucher_id)->first();
+                $purchaseVoucher->update([
+                    'paid_amount' => $purchaseVoucher->paid_amount + $vendorBankPaymentItem->amount
                 ]);
             }
 
@@ -246,6 +262,6 @@ class VendorBankPaymentRepository implements VendorBankPaymentRepositoryInterfac
 
     public function getPurchaseVouchers()
     {
-        return PurchaseVoucher::all()->toArray();
+        return PurchaseVoucher::whereColumn('paid_amount', '<', 'total_amount')->get();
     }
 }

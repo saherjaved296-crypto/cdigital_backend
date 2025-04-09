@@ -75,9 +75,11 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::get('/sub-categories', [CategoryController::class, 'subCategories']);
 
         Route::get('/get-vendors', [PurchaseQuotationController::class, 'getVendors']);
+        Route::get('/get-customers', [PurchaseQuotationController::class, 'getCustomers']);
         Route::get('/get-requisitions', [PurchaseQuotationController::class, 'getRequisitions']);
         
         Route::get('/get-categories', [ItemController::class, 'getCategories']);
+        Route::get('/get-account-categories', [ItemController::class, 'getAccountCategories']);
         Route::get('/get-items', [ItemController::class, 'getItems']);
         Route::get('/get-units', [ItemController::class, 'getUnits'])->name('units.index');
         Route::get('/get-projects', [PurchaseRequisitionController::class, 'getProjects']);
@@ -155,6 +157,8 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::post('post-vendor-bank-payment/{id}', [VendorBankPaymentController::class, 'postVendorBankPayment']);
 
         Route::get('get-purchase-vouchers', [VendorBankPaymentController::class, 'getPurchaseVouchers']);
+
+        Route::get('get-sale-invoices', [SaleInvoiceController::class, 'getSaleInvoices']);
 
         Route::resource('sale-invoice', SaleInvoiceController::class);
 

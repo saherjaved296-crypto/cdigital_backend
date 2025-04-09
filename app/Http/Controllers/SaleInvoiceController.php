@@ -62,4 +62,10 @@ class SaleInvoiceController extends Controller
         }
         return ResponseHelper::error($response['message'],400);
     }
+
+    public function getSaleInvoices()
+    {
+        $saleInvoices = $this->saleInvoiceRepository->getSaleInvoices();
+        return ResponseHelper::success($saleInvoices);
+    }
 }
