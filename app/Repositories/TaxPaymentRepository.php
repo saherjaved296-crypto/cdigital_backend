@@ -182,11 +182,6 @@ class TaxPaymentRepository implements TaxPaymentRepositoryInterface
            
 
             DB::beginTransaction();
-
-            
-            
-
-            
             // dd($model->status);
             if ($model->status=='PENDING') {
                 
@@ -199,35 +194,35 @@ class TaxPaymentRepository implements TaxPaymentRepositoryInterface
                 ]);
             }
 
-            $transaction = Transaction::create([
-                'company_id' => Auth::user()->company_id,
-                'transactionable_id' => $taxPayment->id,
-                'transactionable_type' => TaxPayment::class,
-                'created_by_id'    => Auth::id(),
-                'updated_by_id'    => Auth::id(),
-            ]);
-
-             // vendor transaction
-             TransactionDetail::create([
-                'transaction_id' => $transaction->id,
-                'chart_of_account_id' => $taxPayment->bank_account->id,
-                'amount' => $taxPayment->total_amount,
-                'type' => 'CREDIT',
-                'description' => $taxPayment->description,
-                'referance' => $taxPayment->code,
-            ]);
-
-
-            // category transaction
-            foreach ($taxPayment->tax_payment_items as $tax_payment_item) {
-                TransactionDetail::create([
+            if ($model->status=='APPROVED') {
+                $transaction = Transaction::create([
+                    'company_id' => Auth::user()->company_id,
+                    'transactionable_id' => $taxPayment->id,
+                    'transactionable_type' => TaxPayment::class,
+                    'created_by_id'    => Auth::id(),
+                    'updated_by_id'    => Auth::id(),
+                ]);
+    
+                 // vendor transaction
+                 TransactionDetail::create([
                     'transaction_id' => $transaction->id,
-                    'chart_of_account_id' => $tax_payment_item->vendor_bank_payment->lessTaxChartOfAccount->id,
-                    'amount' => $tax_payment_item->amount,
-                    'type' => 'DEBIT',
+                    'chart_of_account_id' => $taxPayment->bank_account->id,
+                    'amount' => $taxPayment->total_amount,
+                    'type' => 'CREDIT',
                     'description' => $taxPayment->description,
                     'referance' => $taxPayment->code,
                 ]);
+                // category transaction
+                foreach ($taxPayment->tax_payment_items as $tax_payment_item) {
+                    TransactionDetail::create([
+                        'transaction_id' => $transaction->id,
+                        'chart_of_account_id' => $tax_payment_item->vendor_bank_payment->lessTaxChartOfAccount->id,
+                        'amount' => $tax_payment_item->amount,
+                        'type' => 'DEBIT',
+                        'description' => $taxPayment->description,
+                        'referance' => $taxPayment->code,
+                    ]);
+                }
             }
 
             DB::commit();
