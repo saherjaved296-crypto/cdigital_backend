@@ -10,11 +10,28 @@ class VendorBankPayment extends Model
     use softDeletes;
     protected $guarded=[];
 
+    public function creator()
+    {
+        return $this->belongsTo(User::class, 'created_by_id', 'id');
+    }
+
+    public function approved_by(){
+        return $this->belongsTo(User::class, 'approved_by_id', 'id');
+    }
+
     public function vendorBankPaymentItems(){
         return $this->hasMany(VendorBankPaymentItem::class);
     }
 
     public function chartOfAccount(){
         return $this->belongsTo(ChartOfAccount::class,'vendor_account_id','id');
+    }
+
+    public function bankChartOfAccount(){
+        return $this->belongsTo(ChartOfAccount::class,'bank_account_id','id');
+    }
+
+    public function lessTaxChartOfAccount(){
+        return $this->belongsTo(ChartOfAccount::class,'less_tax_account_id','id');
     }
 }

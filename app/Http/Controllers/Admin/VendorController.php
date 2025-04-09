@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Admin;
 
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use App\Models\CustomerAndVendor;
 use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Auth;
 
 class VendorController extends Controller
 {

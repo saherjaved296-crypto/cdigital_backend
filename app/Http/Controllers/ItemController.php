@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Helpers\ResponseHelper;
+use App\Models\AccountCategory;
 use App\Models\Category;
 use App\Models\Item;
 use App\Models\Type;
@@ -82,6 +83,16 @@ class ItemController extends Controller
     public function getCategories()
     {
         $categories = Category::with('parent')->get();
+        return response()->json([
+            'success' => true,
+            'data' => $categories,
+        ]);
+    }
+
+    public function getAccountCategories()
+    {
+        $categories = AccountCategory::whereHas('chartOfAccount')
+        ->with('chartOfAccount')->get();
         return response()->json([
             'success' => true,
             'data' => $categories,
