@@ -74,7 +74,6 @@ class TypeSeeder extends Seeder
            [
                 'parent_id' => 4, // For 'stock_status'
                 'types' => [
-
                     ['name' => 'Kilogram', 'order' => 1],
                     ['name' => 'Gram', 'order' => 2],
                     ['name' => 'Liter', 'order' => 3],

@@ -18,13 +18,42 @@ class ModuleSeeder extends Seeder
         //
         $modules = [
             'Dashboard',
-            'User',
-            'Role',
+           
+            'Item',
             'Company',
             'Project',
+            'Vendor',
+            'Customer',
+            'Category',
+            'Chart of account',
+            'Account category',
+
+            'Purchase Requisition',
+            'Purchase Order',
+            'Purchase Quotation',
+            'Purchase Voucher',
+            'Other Payment',
+            'Vendor Bank Payment',
+            'Vendor Debit Note',
+            'Refund Payment',
+            'Tax Payment',
+            'Bank Transfer Voucher',
+            'Sale Invoice',
+            'Sale Credit Note',
+            'Sale Bank Receipt',
+            'Sale Other Bank Receipt',
+            'FC Sale Invoice',
+            'FC Customer Receipt',
+            'FC Credit Note',
+            'Journal Vouchers Chief',
+            'Journal Voucher',
+            'JV Recurring Entry',
+            'User',
+            'Role',
+            'General Setting',
             'Type',
-            'Journal',
-            'Ledger',
+            
+            
         ];
 
         $modules_array = [];
