@@ -219,4 +219,9 @@ class SaleInvoiceRepository implements SaleInvoiceRepositoryInterface
         $model->delete();
         return $model;
     }
+
+    public function getSaleInvoices()
+    {
+        return $this->model->whereColumn('paid_amount', '<', 'total_amount')->get();
+    }
 }

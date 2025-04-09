@@ -10,5 +10,8 @@ class AccountCategory extends Model
     use softDeletes;
     protected $guarded=[];
 
-    //
+    public function chartOfAccount()
+    {
+        return $this->belongsTo(ChartOfAccount::class, 'chart_of_account_id', 'id');
+    }
 }
