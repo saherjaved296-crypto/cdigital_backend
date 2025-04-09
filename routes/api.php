@@ -29,6 +29,8 @@ use App\Http\Controllers\BankPaymentController;
 use App\Http\Controllers\BankTransferVoucherController;
 use App\Http\Controllers\SaleInvoiceController;
 use App\Http\Controllers\VendorBankPaymentController;
+use App\Http\Controllers\TaxPaymentController;
+
 
 Route::post('v1/login', [AuthController::class, 'login']);
 
@@ -40,11 +42,6 @@ Route::get('/get-companies', [UserController::class, 'getCompanies']);
 Route::get('/get-roles', [UserController::class, 'getRoles']);
 
 Route::resource('chart-of-account', ChartOfAccountsController::class);
-
-
-
-
-
 // Purchase Requisition
 // Route::get('/purchase-requisition', [PurchaseRequisitionController::class, 'index'])->name('purchase-requisition.index');
 // Route::get('/purchase-requisition/{id}', [PurchaseRequisitionController::class, 'show'])->name('purchase-requisition.show');
@@ -79,9 +76,11 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::get('/sub-categories', [CategoryController::class, 'subCategories']);
 
         Route::get('/get-vendors', [PurchaseQuotationController::class, 'getVendors']);
+        Route::get('/get-customers', [PurchaseQuotationController::class, 'getCustomers']);
         Route::get('/get-requisitions', [PurchaseQuotationController::class, 'getRequisitions']);
         
         Route::get('/get-categories', [ItemController::class, 'getCategories']);
+        Route::get('/get-account-categories', [ItemController::class, 'getAccountCategories']);
         Route::get('/get-items', [ItemController::class, 'getItems']);
         Route::get('/get-units', [ItemController::class, 'getUnits'])->name('units.index');
         Route::get('/get-projects', [PurchaseRequisitionController::class, 'getProjects']);
@@ -144,6 +143,11 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
 
         Route::resource('other-bank-payment', BankPaymentController::class);
         Route::get('update-other-bank-payment-status/{id}/{status}',[BankPaymentController::class,'updateOtherBankPaymentStatus']);
+        
+        // vendor-bank-payments
+        Route::resource('tax-payment', TaxPaymentController::class);
+        Route::get('get-vendor-bank-payments', [TaxPaymentController::class, 'getVendorBankPayments']);
+        Route::get('update-tax-payment-status/{id}/{status}',[TaxPaymentController::class,'updateTaxPaymentStatus']);
 
         Route::get('voucher-sub-categories', [PurchaseVoucherController::class, 'voucherSubCategories']);
         
@@ -156,6 +160,8 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::post('post-vendor-bank-payment/{id}', [VendorBankPaymentController::class, 'postVendorBankPayment']);
 
         Route::get('get-purchase-vouchers', [VendorBankPaymentController::class, 'getPurchaseVouchers']);
+
+        Route::get('get-sale-invoices', [SaleInvoiceController::class, 'getSaleInvoices']);
 
         Route::resource('sale-invoice', SaleInvoiceController::class);
 

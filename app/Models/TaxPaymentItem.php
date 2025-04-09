@@ -15,7 +15,8 @@ class TaxPaymentItem extends Model
     public function tax_payment(){
         return $this->belongsTo(TaxPayment::class,'tax_payment_id','id');
     }
+    
     public function vendor_bank_payment(){
-        return $this->belongsTo(BankPayment::class,'vendor_bank_payment_id','id');
+        return $this->belongsTo(VendorBankPayment::class,'vendor_bank_payment_id','id');
     }
 }

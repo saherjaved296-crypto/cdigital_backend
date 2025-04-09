@@ -71,8 +71,8 @@ class PurchaseQuotationRepository implements PurchaseQuotationRepositoryInterfac
                 'pq_no'            => $pq_no,
                 'purchase_requisition_id'   => $data['requisition_id'],
                 'vendor_id'        => $data['vendor_id'],
-                'quotation_date'   => $data['quotation_date'],
-                'delivery_date'    => $data['delivery_date'],
+                'quotation_date'   => formatDateYmd($data['quotation_date']),
+                'delivery_date'    => formatDateYmd($data['delivery_date']),
                 'payment_terms'    => $data['payment_terms'],
                 'created_by_id'    => Auth::id(),
                 'updated_by_id'    => Auth::id(),
@@ -116,10 +116,10 @@ class PurchaseQuotationRepository implements PurchaseQuotationRepositoryInterfac
             // Update Purchase Quotation
             $model->update([
                 'company_id'       => Auth::user()->company_id,
-                'purchase_requisition_id'   => $data['requisition_id'] ?? null,
+                'purchase_requisition_id'   => $data['purchase_requisition_id'] ?? null,
                 'vendor_id'        => $data['vendor_id'] ?? null,
-                'quotation_date'   => $data['quotation_date'] ?? null,
-                'delivery_date'    => $data['delivery_date'] ?? null,
+                'quotation_date'   => formatDateYmd($data['quotation_date']),
+                'delivery_date'    => formatDateYmd($data['delivery_date']),
                 'payment_terms'    => $data['payment_terms'] ?? null,
                 'created_by_id'    => Auth::id(),
                 'updated_by_id'    => Auth::id(),
@@ -139,7 +139,6 @@ class PurchaseQuotationRepository implements PurchaseQuotationRepositoryInterfac
                     $items[] = [
                         'purchase_quotation_id' => $id,
                         'purchase_requisition_item_id' => $item['item_id'] ?? null,
-                        'estimated_price'       => $item['estimated_price'] ?? null,
                         'quotation_price'       => $item['quotation_price'] ?? null,
                         'created_by_id'         => Auth::id(),
                         'updated_by_id'         => Auth::id(),

@@ -22,7 +22,7 @@ class VendorRequest extends FormRequest
             'telephone_no' => ['required'],
             'ntn_no' => ['nullable'],
             'address'=>['required'],
-            'contact_person'=>['required','integer'],
+            'contact_person'=>['required'],
             'fax'=>['nullable'],
             'country_id'=>['required'],
             'city_id'=>['required'],
