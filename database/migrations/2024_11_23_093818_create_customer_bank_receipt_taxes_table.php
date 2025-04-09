@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('customer_bank_receipt_taxes', function (Blueprint $table) {
             $table->id();
             $table->foreignId('customer_bank_receipt_id')->constrained('customer_bank_receipts','id');
-            $table->foreignId('tax_account_id')->constrained('account_categories','id');
+            $table->foreignId('tax_account_id')->constrained('chart_of_accounts','id');
             $table->double('amount');
             $table->foreignId('created_by_id')->nullable()->constrained('users','id');
             $table->foreignId('updated_by_id')->nullable()->constrained('users','id');
