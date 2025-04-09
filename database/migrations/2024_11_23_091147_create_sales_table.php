@@ -22,6 +22,7 @@ return new class extends Migration
             $table->string('invoice_number');
             $table->longText('description')->nullable();
             $table->double('total_amount');
+            $table->double('paid_amount')->default(0);
             $table->boolean('is_advance_adjust')->default(false);
             $table->boolean('is_credit_note_adjust')->default(false);
             $table->date('approved_date')->nullable();

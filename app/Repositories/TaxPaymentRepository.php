@@ -8,6 +8,8 @@ use App\Models\TaxPaymentItem;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use App\Repositories\Interfaces\TaxPaymentRepositoryInterface;
+use App\Models\Transaction;
+use App\Models\TransactionDetail;
 
 class TaxPaymentRepository implements TaxPaymentRepositoryInterface
 {
@@ -154,8 +156,33 @@ class TaxPaymentRepository implements TaxPaymentRepositoryInterface
     public function updateTaxPaymentStatus($id,$status){
         $model = $this->model->findOrFail($id);
         try {
-            DB::beginTransaction();
+            
+
+            $taxPayment = $this->model->where('id', $id)
+            ->with(['bank_account','tax_payment_items'])
+            ->first();
+           if ($taxPayment->id == $id && $taxPayment->status == 'APPROVED') {
+                return [
+                    'success' => false,
+                    'message' => "Tax Payment already approved"
+                ];
+            }
+
+            $total_debit = collect($taxPayment->tax_payment_items)->sum('amount');
+            $total_credit = $taxPayment->total_amount;
+
            
+            if ($total_debit !== $total_credit) {
+                return [
+                    'success' => false,
+                    'message' => "Debit amount and Credit amount must be equal."
+                ];
+            }
+
+           
+
+            DB::beginTransaction();
+            // dd($model->status);
             if ($model->status=='PENDING') {
                 
                 // Update Purchase Requisition Status
@@ -165,6 +192,37 @@ class TaxPaymentRepository implements TaxPaymentRepositoryInterface
                     'updated_by_id'    => Auth::id(),
                     'updated_at'       => now(),
                 ]);
+            }
+
+            if ($status=='APPROVED') {
+                $transaction = Transaction::create([
+                    'company_id' => Auth::user()->company_id,
+                    'transactionable_id' => $taxPayment->id,
+                    'transactionable_type' => TaxPayment::class,
+                    'created_by_id'    => Auth::id(),
+                    'updated_by_id'    => Auth::id(),
+                ]);
+    
+                 // vendor transaction
+                 TransactionDetail::create([
+                    'transaction_id' => $transaction->id,
+                    'chart_of_account_id' => $taxPayment->bank_account->id,
+                    'amount' => $taxPayment->total_amount,
+                    'type' => 'CREDIT',
+                    'description' => $taxPayment->description,
+                    'referance' => $taxPayment->code,
+                ]);
+                // category transaction
+                foreach ($taxPayment->tax_payment_items as $tax_payment_item) {
+                    TransactionDetail::create([
+                        'transaction_id' => $transaction->id,
+                        'chart_of_account_id' => $tax_payment_item->vendor_bank_payment->lessTaxChartOfAccount->id,
+                        'amount' => $tax_payment_item->amount,
+                        'type' => 'DEBIT',
+                        'description' => $taxPayment->description,
+                        'referance' => $taxPayment->code,
+                    ]);
+                }
             }
 
             DB::commit();
