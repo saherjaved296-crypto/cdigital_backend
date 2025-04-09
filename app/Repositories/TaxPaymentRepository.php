@@ -194,7 +194,7 @@ class TaxPaymentRepository implements TaxPaymentRepositoryInterface
                 ]);
             }
 
-            if ($model->status=='APPROVED') {
+            if ($status=='APPROVED') {
                 $transaction = Transaction::create([
                     'company_id' => Auth::user()->company_id,
                     'transactionable_id' => $taxPayment->id,
