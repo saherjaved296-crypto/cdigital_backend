@@ -32,14 +32,20 @@ class VendorBankPaymentController extends Controller
 
     public function store(Request $request)
     {
-        $vendorBankPayment = $this->vendorBankPaymentRepository->create($request->all());
-        return ResponseHelper::success($vendorBankPayment,201);
+        $response = $this->vendorBankPaymentRepository->create($request->all());
+        if($response['success'] == true){
+            return ResponseHelper::success($response['vendorBankPayment'],201);
+        }
+        return ResponseHelper::error($response['message'],400);
     }
 
     public function update(Request $request, $id)
     {
-        $vendorBankPayment = $this->vendorBankPaymentRepository->update($id, $request->all());
-        return ResponseHelper::success($vendorBankPayment);
+        $response = $this->vendorBankPaymentRepository->update($id, $request->all());
+        if($response['success'] == true){
+            return ResponseHelper::success($response['vendorBankPayment'],200);
+        }
+        return ResponseHelper::error($response['message'],400);
     }
 
     public function destroy($id)

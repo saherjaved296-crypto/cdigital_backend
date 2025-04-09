@@ -30,7 +30,7 @@ class SaleInvoiceRepository implements SaleInvoiceRepositoryInterface
 
     public function find($id)
     {
-        return $this->model->with('saleItems')->findOrFail($id);
+        return $this->model->with(['customer.chartOfAccount', 'otherSalesChartOfAccount', 'creator', 'approved_by'])->findOrFail($id);
     }
 
     public function create(array $data)
@@ -38,7 +38,13 @@ class SaleInvoiceRepository implements SaleInvoiceRepositoryInterface
         $current_year = date('y');
         $code = generateVoucherCode('sales', 'code', 10, 'SI-', $current_year);
         $otherSales = AccountCategory::where('name', 'LIKE', "%other sales%")->first();
-        // $vendor = CustomerAndVendor::where('id', $data['vendor_id'])->first();
+
+        if (!$otherSales) {
+            return [
+                'success' => false,
+                'message' => "Other Sales account does not exists"
+            ];
+        }
 
         try {
             DB::beginTransaction();
@@ -88,7 +94,6 @@ class SaleInvoiceRepository implements SaleInvoiceRepositoryInterface
     public function update($id, array $data)
     {
         $model = $this->model->findOrFail($id);
-        $otherSales = AccountCategory::where('name', 'LIKE', "%other sales%")->first();
 
         try {
             DB::beginTransaction();
@@ -97,7 +102,6 @@ class SaleInvoiceRepository implements SaleInvoiceRepositoryInterface
             $saleInvoice = $model->update([
                 'customer_id' => $data['customer_id'],
                 'project_id' => $data['project_id'],
-                'other_sale_account_id' => $otherSales->chart_of_account_id,
                 'date' => formatDateYmd($data['date']),
                 'invoice_number' => $data['invoice_number'],
                 'description'          => $data['description'],
@@ -163,7 +167,9 @@ class SaleInvoiceRepository implements SaleInvoiceRepositoryInterface
 
 
             $saleInvoice->update([
-                'status' => 'POSTED'
+                'status' => 'APPROVED',
+                'approved_by_id' => Auth::id(),
+                'approved_date' => now(),
             ]);
 
             $transaction = Transaction::create([
@@ -174,7 +180,7 @@ class SaleInvoiceRepository implements SaleInvoiceRepositoryInterface
                 'updated_by_id'    => Auth::id(),
             ]);
 
-            // vendor transaction
+            // Other Sale Transaction
             TransactionDetail::create([
                 'transaction_id' => $transaction->id,
                 'chart_of_account_id' => $saleInvoice->other_sale_account_id,
@@ -186,16 +192,14 @@ class SaleInvoiceRepository implements SaleInvoiceRepositoryInterface
 
 
             // Customer Transaction
-            foreach ($saleInvoice->saleItems as $item) {
-                TransactionDetail::create([
-                    'transaction_id' => $transaction->id,
-                    'chart_of_account_id' => $saleInvoice->customer->chartOfAccount->id,
-                    'amount' => $item->amount,
-                    'type' => 'DEBIT',
-                    'description' => $saleInvoice->description,
-                    'referance' => $saleInvoice->code,
-                ]);
-            }
+            TransactionDetail::create([
+                'transaction_id' => $transaction->id,
+                'chart_of_account_id' => $saleInvoice->customer->chartOfAccount->id,
+                'amount' => $saleInvoice->total_amount,
+                'type' => 'DEBIT',
+                'description' => $saleInvoice->description,
+                'referance' => $saleInvoice->code,
+            ]);
 
 
             DB::commit();

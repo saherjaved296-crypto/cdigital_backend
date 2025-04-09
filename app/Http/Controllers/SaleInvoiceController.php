@@ -32,14 +32,20 @@ class SaleInvoiceController extends Controller
 
     public function store(Request $request)
     {
-        $saleInvoice = $this->saleInvoiceRepository->create($request->all());
-        return ResponseHelper::success($saleInvoice,201);
+        $response = $this->saleInvoiceRepository->create($request->all());
+        if($response['success'] == true){
+            return ResponseHelper::success($response['saleInvoice'],201);
+        }
+        return ResponseHelper::error($response['message'],400);
     }
 
     public function update(Request $request, $id)
     {
-        $saleInvoice = $this->saleInvoiceRepository->update($id, $request->all());
-        return ResponseHelper::success($saleInvoice);
+        $response = $this->saleInvoiceRepository->update($id, $request->all());
+        if($response['success'] == true){
+            return ResponseHelper::success($response['saleInvoice'],200);
+        }
+        return ResponseHelper::error($response['message'],400);
     }
 
     public function destroy($id)

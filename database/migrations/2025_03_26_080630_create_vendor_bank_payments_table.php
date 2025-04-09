@@ -26,7 +26,7 @@ return new class extends Migration
             $table->decimal('cheque_amount', 20, 2);
             $table->boolean('on_account')->default(false);
             $table->integer('number')->default(0);
-            $table->enum('status',['PENDING','POSTED','APPROVED','CANCELLED'])->default('PENDING');
+            $table->enum('status',['PENDING','APPROVED','CANCELLED'])->default('PENDING');
             $table->foreignId('approved_by_id')->nullable()->constrained('users','id')->cascadeOnDelete();
             $table->date('approved_date')->nullable();
             $table->foreignId('created_by_id')->nullable()->constrained('users','id');
