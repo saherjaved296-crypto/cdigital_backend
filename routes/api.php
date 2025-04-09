@@ -41,11 +41,6 @@ Route::get('/get-companies', [UserController::class, 'getCompanies']);
 Route::get('/get-roles', [UserController::class, 'getRoles']);
 
 Route::resource('chart-of-account', ChartOfAccountsController::class);
-
-
-
-
-
 // Purchase Requisition
 // Route::get('/purchase-requisition', [PurchaseRequisitionController::class, 'index'])->name('purchase-requisition.index');
 // Route::get('/purchase-requisition/{id}', [PurchaseRequisitionController::class, 'show'])->name('purchase-requisition.show');
