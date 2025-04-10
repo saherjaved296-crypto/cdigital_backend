@@ -33,7 +33,7 @@ class OtherBankReceiptRepository implements OtherBankReceiptRepositoryInterface
 
     public function find($id)
     {
-        return $this->model->with('otherBankReceiptItems.account','bankAccount')->findOrFail($id);
+        return $this->model->with('otherBankReceiptItems.account','bankAccount','createdBy','approvedBy')->findOrFail($id);
     }
 
     public function create(array $data)
