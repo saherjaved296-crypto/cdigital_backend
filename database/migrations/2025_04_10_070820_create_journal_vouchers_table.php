@@ -11,15 +11,18 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('journals', function (Blueprint $table) {
+        Schema::create('journal_vouchers', function (Blueprint $table) {
             $table->id();
-
-            $table->string('jv_no')->unique();
+            $table->foreignId('compnay_id')->constrained('companies','id')->cascadeOnDelete();
+            $table->string('code')->unique()->comment('JV-YY-XXXX');
             $table->string('date');
-            $table->string('ref_no')->nullable();
+            $table->string('refrence_number')->nullable();
             $table->longText('description');
-            $table->enum('jv_type',['JV','JVCHIF'])->comment('for jv and jv chief vouchers')->default('JV');
-            $table->enum('status',['UNPOSTED','POSTED','RECHECK','REJECTED'])->default('UNPOSTED');
+            $table->enum('type',['JOURNAL_VOUCHER','JOURNAL_VOUCHER_CHIEF']);
+            $table->enum('status',['PENDING','APPROVED','REJECTED'])->default('PENDING');
+            $table->integer('number')->default(1);
+            $table->date('approved_date')->nullable();
+            $table->foreignId('approved_by_id')->nullable()->constrained('users','id');
             $table->foreignId('created_by_id')->nullable()->constrained('users','id');
             $table->foreignId('updated_by_id')->nullable()->constrained('users','id');
             $table->softDeletes();
@@ -32,6 +35,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('journals');
+        Schema::dropIfExists('journal_vouchers');
     }
 };

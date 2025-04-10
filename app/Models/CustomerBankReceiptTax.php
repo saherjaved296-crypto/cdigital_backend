@@ -18,6 +18,6 @@ class CustomerBankReceiptTax extends Model
     }
     public function taxAccount()
     {
-        return $this->belongsTo(AccountCategory::class,'tax_account_id','id');
+        return $this->belongsTo(ChartOfAccount::class,'tax_account_id','id');
     }
 }
