@@ -11,4 +11,5 @@ interface SaleInvoiceRepositoryInterface
     public function delete($id);
     public function getSaleInvoices();
     public function postSaleInvoice($id);
+    public function getCustomerSaleInvoice($customer_id);
 }
