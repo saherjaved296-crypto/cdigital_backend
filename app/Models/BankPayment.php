@@ -25,4 +25,15 @@ class BankPayment extends Model
     public function bank_payment_items(){
         return $this->hasMany(BankPaymetItem::class,'bank_payment_id','id');
     }
+    public function approved_by(){
+        return $this->belongsTo(User::class, 'approved_by_id', 'id');
+    }
+    public function createdBy()
+    {
+        return $this->belongsTo(User::class,'created_by_id','id');
+    }
+    public function updatedBy()
+    {
+        return $this->belongsTo(User::class,'updated_by_id','id');
+    }
 }
