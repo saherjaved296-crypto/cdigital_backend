@@ -27,10 +27,11 @@ use App\Http\Controllers\PurchaseQuotationController;
 use App\Http\Controllers\PurchaseVoucherController;
 use App\Http\Controllers\BankPaymentController;
 use App\Http\Controllers\CustomerBankReceiptController;
+use App\Http\Controllers\BankTransferVoucherController;
 use App\Http\Controllers\SaleInvoiceController;
 use App\Http\Controllers\VendorBankPaymentController;
 use App\Http\Controllers\TaxPaymentController;
-
+use App\Http\Controllers\OtherBankReceiptController;
 
 Route::post('v1/login', [AuthController::class, 'login']);
 
@@ -138,9 +139,16 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::resource('account-category', AccountCategoryController::class);
 
         Route::resource('purchase-voucher', PurchaseVoucherController::class);
+        Route::resource('bank-transfer-voucher', BankTransferVoucherController::class);
+        Route::post('post-bank-transfer-voucher/{id}', [BankTransferVoucherController::class, 'postBankTransferVoucher']);
 
         Route::resource('other-bank-payment', BankPaymentController::class);
+
+        Route::resource('other-bank-receipt', OtherBankReceiptController::class);
+
         Route::get('update-other-bank-payment-status/{id}/{status}',[BankPaymentController::class,'updateOtherBankPaymentStatus']);
+
+        Route::get('update-other-bank-receipt-status/{id}/{status}',[OtherBankReceiptController::class,'updateOtherBankReceiptStatus']);
         
         // vendor-bank-payments
         Route::resource('tax-payment', TaxPaymentController::class);
