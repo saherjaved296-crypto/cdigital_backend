@@ -46,8 +46,10 @@ use App\Repositories\PurchaseQuotationRepository;
 use App\Repositories\PurchaseVoucherRepository;
 use App\Repositories\BankPaymentRepository;
 use App\Repositories\BankTransferVoucherRepository;
+use App\Repositories\CustomerCreditNoteRepository;
 use App\Repositories\Interfaces\BankPaymentRepositoryInterface;
 use App\Repositories\Interfaces\BankTransferVoucherRepositoryInterface;
+use App\Repositories\Interfaces\CustomerCreditNoteRepositoryInterface;
 use App\Repositories\SaleInvoiceRepository;
 use App\Repositories\VendorBankPaymentRepository;
 use App\Repositories\Interfaces\TaxPaymentRepositoryInterface;
@@ -85,6 +87,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(SaleInvoiceRepositoryInterface::class,SaleInvoiceRepository::class);
         $this->app->bind(BankTransferVoucherRepositoryInterface::class,BankTransferVoucherRepository::class);
         $this->app->bind(TaxPaymentRepositoryInterface::class,TaxPaymentRepository::class);
+        $this->app->bind(CustomerCreditNoteRepositoryInterface::class,CustomerCreditNoteRepository::class);
 
 
     }

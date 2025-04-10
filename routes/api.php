@@ -27,6 +27,7 @@ use App\Http\Controllers\PurchaseQuotationController;
 use App\Http\Controllers\PurchaseVoucherController;
 use App\Http\Controllers\BankPaymentController;
 use App\Http\Controllers\BankTransferVoucherController;
+use App\Http\Controllers\CustomerCreditNoteController;
 use App\Http\Controllers\SaleInvoiceController;
 use App\Http\Controllers\VendorBankPaymentController;
 use App\Http\Controllers\TaxPaymentController;
@@ -162,10 +163,17 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::get('get-purchase-vouchers', [VendorBankPaymentController::class, 'getPurchaseVouchers']);
 
         Route::get('get-sale-invoices', [SaleInvoiceController::class, 'getSaleInvoices']);
+        Route::get('/get-customer-sale-invoice/{id}', [SaleInvoiceController::class, 'getCustomerSaleInvoice']);
 
         Route::resource('sale-invoice', SaleInvoiceController::class);
 
         Route::post('post-sale-invoice/{id}', [SaleInvoiceController::class, 'postSaleInvoice']);
+
+        // Credit Note
+        Route::resource('credit-note', CustomerCreditNoteController::class);
+
+        Route::post('post-credit-note/{id}', [CustomerCreditNoteController::class, 'postCustomerCreditNote']);
+
 
         Route::put('/global-setting/{global_setting_id}/update', [GlobalSettingController::class, 'update']);
         Route::resource('bank-reconcilation',BankReconcilitionController::class);
