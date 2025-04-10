@@ -29,4 +29,12 @@ class TaxPayment extends Model
     public function approved_by(){
         return $this->belongsTo(User::class, 'approved_by_id', 'id');
     }
+    public function createdBy()
+    {
+        return $this->belongsTo(User::class,'created_by_id','id');
+    }
+    public function updatedBy()
+    {
+        return $this->belongsTo(User::class,'updated_by_id','id');
+    }
 }
