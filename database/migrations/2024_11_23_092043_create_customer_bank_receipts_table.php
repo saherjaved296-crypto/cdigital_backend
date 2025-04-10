@@ -21,6 +21,8 @@ return new class extends Migration
             $table->string('cheque_number');
             $table->double('total_amount');
             $table->double('received_amount');
+            $table->text('description');
+            $table->boolean('on_account')->default(false);
             $table->enum('status',['PENDING','APPROVED','CANCELLED'])->default('PENDING');
             $table->date('approved_date')->nullable();
             $table->foreignId('approved_by_id')->nullable()->constrained('users','id');

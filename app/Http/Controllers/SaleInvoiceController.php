@@ -68,4 +68,12 @@ class SaleInvoiceController extends Controller
         $saleInvoices = $this->saleInvoiceRepository->getSaleInvoices();
         return ResponseHelper::success($saleInvoices);
     }
+
+    public function getCustomerSaleInvoice($id)
+    {
+        $saleInvoices = $this->saleInvoiceRepository->getCustomerSaleInvoice($id);
+        return ResponseHelper::success($saleInvoices);
+    }
+
+    
 }

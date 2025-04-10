@@ -26,8 +26,9 @@ class TypeSeeder extends Seeder
         $types = [
             'account_natures',
             'account_types',
+            'account_nature',
+            'unit',
             'govt_departments',
-            'units',
             'countries',
             'cities',
             'account_categories',
@@ -73,12 +74,16 @@ class TypeSeeder extends Seeder
            [
                 'parent_id' => 4, // For 'stock_status'
                 'types' => [
-
-                    ['name' => 'Single Item', 'order' => 1],
-                    ['name' => 'Meter', 'order' => 2],
+                    ['name' => 'Kilogram', 'order' => 1],
+                    ['name' => 'Gram', 'order' => 2],
                     ['name' => 'Liter', 'order' => 3],
-                    ['name' => 'Kilogram', 'order' => 4],
-                    ['name' => 'Cubic Meter', 'order' => 5],
+                    ['name' => 'Milliliter', 'order' => 4],
+                    ['name' => 'Meter', 'order' => 5],
+                    ['name' => 'Centimeter', 'order' => 6],
+                    ['name' => 'Piece', 'order' => 7],
+                    ['name' => 'Box', 'order' => 8],
+                    ['name' => 'Pack', 'order' => 9],
+                    ['name' => 'Dozen', 'order' => 10],
                 ],
             ],
             [
@@ -88,6 +93,7 @@ class TypeSeeder extends Seeder
                     ['name' => 'China', 'order' => 2],
                 ],
             ],
+           
             
              [
                 'parent_id' => 6, // For 'stock_status'

@@ -1,0 +1,24 @@
+<?php
+
+namespace App\Models;
+
+use App\Traits\Approver;
+use App\Traits\Creator;
+use App\Traits\Updator;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+class BankTransferVoucher extends Model
+{
+    use softDeletes,Creator,Updator,Approver;
+    protected $with = ['creator','approver'];
+
+    protected $guarded=[];
+
+    public function bankTransferVoucherItems()
+    {
+        return $this->hasMany(BankTransferVoucherItem::class, 'bank_transfer_voucher_id','id');
+    }
+
+    //
+}
