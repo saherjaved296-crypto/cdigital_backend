@@ -75,7 +75,7 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::put('/categories/{id}/update', [CategoryController::class, 'update'])->name('categories.update');
         Route::delete('/categories/{id}/delete', [CategoryController::class, 'destroy'])->name('categories.destroy');
         Route::get('/parent-categories', [CategoryController::class, 'parentCategories']);
-        Route::get('/sub-categories', [CategoryController::class, 'subCategories']);
+        Route::get('/sub-categories/{categoryId?}', [CategoryController::class, 'subCategories']);
 
         Route::get('/get-vendors', [PurchaseQuotationController::class, 'getVendors']);
         Route::get('/get-customers', [PurchaseQuotationController::class, 'getCustomers']);
