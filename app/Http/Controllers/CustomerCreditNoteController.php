@@ -15,9 +15,11 @@ class CustomerCreditNoteController extends Controller
         $this->customerCreditNoteRepository = $customerCreditNoteRepository;
     }
 
-    public function index()
+    public function index(Request $request)
     {
-        $customerCreditNotes = $this->customerCreditNoteRepository->all();
+        $itemsPerPage = $request->input('itemsPerPage', 10);
+        $search = $request->input('search', '');
+        $customerCreditNotes = $this->customerCreditNoteRepository->all($itemsPerPage,$search);
         return ResponseHelper::success($customerCreditNotes);
     }
 
@@ -30,13 +32,21 @@ class CustomerCreditNoteController extends Controller
     public function store(Request $request)
     {
         $customerCreditNote = $this->customerCreditNoteRepository->create($request->all());
-        return ResponseHelper::success($customerCreditNote,201);
+        if($customerCreditNote['success'] == true){
+            return ResponseHelper::success($customerCreditNote,201);
+        }
+
+        return ResponseHelper::error($customerCreditNote['message'],400);
     }
 
     public function update(Request $request, $id)
     {
         $customerCreditNote = $this->customerCreditNoteRepository->update($id, $request->all());
-        return ResponseHelper::success($customerCreditNote);
+        if($customerCreditNote['success'] == true){
+            return ResponseHelper::success($customerCreditNote,201);
+        }
+
+        return ResponseHelper::error($customerCreditNote['message'],400);
     }
 
     public function destroy($id)
@@ -48,6 +58,10 @@ class CustomerCreditNoteController extends Controller
     public function postCustomerCreditNote($id,Request $request)
     {
         $customerCreditNote = $this->customerCreditNoteRepository->postCustomerCreditNote($id,$request->all());
-        return ResponseHelper::success($customerCreditNote);
+        if($customerCreditNote['success'] == true){
+            return ResponseHelper::success($customerCreditNote,201);
+        }
+
+        return ResponseHelper::error($customerCreditNote['message'],400);
     }
 }

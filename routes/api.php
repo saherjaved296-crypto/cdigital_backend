@@ -29,6 +29,7 @@ use App\Http\Controllers\BankPaymentController;
 use App\Http\Controllers\CustomerBankReceiptController;
 use App\Http\Controllers\BankTransferVoucherController;
 use App\Http\Controllers\CustomerCreditNoteController;
+use App\Http\Controllers\JournalVoucherController;
 use App\Http\Controllers\SaleInvoiceController;
 use App\Http\Controllers\VendorBankPaymentController;
 use App\Http\Controllers\TaxPaymentController;
@@ -177,6 +178,19 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
 
         // Credit Note
         Route::resource('credit-note', CustomerCreditNoteController::class);
+
+        // Journal Voucher
+        // Route::resource('journal-voucher', JournalVoucherController::class);
+        Route::get('journal-voucher/{type}', [JournalVoucherController::class, 'index']);
+        Route::get('journal-voucher/{type}/create', [JournalVoucherController::class, 'create']);
+        Route::post('journal-voucher/{type}', [JournalVoucherController::class, 'store']);
+        Route::get('journal-voucher/{type}/{id}', [JournalVoucherController::class, 'show']);
+        Route::put('journal-voucher/{type}/{id}', [JournalVoucherController::class, 'update']);
+        Route::delete('journal-voucher/{type}/{id}', [JournalVoucherController::class, 'destroy']);
+        Route::post('post-journal-voucher/{type}/{id}', [JournalVoucherController::class, 'postJournalVoucher']);
+
+
+
 
         Route::post('post-credit-note/{id}', [CustomerCreditNoteController::class, 'postCustomerCreditNote']);
 
