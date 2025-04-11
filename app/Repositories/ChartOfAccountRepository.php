@@ -139,17 +139,17 @@ class ChartOfAccountRepository implements ChartOfAccountRepositoryInterface
     public function getChartOfAccounts($account_type=null)
     {
         $query = $this->model->where('type', 'DETAIL');
-            // Only add `whereDoesntHave` conditions if the account type is not 'NORMAL_ACCOUNT'
-        if ($account_type !== 'NORMAL_ACCOUNT') {
-            $query->whereDoesntHave('customerAndVendors')
-                ->whereDoesntHave('categories')
-                ->whereDoesntHave('accountCategories');
+        $accountType = $account_type;
+        $without = request()->boolean('without');
+        // return $accountType;
+        // If "without" is true and account_type is provided => exclude it
+        if ($without && $accountType) {
+            $query->where('account_type', '!=', $accountType);
         }
-         // Apply the $account_type filter if it's set
-        if ($account_type) {
-            $query->where('account_type', $account_type);
+        // Else if account_type is provided => include only that type
+        elseif ($accountType && !$without) {
+            $query->where('account_type', $accountType);
         }
-
         return $query->get();
     }
 
