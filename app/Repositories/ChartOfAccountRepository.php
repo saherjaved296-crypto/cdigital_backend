@@ -49,6 +49,8 @@ class ChartOfAccountRepository implements ChartOfAccountRepositoryInterface
             'allow_negative_balance' => $data['allow_negative_balance'] ?? false,
             'credit_days' => $data['credit_days'] ?? 0,
             'credit_limit' => $data['credit_limit'] ?? 0,
+            'rate' => $data['rate'] ?? 0,
+            'created_by_id' => Auth::user()->id,
         ]);
     }
 
@@ -66,6 +68,8 @@ class ChartOfAccountRepository implements ChartOfAccountRepositoryInterface
             'allow_negative_balance' => $data['allow_negative_balance'] ?? false,
             'credit_days' => $data['credit_days'] ?? 0,
             'credit_limit' => $data['credit_limit'] ?? 0,
+            'rate' => $data['rate'] ?? 0,
+            'updated_by_id' => Auth::user()->id,
         ]);
         return $model;
     }
@@ -79,10 +83,10 @@ class ChartOfAccountRepository implements ChartOfAccountRepositoryInterface
 
     private function generateAccountNumber(Company $company, $data) {
         $parentAccount = ChartOfAccount::where('id', $data['parent_id'])->first();
-    
         if ($data['type'] == 'GROUP') {
             if (!$parentAccount) {
-                $chartOfAccount = $this->model->where('company_id', $company->id)->orderBy('number', 'desc')->first();
+                $chartOfAccount = $this->model->where('company_id', $company->id)->where('level',1)->orderBy('number', 'desc')->first();
+
                 if (!$chartOfAccount) {
                     return [
                         'account_number' => $company->id . '1',
