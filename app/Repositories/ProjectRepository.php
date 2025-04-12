@@ -36,7 +36,14 @@ class ProjectRepository implements ProjectRepositoryInterface
 
     public function find($id)
     {
-        return $this->model->with('focal_persons', 'project_sites', 'project_boqs')->findOrFail($id);
+        return $this->model->with([
+            'focal_persons', 
+            'project_sites', 
+            'project_boqs.item', 
+            'customer',
+            'department',
+            'purchaseRequisitions',
+        ])->findOrFail($id);
     }
 
     public function create(array $data)

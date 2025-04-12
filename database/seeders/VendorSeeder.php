@@ -16,14 +16,12 @@ class VendorSeeder extends Seeder
     {
         DB::table('customer_and_vendors')->insert([
             [
+                'commpany_id' => 1,
                 'name' => 'ABC Supplies',
                 'management_notes' => 'Reliable vendor for office supplies.',
                 'address' => '123 Vendor Street, Industrial Area',
-                'contact_person' => 'John Doe',
-                'telephone_no' => '123-456-7890',
+                'phone_number' => '123-456-7890',
                 'ntn_no' => 'NTN123456',
-                'designation' => 'Manager',
-                'fax' => '123-456-7891',
                 'email' => 'vendor@abc.com',
                 'type' => 'VENDOR',
                 'created_by_id' => 1, 
@@ -32,14 +30,12 @@ class VendorSeeder extends Seeder
                 'updated_at' => Carbon::now(),
             ],
             [
+                'company_id' => 1,
                 'name' => 'XYZ Retail',
                 'management_notes' => 'Customer account for retail store.',
                 'address' => '456 Customer Road, Downtown',
-                'contact_person' => 'Jane Smith',
-                'telephone_no' => '987-654-3210',
+                'phone_number' => '987-654-3210',
                 'ntn_no' => 'NTN654321',
-                'designation' => 'Owner',
-                'fax' => '987-654-3211',
                 'email' => 'customer@xyz.com',
                 'type' => 'CUSTOMER',
                 'created_by_id' => 1,

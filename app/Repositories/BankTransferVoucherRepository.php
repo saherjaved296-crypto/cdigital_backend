@@ -126,7 +126,7 @@ class BankTransferVoucherRepository implements BankTransferVoucherRepositoryInte
 
             DB::beginTransaction();
 
-            if ($bank_transfer_voucher->id == $id && $bank_transfer_voucher->status == 'POSTED') {
+            if ($bank_transfer_voucher->id == $id && $bank_transfer_voucher->status == 'APPROVED') {
                 return [
                     'success' => false,
                     'message' => "Bank Transfer Voucher already posted"
@@ -170,7 +170,7 @@ class BankTransferVoucherRepository implements BankTransferVoucherRepositoryInte
                         'amount' => $item->amount,
                         'type'=> $item->type === 'TRANSFER_FROM' ? 'CREDIT' : 'DEBIT',
                         'description' => $bank_transfer_voucher->description,
-                        'referance' => $bank_transfer_voucher->code,
+                        'reference' => $bank_transfer_voucher->code,
                     ]);
             }
 
@@ -188,7 +188,6 @@ class BankTransferVoucherRepository implements BankTransferVoucherRepositoryInte
 
     public function update($id, array $data)
     {
-        $model = $this->model->findOrFail($id);
 
         $total_debit = number_format(collect($data['account_info'])->sum('amount'),2,'.','');
             $total_credit = number_format(collect($data['bank_to'])->sum('amount'),2,'.','');
@@ -202,6 +201,7 @@ class BankTransferVoucherRepository implements BankTransferVoucherRepositoryInte
             }
 
         try {
+            $model = $this->model->findOrFail($id);
             DB::beginTransaction();
 
             // Update Purchase Voucher

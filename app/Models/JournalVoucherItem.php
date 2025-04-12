@@ -11,6 +11,9 @@ class JournalVoucherItem extends Model
     protected $guarded=[];
 
     //
+    public function chartOfAccount(){
+        return $this->belongsTo(ChartOfAccount::class,'account_id','id');
+    }
 
     public function journalVoucher(){
         return $this->belongsTo(JournalVoucher::class,'journal_voucher_id','id');

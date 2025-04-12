@@ -47,7 +47,8 @@ if(!function_exists('generateVoucherCode')){
             'table' => $table,
             'field' => $column,
             'prefix' => $prefix.$year.'-' ?? '1-'.$year,
-            'length'=>$length
+            'length'=>$length,
+            'reset_on_prefix_change' => true, // only works in newer versions
         ]);
     }
 }
