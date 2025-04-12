@@ -222,7 +222,7 @@ class CustomerBankReceiptRepository implements CustomerBankReceiptRepositoryInte
                 'amount' => $customerBankReceipt->total_amount,
                 'type' => 'DEBIT',
                 'description' => $customerBankReceipt->description,
-                'referance' => $customerBankReceipt->code,
+                'reference' => $customerBankReceipt->code,
             ]);
             
             // bank transaction
@@ -232,7 +232,7 @@ class CustomerBankReceiptRepository implements CustomerBankReceiptRepositoryInte
                 'amount' => $customerBankReceipt->cheque_amount,
                 'type' => 'CREDIT',
                 'description' => $customerBankReceipt->description,
-                'referance' => $customerBankReceipt->code,
+                'reference' => $customerBankReceipt->code,
             ]);
 
             // less Tax transaction
@@ -243,7 +243,7 @@ class CustomerBankReceiptRepository implements CustomerBankReceiptRepositoryInte
                     'amount' => $customerBankReceipt->less_tax_amount,
                     'type' => 'CREDIT',
                     'description' => $customerBankReceipt->description,
-                    'referance' => $customerBankReceipt->code,
+                    'reference' => $customerBankReceipt->code,
                 ]);
             }
             

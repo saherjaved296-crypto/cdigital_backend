@@ -17,8 +17,8 @@ class PurchaseRequisitionController extends Controller
         $this->purchaseRequisitionRepository = $purchaseRequisitionRepository;
     }
     public function approve($id){
-        $this->purchaseRequisitionRepository->approve($id);
-        return ResponseHelper::success(null);
+        $purchaseRequisition = $this->purchaseRequisitionRepository->approve($id);
+        return ResponseHelper::success($purchaseRequisition, 200);
     }
 
     public function index(Request $request)

@@ -210,7 +210,7 @@ class TaxPaymentRepository implements TaxPaymentRepositoryInterface
                     'amount' => $taxPayment->total_amount,
                     'type' => 'CREDIT',
                     'description' => $taxPayment->description,
-                    'referance' => $taxPayment->code,
+                    'reference' => $taxPayment->code,
                 ]);
                 // category transaction
                 foreach ($taxPayment->tax_payment_items as $tax_payment_item) {
@@ -220,7 +220,7 @@ class TaxPaymentRepository implements TaxPaymentRepositoryInterface
                         'amount' => $tax_payment_item->amount,
                         'type' => 'DEBIT',
                         'description' => $taxPayment->description,
-                        'referance' => $taxPayment->code,
+                        'reference' => $taxPayment->code,
                     ]);
                 }
             }

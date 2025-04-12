@@ -24,6 +24,20 @@ class Projects extends Model
     } 
     public function project_boqs(){
         return $this->hasMany(ProjectBoq::class,'project_id');
-    }  
+    } 
+    
+    public function customer()
+    {
+        return $this->belongsTo(CustomerAndVendor::class, 'customer_id', 'id');
+    }
+
+    public function department()
+    {
+        return $this->belongsTo(Type::class, 'department_id', 'id');
+    }
+
+    public function purchaseRequisitions(){
+        return $this->hasMany(PurchaseRequisition::class,'project_id', 'id');
+    } 
    
 }

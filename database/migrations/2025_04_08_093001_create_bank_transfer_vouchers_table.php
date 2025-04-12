@@ -21,6 +21,7 @@ return new class extends Migration
             $table->timestamp('approved_at')->nullable();
             $table->timestamp('rejected_at')->nullable();
             $table->decimal('total_amount', 20, 2)->default(0);
+            $table->date('approved_date')->nullable();
             $table->foreignId('company_id')->nullable()->constrained('companies','id');
             $table->foreignId('created_by_id')->nullable()->constrained('users','id');
             $table->foreignId('updated_by_id')->nullable()->constrained('users','id');
