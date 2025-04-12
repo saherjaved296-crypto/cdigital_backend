@@ -24,4 +24,18 @@ class PurchaseRequisition extends Model
     {
         return $this->hasMany(PurchaseRequisitionItem::class, 'purchase_requisition_id','id');
     }
+
+    public function purchaseQuotations()
+    {
+        return $this->hasMany(PurchaseQuotation::class, 'purchase_requisition_id','id');
+    }
+
+    public function approvedBy()
+    {
+        return $this->belongsTo(User::class,'approved_by_id','id');
+    }
+    public function createdBy()
+    {
+        return $this->belongsTo(User::class,'created_by_id','id');
+    }
 }

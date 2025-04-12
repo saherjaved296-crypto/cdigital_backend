@@ -201,7 +201,7 @@ class OtherBankReceiptRepository implements OtherBankReceiptRepositoryInterface
                     'amount' => $bankReceipt->total_amount,
                     'type' => 'CREDIT',
                     'description' => $bankReceipt->description,
-                    'referance' => $bankReceipt->code,
+                    'reference' => $bankReceipt->code,
                 ]);
                 // category transaction
                 foreach ($bankReceipt->otherBankReceiptItems as $otherBankReceiptItem) {
@@ -211,7 +211,7 @@ class OtherBankReceiptRepository implements OtherBankReceiptRepositoryInterface
                         'amount' => $otherBankReceiptItem->amount,
                         'type' => 'DEBIT',
                         'description' => $bankReceipt->description,
-                        'referance' => $bankReceipt->code,
+                        'reference' => $bankReceipt->code,
                     ]);
                 }
             }

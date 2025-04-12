@@ -28,24 +28,24 @@ class PurchaseRequisitionRepository implements PurchaseRequisitionRepositoryInte
 
     public function find($id)
     {
-        return $this->model->with('purchaseRequisitionItems')->findOrFail($id);
+        return $this->model->with('purchaseRequisitionItems.item', 'purchaseQuotations', 'createdBy', 'approvedBy')->findOrFail($id);
     }
 
 
     public function create(array $data)
     {
-        // return $data;
+        $current_year = date('y');
+        $code = generateVoucherCode('purchase_requisitions', 'pr_no', 8, 'PR-', $current_year);
+
         try {
             DB::beginTransaction();
-            // Generate PR Number
-            $pr_no = generateRandomNo('purchase_requisitions', 'pr_no', 8, 'PR-');
 
             // Create Purchase Requisition
             $purchaseRequisition = $this->model->create([
                 'company_id'       => Auth::user()->company_id,
                 'title'            => $data['title'],
-                'pr_no'            => $pr_no ?? null,
-                'requisition_date' => $data['requisition_date'],
+                'pr_no'            => $code ?? null,
+                'requisition_date' => formatDateYmd($data['requisition_date']),
                 'requisition_type_id' => $data['requisition_type_id'],
                 'project_id'       => $data['project_id'],
                 'project_site_id'          => $data['project_site_id'],
@@ -81,6 +81,7 @@ class PurchaseRequisitionRepository implements PurchaseRequisitionRepositoryInte
             throw $e;
         }
     }
+
     public function approve($id){
         $model = $this->model->findOrFail($id);
         try {
@@ -93,17 +94,19 @@ class PurchaseRequisitionRepository implements PurchaseRequisitionRepositoryInte
                     'status'       => 'APPROVED',
                     'approved_by_id' => Auth::id(),
                     'updated_by_id'    => Auth::id(),
+                    'approved_date'  => now(),
                     'updated_at'       => now(),
                 ]);
             }
 
             DB::commit();
+            return $model;
         } catch (\Exception $e) {
             DB::rollBack();
             throw $e;
         }
 
-        return $model;
+        
     }
     public function update($id, array $data)
     {
@@ -116,7 +119,7 @@ class PurchaseRequisitionRepository implements PurchaseRequisitionRepositoryInte
             $model->update([
                 'company_id'       => Auth::user()->company_id,
                 'title'            => $data['title'],
-                'requisition_date' => $data['requisition_date'] ?? null,
+                'requisition_date' => formatDateYmd($data['requisition_date']),
                 'requisition_type_id'          => $data['requisition_type_id'] ?? null,
                 'project_id'       => $data['project_id'] ?? null,
                 'project_site_id'          => $data['project_site_id'] ?? null,

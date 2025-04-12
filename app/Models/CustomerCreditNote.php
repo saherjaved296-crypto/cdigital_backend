@@ -2,13 +2,17 @@
 
 namespace App\Models;
 
+use App\Traits\Approver;
+use App\Traits\Creator;
+use App\Traits\Updator;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class CustomerCreditNote extends Model
 {
-    use softDeletes;
+    use softDeletes,Creator,Updator,Approver;
     protected $guarded=[];
+    protected $with = ['creator','approver'];
 
     //
 
@@ -24,20 +28,13 @@ class CustomerCreditNote extends Model
     {
         return $this->hasMany(CustomerCreditNoteItem::class,'customer_credit_note_id','id');
     }
-    public function approvedBy()
-    {
-        return $this->belongsTo(User::class,'approved_by_id','id');
-    }
-    public function createdBy()
-    {
-        return $this->belongsTo(User::class,'created_by_id','id');
-    }
-    public function updatedBy()
-    {
-        return $this->belongsTo(User::class,'updated_by_id','id');
-    }
+    
     public function company()
     {
         return $this->belongsTo(Company::class,'company_id','id');
+    }
+
+    public function otherSalesChartOfAccount(){
+        return $this->belongsTo(ChartOfAccount::class,'sale_account_id','id');
     }
 }

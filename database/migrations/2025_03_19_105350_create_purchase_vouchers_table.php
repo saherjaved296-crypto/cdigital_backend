@@ -34,6 +34,8 @@ return new class extends Migration
             $table->date('posted_date')->nullable();
             $table->foreignId('posted_by_id')->nullable()->constrained('users','id')->setNullOnDelete();
             $table->enum('status',['PENDING','APPROVED','CANCELLED'])->default('PENDING');
+            $table->date('approved_date')->nullable();
+            $table->foreignId('approved_by_id')->nullable()->constrained('users','id');
             $table->foreignId('created_by_id')->nullable()->constrained('users','id');
             $table->foreignId('updated_by_id')->nullable()->constrained('users','id');
             $table->softDeletes();

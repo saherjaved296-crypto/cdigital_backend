@@ -37,12 +37,23 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
         return $this->model->with(
             [
                 'vendor.chartOfAccount',
-                'purchaseVoucherItems.account.categories'
+                'purchaseVoucherItems.account.categories',
+                'createdBy',
+                'approvedBy'
             ])->findOrFail($id);
     }
 
     public function create(array $data)
     {
+
+        $existingPurchaseVoucher = $this->model->where('purchase_order_id', $data['purchase_order_id'])->first();
+        
+        if($existingPurchaseVoucher){
+            return [
+                'success' => false,
+                'message' => "Purchase Voucher for this Purchase Order already exists"
+            ];
+        }
 
         $current_year = date('y');
 
@@ -51,13 +62,6 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
 
             $purchase_order = PurchaseOrder::where('id', $data['purchase_order_id'])
             ->with('purchaseQuotation.vendor')->first();
-
-            if ($purchase_order->id != $data['purchase_order_id']) {
-                return [
-                    'success' => false,
-                    'message' => "Purchase Voucher already available for this Purchase Order"
-                ];
-            }
             
 
             $vendor = $purchase_order->purchaseQuotation->vendor;
