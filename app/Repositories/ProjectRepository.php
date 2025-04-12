@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
+use Carbon\Carbon;
 use App\Repositories\Interfaces\ProjectRepositoryInterface;
 
 class ProjectRepository implements ProjectRepositoryInterface
@@ -140,19 +141,22 @@ class ProjectRepository implements ProjectRepositoryInterface
     {
         $model = $this->model->findOrFail($id);
         DB::beginTransaction();
-
+        
+        $po_date= Carbon::parse($data['po_date'])->format('Y-m-d');
+        $complettion_date= Carbon::parse($data['completion_date'])->format('Y-m-d');
         try {
+
             // Update Project
             $model->update([
                 'company_id'            => Auth::user()->company_id,
                 'name'            => $data['name'],
                 'code'            => $data['code'],
                 'po_no'            => $data['po_no'],
-                'po_date' => $data['po_date'],
+                'po_date' => $po_date,
                 'budget'          => $data['budget'],
                 'client_type'       => $data['client_type'],
                 'department_id'          => $data['department_id'],
-                'completion_date'   => $data['completion_date'],
+                'completion_date'   => $complettion_date,
                 'customer_id'            => $data['customer_id'],
                 'status'   => 'ACTIVE',
                 'description'   => $data['description'],
