@@ -137,7 +137,7 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::resource('vendor',VendorController::class);
 
         Route::get('customer_vendor/{type}', [CustomerAndVendorController::class, 'index']);
-        Route::get('customer_vendor/{type}', [CustomerAndVendorController::class, 'index']);
+        Route::post('customer_vendor/{type}', [CustomerAndVendorController::class, 'store']);
 
         Route::resource('type',TypeController::class);
 
