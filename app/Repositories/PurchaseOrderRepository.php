@@ -43,7 +43,7 @@ class PurchaseOrderRepository implements PurchaseOrderRepositoryInterface
         }
 
         $current_year = date('y');
-        $code = generateVoucherCode('purchase_orders', 'po_number', 8, 'PO-', $current_year);
+        $code = generateVoucherCode('purchase_orders', 'po_number', 11, 'PO-', $current_year);
 
         DB::beginTransaction();
         

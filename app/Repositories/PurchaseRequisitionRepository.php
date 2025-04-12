@@ -35,7 +35,7 @@ class PurchaseRequisitionRepository implements PurchaseRequisitionRepositoryInte
     public function create(array $data)
     {
         $current_year = date('y');
-        $code = generateVoucherCode('purchase_requisitions', 'pr_no', 8, 'PR-', $current_year);
+        $code = generateVoucherCode('purchase_requisitions', 'pr_no', 11, 'PR-', $current_year);
 
         try {
             DB::beginTransaction();

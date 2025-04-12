@@ -58,7 +58,7 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
         $current_year = date('y');
 
             // Generate Voucher Code
-            $code = generateVoucherCode('purchase_vouchers', 'code', 10, 'PV-', $current_year);
+            $code = generateVoucherCode('purchase_vouchers', 'code', 11, 'PV-', $current_year);
 
             $purchase_order = PurchaseOrder::where('id', $data['purchase_order_id'])
             ->with('purchaseQuotation.vendor')->first();
