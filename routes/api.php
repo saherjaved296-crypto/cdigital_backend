@@ -28,7 +28,9 @@ use App\Http\Controllers\PurchaseVoucherController;
 use App\Http\Controllers\BankPaymentController;
 use App\Http\Controllers\CustomerBankReceiptController;
 use App\Http\Controllers\BankTransferVoucherController;
+use App\Http\Controllers\CustomerAndVendorController;
 use App\Http\Controllers\CustomerCreditNoteController;
+use App\Http\Controllers\JournalVoucherController;
 use App\Http\Controllers\SaleInvoiceController;
 use App\Http\Controllers\VendorBankPaymentController;
 use App\Http\Controllers\TaxPaymentController;
@@ -83,7 +85,7 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         
         Route::get('/get-categories', [ItemController::class, 'getCategories']);
         Route::get('/get-account-categories', [ItemController::class, 'getAccountCategories']);
-        Route::get('/get-items', [ItemController::class, 'getItems']);
+        Route::get('/get-items/{sub_category_id?}', [ItemController::class, 'getItems']);
         Route::get('/get-units', [ItemController::class, 'getUnits'])->name('units.index');
         Route::get('/get-projects', [PurchaseRequisitionController::class, 'getProjects']);
         Route::get('/get-sites/{id}', [PurchaseRequisitionController::class, 'getSites']);
@@ -116,6 +118,7 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::get('purchase-quotation-approve/{id}',[PurchaseQuotationController::class,'approve']);
 
         Route::resource('purchase-order', PurchaseOrderController::class);
+        Route::get('purchase-order-approve/{id}',[PurchaseOrderController::class,'approve']);
         Route::get('get-purchase-order/{id}', [PurchaseOrderController::class, 'getPurchaseOrder']);
 
         Route::get('get-chart-of-accounts/{account_type?}', [ChartOfAccountController::class, 'getChartOfAccounts']);
@@ -132,6 +135,9 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::resource('customer', CustomerController::class);
 
         Route::resource('vendor',VendorController::class);
+
+        Route::get('customer_vendor/{type}', [CustomerAndVendorController::class, 'index']);
+        Route::get('customer_vendor/{type}', [CustomerAndVendorController::class, 'index']);
 
         Route::resource('type',TypeController::class);
 
@@ -177,6 +183,19 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
 
         // Credit Note
         Route::resource('credit-note', CustomerCreditNoteController::class);
+
+        // Journal Voucher
+        // Route::resource('journal-voucher', JournalVoucherController::class);
+        Route::get('journal-voucher/{type}', [JournalVoucherController::class, 'index']);
+        Route::get('journal-voucher/{type}/create', [JournalVoucherController::class, 'create']);
+        Route::post('journal-voucher/{type}', [JournalVoucherController::class, 'store']);
+        Route::get('journal-voucher/{type}/{id}', [JournalVoucherController::class, 'show']);
+        Route::put('journal-voucher/{type}/{id}', [JournalVoucherController::class, 'update']);
+        Route::delete('journal-voucher/{type}/{id}', [JournalVoucherController::class, 'destroy']);
+        Route::post('post-journal-voucher/{type}/{id}', [JournalVoucherController::class, 'postJournalVoucher']);
+
+
+
 
         Route::post('post-credit-note/{id}', [CustomerCreditNoteController::class, 'postCustomerCreditNote']);
 

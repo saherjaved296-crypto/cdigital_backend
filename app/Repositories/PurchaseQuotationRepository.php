@@ -43,6 +43,7 @@ class PurchaseQuotationRepository implements PurchaseQuotationRepositoryInterfac
                     'status'       => 'APPROVED',
                     'approved_by_id' => Auth::id(),
                     'updated_by_id'    => Auth::id(),
+                    'approved_date'  => now(),
                     'updated_at'       => now(),
                 ]);
             }
@@ -59,16 +60,16 @@ class PurchaseQuotationRepository implements PurchaseQuotationRepositoryInterfac
 
     public function create(array $data)
     {
-        // return $data;
+        $current_year = date('y');
+        $code = generateVoucherCode('purchase_quotations', 'pq_no', 8, 'PQ-', $current_year);
+
         try {
             DB::beginTransaction();
-            // Generate PQ Number
-            $pq_no = generateRandomNo('purchase_quotations', 'pq_no', 8, 'PQ-');
 
             // Create Purchase Quotation
             $purchaseQuotation = $this->model->create([
                 'company_id'       => Auth::user()->company_id,
-                'pq_no'            => $pq_no,
+                'pq_no'            => $code,
                 'purchase_requisition_id'   => $data['requisition_id'],
                 'vendor_id'        => $data['vendor_id'],
                 'quotation_date'   => formatDateYmd($data['quotation_date']),

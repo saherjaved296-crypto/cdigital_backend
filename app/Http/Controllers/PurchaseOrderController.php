@@ -30,14 +30,20 @@ class PurchaseOrderController extends Controller
 
     public function store(Request $request)
     {
-        $purchaseOrder = $this->purchaseOrderRepository->create($request->all());
-        return ResponseHelper::success($purchaseOrder,201);
+        $response = $this->purchaseOrderRepository->create($request->all());
+        if($response['success'] == true){
+            return ResponseHelper::success($response['purchaseOrder'],201);
+        }
+        return ResponseHelper::error($response['message'],400);
     }
 
     public function update(Request $request, $id)
     {
-        $purchaseOrder = $this->purchaseOrderRepository->update($id, $request->all());
-        return ResponseHelper::success($purchaseOrder);
+        $response = $this->purchaseOrderRepository->update($id, $request->all());
+        if($response['success'] == true){
+            return ResponseHelper::success($response['purchaseOrder'],200);
+        }
+        return ResponseHelper::error($response['message'],400);
     }
 
     public function destroy($id)
@@ -49,6 +55,11 @@ class PurchaseOrderController extends Controller
     public function getPurchaseOrder($id)
     {
         $purchaseOrder = $this->purchaseOrderRepository->getPurchaseOrder($id);
+        return ResponseHelper::success($purchaseOrder);
+    }
+
+    public function approve($id){
+        $purchaseOrder = $this->purchaseOrderRepository->approve($id);
         return ResponseHelper::success($purchaseOrder);
     }
 }

@@ -33,20 +33,31 @@ class PurchaseOrderRepository implements PurchaseOrderRepositoryInterface
 
     public function create(array $data)
     {
+        $existingPurchaseOrder = $this->model->where('purchase_quotation_id', $data['quotation_id'])->first();
+        
+        if($existingPurchaseOrder){
+            return [
+                'success' => false,
+                'message' => "Purchase Order for this Purchase Quotation already exists"
+            ];
+        }
+
+        $current_year = date('y');
+        $code = generateVoucherCode('purchase_orders', 'po_number', 8, 'PO-', $current_year);
+
         DB::beginTransaction();
         
         try {
-            // Generate PR Number
-            $po_number = generateRandomNo('purchase_orders', 'po_number', 8, 'PO-');
 
             // Create Purchase Order
             $purchaseOrder = $this->model->create([
                 'company_id'       => Auth::user()->company_id,
-                'po_number'            => $po_number ?? null,
+                'po_number'            => $code ?? null,
                 'purchase_order_date' => formatDateYmd($data['purchase_order_date']),
                 'purchase_quotation_id' => $data['quotation_id'] ?? null,
                 'status'       => $data['status'] ?? null,
                 'description'          => $data['description'] ?? null,
+                'total_amount'            => $data['total_amount'],
                 'created_by_id'    => Auth::id(),
                 'updated_by_id'    => Auth::id(),
                 'created_at'       => now(),
@@ -76,7 +87,10 @@ class PurchaseOrderRepository implements PurchaseOrderRepositoryInterface
             }
 
             DB::commit();
-            return $purchaseOrder;
+            return [
+                'success' => true,
+                'purchaseOrder' => $purchaseOrder
+            ];
         } catch (\Exception $e) {
             DB::rollBack();
             throw $e;
@@ -113,12 +127,14 @@ class PurchaseOrderRepository implements PurchaseOrderRepositoryInterface
             }
 
             DB::commit();
+            return [
+                'success' => true,
+                'purchaseOrder' => $model
+            ];
         } catch (\Exception $e) {
             DB::rollBack();
             throw $e;
         }
-
-        return $model;
     }
     public function getPurchaseOrder($id){
        return  $this->model->
@@ -135,5 +151,31 @@ class PurchaseOrderRepository implements PurchaseOrderRepositoryInterface
         $model->purchaseOrderItems()->delete();
         $model->delete();
         return $model;
+    }
+
+    public function approve($id){
+        $model = $this->model->findOrFail($id);
+        try {
+            DB::beginTransaction();
+           
+            if ($model->status=='PENDING') {
+                
+                // Update Purchase Order Status
+                $model->update([
+                    'status'       => 'APPROVED',
+                    'approved_by_id' => Auth::id(),
+                    'updated_by_id'  => Auth::id(),
+                    'approved_date'  => now(),
+                    'updated_at'     => now(),
+                ]);
+            }
+
+            DB::commit();
+            return $model;
+        } catch (\Exception $e) {
+            DB::rollBack();
+            throw $e;
+        }
+
     }
 }

@@ -42,8 +42,8 @@ class PurchaseQuotationController extends Controller
     }
 
     public function approve($id){
-        $this->purchaseQuotationRepository->approve($id);
-        return ResponseHelper::success(null);
+        $purchaseQuotation = $this->purchaseQuotationRepository->approve($id);
+        return ResponseHelper::success($purchaseQuotation);
     }
    
 
@@ -55,7 +55,7 @@ class PurchaseQuotationController extends Controller
 
     public function getRequisitions()
     {
-        $requisitions = PurchaseRequisition::with(['purchaseRequisitionItems.item', 'project', 'site'])->get();
+        $requisitions = PurchaseRequisition::where('status', 'APPROVED')->with(['purchaseRequisitionItems.item', 'project', 'site'])->get();
         return response()->json($requisitions);
     }
 
