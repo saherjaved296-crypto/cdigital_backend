@@ -34,7 +34,7 @@ class TaxPaymentRepository implements TaxPaymentRepositoryInterface
 
     public function find($id)
     {
-        return $this->model->with('tax_payment_items.vendor_bank_payment.chartOfAccount','bank_account')->findOrFail($id);
+        return $this->model->with('tax_payment_items.vendor_bank_payment.chartOfAccount','bank_account','createdBy','approved_by')->findOrFail($id);
     }
     public function getVendorBankPayments(){
         return $query = VendorBankPayment::with('chartOfAccount.customerAndVendors')->get();

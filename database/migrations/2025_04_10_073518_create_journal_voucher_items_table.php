@@ -11,15 +11,12 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('journals', function (Blueprint $table) {
+        Schema::create('journal_voucher_items', function (Blueprint $table) {
             $table->id();
-
-            $table->string('jv_no')->unique();
-            $table->string('date');
-            $table->string('ref_no')->nullable();
-            $table->longText('description');
-            $table->enum('jv_type',['JV','JVCHIF'])->comment('for jv and jv chief vouchers')->default('JV');
-            $table->enum('status',['UNAPPROVED','APPROVED','RECHECK','REJECTED'])->default('UNAPPROVED');
+            $table->foreignId('journal_voucher_id')->constrained('journal_vouchers','id')->cascadeOnDelete();
+            $table->foreignId('account_id')->constrained('chart_of_accounts','id')->cascadeOnDelete();
+            $table->double('amount');
+            $table->enum('type',['TRANSFER_FROM','TRANSFER_TO']);
             $table->foreignId('created_by_id')->nullable()->constrained('users','id');
             $table->foreignId('updated_by_id')->nullable()->constrained('users','id');
             $table->softDeletes();
@@ -32,6 +29,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('journals');
+        Schema::dropIfExists('journal_voucher_items');
     }
 };

@@ -30,7 +30,7 @@ class SaleInvoiceRepository implements SaleInvoiceRepositoryInterface
 
     public function find($id)
     {
-        return $this->model->with(['customer.chartOfAccount', 'otherSalesChartOfAccount', 'creator', 'approved_by'])->findOrFail($id);
+        return $this->model->with(['customer.chartOfAccount', 'otherSalesChartOfAccount', 'creator', 'approved_by','saleItems'])->findOrFail($id);
     }
 
     public function create(array $data)
@@ -223,5 +223,10 @@ class SaleInvoiceRepository implements SaleInvoiceRepositoryInterface
     public function getSaleInvoices()
     {
         return $this->model->whereColumn('paid_amount', '<', 'total_amount')->get();
+    }
+
+    public function getCustomerSaleInvoice($customer_id)
+    {
+        return $this->model->where('customer_id', $customer_id)->get();
     }
 }

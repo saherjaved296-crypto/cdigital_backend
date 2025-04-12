@@ -6,6 +6,8 @@ use App\Models\BankPayment;
 use App\Models\BankPaymetItem;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use App\Models\Transaction;
+use App\Models\TransactionDetail;
 use App\Repositories\Interfaces\BankPaymentRepositoryInterface;
 
 class BankPaymentRepository implements BankPaymentRepositoryInterface
@@ -33,7 +35,7 @@ class BankPaymentRepository implements BankPaymentRepositoryInterface
 
     public function find($id)
     {
-        return $this->model->with('bank_payment_items.account','bank_account')->findOrFail($id);
+        return $this->model->with('bank_payment_items.account','bank_account','createdBy','approved_by')->findOrFail($id);
     }
 
     public function create(array $data)
@@ -153,6 +155,26 @@ class BankPaymentRepository implements BankPaymentRepositoryInterface
     public function updateOtherBankPaymentStatus($id,$status){
         $model = $this->model->findOrFail($id);
         try {
+            $bankPayment = $this->model->where('id', $id)
+            ->with(['bank_account','bank_payment_items'])
+            ->first();
+           if ($bankPayment->id == $id && $bankPayment->status == 'APPROVED') {
+                return [
+                    'success' => false,
+                    'message' => "Other Bank Payment already approved"
+                ];
+           }
+
+            $total_debit = collect($bankPayment->bank_payment_items)->sum('amount');
+            $total_credit = $bankPayment->total_amount;
+
+           
+            if ($total_debit !== $total_credit) {
+                return [
+                    'success' => false,
+                    'message' => "Debit amount and Credit amount must be equal."
+                ];
+            }
             DB::beginTransaction();
            
             if ($model->status=='PENDING') {
@@ -164,6 +186,37 @@ class BankPaymentRepository implements BankPaymentRepositoryInterface
                     'updated_by_id'    => Auth::id(),
                     'updated_at'       => now(),
                 ]);
+            }
+
+            if ($status=='APPROVED') {
+                $transaction = Transaction::create([
+                    'company_id' => Auth::user()->company_id,
+                    'transactionable_id' => $bankPayment->id,
+                    'transactionable_type' => BankPayment::class,
+                    'created_by_id'    => Auth::id(),
+                    'updated_by_id'    => Auth::id(),
+                ]);
+    
+                 // vendor transaction
+                 TransactionDetail::create([
+                    'transaction_id' => $transaction->id,
+                    'chart_of_account_id' => $bankPayment->bank_account->id,
+                    'amount' => $bankPayment->total_amount,
+                    'type' => 'CREDIT',
+                    'description' => $bankPayment->description,
+                    'referance' => $bankPayment->code,
+                ]);
+                // category transaction
+                foreach ($bankPayment->bank_payment_items as $otherBankPaymentItem) {
+                    TransactionDetail::create([
+                        'transaction_id' => $transaction->id,
+                        'chart_of_account_id' => $otherBankPaymentItem->account->id,
+                        'amount' => $otherBankPaymentItem->amount,
+                        'type' => 'DEBIT',
+                        'description' => $bankPayment->description,
+                        'referance' => $bankPayment->code,
+                    ]);
+                }
             }
 
             DB::commit();

@@ -65,7 +65,7 @@ class ProjectRepository implements ProjectRepositoryInterface
                 'department_id'          => $data['department_id'],
                 'completion_date'   => $data['completion_date'],
                 'customer_id'            => $data['customer_id'],
-                'status'   => $data['status'],
+                'status'   => 'ACTIVE',
                 'description'   => $data['description'],
                 'created_by_id'    => Auth::id(),
                 'updated_by_id'    => Auth::id(),
@@ -120,7 +120,6 @@ class ProjectRepository implements ProjectRepositoryInterface
                         'quantity'          => $item['quantity'],
                         'unit_price'          => $item['unit_price'],
                         'total_price'          => $item['total_price'],
-                        'description'   => $item['description'],
                     ]);
                 }
             }
@@ -155,7 +154,7 @@ class ProjectRepository implements ProjectRepositoryInterface
                 'department_id'          => $data['department_id'],
                 'completion_date'   => $data['completion_date'],
                 'customer_id'            => $data['customer_id'],
-                'status'   => $data['status'],
+                'status'   => 'ACTIVE',
                 'description'   => $data['description'],
                 'created_by_id'    => Auth::id(),
                 'updated_by_id'    => Auth::id(),
@@ -219,7 +218,6 @@ class ProjectRepository implements ProjectRepositoryInterface
                         'quantity'          => $item['quantity'],
                         'unit_price'          => $item['unit_price'],
                         'total_price'          => $item['total_price'],
-                        'description'   => $item['description'],
                     ]);
                 }
             }
