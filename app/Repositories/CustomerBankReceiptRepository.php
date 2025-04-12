@@ -43,7 +43,7 @@ class CustomerBankReceiptRepository implements CustomerBankReceiptRepositoryInte
     public function create(array $data)
     {
         $current_year = date('y');
-        $code = generateVoucherCode('customer_bank_receipts', 'code', 10, 'CBRV-', $current_year);
+        $code = generateVoucherCode('customer_bank_receipts', 'code', 13, 'CBRV-', $current_year);
 
         try {
             DB::beginTransaction();

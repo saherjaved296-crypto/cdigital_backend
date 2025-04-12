@@ -24,7 +24,7 @@ class VendorRequest extends FormRequest
             'email' => ['nullable','email',Rule::unique('customer_and_vendors')->ignore($id)],
             'phone_number' => ['required'],
             'ntn_number' => ['nullable'],
-            'address'=>['required'],
+            'address'=>['nullable'],
             'country_id'=>['required'],
             'city_id'=>['required'],
             'contact_persons' => ['required', 'array'],
