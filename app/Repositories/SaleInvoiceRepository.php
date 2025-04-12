@@ -187,7 +187,7 @@ class SaleInvoiceRepository implements SaleInvoiceRepositoryInterface
                 'amount' => $saleInvoice->total_amount,
                 'type' => 'CREDIT',
                 'description' => $saleInvoice->description,
-                'referance' => $saleInvoice->code,
+                'reference' => $saleInvoice->code,
             ]);
 
 
@@ -198,7 +198,7 @@ class SaleInvoiceRepository implements SaleInvoiceRepositoryInterface
                 'amount' => $saleInvoice->total_amount,
                 'type' => 'DEBIT',
                 'description' => $saleInvoice->description,
-                'referance' => $saleInvoice->code,
+                'reference' => $saleInvoice->code,
             ]);
 
 

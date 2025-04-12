@@ -13,4 +13,8 @@ class ProjectBoq extends Model
     public function project(){
         return $this->belongsTo(Projects::class);
     }
+
+    public function item(){
+        return $this->belongsTo(Item::class, 'item_id', 'id');
+    }
 }

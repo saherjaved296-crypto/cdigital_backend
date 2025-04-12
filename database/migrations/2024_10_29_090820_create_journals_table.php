@@ -19,7 +19,7 @@ return new class extends Migration
             $table->string('ref_no')->nullable();
             $table->longText('description');
             $table->enum('jv_type',['JV','JVCHIF'])->comment('for jv and jv chief vouchers')->default('JV');
-            $table->enum('status',['UNPOSTED','POSTED','RECHECK','REJECTED'])->default('UNPOSTED');
+            $table->enum('status',['UNAPPROVED','APPROVED','RECHECK','REJECTED'])->default('UNAPPROVED');
             $table->foreignId('created_by_id')->nullable()->constrained('users','id');
             $table->foreignId('updated_by_id')->nullable()->constrained('users','id');
             $table->softDeletes();

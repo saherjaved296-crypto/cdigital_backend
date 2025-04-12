@@ -20,6 +20,7 @@ return new class extends Migration
             $table->foreignId('requisition_type_id')->nullable()->constrained('requisition_types','id')->cascadeOnDelete();
             $table->foreignId('project_id')->nullable()->constrained('projects','id')->cascadeOnDelete();
             $table->foreignId('project_site_id')->nullable()->constrained('sites','id')->cascadeOnDelete();
+            $table->date('approved_date')->nullable();
             $table->foreignId('approved_by_id')->nullable()->constrained('users','id');
             $table->enum('status',['PENDING','APPROVED','REJECTED','CANCELLED'])->default('PENDING');
             $table->foreignId('created_by_id')->nullable()->constrained('users','id');

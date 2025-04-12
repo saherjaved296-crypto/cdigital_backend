@@ -35,7 +35,7 @@ class VendorBankPaymentRepository implements VendorBankPaymentRepositoryInterfac
     {
         return $this->model->with([
             'vendorBankPaymentItems.purchaseVoucher',
-            'chartOfAccount',
+            'chartOfAccount.customerAndVendors',
             'bankChartOfAccount',
             'lessTaxChartOfAccount',
             'creator',
@@ -170,13 +170,6 @@ class VendorBankPaymentRepository implements VendorBankPaymentRepositoryInterfac
 
             DB::beginTransaction();
 
-            if ($vendorBankPayment->id == $id && $vendorBankPayment->status == 'APPROVED') {
-                return [
-                    'success' => false,
-                    'message' => "Vendor Bank Payment already posted"
-                ];
-            }
-
             $total_debit = (float) $vendorBankPayment->total_amount;
             $total_credit = (float) $vendorBankPayment->cheque_amount + $vendorBankPayment->less_tax_amount;
 
@@ -202,7 +195,7 @@ class VendorBankPaymentRepository implements VendorBankPaymentRepositoryInterfac
                 'amount' => $vendorBankPayment->total_amount,
                 'type' => 'DEBIT',
                 'description' => $vendorBankPayment->description,
-                'referance' => $vendorBankPayment->code,
+                'reference' => $vendorBankPayment->code,
             ]);
             
             // bank transaction
@@ -212,7 +205,7 @@ class VendorBankPaymentRepository implements VendorBankPaymentRepositoryInterfac
                 'amount' => $vendorBankPayment->cheque_amount,
                 'type' => 'CREDIT',
                 'description' => $vendorBankPayment->description,
-                'referance' => $vendorBankPayment->code,
+                'reference' => $vendorBankPayment->code,
             ]);
 
             // less Tax transaction
@@ -223,7 +216,7 @@ class VendorBankPaymentRepository implements VendorBankPaymentRepositoryInterfac
                     'amount' => $vendorBankPayment->less_tax_amount,
                     'type' => 'CREDIT',
                     'description' => $vendorBankPayment->description,
-                    'referance' => $vendorBankPayment->code,
+                    'reference' => $vendorBankPayment->code,
                 ]);
             }
             

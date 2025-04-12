@@ -126,7 +126,7 @@ class BankTransferVoucherRepository implements BankTransferVoucherRepositoryInte
 
             DB::beginTransaction();
 
-            if ($bank_transfer_voucher->id == $id && $bank_transfer_voucher->status == 'POSTED') {
+            if ($bank_transfer_voucher->id == $id && $bank_transfer_voucher->status == 'APPROVED') {
                 return [
                     'success' => false,
                     'message' => "Bank Transfer Voucher already posted"
@@ -170,7 +170,7 @@ class BankTransferVoucherRepository implements BankTransferVoucherRepositoryInte
                         'amount' => $item->amount,
                         'type'=> $item->type === 'TRANSFER_FROM' ? 'CREDIT' : 'DEBIT',
                         'description' => $bank_transfer_voucher->description,
-                        'referance' => $bank_transfer_voucher->code,
+                        'reference' => $bank_transfer_voucher->code,
                     ]);
             }
 

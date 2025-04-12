@@ -49,7 +49,6 @@ use App\Repositories\CustomerBankReceiptRepository;
 use App\Repositories\Interfaces\BankPaymentRepositoryInterface;
 use App\Repositories\Interfaces\CustomerBankReceiptRepositoryInterface;
 use App\Repositories\BankTransferVoucherRepository;
-use App\Repositories\Interfaces\BankPaymentRepositoryInterface;
 use App\Repositories\Interfaces\BankTransferVoucherRepositoryInterface;
 use App\Repositories\SaleInvoiceRepository;
 use App\Repositories\VendorBankPaymentRepository;
