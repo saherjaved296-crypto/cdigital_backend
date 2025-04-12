@@ -28,6 +28,7 @@ use App\Http\Controllers\PurchaseVoucherController;
 use App\Http\Controllers\BankPaymentController;
 use App\Http\Controllers\CustomerBankReceiptController;
 use App\Http\Controllers\BankTransferVoucherController;
+use App\Http\Controllers\CustomerAndVendorController;
 use App\Http\Controllers\SaleInvoiceController;
 use App\Http\Controllers\VendorBankPaymentController;
 use App\Http\Controllers\TaxPaymentController;
@@ -131,6 +132,9 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::resource('customer', CustomerController::class);
 
         Route::resource('vendor',VendorController::class);
+
+        Route::get('customer_vendor/{type}', [CustomerAndVendorController::class, 'index']);
+        Route::get('customer_vendor/{type}', [CustomerAndVendorController::class, 'index']);
 
         Route::resource('type',TypeController::class);
 

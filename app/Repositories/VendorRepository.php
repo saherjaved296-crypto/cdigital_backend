@@ -3,6 +3,9 @@
 namespace App\Repositories;
 
 use App\Models\CustomerAndVendor;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
+use App\Models\CustomerVendorContactPerson;
 use App\Repositories\Interfaces\VendorRepositoryInterface;
 
 class VendorRepository implements VendorRepositoryInterface
@@ -23,7 +26,7 @@ class VendorRepository implements VendorRepositoryInterface
         }
        
 
-        $vendors =  $this->model::with('country','city')->where('type','VENDOR')->select('id','name','ntn_no','email','telephone_no','country_id','city_id')->filter(request(['search']))->paginate($row)->appends(request()->query());
+        $vendors =  $this->model::with('country','city')->where('type','VENDOR')->filter(request(['search']))->paginate($row)->appends(request()->query());
        
         return $vendors;
     }
@@ -35,7 +38,45 @@ class VendorRepository implements VendorRepositoryInterface
 
     public function create(array $data)
     {
-        return $this->model->create($data);
+        try {
+            DB::beginTransaction();
+           $vendor = $this->model->create([
+                'company_id' => Auth::user()->company_id,
+                'name' => $data['name'],
+                'chart_of_account_id' => $data['chart_of_account_id'],
+                'email' => $data['email'],
+                'phone_number' => $data['phone_number'],
+                'ntn_number' => $data['ntn_number'],
+                'address' => $data['address'],
+                'country_id' => $data['country_id'],
+                'city_id' => $data['city_id'],
+                'type' => 'VENDOR',
+                'created_by_id' => Auth::id(),
+            ]);
+
+            $contactPersons = [];
+            if (isset($data['contact_persons'])) {
+                foreach ($data['contact_persons'] as $contactPerson) {
+                    $contactPersons[] = [
+                        'customer_vendor_id' => $vendor->id,
+                        'name' => $contactPerson['name'],
+                        'email' => $contactPerson['email'],
+                        'phone_number' => $contactPerson['phone_number'],
+                        'designation' => $contactPerson['designation'],
+                        'created_by_id' => Auth::id(),
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ];
+                }
+                CustomerVendorContactPerson::insert($contactPersons);
+            }
+            DB::commit();
+            return $vendor;
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            throw $th;
+        }
+         
     }
 
     public function update($id, array $data)
