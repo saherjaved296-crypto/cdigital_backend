@@ -13,16 +13,17 @@ return new class extends Migration
     {
         Schema::create('petty_cashes', function (Blueprint $table) {
             $table->id();
-            $table->string('jv_no');
-            $table->double('cash_in_hand');
-            $table->string('iou');
+            $table->foreignId('company_id')->constrained('companies','id')->cascadeOnDelete();
+            $table->foreignId('petty_cash_account_id')->constrained('chart_of_accounts','id')->cascadeOnDelete();
+            $table->string('code' )->unique();
+            $table->enum('status',['PENDING','APPROVED','REJECTED'])->default('PENDING');
+            $table->date('approval_date')->nullable();
+            $table->integer('number')->default(1);
+            $table->foreignId('approved_by_id')->nullable()->constrained('users','id');
             $table->foreignId('created_by_id')->nullable()->constrained('users','id');
             $table->foreignId('updated_by_id')->nullable()->constrained('users','id');
             $table->softDeletes();
             $table->timestamps();
-        });
-    }
-
     /**
      * Reverse the migrations.
      */
