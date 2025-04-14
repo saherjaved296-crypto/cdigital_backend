@@ -71,7 +71,7 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::delete('/module/{module_id}/delete', [ModuleController::class, 'destroy']);
 
         // categories
-        Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');
+        Route::get('/categories/{type?}', [CategoryController::class, 'index'])->name('categories.index');
         Route::get('/categories/{id}', [CategoryController::class, 'show'])->name('categories.show');
         Route::post('/categories/store', [CategoryController::class, 'store'])->name('categories.store');
         Route::put('/categories/{id}/update', [CategoryController::class, 'update'])->name('categories.update');

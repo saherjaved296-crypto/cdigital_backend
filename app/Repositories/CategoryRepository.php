@@ -15,11 +15,17 @@ class CategoryRepository implements CategoryRepositoryInterface
         $this->model = $model;
     }
 
-    public function all($itemsPerPage = 10, $search = '')
+    public function all($itemsPerPage = 10, $search = '',$type=null)
     {
         return $this->model
             ->when($search, function ($query) use ($search) {
                 $query->where('name', 'LIKE', "%{$search}%");
+            })
+            ->when($type === 'category', function ($query) {
+                $query->where('parent_id', null);
+            })
+            ->when($type === 'sub_category', function ($query) {
+                $query->where('parent_id','!=', null);
             })
             ->with('parent')->paginate($itemsPerPage);
     }
@@ -29,7 +35,7 @@ class CategoryRepository implements CategoryRepositoryInterface
         return $this->model->findOrFail($id);
     }
 
-    public function create(array $data)
+    public function create(array $data,$type=null)
     {
         // return $data;
         return $this->model->create($data);
