@@ -24,7 +24,9 @@ return new class extends Migration
             $table->foreignId('updated_by_id')->nullable()->constrained('users','id');
             $table->softDeletes();
             $table->timestamps();
-    /**
+        });
+    }
+     /**
      * Reverse the migrations.
      */
     public function down(): void
