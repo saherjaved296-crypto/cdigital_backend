@@ -20,7 +20,7 @@ return new class extends Migration
             $table->text('phone_number')->nullable();
             $table->string('ntn_number')->nullable();
             $table->longText('management_notes')->nullable();
-            $table->longText('address');
+            $table->longText('address')->nullable();
             $table->enum('type',['VENDOR','CUSTOMER']);
             $table->foreignId('country_id')->nullable()->constrained('demographies','id');
             $table->foreignId('city_id')->nullable()->constrained('demographies','id');
