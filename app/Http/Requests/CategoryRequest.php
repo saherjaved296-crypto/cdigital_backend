@@ -20,11 +20,13 @@ class CategoryRequest extends FormRequest
             'status' => 'required',
             'description' => 'nullable|string|max:500',
             'chart_of_account_id' => [
-            'required',
-            'integer',
-            Rule::unique('categories')
-                ->where(fn ($query) => $query->whereNull('deleted_at')),
-        ],
+                Rule::requiredIf(function () {
+                    return !is_null($this->parent_id);
+                }),
+                'integer',
+                Rule::unique('categories')
+                    ->where(fn ($query) => $query->whereNull('deleted_at')),
+            ],
         ];
     }
 }
