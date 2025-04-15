@@ -22,10 +22,10 @@ class CategoryRepository implements CategoryRepositoryInterface
                 $query->where('name', 'LIKE', "%{$search}%");
             })
             ->when($type === 'category', function ($query) {
-                whereNull('parent_id');
+                $query->whereNull('parent_id');
             })
             ->when($type === 'sub_category', function ($query) {
-                whereNotNull('parent_id');
+                $query->whereNotNull('parent_id');
             })
             ->with('parent')->paginate($itemsPerPage);
     }
