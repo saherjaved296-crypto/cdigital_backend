@@ -13,13 +13,11 @@ return new class extends Migration
     {
         Schema::create('petty_cash_items', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('petty_cash_id')->constrained('petty_cashes','id')->cascadeOnDelete();
+            $table->foreignId('expense_account_id')->constrained('chart_of_accounts','id')->cascadeOnDelete();
             $table->date('expense_date');
-            $table->foreignId('chart_of_account_id')->comment('For Code and Description and account name')->nullable()->constrained('petty_cashes','id');
-            $table->foreignId('project_id')->comment('For Projects')->nullable()->constrained('projects','id');
-            $table->foreignId('site_id')->comment('For Sites')->nullable()->constrained('sites','id');
             $table->double('amount');
-            $table->longText('payee/description');
-            $table->foreignId('petty_cash_id')->nullable()->constrained('petty_cashes','id');
+            $table->text('description')->nullable();
             $table->foreignId('created_by_id')->nullable()->constrained('users','id');
             $table->foreignId('updated_by_id')->nullable()->constrained('users','id');
             $table->softDeletes();

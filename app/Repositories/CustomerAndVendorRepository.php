@@ -32,7 +32,7 @@ class CustomerAndVendorRepository implements CustomerAndVendorRepositoryInterfac
 
     public function find($type,$id)
     {
-        return $this->model->with('chartOfAccount')->findOrFail($id);
+        return $this->model->with(['contactPersons','chartOfAccount'])->findOrFail($id);
     }
 
     public function create($type,array $data)
@@ -47,6 +47,7 @@ class CustomerAndVendorRepository implements CustomerAndVendorRepositoryInterfac
                 'phone_number' => $data['phone_number'],
                 'ntn_number' => $data['ntn_number'],
                 'address' => $data['address'],
+                'management_notes' => $data['management_notes'],
                 'country_id' => $data['country_id'],
                 'city_id' => $data['city_id'],
                 'type' => $type,
@@ -81,8 +82,49 @@ class CustomerAndVendorRepository implements CustomerAndVendorRepositoryInterfac
     public function update($type,$id, array $data)
     {
         $model = $this->model->findOrFail($id);
-        $model->update($data);
-        return $model;
+        // $model->update($data);
+        // return $model;
+
+        try {
+            DB::beginTransaction();
+           $vendor = $model->update([
+                'name' => $data['name'],
+                'email' => $data['email'],
+                'phone_number' => $data['phone_number'],
+                'ntn_number' => $data['ntn_number'],
+                'address' => $data['address'],
+                'management_notes' => $data['management_notes'],
+                'country_id' => $data['country_id'],
+                'city_id' => $data['city_id'],
+                'type' => $type,
+                'created_by_id' => Auth::id(),
+            ]);
+
+            $contactPersons = [];
+            if (isset($data['contact_persons'])) {
+                
+                CustomerVendorContactPerson::where('customer_vendor_id', $id)->delete();
+
+                foreach ($data['contact_persons'] as $contactPerson) {
+                    $contactPersons[] = [
+                        'customer_vendor_id' => $id,
+                        'name' => $contactPerson['name'],
+                        'email' => $contactPerson['email'],
+                        'phone_number' => $contactPerson['phone_number'],
+                        'designation' => $contactPerson['designation'],
+                        'created_by_id' => Auth::id(),
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ];
+                }
+                CustomerVendorContactPerson::insert($contactPersons);
+            }
+            DB::commit();
+            return $vendor;
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            throw $th;
+        }
     }
 
     public function delete($type,$id)

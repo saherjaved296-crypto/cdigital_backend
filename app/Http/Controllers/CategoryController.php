@@ -17,12 +17,12 @@ class CategoryController extends Controller
         $this->categoryRepository = $categoryRepository;
     }
 
-    public function index(Request $request)
+    public function index(Request $request,$type=null)
     {
         $itemsPerPage = $request->input('itemsPerPage', 10);
         $search = $request->input('search', '');
 
-        $categories = $this->categoryRepository->all($itemsPerPage, $search);
+        $categories = $this->categoryRepository->all($itemsPerPage, $search,$type);
 
         return response()->json([
             'success' => true,
@@ -82,9 +82,12 @@ class CategoryController extends Controller
         return response()->json($categories);
     }
 
-    public function subCategories()
+    public function subCategories($categoryId=null)
     {
-        $categories = Category::whereNotNull('parent_id')->get();
+        $categories = Category::whereNotNull('parent_id')
+        ->when($categoryId, function ($query, $categoryId) {
+            return $query->where('parent_id', $categoryId);
+        })->get();
         return response()->json($categories);
     }
 

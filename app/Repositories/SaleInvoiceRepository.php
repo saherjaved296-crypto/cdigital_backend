@@ -36,7 +36,7 @@ class SaleInvoiceRepository implements SaleInvoiceRepositoryInterface
     public function create(array $data)
     {
         $current_year = date('y');
-        $code = generateVoucherCode('sales', 'code', 10, 'SI-', $current_year);
+        $code = generateVoucherCode('sales', 'code', 11, 'SI-', $current_year);
         $otherSales = AccountCategory::where('name', 'LIKE', "%other sales%")->first();
 
         if (!$otherSales) {

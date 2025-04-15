@@ -46,7 +46,7 @@ class VendorBankPaymentRepository implements VendorBankPaymentRepositoryInterfac
     public function create(array $data)
     {
         $current_year = date('y');
-        $code = generateVoucherCode('vendor_bank_payments', 'code', 10, 'BPV-', $current_year);
+        $code = generateVoucherCode('vendor_bank_payments', 'code', 12, 'BPV-', $current_year);
         $vendor = CustomerAndVendor::where('id', $data['vendor_id'])->first();
         $lessTax = AccountCategory::where('name', 'LIKE', "%less tax%")->first();
 

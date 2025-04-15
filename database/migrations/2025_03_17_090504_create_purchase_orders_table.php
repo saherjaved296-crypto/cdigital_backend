@@ -20,6 +20,7 @@ return new class extends Migration
             $table->enum('status',['PENDING','APPROVED','COMPLETED'])->nullable()->default('PENDING');
             $table->text('description')->nullable();
             $table->date('approved_date')->nullable();
+            $table->double('total_amount');
             $table->foreignId('approved_by_id')->nullable()->constrained('users','id');
             $table->foreignId('created_by_id')->nullable()->constrained('users','id');
             $table->foreignId('updated_by_id')->nullable()->constrained('users','id');

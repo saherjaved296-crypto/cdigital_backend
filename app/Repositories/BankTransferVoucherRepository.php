@@ -45,7 +45,7 @@ class BankTransferVoucherRepository implements BankTransferVoucherRepositoryInte
         $current_year = date('y');
 
             // Generate Voucher Code
-            $code = generateVoucherCode('bank_transfer_vouchers', 'code', 10, 'PV-', $current_year);
+            $code = generateVoucherCode('bank_transfer_vouchers', 'code', 11, 'PV-', $current_year);
 
 
             // Check if the bank transfer voucher already exists
