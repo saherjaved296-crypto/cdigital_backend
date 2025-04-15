@@ -14,8 +14,8 @@ class ItemRequest extends FormRequest
     public function rules()
     {
         return [
-            'category_id' => 'nullable|integer',
-            'sub_category_id' => 'nullable|integer',
+            'category_id' => 'required|integer',
+            'sub_category_id' => 'required|integer',
             'name' => 'required|string|max:255',
             'code' => 'nullable',
             'description' => 'nullable|string|max:500',
