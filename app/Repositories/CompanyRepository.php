@@ -17,7 +17,7 @@ class CompanyRepository implements CompanyRepositoryInterface
         $this->model = $model;
     }
 
-    public function all($itemsPerPage = 10, $search = '',$type=null)
+    public function all($itemsPerPage = 10, $search = '')
     {
         return $this->model
         ->when($search, function ($query) use ($search) {

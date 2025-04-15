@@ -22,10 +22,10 @@ class CategoryRepository implements CategoryRepositoryInterface
                 $query->where('name', 'LIKE', "%{$search}%");
             })
             ->when($type === 'category', function ($query) {
-                $query->where('parent_id', null);
+                whereNull('parent_id');
             })
             ->when($type === 'sub_category', function ($query) {
-                $query->where('parent_id','!=', null);
+                whereNotNull('parent_id');
             })
             ->with('parent')->paginate($itemsPerPage);
     }
@@ -35,7 +35,7 @@ class CategoryRepository implements CategoryRepositoryInterface
         return $this->model->findOrFail($id);
     }
 
-    public function create(array $data,$type=null)
+    public function create(array $data)
     {
         // return $data;
         return $this->model->create($data);
