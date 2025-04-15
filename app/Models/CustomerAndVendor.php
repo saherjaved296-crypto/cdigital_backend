@@ -31,4 +31,9 @@ class CustomerAndVendor extends Model
     {
         return $this->belongsTo(ChartOfAccount::class, 'chart_of_account_id', 'id');
     }
+
+    public function contactPersons()
+    {
+        return $this->hasMany(CustomerVendorContactPerson::class, 'customer_vendor_id', 'id');
+    }
 }

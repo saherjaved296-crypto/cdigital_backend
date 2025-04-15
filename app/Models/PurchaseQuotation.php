@@ -24,4 +24,10 @@ class PurchaseQuotation extends Model
     {
         return $this->belongsTo(CustomerAndVendor::class, 'vendor_id', 'id');
     }
+
+    public function purchaseOrders()
+    {
+        return $this->hasOne(PurchaseOrder::class, 'purchase_quotation_id','id');
+    }
+
 }

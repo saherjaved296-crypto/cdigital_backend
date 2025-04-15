@@ -28,7 +28,7 @@ class PurchaseQuotationRepository implements PurchaseQuotationRepositoryInterfac
 
     public function find($id)
     {
-        return $this->model->with('purchaseQuotationItems.purchaseRequisitionItem.item')->findOrFail($id);
+        return $this->model->with(['purchaseQuotationItems.purchaseRequisitionItem.item', 'purchaseOrders'])->findOrFail($id);
     }
 
     public function approve($id){
