@@ -71,13 +71,13 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::delete('/module/{module_id}/delete', [ModuleController::class, 'destroy']);
 
         // categories
-        Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');
+        Route::get('/categories/{type?}', [CategoryController::class, 'index'])->name('categories.index');
         Route::get('/categories/{id}', [CategoryController::class, 'show'])->name('categories.show');
         Route::post('/categories/store', [CategoryController::class, 'store'])->name('categories.store');
         Route::put('/categories/{id}/update', [CategoryController::class, 'update'])->name('categories.update');
         Route::delete('/categories/{id}/delete', [CategoryController::class, 'destroy'])->name('categories.destroy');
         Route::get('/parent-categories', [CategoryController::class, 'parentCategories']);
-        Route::get('/sub-categories', [CategoryController::class, 'subCategories']);
+        Route::get('/sub-categories/{categoryId?}', [CategoryController::class, 'subCategories']);
 
         Route::get('/get-vendors', [PurchaseQuotationController::class, 'getVendors']);
         Route::get('/get-customers', [PurchaseQuotationController::class, 'getCustomers']);
