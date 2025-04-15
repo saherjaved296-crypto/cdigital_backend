@@ -13,8 +13,10 @@ class AccountCategoryRequest extends FormRequest
 
     public function rules()
     {
-        return [
-            // Define your validation rules here
-        ];
+            return [
+                'chart_of_account_id'=>'required',
+                'name' => 'required|string|max:255',
+                'description' => 'nullable|string|max:500',
+            ];
     }
 }

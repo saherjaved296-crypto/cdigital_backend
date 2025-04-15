@@ -16,6 +16,7 @@ return new class extends Migration
             $table->foreignId('chart_of_account_id')->nullable()->unique()->constrained('chart_of_accounts','id')->cascadeOnDelete();
             $table->string('name');
             $table->foreignId('parent_id')->nullable()->constrained('categories', 'id')->onDelete('cascade');
+            $table->string('code')->nullable();
             $table->enum('status',['ACTIVE','BLOCKED'])->default('ACTIVE');
             $table->text('description')->nullable();
             $table->foreignId('created_by_id')->nullable()->constrained('users','id');
