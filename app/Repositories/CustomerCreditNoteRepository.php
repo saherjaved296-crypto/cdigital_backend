@@ -37,7 +37,7 @@ class CustomerCreditNoteRepository implements CustomerCreditNoteRepositoryInterf
     public function create(array $data)
     {
         $current_year = date('y');
-        $code = generateVoucherCode('customer_credit_notes', 'code', 10, 'CCN-', $current_year);
+        $code = generateVoucherCode('customer_credit_notes', 'code', 12, 'CCN-', $current_year);
         $otherSales = AccountCategory::where('name', 'LIKE', "%other sales%")->first();
 
         if (!$otherSales) {

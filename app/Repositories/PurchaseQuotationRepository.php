@@ -28,7 +28,7 @@ class PurchaseQuotationRepository implements PurchaseQuotationRepositoryInterfac
 
     public function find($id)
     {
-        return $this->model->with('purchaseQuotationItems.purchaseRequisitionItem.item')->findOrFail($id);
+        return $this->model->with(['purchaseQuotationItems.purchaseRequisitionItem.item', 'purchaseOrders'])->findOrFail($id);
     }
 
     public function approve($id){
@@ -61,7 +61,7 @@ class PurchaseQuotationRepository implements PurchaseQuotationRepositoryInterfac
     public function create(array $data)
     {
         $current_year = date('y');
-        $code = generateVoucherCode('purchase_quotations', 'pq_no', 8, 'PQ-', $current_year);
+        $code = generateVoucherCode('purchase_quotations', 'pq_no', 11, 'PQ-', $current_year);
 
         try {
             DB::beginTransaction();
