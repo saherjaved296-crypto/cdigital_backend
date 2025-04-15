@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->string('name');
             $table->string('legal_name')->nullable();
-            $table->string('code');
+            $table->string('code')->nullable();
             $table->string('phone')->nullable();
             $table->string('fax')->nullable();
             $table->longText('description')->nullable();

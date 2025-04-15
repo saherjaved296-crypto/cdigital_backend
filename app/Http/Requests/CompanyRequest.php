@@ -15,8 +15,8 @@ class CompanyRequest extends FormRequest
     {
         return [
             'name' => 'required|string',
-            'legal_name' => 'required|string',
-            'code' => 'required|string',
+            'legal_name' => 'nullable|string',
+            'code' => 'nullable|string',
             'phone' => 'required|string',
             'fix' => 'nullable|string',
             'description' => 'nullable|string',
