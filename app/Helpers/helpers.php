@@ -2,7 +2,11 @@
 <?php
 
 use App\Models\Type;
+use App\Models\ChartOfAccount;
+use App\Models\TransactionDetail;
 use Haruncpi\LaravelIdGenerator\IdGenerator;
+use Illuminate\Support\Facades\Log;
+
 if (!function_exists('format_date')) {
     function format_date($date, $format = 'd-m-Y')
     {
@@ -50,5 +54,26 @@ if(!function_exists('generateVoucherCode')){
             'length'=>$length,
             'reset_on_prefix_change' => true, // only works in newer versions
         ]);
+    }
+}
+
+if(!function_exists('getChartOfAccountAmount')){
+    function getChartOfAccountAmount($account_category)
+    {
+        $query = TransactionDetail::query();
+        if(request()->has('account-category') && !empty($account_category)){
+            $chartOfAccount = ChartOfAccount::where('type', 'Detail')
+            ->whereHas('accountCategories',function($acc_cat) use($account_category){
+                return $acc_cat->where('name',$account_category);
+            })->pluck('id');
+            $query->where('chart_of_account_id', $chartOfAccount[0]);
+            $data['petty_cash_account_id'] = $chartOfAccount[0];
+        }
+        
+        $data['total_amount'] = (clone $query)->sum('amount');
+        $data['credit_amount'] = (clone $query)->where('type', 'CREDIT')->sum('amount');
+        $data['debit_amount'] = (clone $query)->where('type', 'DEBIT')->sum('amount');
+        $data['balance'] = $data['debit_amount'] - $data['credit_amount'];
+        return $data;
     }
 }

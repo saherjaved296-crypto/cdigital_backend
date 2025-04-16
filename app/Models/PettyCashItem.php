@@ -11,4 +11,9 @@ class PettyCashItem extends Model
     protected $guarded=[];
 
     //
+   public function chartOfAccount()
+   {
+       return $this->belongsTo(ChartOfAccount::class,'expense_account_id','id');
+   }
+
 }
