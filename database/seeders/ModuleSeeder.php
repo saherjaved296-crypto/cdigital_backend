@@ -48,6 +48,8 @@ class ModuleSeeder extends Seeder
             'Journal Vouchers Chief',
             'Journal Voucher',
             'JV Recurring Entry',
+
+            'Petty Cash Register',
             'User',
             'Role',
             'General Setting',

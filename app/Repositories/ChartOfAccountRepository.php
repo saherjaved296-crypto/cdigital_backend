@@ -4,8 +4,10 @@ namespace App\Repositories;
 
 use App\Models\ChartOfAccount;
 use App\Models\Company;
+use App\Models\TransactionDetail;
 use Illuminate\Support\Facades\Auth;
 use App\Repositories\Interfaces\ChartOfAccountRepositoryInterface;
+use Illuminate\Support\Facades\Log;
 
 class ChartOfAccountRepository implements ChartOfAccountRepositoryInterface
 {
@@ -145,6 +147,7 @@ class ChartOfAccountRepository implements ChartOfAccountRepositoryInterface
         $query = $this->model->where('type', 'DETAIL');
         $accountType = $account_type;
         $without = request()->boolean('without');
+        $nature = request()->string('nature');
         // return $accountType;
         // If "without" is true and account_type is provided => exclude it
         if ($without && $accountType) {
@@ -154,7 +157,22 @@ class ChartOfAccountRepository implements ChartOfAccountRepositoryInterface
         elseif ($accountType && !$without) {
             $query->where('account_type', $accountType);
         }
+        if(request()->has('nature') && !empty($nature)){
+            $query->where('account_nature', $nature)->whereDoesntHave('accountCategories', function ($q) {
+                $q->where('name', 'Petty Cash');
+            });
+        }
+        Log::info('Account Type: ' . $nature);
+        Log::info('Account Type: ' . $query->toSql());
         return $query->get();
+    }
+    
+    
+    public function getChartOfAccountAmount($account_type=null)
+    {
+        $account_category = request()->string('account-category');
+        $data = getChartOfAccountAmount($account_category);
+        return $data;
     }
 
     public function getChartOfAccountForEdit($id){
