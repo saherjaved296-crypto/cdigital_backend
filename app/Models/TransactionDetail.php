@@ -11,4 +11,13 @@ class TransactionDetail extends Model
     protected $guarded=[];
 
     //
+    public function transaction()
+    {
+        return $this->belongsTo(Transaction::class);
+    }
+
+    public function chartOfAccount()
+    {
+        return $this->belongsTo(ChartOfAccount::class);
+    }
 }

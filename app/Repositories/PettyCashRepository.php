@@ -1,0 +1,269 @@
+<?php
+
+namespace App\Repositories;
+
+use App\Models\PettyCash;
+use App\Models\Transaction;
+use App\Models\PettyCashItem;
+use App\Models\ChartOfAccount;
+use App\Models\TransactionDetail;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
+use App\Http\Controllers\ChartOfAccountController;
+use App\Repositories\Interfaces\PettyCashRepositoryInterface;
+
+class PettyCashRepository implements PettyCashRepositoryInterface
+{
+    protected $model;
+
+    public function __construct(PettyCash $model)
+    {
+        $this->model = $model;
+    }
+
+    public function all($itemsPerPage = 10, $search = '')
+    {
+        // return ($search);
+        return $this->model
+        ->when($search, function ($query) use ($search) {
+            $query->where('code', 'LIKE', "%{$search}%");
+        })->withSum('pettyCashItems', 'amount')->paginate($itemsPerPage);
+    }
+
+    public function find($id)
+    {
+        return $this->model->with(
+            [
+                'chartOfAccount','pettyCashItems.chartOfAccount'
+            ])->findOrFail($id);
+    }
+
+    public function create(array $data)
+    {
+        $current_year = date('y');
+
+        // Generate Voucher Code
+        $code = generateVoucherCode('petty_cashes', 'code', 10, 'PC-', $current_year);
+
+
+        // Check if the Petty Cash already exists
+        $total_debit = number_format(collect($data['sale_items'])->sum('amount'), 2, '.', '');
+        $total_credit = (float) $data['cash_in_hand'];
+
+
+        if ($total_debit > $total_credit) {
+            return [
+                'success' => false,
+                'message' => "Debit amount and Credit amount must be equal."
+            ];
+        }
+
+        if(!$data['petty_cash_account_id']){
+            return [
+                'success' => false,
+                'message' => "Petty Cash Account is required."
+            ];
+        }
+
+        try {
+            DB::beginTransaction();
+
+            // Create Purchase Voucher
+            $pettycash = $this->model->create([
+                'company_id' => Auth::user()->company_id,
+                'code' => $code,
+                'petty_cash_account_id'=> $data['petty_cash_account_id'],
+                'status' => 'PENDING',
+                'created_by_id'    => Auth::id(),
+                'updated_by_id'    => Auth::id(),
+                'created_at'       => now(),
+                'updated_at'       => now(),
+            ]);
+
+            // Prepare Purchase Voucher Items for Bulk Insert
+            $items = [];
+
+            if (!empty($data['sale_items'])) {
+                foreach ($data['sale_items'] as $item) {
+                    $date = formatDateYmd($item['expense_date']);
+                    $items[] = [
+                        'petty_cash_id' => $pettycash->id,
+                        'expense_account_id' => $item['account_id'],
+                        'expense_date' => $date,
+                        'amount'                => $item['amount'],
+                        'description' => $item['description'],
+                        'created_by_id'           => Auth::id(),
+                        'updated_by_id'           => Auth::id(),
+                    ];
+                }
+                
+
+                PettyCashItem::insert($items);
+            }
+
+            DB::commit();
+            return [
+                'success' => true,
+                'pettyCash' => $pettycash
+            ];
+        } catch (\Exception $e) {
+            DB::rollBack();
+            throw $e;
+        }
+    }
+
+    public function update($id,array $data)
+    {
+        $model = $this->model->findOrFail($id);   
+        // Check if the Petty Cash already exists
+        $total_debit = number_format(collect($data['sale_items'])->sum('amount'), 2, '.', '');
+        $total_credit = (float) $data['cash_in_hand'];
+
+
+        if ($total_debit > $total_credit) {
+            return [
+                'success' => false,
+                'message' => "Debit amount and Credit amount must be equal."
+            ];
+        }
+
+        if(!$data['petty_cash_account_id']){
+            return [
+                'success' => false,
+                'message' => "Petty Cash Account is required."
+            ];
+        }
+
+        try {
+            DB::beginTransaction();
+
+            // Create Purchase Voucher
+            $pettycash = $model->update([
+                'company_id' => Auth::user()->company_id,
+                'petty_cash_account_id'=> $data['petty_cash_account_id'],
+                'updated_by_id'    => Auth::id(),
+                'updated_at'       => now(),
+            ]);
+
+            // Prepare Purchase Voucher Items for Bulk Insert
+            $items = [];
+
+            if (!empty($data['sale_items'])) {
+                PettyCashItem::where('petty_cash_id', $id)->delete();
+                foreach ($data['sale_items'] as $item) {
+                    $date = formatDateYmd($item['expense_date']);
+                    $items[] = [
+                        'petty_cash_id' => $id,
+                        'expense_account_id' => $item['account_id'],
+                        'expense_date' => $date,
+                        'amount'                => $item['amount'],
+                        'description' => $item['description'],
+                        'created_by_id'           => Auth::id(),
+                        'updated_by_id'           => Auth::id(),
+                    ];
+                }
+                
+
+                PettyCashItem::insert($items);
+            }
+
+            DB::commit();
+            return [
+                'success' => true,
+                'pettyCash' => $pettycash
+            ];
+        } catch (\Exception $e) {
+            DB::rollBack();
+            throw $e;
+        }
+    }
+
+    public function delete($id)
+    {
+        $model = $this->model->findOrFail($id);
+        $model->delete();
+        return $model;
+    }
+
+    public function postPettyCash($id, array $data)
+    {
+        try {
+
+            $petty_cash = $this->model->where('id', $id)
+                ->with(['pettyCashItems'])
+                ->first();
+
+            DB::beginTransaction();
+
+            if ($petty_cash->id == $id && $petty_cash->status == 'APPROVED') {
+                return [
+                    'success' => false,
+                    'message' => "Petty Cash already posted"
+                ];
+            }
+
+            $total_credit = number_format(collect($petty_cash->pettyCashItems)->sum('amount'), 2, '.', '');
+
+            $total_debit = getChartOfAccountAmount('Petty Cash');
+          
+            // return $total_debit
+            if ($total_debit['balance'] < $total_credit) {
+                return [
+                    'success' => false,
+
+                    'message' => "Debit amount and Credit amount must be equal." .$total_debit['total_amount']. $total_credit
+                ];
+            }
+
+            $petty_cash->update([
+                'status' => 'APPROVED',
+                'approved_by_id' => Auth::id(),
+                'approval_date' => now(),
+            ]);
+
+            $transaction = Transaction::create([
+                'company_id' => Auth::user()->company_id,
+                'transactionable_id' => $petty_cash->id,
+                'transactionable_type' => PettyCash::class,
+                'created_by_id'    => Auth::id(),
+                'updated_by_id'    => Auth::id(),
+            ]);
+
+
+
+
+            // category transaction
+            foreach ($petty_cash->pettyCashItems as $item) {
+                // transfer freom =>credit
+
+                TransactionDetail::create([
+                    'transaction_id' => $transaction->id,
+                    'chart_of_account_id' => $item->expense_account_id,
+                    'amount' => $item->amount,
+                    'type' => 'DEBIT',
+                    'description' => $item->description,
+                    'referance' => $petty_cash->code,
+                ]);
+
+                TransactionDetail::create([
+                    'transaction_id' => $transaction->id,
+                    'chart_of_account_id' => $petty_cash->petty_cash_account_id,
+                    'amount' => $item->amount,
+                    'type' => 'CREDIT',
+                    'description' => $item->description,
+                    'referance' => $petty_cash->code,
+                ]);
+            }
+
+
+            DB::commit();
+            return [
+                'success' => true,
+                'pettyCash' => $petty_cash
+            ];
+        } catch (\Exception $e) {
+            DB::rollBack();
+            throw $e;
+        }
+    }
+}
