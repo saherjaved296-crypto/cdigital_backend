@@ -35,6 +35,7 @@ use App\Http\Controllers\SaleInvoiceController;
 use App\Http\Controllers\VendorBankPaymentController;
 use App\Http\Controllers\TaxPaymentController;
 use App\Http\Controllers\OtherBankReceiptController;
+use App\Http\Controllers\VendorDebitNoteController;
 use App\Http\Controllers\PettyCashController;
 
 Route::post('v1/login', [AuthController::class, 'login']);
@@ -179,6 +180,8 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
 
         Route::get('get-purchase-vouchers', [VendorBankPaymentController::class, 'getPurchaseVouchers']);
 
+        Route::get('get-vendor-purchase-vouchers/{id}', [VendorBankPaymentController::class, 'getVendorPurchaseVouchers']);
+
         Route::get('get-sale-invoices', [SaleInvoiceController::class, 'getSaleInvoices']);
         Route::get('/get-customer-sale-invoice/{id}', [SaleInvoiceController::class, 'getCustomerSaleInvoice']);
 
@@ -188,6 +191,13 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
 
         // Credit Note
         Route::resource('credit-note', CustomerCreditNoteController::class);
+
+        Route::resource('vendor-debit-note', VendorDebitNoteController::class);
+
+        Route::get('get-vendor-debit-notes/{id}', [VendorDebitNoteController::class, 'getVendorDebitNotes']);
+
+        Route::post('post-vendor-debit-note/{id}', [VendorDebitNoteController::class, 'postVendorDebitNote']);
+
 
         // Journal Voucher
         // Route::resource('journal-voucher', JournalVoucherController::class);

@@ -60,6 +60,12 @@ class VendorBankPaymentController extends Controller
         return ResponseHelper::success($vouchers);
     }
 
+    public function getVendorPurchaseVouchers($id)
+    {
+        $vouchers = $this->vendorBankPaymentRepository->getVendorPurchaseVouchers($id);
+        return ResponseHelper::success($vouchers);
+    }
+
     public function postVendorBankPayment($id)
     {
         $response = $this->vendorBankPaymentRepository->postVendorBankPayment($id);

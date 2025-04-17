@@ -1,0 +1,219 @@
+<?php
+
+namespace App\Repositories;
+
+use App\Models\Transaction;
+use App\Models\VendorDebitNote;
+use App\Models\TransactionDetail;
+use Illuminate\Support\Facades\DB;
+use App\Models\VendorDebitNoteItem;
+use Illuminate\Support\Facades\Auth;
+use App\Repositories\Interfaces\VendorDebitNoteRepositoryInterface;
+
+class VendorDebitNoteRepository implements VendorDebitNoteRepositoryInterface
+{
+    protected $model;
+
+    public function __construct(VendorDebitNote $model)
+    {
+        $this->model = $model;
+    }
+
+    public function all($itemsPerPage = 10, $search = '')
+    {
+        return $this->model
+            ->when($search, function ($query) use ($search) {
+                $query->where('code', 'LIKE', "%{$search}%");
+            })->paginate($itemsPerPage);
+    }
+
+    public function find($id)
+    {
+        return $this->model->with([
+            'vendorDebitNoteItems.categoryAccount',
+            'vendor.chartOfAccount',
+            'createdBy',
+            'approvedBy'
+            ])->findOrFail($id);
+    }
+
+    public function create(array $data)
+    {
+        $current_year = date('y');
+        $code = generateVoucherCode('vendor_debit_notes', 'code', 12, 'VDN-', $current_year);
+
+        try {
+            DB::beginTransaction();
+
+            // Create Vendor Debit Note
+            $vendorDebitNote = $this->model->create([
+                'company_id' => Auth::user()->company_id,
+                'vendor_id' => $data['vendor_id'],
+                'purchase_voucher_id' => $data['purchase_voucher_id'],
+                'code' => $code,
+                'date' => formatDateYmd($data['date']),
+                'total_amount' => $data['current_dn_amount'],
+                'description'          => $data['description'],
+                'created_by_id'    => Auth::id(),
+                'created_at'       => now(),
+            ]);
+
+            // Prepare Vendor Debit Note Items for Bulk Insert
+            $items = [];
+            if (!empty($data['vendor_debit_note_items'])){
+                foreach ($data['vendor_debit_note_items'] as $item) {
+                    $items[] = [
+                        'vendor_debit_note_id' => $vendorDebitNote->id,
+                        'purchase_voucher_item_id' => $item['purchase_voucher_item_id'],
+                        'chart_of_account_id' => $item['chart_of_account_id'],
+                        'amount'                => $item['amount'],
+                        'created_by_id'           => Auth::id(),
+                        'updated_by_id'           => Auth::id(),
+                    ];
+                }
+    
+                VendorDebitNoteItem::insert($items);
+            }
+
+            DB::commit();
+            return [
+                'success' => true,
+                'vendorDebitNote' => $vendorDebitNote
+            ];
+        } catch (\Exception $e) {
+            DB::rollBack();
+            throw $e;
+        }
+    }
+
+    public function update($id, array $data)
+    {
+        $model = $this->model->findOrFail($id);
+
+        try {
+            DB::beginTransaction();
+
+            // Update Vendor Debit Note
+            $vendorDebitNote = $model->update([
+                'purchase_voucher_id' => $data['purchase_voucher_id'],
+                'date' => formatDateYmd($data['date']),
+                'total_amount' => $data['current_dn_amount'],
+                'description'          => $data['description'],
+                'updated_by_id'    => Auth::id(),
+                'created_at'       => now(),
+                'updated_at'       => now(),
+            ]);
+
+            // Prepare Vendor Debit Note Items for Bulk Insert
+            $items = [];
+
+            if (!empty($data['vendor_debit_note_items'])) {
+
+                VendorDebitNoteItem::where('vendor_debit_note_id', $id)->delete();
+
+                foreach ($data['vendor_debit_note_items'] as $item) {
+                    $items[] = [
+                        'vendor_debit_note_id' => $id,
+                        'purchase_voucher_item_id' => $item['purchase_voucher_item_id'],
+                        'chart_of_account_id' => $item['chart_of_account_id'],
+                        'amount'                => $item['amount'],
+                        'created_by_id'           => Auth::id(),
+                        'updated_by_id'           => Auth::id(),
+                    ];
+                }
+
+                VendorDebitNoteItem::insert($items);
+            }
+
+            DB::commit();
+            return [
+                'success' => true,
+                'vendorDebitNote' => $vendorDebitNote
+            ];
+        } catch (\Exception $e) {
+            DB::rollBack();
+            throw $e;
+        }
+    }
+
+    public function delete($id)
+    {
+        $model = $this->model->findOrFail($id);
+        $model->delete();
+        return $model;
+    }
+
+    public function getVendorDebitNotes($id)
+    {
+        return $this->model->where('vendor_id', $id)->sum('total_amount');
+    }
+
+    public function postVendorDebitNote($id)
+    {
+        try {
+
+            $vendorDebitNote = $this->model->where('id', $id)
+                ->with(['vendorDebitNoteItems'])
+                ->first();
+
+            DB::beginTransaction();
+
+            $total_debit = (float) $vendorDebitNote->total_amount;
+            $total_credit = (float) collect($vendorDebitNote->vendorDebitNoteItems)->sum('amount');
+
+            if ($total_debit !== $total_credit) {
+                return [
+                    'success' => false,
+                    'message' => "Debit amount and Credit amount must be equal."
+                ];
+            }
+
+            $transaction = Transaction::create([
+                'company_id' => Auth::user()->company_id,
+                'transactionable_id' => $vendorDebitNote->id,
+                'transactionable_type' => VendorDebitNote::class,
+                'created_by_id'    => Auth::id(),
+                'updated_by_id'    => Auth::id(),
+            ]);
+
+            // vendor transaction
+            TransactionDetail::create([
+                'transaction_id' => $transaction->id,
+                'chart_of_account_id' => $vendorDebitNote->vendor->chartOfAccount->id,
+                'amount' => $vendorDebitNote->total_amount,
+                'type' => 'DEBIT',
+                'description' => $vendorDebitNote->description,
+                'reference' => $vendorDebitNote->code,
+            ]);
+            
+            // category transaction
+            foreach ($vendorDebitNote->vendorDebitNoteItems as $vendorDebitNoteItem) {
+                TransactionDetail::create([
+                    'transaction_id' => $transaction->id,
+                    'chart_of_account_id' => $vendorDebitNoteItem->chart_of_account_id,
+                    'amount' => $vendorDebitNoteItem->amount,
+                    'type' => 'CREDIT',
+                    'description' => $vendorDebitNote->description,
+                    'reference' => $vendorDebitNote->code,
+                ]);
+            }
+            
+            $vendorDebitNote->update([
+                'status' => 'APPROVED',
+                'approved_by_id' => Auth::id(),
+                'approval_date' => now(),
+            ]);
+
+            DB::commit();
+            return [
+                'success' => true,
+                'vendorDebitNote' => $vendorDebitNote
+            ];
+        } catch (\Exception $e) {
+            DB::rollBack();
+            throw $e;
+        }
+    }
+
+
+}
