@@ -31,7 +31,14 @@ class AccountCategoryRepository implements AccountCategoryRepositoryInterface
 
     public function create(array $data)
     {
-        return $this->model->create($data);
+        return $this->model->create([
+            'company_id' => auth()->user()->company_id,
+            'chart_of_account_id' => $data['chart_of_account_id'],
+            'name' => $data['name'],
+            'code' => $data['code'],
+            'description' => $data['description'],
+            'created_by_id' => auth()->user()->id,
+        ]);
     }
 
     public function update($id, array $data)

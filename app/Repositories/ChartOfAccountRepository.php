@@ -144,27 +144,54 @@ class ChartOfAccountRepository implements ChartOfAccountRepositoryInterface
     
     public function getChartOfAccounts($account_type=null)
     {
-        $query = $this->model->CompanyFilter()->where('type', 'DETAIL');
-        $accountType = $account_type;
-        $without = request()->boolean('without');
-        $nature = request()->string('nature');
-        // return $accountType;
-        // If "without" is true and account_type is provided => exclude it
-        if ($without && $accountType) {
-            $query->where('account_type', '!=', $accountType);
-        }
-        // Else if account_type is provided => include only that type
-        elseif ($accountType && !$without) {
-            $query->where('account_type', $accountType);
-        }
-        if(request()->has('nature') && !empty($nature)){
-            $query->where('account_nature', $nature)->whereDoesntHave('accountCategories', function ($q) {
-                $q->where('name', 'Petty Cash');
-            });
-        }
-        Log::info('Account Type: ' . $nature);
-        Log::info('Account Type: ' . $query->toSql());
-        return $query->get();
+        return $this->model->CompanyFilter()->where('type', 'DETAIL')
+        ->when($account_type, function ($query) use ($account_type) {
+            $query->where('account_type', $account_type);
+        })
+        ->when(request()->has('nature'), function ($query) {
+            $query->where('account_nature', request()->string('nature'));
+        })
+        ->when(request()->has('without'), function ($query) {
+            if(request()->boolean('without')){
+                $query->whereNot('account_nature', request()->string('account_nature'));
+            }
+        })
+        ->when(request()->has('with_out_linkage'),function($query) {
+            if(request()->boolean('with_out_linkage')){
+                $query->whereDoesntHave('customerAndVendors')
+                ->whereDoesntHave('categories')
+                ->whereDoesntHave('accountCategories');
+            }
+        })
+        ->when(request()->has('with_account_id'),function($query) {
+            $query->orWhere('id', request()->string('with_account_id'));
+        })
+        ->when(request()->has('with_out_account_id'),function($query) {
+            $query->whereNot('id', request()->string('with_out_account_id'));
+        })
+        ->get();
+
+        // $query = $this->model->CompanyFilter()->where('type', 'DETAIL');
+        // $accountType = $account_type;
+        // $without = request()->boolean('without');
+        // $nature = request()->string('nature');
+        // // return $accountType;
+        // // If "without" is true and account_type is provided => exclude it
+        // if ($without && $accountType) {
+        //     $query->where('account_type', '!=', $accountType);
+        // }
+        // // Else if account_type is provided => include only that type
+        // elseif ($accountType && !$without) {
+        //     $query->where('account_type', $accountType);
+        // }
+        // if(request()->has('nature') && !empty($nature)){
+        //     $query->where('account_nature', $nature)->whereDoesntHave('accountCategories', function ($q) {
+        //         $q->where('name', 'Petty Cash');
+        //     });
+        // }
+        // Log::info('Account Type: ' . $nature);
+        // Log::info('Account Type: ' . $query->toSql());
+        // return $query->get();
     }
     
     
