@@ -18,7 +18,8 @@ return new class extends Migration
             $table->foreignId('purchase_voucher_id')->nullable()->constrained('purchase_vouchers','id')->cascadeOnDelete();
             $table->string('code')->unique();
             $table->date('date');
-            $table->double('amount');
+            $table->double('total_amount');
+            $table->text('description');
             $table->integer('number')->default(1);
             $table->boolean('on_account')->default(false);
             $table->enum('status',['PENDING','APPROVED','REJECTED'])->default('PENDING');
