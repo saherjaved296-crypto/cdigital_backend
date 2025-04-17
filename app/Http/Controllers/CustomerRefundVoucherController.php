@@ -1,0 +1,63 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Helpers\ResponseHelper;
+use App\Repositories\Interfaces\CustomerRefundVoucherRepositoryInterface;
+use Illuminate\Http\Request;
+
+class CustomerRefundVoucherController extends Controller
+{
+    protected $customerRefundVoucherRepository;
+
+    public function __construct(CustomerRefundVoucherRepositoryInterface $customerRefundVoucherRepository)
+    {
+        $this->customerRefundVoucherRepository = $customerRefundVoucherRepository;
+    }
+
+    public function index()
+    {
+        $customerRefundVouchers = $this->customerRefundVoucherRepository->all();
+        return ResponseHelper::success($customerRefundVouchers);
+    }
+
+    public function show($id)
+    {
+        $customerRefundVoucher = $this->customerRefundVoucherRepository->find($id);
+        return ResponseHelper::success($customerRefundVoucher);
+    }
+
+    public function store(Request $request)
+    {
+        $customerRefundVoucher = $this->customerRefundVoucherRepository->create($request->all());
+        return ResponseHelper::success($customerRefundVoucher,201);
+    }
+
+    public function update(Request $request, $id)
+    {
+        $customerRefundVoucher = $this->customerRefundVoucherRepository->update($id, $request->all());
+        return ResponseHelper::success($customerRefundVoucher);
+    }
+
+    public function destroy($id)
+    {
+        $this->customerRefundVoucherRepository->delete($id);
+        return ResponseHelper::success(null);
+    }
+
+    public function getCustomerBankReceipts($id)
+    {
+        $vouchers = $this->customerRefundVoucherRepository->getCustomerBankReceipts($id);
+        return ResponseHelper::success($vouchers);
+    }
+
+    public function postCustomerRefundVoucher($id)
+    {
+        $response = $this->customerRefundVoucherRepository->postCustomerRefundVoucher($id);
+        if($response['success'] == true){
+            return ResponseHelper::success($response['customerRefundVoucher'],200);
+        }
+        return ResponseHelper::error($response['message'],400);
+    }
+
+}

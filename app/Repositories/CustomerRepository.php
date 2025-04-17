@@ -60,6 +60,7 @@ class CustomerRepository implements CustomerRepositoryInterface
 
     public function getCustomers()
     {
-        return $this->model->where('type', 'CUSTOMER')->get();
+        return $this->model->where('type', 'CUSTOMER')
+        ->whereHas('chartOfAccount')->with('chartOfAccount')->get();
     } 
 }

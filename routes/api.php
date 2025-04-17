@@ -30,6 +30,7 @@ use App\Http\Controllers\CustomerBankReceiptController;
 use App\Http\Controllers\BankTransferVoucherController;
 use App\Http\Controllers\CustomerAndVendorController;
 use App\Http\Controllers\CustomerCreditNoteController;
+use App\Http\Controllers\CustomerRefundVoucherController;
 use App\Http\Controllers\JournalVoucherController;
 use App\Http\Controllers\SaleInvoiceController;
 use App\Http\Controllers\VendorBankPaymentController;
@@ -82,7 +83,6 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::get('/sub-categories/{categoryId?}', [CategoryController::class, 'subCategories']);
 
         Route::get('/get-vendors', [PurchaseQuotationController::class, 'getVendors']);
-        Route::get('/get-customers', [PurchaseQuotationController::class, 'getCustomers']);
         Route::get('/get-requisitions', [PurchaseQuotationController::class, 'getRequisitions']);
         
         Route::get('/get-categories', [ItemController::class, 'getCategories']);
@@ -197,6 +197,12 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::get('get-vendor-debit-notes/{id}', [VendorDebitNoteController::class, 'getVendorDebitNotes']);
 
         Route::post('post-vendor-debit-note/{id}', [VendorDebitNoteController::class, 'postVendorDebitNote']);
+
+        Route::resource('customer-refund-voucher', CustomerRefundVoucherController::class);
+
+        Route::get('get-customer-bank-receipts/{id}', [CustomerRefundVoucherController::class, 'getCustomerBankReceipts']);
+
+        Route::post('post-customer-refund-voucher/{id}', [CustomerRefundVoucherController::class, 'postCustomerRefundVoucher']);
 
 
         // Journal Voucher
