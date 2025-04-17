@@ -22,7 +22,12 @@ class TypeController extends Controller
         $types = $this->typeRepository->all();
         return ResponseHelper::success($types);
     }
-   
+
+    public function all($type=null)
+    {
+        $types = $this->typeRepository->all($type);
+        return ResponseHelper::success($types);
+    }
 
     public function getParentTypes(){
         $parents = $this->typeRepository->getParentTypes();
