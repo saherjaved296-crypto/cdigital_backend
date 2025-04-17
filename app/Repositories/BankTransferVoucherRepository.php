@@ -163,7 +163,16 @@ class BankTransferVoucherRepository implements BankTransferVoucherRepositoryInte
             // category transaction
             foreach ($bank_transfer_voucher->bankTransferVoucherItems as $item) {
                 // transfer freom =>credit
-                
+                if($item->type == 'TRANSFER_FROM'){
+                    $item_has_amount = ItemhasAmount($item,'DEBIT');
+                    
+                    if($item_has_amount['success'] == false){
+                        return [
+                            'success'=>$item_has_amount['success'],
+                           'message'=> $item_has_amount['message'],
+                        ];
+                    }
+                }
                     TransactionDetail::create([
                         'transaction_id' => $transaction->id,
                         'chart_of_account_id' => $item->chart_of_account_id,

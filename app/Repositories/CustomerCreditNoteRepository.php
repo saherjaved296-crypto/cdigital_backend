@@ -155,7 +155,7 @@ class CustomerCreditNoteRepository implements CustomerCreditNoteRepositoryInterf
                 'amount' => $customer_credit_note->total_amount,
                 'type' => 'DEBIT',
                 'description' => $customer_credit_note->description,
-                'referance' => $customer_credit_note->code,
+                'reference' => $customer_credit_note->code,
             ]);
 
 
@@ -166,7 +166,7 @@ class CustomerCreditNoteRepository implements CustomerCreditNoteRepositoryInterf
                 'amount' => $customer_credit_note->total_amount,
                 'type' => 'CREDIT',
                 'description' => $customer_credit_note->description,
-                'referance' => $customer_credit_note->code,
+                'reference' => $customer_credit_note->code,
             ]);
 
             
