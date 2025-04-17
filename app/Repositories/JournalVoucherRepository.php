@@ -239,14 +239,24 @@ class JournalVoucherRepository implements JournalVoucherRepositoryInterface
             // category transaction
             foreach ($journal_voucher->journalVoucherItems as $item) {
                 // transfer freom =>credit
-                
+
+                if($item->type == 'TRANSFER_FROM'){
+                    $item_has_amount = ItemhasAmount($item,'DEBIT');
+                    
+                    if($item_has_amount['success'] == false){
+                        return [
+                            'success'=>$item_has_amount['success'],
+                           'message'=> $item_has_amount['message'],
+                        ];
+                    }
+                }
                     TransactionDetail::create([
                         'transaction_id' => $transaction->id,
                         'chart_of_account_id' => $item->account_id,
                         'amount' => $item->amount,
                         'type'=> $item->type === 'TRANSFER_FROM' ? 'CREDIT' : 'DEBIT',
                         'description' => $journal_voucher->description,
-                        'referance' => $journal_voucher->code,
+                        'reference' => $journal_voucher->code,
                     ]);
             }
 

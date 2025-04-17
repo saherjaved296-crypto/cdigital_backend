@@ -10,7 +10,9 @@ use App\Models\TransactionDetail;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\ChartOfAccountController;
+use App\Models\AccountCategory;
 use App\Repositories\Interfaces\PettyCashRepositoryInterface;
+use Illuminate\Support\Facades\Log;
 
 class PettyCashRepository implements PettyCashRepositoryInterface
 {
@@ -203,15 +205,14 @@ class PettyCashRepository implements PettyCashRepositoryInterface
             }
 
             $total_credit = number_format(collect($petty_cash->pettyCashItems)->sum('amount'), 2, '.', '');
-
-            $total_debit = getChartOfAccountAmount('Petty Cash');
-          
+            $account_id = AccountCategory::where('name', 'Like','%petty cash%')->first()->chart_of_account_id;
+            $total_debit = getAccountAmount($account_id);
             // return $total_debit
             if ($total_debit['balance'] < $total_credit) {
                 return [
                     'success' => false,
 
-                    'message' => "Debit amount and Credit amount must be equal." .$total_debit['total_amount']. $total_credit
+                    'message' => "Debit amount and Credit amount must be equal." .$total_debit['balance'] .'      '. $total_credit
                 ];
             }
 
@@ -242,7 +243,7 @@ class PettyCashRepository implements PettyCashRepositoryInterface
                     'amount' => $item->amount,
                     'type' => 'DEBIT',
                     'description' => $item->description,
-                    'referance' => $petty_cash->code,
+                    'reference' => $petty_cash->code,
                 ]);
 
                 TransactionDetail::create([
@@ -251,7 +252,7 @@ class PettyCashRepository implements PettyCashRepositoryInterface
                     'amount' => $item->amount,
                     'type' => 'CREDIT',
                     'description' => $item->description,
-                    'referance' => $petty_cash->code,
+                    'reference' => $petty_cash->code,
                 ]);
             }
 
