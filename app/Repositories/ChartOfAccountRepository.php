@@ -20,7 +20,7 @@ class ChartOfAccountRepository implements ChartOfAccountRepositoryInterface
 
     public function all()
     {
-        return $this->model->orderBy('account_number')->get();
+        return $this->model->CompanyFilter()->orderBy('account_number')->get();
     }
 
     public function find($id)
@@ -29,7 +29,7 @@ class ChartOfAccountRepository implements ChartOfAccountRepositoryInterface
     }
     public function getParent()
     {
-        return $this->model->where('type',"GROUP")->orderBy('account_number','ASC')->get();
+        return $this->model->CompanyFilter()->where('type',"GROUP")->orderBy('account_number','ASC')->get();
     }
 
     public function create(array $data)
@@ -144,7 +144,7 @@ class ChartOfAccountRepository implements ChartOfAccountRepositoryInterface
     
     public function getChartOfAccounts($account_type=null)
     {
-        $query = $this->model->where('type', 'DETAIL');
+        $query = $this->model->CompanyFilter()->where('type', 'DETAIL');
         $accountType = $account_type;
         $without = request()->boolean('without');
         $nature = request()->string('nature');
@@ -176,7 +176,7 @@ class ChartOfAccountRepository implements ChartOfAccountRepositoryInterface
     }
 
     public function getChartOfAccountForEdit($id){
-       return $query = ChartOfAccount::where('type', 'DETAIL')
+       return ChartOfAccount::CompanyFilter()->where('type', 'DETAIL')
        ->whereDoesntHave('customerAndVendors')
        ->whereDoesntHave('categories')
        ->whereDoesntHave('accountCategories')

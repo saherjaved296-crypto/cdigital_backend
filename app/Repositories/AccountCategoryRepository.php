@@ -16,7 +16,8 @@ class AccountCategoryRepository implements AccountCategoryRepositoryInterface
 
     public function all($itemsPerPage = 10, $search = '')
     {
-        return $this->model
+        return $this->model->CompanyFilter()
+            ->with('chartOfAccount')
             ->when($search, function ($query) use ($search) {
                 $query->where('name', 'LIKE', "%{$search}%");
             })
