@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Helpers\ResponseHelper;
 use App\Repositories\Interfaces\AccountCategoryRepositoryInterface;
 use Illuminate\Http\Request;
+use App\Http\Requests\AccountCategoryRequest;
 
 class AccountCategoryController extends Controller
 {
@@ -30,13 +31,13 @@ class AccountCategoryController extends Controller
         return ResponseHelper::success($accountCategory);
     }
 
-    public function store(Request $request)
+    public function store(AccountCategoryRequest $request)
     {
         $accountCategory = $this->accountCategoryRepository->create($request->all());
         return ResponseHelper::success($accountCategory,201);
     }
 
-    public function update(Request $request, $id)
+    public function update(AccountCategoryRequest $request, $id)
     {
         $accountCategory = $this->accountCategoryRepository->update($id, $request->all());
         return ResponseHelper::success($accountCategory);

@@ -36,6 +36,7 @@ use App\Http\Controllers\VendorBankPaymentController;
 use App\Http\Controllers\TaxPaymentController;
 use App\Http\Controllers\OtherBankReceiptController;
 use App\Http\Controllers\VendorDebitNoteController;
+use App\Http\Controllers\PettyCashController;
 
 Route::post('v1/login', [AuthController::class, 'login']);
 
@@ -123,6 +124,7 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::get('get-purchase-order/{id}', [PurchaseOrderController::class, 'getPurchaseOrder']);
 
         Route::get('get-chart-of-accounts/{account_type?}', [ChartOfAccountController::class, 'getChartOfAccounts']);
+        Route::get('get-chart-of-account-amount/{account_type?}', [ChartOfAccountController::class, 'getChartOfAccountAmount']);
 
         
         Route::get('get-chart-of-accounts-for-edit/{id}', [ChartOfAccountController::class, 'getChartOfAccountForEdit']);
@@ -217,6 +219,12 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::resource('bank-reconcilation',BankReconcilitionController::class);
 
         Route::resource('customer-bank-receipt', CustomerBankReceiptController::class);
+
+
+        // 
+        Route::resource('petty-cash', PettyCashController::class);
+        Route::post('post-petty-cash/{id}', [PettyCashController::class, 'postPettyCash']);
+
 
 
 });

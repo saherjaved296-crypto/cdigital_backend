@@ -204,7 +204,7 @@ class BankPaymentRepository implements BankPaymentRepositoryInterface
                     'amount' => $bankPayment->total_amount,
                     'type' => 'CREDIT',
                     'description' => $bankPayment->description,
-                    'referance' => $bankPayment->code,
+                    'reference' => $bankPayment->code,
                 ]);
                 // category transaction
                 foreach ($bankPayment->bank_payment_items as $otherBankPaymentItem) {
@@ -214,7 +214,7 @@ class BankPaymentRepository implements BankPaymentRepositoryInterface
                         'amount' => $otherBankPaymentItem->amount,
                         'type' => 'DEBIT',
                         'description' => $bankPayment->description,
-                        'referance' => $bankPayment->code,
+                        'reference' => $bankPayment->code,
                     ]);
                 }
             }
