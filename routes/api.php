@@ -19,7 +19,6 @@ use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\ChartOfAccountController;
 use App\Http\Controllers\BankReconcilitionController;
 use App\Http\Controllers\PurchaseRequisitionController;
-use App\Http\Controllers\Admin\ChartOfAccountsController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\PurchaseOrderController;
 use App\Http\Controllers\DemographyController;
@@ -239,7 +238,6 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
 });
 
 
-Route::resource('chart-of-account',ChartOfAccountsController::class);
 
 // Route::resource('purchase-requisition',PurchaseRequisitionController::class);
 

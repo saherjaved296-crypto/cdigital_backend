@@ -26,6 +26,7 @@ return new class extends Migration
             $table->foreignId('city_id')->nullable()->constrained('demographies','id');
             $table->foreignId('created_by_id')->nullable()->constrained('users','id');
             $table->foreignId('updated_by_id')->nullable()->constrained('users','id');
+            $table->unique(['company_id', 'type', 'email'], 'customer_vendor_composite_unique');
             $table->softDeletes();
             $table->timestamps();
         });

@@ -16,7 +16,8 @@ class AccountCategoryRepository implements AccountCategoryRepositoryInterface
 
     public function all($itemsPerPage = 10, $search = '')
     {
-        return $this->model
+        return $this->model->CompanyFilter()
+            ->with('chartOfAccount')
             ->when($search, function ($query) use ($search) {
                 $query->where('name', 'LIKE', "%{$search}%");
             })
@@ -30,7 +31,14 @@ class AccountCategoryRepository implements AccountCategoryRepositoryInterface
 
     public function create(array $data)
     {
-        return $this->model->create($data);
+        return $this->model->create([
+            'company_id' => auth()->user()->company_id,
+            'chart_of_account_id' => $data['chart_of_account_id'],
+            'name' => $data['name'],
+            'code' => $data['code'],
+            'description' => $data['description'],
+            'created_by_id' => auth()->user()->id,
+        ]);
     }
 
     public function update($id, array $data)
