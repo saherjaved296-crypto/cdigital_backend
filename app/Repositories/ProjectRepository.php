@@ -49,22 +49,25 @@ class ProjectRepository implements ProjectRepositoryInterface
 
     public function create(array $data)
     {
-        DB::beginTransaction();
 
+        $current_year = date('y');
+        $code = generateVoucherCode('projects', 'code', 12, 'PJD-', $current_year);
+        
+        DB::beginTransaction();
         try {
 
             // Create Project
-            // return Auth::user();
             $project = $this->model->create([
                 'company_id'            => Auth::user()->company_id,
                 'name'            => $data['name'],
-                'code'            => $data['code'],
+                'code'            => $code,
                 'po_no'            => $data['po_no'],
-                'po_date' => $data['po_date'],
+                'po_date' => formatDateYmd($data['po_date']),
                 'budget'          => $data['budget'],
                 'client_type'       => $data['client_type'],
                 'department_id'          => $data['department_id'],
-                'completion_date'   => $data['completion_date'],
+                'institute_name'          => $data['institute_name'],
+                'completion_date'   => formatDateYmd($data['completion_date']),
                 'customer_id'            => $data['customer_id'],
                 'status'   => 'ACTIVE',
                 'description'   => $data['description'],
@@ -84,8 +87,6 @@ class ProjectRepository implements ProjectRepositoryInterface
                         'designation'   => $focal_person['designation'],
                         'email'   => $focal_person['email'],
                         'contact'   => $focal_person['contact'],
-                        'mailing_address'   => $focal_person['mailing_address'],
-                        'office_phone'   => $focal_person['office_phone'],
                     ]);
                 }
             }
@@ -141,22 +142,19 @@ class ProjectRepository implements ProjectRepositoryInterface
     {
         $model = $this->model->findOrFail($id);
         DB::beginTransaction();
-        
-        $po_date= Carbon::parse($data['po_date'])->format('Y-m-d');
-        $complettion_date= Carbon::parse($data['completion_date'])->format('Y-m-d');
         try {
 
             // Update Project
             $model->update([
                 'company_id'            => Auth::user()->company_id,
                 'name'            => $data['name'],
-                'code'            => $data['code'],
                 'po_no'            => $data['po_no'],
-                'po_date' => $po_date,
+                'po_date' => formatDateYmd($data['po_date']),
                 'budget'          => $data['budget'],
                 'client_type'       => $data['client_type'],
                 'department_id'          => $data['department_id'],
-                'completion_date'   => $complettion_date,
+                'institute_name'          => $data['institute_name'],
+                'completion_date'   => formatDateYmd($data['completion_date']),
                 'customer_id'            => $data['customer_id'],
                 'status'   => 'ACTIVE',
                 'description'   => $data['description'],
@@ -179,8 +177,6 @@ class ProjectRepository implements ProjectRepositoryInterface
                         'designation'   => $focal_person['designation'],
                         'email'   => $focal_person['email'],
                         'contact'   => $focal_person['contact'],
-                        'mailing_address'   => $focal_person['mailing_address'],
-                        'office_phone'   => $focal_person['office_phone'],
                     ]);
                 }
             }
