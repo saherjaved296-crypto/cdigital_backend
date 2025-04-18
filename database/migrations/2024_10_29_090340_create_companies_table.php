@@ -17,10 +17,10 @@ return new class extends Migration
             $table->string('legal_name')->nullable();
             $table->string('code')->nullable();
             $table->string('phone')->nullable();
-            $table->string('fax')->nullable();
+            $table->string('email');
             $table->longText('description')->nullable();
             $table->enum('status',['ACTIVE','BLOCKED'])->default('ACTIVE');
-            $table->text('address')->nullable();
+            $table->text('address');
             $table->string('logo')->nullable();
             $table->foreignId('created_by_id')->nullable()->constrained('users','id');
             $table->foreignId('updated_by_id')->nullable()->constrained('users','id');

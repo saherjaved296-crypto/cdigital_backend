@@ -55,6 +55,7 @@ Route::resource('chart-of-account', ChartOfAccountsController::class);
 // Route::post('/purchase-requisition/store', [PurchaseRequisitionController::class, 'store'])->name('purchase-requisition.store');
 // Route::put('/purchase-requisition/{id}/update', [PurchaseRequisitionController::class, 'update'])->name('purchase-requisition.update');
 // Route::delete('/purchase-requisition/{id}/delete', [PurchaseRequisitionController::class, 'destroy'])->name('purchase-requisition.destroy');
+Route::get('/get-dropdowns/{type?}', [TypeController::class, 'all']);
 Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
 
         // Role and Permission
@@ -146,6 +147,8 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
 
 
         Route::resource('type',TypeController::class);
+
+        Route::get('/get-dropdowns/{type?}', [TypeController::class, 'all']);
 
         Route::resource('category', CategoryController::class);
 
