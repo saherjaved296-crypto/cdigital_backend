@@ -26,6 +26,7 @@ class Type extends Model
     {
         $query->when($filters['search'] ?? false, function ($query, $search) {
             return $query->where('name', 'like', '%' . $search . '%')
+            ->orWhere('description', 'like', '%' . $search . '%')
             ->orWhereHas('parent', function ($query) use ($search) {
                 $query->where('name', 'like', '%' . $search . '%');
             });

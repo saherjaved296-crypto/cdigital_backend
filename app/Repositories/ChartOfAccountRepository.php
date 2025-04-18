@@ -2,6 +2,7 @@
 
 namespace App\Repositories;
 
+use App\Models\AccountCategory;
 use App\Models\ChartOfAccount;
 use App\Models\Company;
 use App\Models\TransactionDetail;
@@ -197,8 +198,10 @@ class ChartOfAccountRepository implements ChartOfAccountRepositoryInterface
     
     public function getChartOfAccountAmount($account_type=null)
     {
-        $account_category = request()->string('account-category');
-        $data = getChartOfAccountAmount($account_category);
+        $category = request()->string('account-category');
+        $account_category = AccountCategory::where('name', 'LIKE', "%$category%")->first();
+        $data = getAccountAmount($account_category->chart_of_account_id);
+        $data['petty_cash_account_id'] = $account_category->chart_of_account_id;
         return $data;
     }
 
