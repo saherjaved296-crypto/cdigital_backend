@@ -15,7 +15,6 @@ class ProjectRequest extends FormRequest
     {
         return [
             'name' => ['required'],
-            'code' => ['required'],
             'budget'=> ['required'],
             'po_no'=> ['required'],
             'po_date'=> ['required'],
