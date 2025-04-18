@@ -37,6 +37,18 @@ class CustomerAndVendorRepository implements CustomerAndVendorRepositoryInterfac
 
     public function create($type,array $data)
     {
+         // check that company has record or not
+         $exists = $this->model->where([
+             'company_id'=> Auth::user()->company_id,
+             'name'=>$data['name']
+         ]
+            )->exists();
+        if ($exists) {
+            return [
+                'success' => false,
+                'message' => "This name already exists."
+            ];
+        }
         try {
             DB::beginTransaction();
            $vendor = $this->model->create([
@@ -71,14 +83,17 @@ class CustomerAndVendorRepository implements CustomerAndVendorRepositoryInterfac
                 CustomerVendorContactPerson::insert($contactPersons);
             }
             DB::commit();
-            return $vendor;
+            return [
+                'success' => true,
+                'vendor' => $vendor
+            ];
+            // return $vendor;
         } catch (\Throwable $th) {
             DB::rollBack();
             throw $th;
         }
          
     }
-
     public function update($type,$id, array $data)
     {
         $model = $this->model->findOrFail($id);

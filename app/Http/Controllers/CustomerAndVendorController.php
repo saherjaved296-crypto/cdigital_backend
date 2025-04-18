@@ -30,7 +30,12 @@ class CustomerAndVendorController extends Controller
     public function store($type,Request $request)
     {
         $customerAndVendor = $this->customerAndVendorRepository->create($type,$request->all());
-        return ResponseHelper::success($customerAndVendor,201);
+       
+        if($customerAndVendor['success'] == true){
+            return ResponseHelper::success($customerAndVendor,201);
+        }
+
+        return ResponseHelper::error($customerAndVendor['message'],400);
     }
 
     public function update($type,Request $request, $id)
