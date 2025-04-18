@@ -105,6 +105,7 @@ class CustomerAndVendorRepository implements CustomerAndVendorRepositoryInterfac
            $vendor = $model->update([
                 'name' => $data['name'],
                 'email' => $data['email'],
+                'chart_of_account_id' => $data['chart_of_account_id'],
                 'phone_number' => $data['phone_number'],
                 'ntn_number' => $data['ntn_number'],
                 'address' => $data['address'],
