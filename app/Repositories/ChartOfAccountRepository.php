@@ -205,14 +205,45 @@ class ChartOfAccountRepository implements ChartOfAccountRepositoryInterface
         return $data;
     }
 
-    public function getChartOfAccountForEdit($id){
-       return ChartOfAccount::CompanyFilter()->where('type', 'DETAIL')
-       ->whereDoesntHave('customerAndVendors')
-       ->whereDoesntHave('categories')
-       ->whereDoesntHave('accountCategories')
+    public function getChartOfAccountForEdit($id,$account_type=null){
+    //    return ChartOfAccount::CompanyFilter()->where('type', 'DETAIL')
+    //    ->whereDoesntHave('customerAndVendors')
+    //    ->whereDoesntHave('categories')
+    //    ->whereDoesntHave('accountCategories')
+    //    ->orwhere(function ($query) use ($id) {
+    //         $query->where('id', $id);
+    //     })
+    //    ->get();
+
+
+       return $this->model->CompanyFilter()->where('type', 'DETAIL')
+       ->when($account_type, function ($query) use ($account_type) {
+           $query->where('account_type', $account_type);
+       })
+       ->when(request()->has('nature'), function ($query) {
+           $query->where('account_nature', request()->string('nature'));
+       })
+       ->when(request()->has('without'), function ($query) {
+           if(request()->boolean('without')){
+               $query->whereNot('account_nature', request()->string('account_nature'));
+           }
+       })
+       ->when(request()->has('with_out_linkage'),function($query) {
+           if(request()->boolean('with_out_linkage')){
+               $query->whereDoesntHave('customerAndVendors')
+               ->whereDoesntHave('categories')
+               ->whereDoesntHave('accountCategories');
+           }
+       })
+       ->when(request()->has('with_account_id'),function($query) {
+           $query->orWhere('id', request()->string('with_account_id'));
+       })
+       ->when(request()->has('with_out_account_id'),function($query) {
+           $query->whereNot('id', request()->string('with_out_account_id'));
+       })
        ->orwhere(function ($query) use ($id) {
-            $query->where('id', $id);
-        })
+        $query->where('id', $id);
+    })
        ->get();
     }
 
