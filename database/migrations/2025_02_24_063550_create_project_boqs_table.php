@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('project_id')->comment('For Project id')->constrained('projects','id')->cascadeOnDelete();
             $table->foreignId('sub_category_id')->constrained('categories','id')->cascadeOnDelete();
-            $table->string('name');
+            $table->foreignId('item_id')->constrained('items','id')->cascadeOnDelete();
             $table->integer('quantity');
             $table->double('unit_price');
             $table->longText('description')->nullable();
