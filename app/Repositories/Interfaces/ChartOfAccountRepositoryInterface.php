@@ -12,7 +12,7 @@ interface ChartOfAccountRepositoryInterface
     public function delete($id);
     public function getChartOfAccounts($accont_type=null);
     public function getChartOfAccountAmount($accont_type=null);
-    public function getChartOfAccountForEdit($id);
+    public function getChartOfAccountForEdit($id,$accont_type=null);
     public function getBanks();
 
 }
