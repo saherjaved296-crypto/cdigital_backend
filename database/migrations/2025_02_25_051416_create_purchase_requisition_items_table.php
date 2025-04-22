@@ -15,6 +15,8 @@ return new class extends Migration
             $table->id();
             $table->foreignId('purchase_requisition_id')->constrained('purchase_requisitions','id');
             $table->foreignId('purchase_order_item_id')->constrained('purchase_order_items','id')->cascadeOnDelete();
+            $table->text('description')->nullable();
+            $table->double('amount');
             $table->foreignId('created_by_id')->nullable()->constrained('users','id');
             $table->foreignId('updated_by_id')->nullable()->constrained('users','id');
             $table->softDeletes();
