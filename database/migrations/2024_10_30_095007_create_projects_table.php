@@ -18,13 +18,12 @@ return new class extends Migration
             $table->foreignId('customer_id')->constrained('customer_and_vendors','id');
             $table->string('name');
             $table->string('code')->nullable();
-            $table->integer('budget')->nullable();
+            $table->double('po_total_price')->default(0);
+            $table->double('budget_total_price')->default(0);
             $table->longText('description')->nullable();
-            $table->string('institute_name')->nullable();
             $table->enum('status',['ACTIVE','BLOCKED','COMPLETED'])->default('ACTIVE');
             $table->string('po_no')->nullable();
             $table->date('po_date')->nullable();
-            $table->enum('client_type',['GOVERNMENT','PRIVATE'])->nullable();
             $table->date('completion_date')->nullable();
             $table->date('date_of_creation')->nullable();
             $table->date('date_of_approval')->nullable();
