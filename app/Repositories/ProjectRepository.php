@@ -118,7 +118,7 @@ class ProjectRepository implements ProjectRepositoryInterface
                     array_push($items, [
                         'project_id' => $project->id, 
                         'sub_category_id' => $item['sub_category_id'],
-                        'name'          => $item['name'],
+                        'item_id'          => $item['item_id'],
                         'quantity'          => $item['quantity'],
                         'unit_price'          => $item['unit_price'],
                     ]);
@@ -213,7 +213,7 @@ class ProjectRepository implements ProjectRepositoryInterface
                     array_push($items, [
                         'project_id' => $id, 
                         'sub_category_id'          => $item['sub_category_id'],
-                        'name'          => $item['name'],
+                        'item_id'          => $item['item_id'],
                         'quantity'          => $item['quantity'],
                         'unit_price'          => $item['unit_price'],
                     ]);
