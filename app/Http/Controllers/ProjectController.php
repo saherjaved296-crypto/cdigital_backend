@@ -58,4 +58,9 @@ class ProjectController extends Controller
         $projects = $this->projectRepository->getCustomerProjects($id);
         return response()->json($projects);
     }
+    public function getProjectBoqs($id)
+    {
+        $projectBoqs = $this->projectRepository->getProjectBoqs($id);
+        return response()->json($projectBoqs);
+    }
 }

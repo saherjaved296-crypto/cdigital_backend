@@ -47,7 +47,6 @@ Route::resource('user', UserController::class);
 Route::get('/get-companies', [UserController::class, 'getCompanies']);
 Route::get('/get-roles', [UserController::class, 'getRoles']);
 
-Route::resource('chart-of-account', ChartOfAccountsController::class);
 // Purchase Requisition
 // Route::get('/purchase-requisition', [PurchaseRequisitionController::class, 'index'])->name('purchase-requisition.index');
 // Route::get('/purchase-requisition/{id}', [PurchaseRequisitionController::class, 'show'])->name('purchase-requisition.show');
@@ -93,6 +92,7 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::get('/get-sites/{id}', [PurchaseRequisitionController::class, 'getSites']);
         Route::get('/get-customers', [CustomerController::class, 'getCustomers']);
         Route::get('/get-customer-projects/{id}', [ProjectController::class, 'getCustomerProjects']);
+        Route::get('/get-project-boqs/{id}', [ProjectController::class, 'getProjectBoqs']);
 
         // Company
         Route::get('/company', [CompanyController::class, 'index']);

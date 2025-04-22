@@ -13,12 +13,11 @@ return new class extends Migration
     {
         Schema::create('project_boqs', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('project_id')->nullable()->comment('For Project id')->constrained('projects','id');
-            $table->foreignId('item_id')->nullable()->comment('For Item id')->constrained('items','id');
-            $table->string('code')->nullable();
-            $table->integer('quantity')->nullable();
-            $table->bigInteger('unit_price')->nullable();
-            $table->bigInteger('total_price')->nullable();
+            $table->foreignId('project_id')->comment('For Project id')->constrained('projects','id')->cascadeOnDelete();
+            $table->foreignId('sub_category_id')->constrained('categories','id')->cascadeOnDelete();
+            $table->foreignId('item_id')->constrained('items','id')->cascadeOnDelete();
+            $table->integer('quantity');
+            $table->double('unit_price');
             $table->longText('description')->nullable();
             $table->foreignId('created_by_id')->nullable()->constrained('users','id');
             $table->foreignId('updated_by_id')->nullable()->constrained('users','id');

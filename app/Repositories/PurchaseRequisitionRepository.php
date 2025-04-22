@@ -28,7 +28,7 @@ class PurchaseRequisitionRepository implements PurchaseRequisitionRepositoryInte
 
     public function find($id)
     {
-        return $this->model->with('purchaseRequisitionItems.item', 'purchaseQuotations', 'createdBy', 'approvedBy')->findOrFail($id);
+        return $this->model->with('purchaseRequisitionItems.projectBoq','purchaseRequisitionItems.otherBoq', 'purchaseQuotations', 'createdBy', 'approvedBy')->findOrFail($id);
     }
 
 
@@ -37,6 +37,7 @@ class PurchaseRequisitionRepository implements PurchaseRequisitionRepositoryInte
         $current_year = date('y');
         $code = generateVoucherCode('purchase_requisitions', 'pr_no', 11, 'PR-', $current_year);
 
+        // return $data;
         try {
             DB::beginTransaction();
 
@@ -56,14 +57,13 @@ class PurchaseRequisitionRepository implements PurchaseRequisitionRepositoryInte
             // Prepare Purchase Requisition Items for Bulk Insert
             $items = [];
 
-            if (!empty($data['purchase_requisition_item'])) {
-                foreach ($data['purchase_requisition_item'] as $item) {
+            if (!empty($data['purchase_requisition_items'])) {
+                foreach ($data['purchase_requisition_items'] as $item) {
                     $items[] = [
                         'purchase_requisition_id' => $purchaseRequisition->id,
-                        'item_id'                 => $item['item_id'],
-                        'item_detail'             => $item['item_detail'] ,
+                        'project_boq_id'                 => $item['project_boq_id'],
                         'estimated_price'          => $item['estimated_price'],
-                        'quantity'                => $item['quantity'],
+                        'quantity'                => $item['requisition_quantity'],
                         'created_by_id'           => Auth::id(),
                         'updated_by_id'           => Auth::id(),
                         'created_at'              => now(),
@@ -139,10 +139,9 @@ class PurchaseRequisitionRepository implements PurchaseRequisitionRepositoryInte
                 foreach ($data['purchase_requisition_item'] as $item) {
                     $items[] = [
                         'purchase_requisition_id' => $id,
-                        'item_id'                 => $item['item_id'] ?? null,
-                        'item_detail'             => $item['item_detail'] ?? null,
-                        'estimated_price'          => $item['estimated_price'] ?? null,
-                        'quantity'                => $item['quantity'] ?? null,
+                        'project_boq_id'                 => $item['project_boq_id'],
+                        'estimated_price'          => $item['estimated_price'],
+                        'quantity'                => $item['requisition_quantity'],
                         'created_by_id'           => Auth::id(),
                         'updated_by_id'           => Auth::id(),
                         'updated_at'              => now(),

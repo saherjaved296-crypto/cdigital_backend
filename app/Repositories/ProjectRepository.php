@@ -117,11 +117,10 @@ class ProjectRepository implements ProjectRepositoryInterface
                 foreach ($data['items'] as $item) {
                     array_push($items, [
                         'project_id' => $project->id, 
+                        'sub_category_id' => $item['sub_category_id'],
                         'item_id'          => $item['item_id'],
-                        'code'          => $item['code'],
                         'quantity'          => $item['quantity'],
                         'unit_price'          => $item['unit_price'],
-                        'total_price'          => $item['total_price'],
                     ]);
                 }
             }
@@ -213,11 +212,10 @@ class ProjectRepository implements ProjectRepositoryInterface
                 foreach ($data['items'] as $item) {
                     array_push($items, [
                         'project_id' => $id, 
+                        'sub_category_id'          => $item['sub_category_id'],
                         'item_id'          => $item['item_id'],
-                        'code'          => $item['code'],
                         'quantity'          => $item['quantity'],
                         'unit_price'          => $item['unit_price'],
-                        'total_price'          => $item['quantity'] * $item['unit_price'],
                     ]);
                 }
             }
@@ -249,6 +247,10 @@ class ProjectRepository implements ProjectRepositoryInterface
     public function getCustomerProjects($id)
     {
         return $this->model->where('customer_id', $id)->get();
+    }
+
+    public function getProjectBoqs($id){
+        return ProjectBoq::where('project_id', $id)->get();
     }
 
 
