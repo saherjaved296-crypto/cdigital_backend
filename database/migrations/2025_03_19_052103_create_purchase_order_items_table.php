@@ -15,8 +15,11 @@ return new class extends Migration
             $table->id();
             $table->foreignId('purchase_order_id')->constrained('purchase_orders','id')->cascadeOnDelete();
             $table->foreignId('purchase_quotation_item_id')->constrained('purchase_quotation_items','id')->cascadeOnDelete();
-            $table->integer('quantity')->nullable();
-            $table->double('po_price')->default(0);
+            $table->foreignId('tax_id')->nullable()->constrained('taxes','id')->cascadeOnDelete();
+            $table->integer('quantity')->default(1);
+            $table->double('negotiated_price')->default(0);
+            $table->double('tax_percent')->default(0);
+            $table->double('negotiated_price_with_tax')->default(0);
             $table->double('total_price')->default(0);
             $table->foreignId('created_by_id')->nullable()->constrained('users','id');
             $table->foreignId('updated_by_id')->nullable()->constrained('users','id');
