@@ -11,10 +11,10 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('customer_vendor_taxes', function (Blueprint $table) {
+        Schema::create('qoutation_sites', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('customer_vendor_id')->constrained('customer_and_vendors','id')->cascadeOnDelete();
-            $table->foreignId('tax_id')->constrained('taxes','id')->cascadeOnDelete();
+            $table->foreignId('quotation_id')->constrained('purchase_quotations','id')->cascadeOnDelete();
+            $table->foreignId('site_id')->constrained('sites','id')->cascadeOnDelete();
             $table->foreignId('created_by_id')->nullable()->constrained('users','id');
             $table->foreignId('updated_by_id')->nullable()->constrained('users','id');
             $table->softDeletes();
@@ -27,6 +27,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('customer_vendor_taxes');
+        Schema::dropIfExists('qutation_sites');
     }
 };

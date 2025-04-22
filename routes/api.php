@@ -37,6 +37,7 @@ use App\Http\Controllers\TaxPaymentController;
 use App\Http\Controllers\OtherBankReceiptController;
 use App\Http\Controllers\VendorDebitNoteController;
 use App\Http\Controllers\PettyCashController;
+use App\Http\Controllers\RequisitionTypeController;
 
 Route::post('v1/login', [AuthController::class, 'login']);
 
@@ -116,6 +117,9 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::get('/get-dropdowns-items/{type?}', [TypeController::class, 'dropdownItems']);
         Route::get('/global-settings', [GlobalSettingController::class, 'index']);
 
+        Route::resource('requisition-type', RequisitionTypeController::class);
+
+
         Route::resource('project', ProjectController::class);
         Route::resource('item', ItemController::class);
         Route::resource('purchase-requisition', PurchaseRequisitionController::class);
@@ -127,6 +131,8 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::resource('purchase-order', PurchaseOrderController::class);
         Route::get('purchase-order-approve/{id}',[PurchaseOrderController::class,'approve']);
         Route::get('get-purchase-order/{id}', [PurchaseOrderController::class, 'getPurchaseOrder']);
+
+        Route::get('get-purchase-orders', [PurchaseOrderController::class, 'getPurchaseOrders']);
 
         Route::get('get-chart-of-accounts/{account_type?}', [ChartOfAccountController::class, 'getChartOfAccounts']);
         Route::get('get-chart-of-account-amount/{account_type?}', [ChartOfAccountController::class, 'getChartOfAccountAmount']);

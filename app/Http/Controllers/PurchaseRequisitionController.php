@@ -65,4 +65,5 @@ class PurchaseRequisitionController extends Controller
         $sites = Site::where('project_id', $id)->select('id', 'name')->get();
         return response()->json($sites);
     }
+
 }
