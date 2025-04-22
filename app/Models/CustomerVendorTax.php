@@ -9,6 +9,4 @@ class CustomerVendorTax extends Model
 {
     use softDeletes;
     protected $guarded=[];
-
-    //
 }

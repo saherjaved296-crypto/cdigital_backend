@@ -26,6 +26,7 @@ class TypeSeeder extends Seeder
         $types = [
             'govt_departments',
             'unit',
+            'client_type',
         ];
 
         $sub_types = [
@@ -50,6 +51,13 @@ class TypeSeeder extends Seeder
                     ['name' => 'Box', 'order' => 8],
                     ['name' => 'Pack', 'order' => 9],
                     ['name' => 'Dozen', 'order' => 10],
+                ],
+            ],
+            [
+                'parent_id' => 3, // For 'stock_status'
+                'types' => [
+                    ['name' => 'Government', 'order' => 1],
+                    ['name' => 'Private', 'order' => 2],
                 ],
             ],
             

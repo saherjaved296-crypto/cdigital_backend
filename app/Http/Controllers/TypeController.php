@@ -33,6 +33,10 @@ class TypeController extends Controller
         $parents = $this->typeRepository->getParentTypes();
         return ResponseHelper::success($parents,200);
     }
+    public function dropdownItems($type=null){
+        $dropdownItems = $this->typeRepository->getDropdownItems($type);
+        return ResponseHelper::success($dropdownItems,200);
+    }
     public function getChildType($parent_type_name){
         $types = $this->typeRepository->getChildType(parent_type_name: $parent_type_name);
         return ResponseHelper::success($types);
