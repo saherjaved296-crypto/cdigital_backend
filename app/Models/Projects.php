@@ -36,8 +36,21 @@ class Projects extends Model
         return $this->belongsTo(Type::class, 'department_id', 'id');
     }
 
-    public function purchaseRequisitions(){
-        return $this->hasMany(PurchaseRequisition::class,'project_id', 'id');
-    } 
+    public function company()
+    {
+        return $this->belongsTo(Company::class, 'company_id', 'id');
+    }
+    public function created_by()
+    {
+        return $this->belongsTo(User::class, 'created_by_id', 'id');
+    }
+    public function updated_by()
+    {
+        return $this->belongsTo(User::class, 'updated_by_id', 'id');
+    }
+    public function purchase_quotations()
+    {
+        return $this->hasMany(PurchaseQuotation::class, 'project_id', 'id');
+    }
    
 }

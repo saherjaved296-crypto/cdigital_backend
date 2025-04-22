@@ -14,7 +14,6 @@ return new class extends Migration
         Schema::create('projects', function (Blueprint $table) {
             $table->id();
             $table->foreignId('company_id')->constrained('companies','id');
-            $table->foreignId('department_id')->nullable()->constrained('types','id');
             $table->foreignId('customer_id')->constrained('customer_and_vendors','id');
             $table->string('name');
             $table->string('code')->nullable();
