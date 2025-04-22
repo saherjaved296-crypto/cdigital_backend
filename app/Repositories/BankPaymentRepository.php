@@ -115,7 +115,7 @@ class BankPaymentRepository implements BankPaymentRepositoryInterface
             // Create Purchase Voucher
             $bankPayment = $model->update([
                 'bank_account_id' => $data['chart_of_account_id'],
-                'date' =>  $data['date'],
+                'date' =>  formatDateYmd($data['date']),
                 'cheque_number' => $data['check_no'], 
                 'total_amount' => $data['amount'], 
                 'outstanding_amount' => $data['amount'], 
