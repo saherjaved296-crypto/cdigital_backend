@@ -22,8 +22,9 @@ class TypeItemSeeder extends Seeder
         $items = array_merge(
             AccountService::getGovtDepartments(),
             AccountService::getUnits(),
-            // AccountService::getRequisitionTypes(),
             AccountService::getFinancialYears(),
+            AccountService::getClientTypes(),
+            AccountService::geTaxTypes(),
         );
 
         try {

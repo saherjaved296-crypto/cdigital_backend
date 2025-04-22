@@ -57,6 +57,21 @@ class AccountService
             ['value' => 'Others', 'type' => 'requisition_types'],
         ];
     }
+    public static function getClientTypes()
+    {
+        return [
+            ['value' => 'Government', 'type' => 'client_type'],
+            ['value' => 'Private', 'type' => 'client_type'],
+        ];
+    }
+    public static function geTaxTypes()
+    {
+        return [
+            ['value' => 'GST', 'type' => 'tax_types'],
+            ['value' => 'PST', 'type' => 'tax_types'],
+            ['value' => 'SST', 'type' => 'tax_types'],
+        ];
+    }
     public static function getFinancialYears()
     {
         return [
