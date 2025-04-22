@@ -4,8 +4,10 @@ namespace App\Repositories;
 
 use App\Models\CustomerAndVendor;
 use Illuminate\Support\Facades\DB;
+use App\Models\Tax;
 use Illuminate\Support\Facades\Auth;
 use App\Models\CustomerVendorContactPerson;
+use App\Models\CustomerVendorTax;
 use App\Repositories\Interfaces\CustomerAndVendorRepositoryInterface;
 
 class CustomerAndVendorRepository implements CustomerAndVendorRepositoryInterface
@@ -30,6 +32,9 @@ class CustomerAndVendorRepository implements CustomerAndVendorRepositoryInterfac
         return $customerVendors;
     }
 
+    public function getTaxes(){
+         return Tax::all();
+    }
     public function find($type,$id)
     {
         return $this->model->with(['contactPersons','chartOfAccount'])->findOrFail($id);
@@ -50,14 +55,18 @@ class CustomerAndVendorRepository implements CustomerAndVendorRepositoryInterfac
             ];
         }
         try {
+  
             DB::beginTransaction();
-           $vendor = $this->model->create([
+           $record = $this->model->create([
                 'company_id' => Auth::user()->company_id,
                 'name' => $data['name'],
-                'chart_of_account_id' => $data['chart_of_account_id'],
                 'email' => $data['email'],
                 'phone_number' => $data['phone_number'],
                 'ntn_number' => $data['ntn_number'],
+                'pst_number' => $data['pst_no'],
+                'client_type_id' => $data['client_type'],
+                'govt_department_id' => $data['department_id'],
+                'private_institute_name'=>$data['private_institute_name'],
                 'address' => $data['address'],
                 'management_notes' => $data['management_notes'],
                 'country_id' => $data['country_id'],
@@ -66,11 +75,24 @@ class CustomerAndVendorRepository implements CustomerAndVendorRepositoryInterfac
                 'created_by_id' => Auth::id(),
             ]);
 
+              //         applicable_tax:null,
+          
+            if (isset($data['applicable_tax']) && is_array(($data['applicable_tax']))) {
+                foreach ($data['applicable_tax'] as $tax) {
+                    CustomerVendorTax::create([
+                       'customer_vendor_id' => $record->id,
+                        'tax_id' => $tax,
+                        'created_by_id' => Auth::id(),
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ]);
+                }
+            }
             $contactPersons = [];
             if (isset($data['contact_persons'])) {
                 foreach ($data['contact_persons'] as $contactPerson) {
                     $contactPersons[] = [
-                        'customer_vendor_id' => $vendor->id,
+                        'customer_vendor_id' => $record->id,
                         'name' => $contactPerson['name'],
                         'email' => $contactPerson['email'],
                         'phone_number' => $contactPerson['phone_number'],
@@ -85,7 +107,7 @@ class CustomerAndVendorRepository implements CustomerAndVendorRepositoryInterfac
             DB::commit();
             return [
                 'success' => true,
-                'vendor' => $vendor
+                'vendor' => $record
             ];
             // return $vendor;
         } catch (\Throwable $th) {
@@ -97,24 +119,37 @@ class CustomerAndVendorRepository implements CustomerAndVendorRepositoryInterfac
     public function update($type,$id, array $data)
     {
         $model = $this->model->findOrFail($id);
-        // $model->update($data);
-        // return $model;
-
         try {
             DB::beginTransaction();
-           $vendor = $model->update([
+
+            $record = $model->update([
                 'name' => $data['name'],
                 'email' => $data['email'],
-                'chart_of_account_id' => $data['chart_of_account_id'],
                 'phone_number' => $data['phone_number'],
                 'ntn_number' => $data['ntn_number'],
+                'pst_number' => $data['pst_no'],
+                'client_type_id' => $data['client_type'],
+                'govt_department_id' => $data['department_id'],
                 'address' => $data['address'],
                 'management_notes' => $data['management_notes'],
                 'country_id' => $data['country_id'],
                 'city_id' => $data['city_id'],
                 'type' => $type,
-                'created_by_id' => Auth::id(),
+                'updated_by_id' => Auth::id(),
             ]);
+          
+
+            if (isset($data['applicable_tax']) && is_array(($data['applicable_tax']))) {
+                CustomerVendorTax::where('customer_vendor_id', $id)->delete();
+                foreach ($data['applicable_tax'] as $tax) {
+                    CustomerVendorTax::create([
+                        'customer_vendor_id' => $record->id,
+                        'tax_id' => $tax,
+                        'updated_by_id' => Auth::id(),
+                        'updated_at' => now(),
+                    ]);
+                }
+            }
 
             $contactPersons = [];
             if (isset($data['contact_persons'])) {
@@ -136,13 +171,12 @@ class CustomerAndVendorRepository implements CustomerAndVendorRepositoryInterfac
                 CustomerVendorContactPerson::insert($contactPersons);
             }
             DB::commit();
-            return $vendor;
+            return $record;
         } catch (\Throwable $th) {
             DB::rollBack();
             throw $th;
         }
     }
-
     public function delete($type,$id)
     {
         $model = $this->model->findOrFail($id);

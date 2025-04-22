@@ -9,6 +9,4 @@ class QoutationSite extends Model
 {
     use softDeletes;
     protected $guarded=[];
-
-    //
 }
