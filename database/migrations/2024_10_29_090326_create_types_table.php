@@ -16,8 +16,7 @@ return new class extends Migration
             $table->string('name');
             $table->longText('description')->nullable();
             $table->string('status')->default('active');
-            $table->integer('order')->default('1');
-            $table->foreignId('parent_id')->nullable()->constrained('types','id');
+            $table->integer('order')->nullable();
             $table->foreignId('created_by_id')->nullable()->constrained('users','id');
             $table->foreignId('updated_by_id')->nullable()->constrained('users','id');
             $table->softDeletes();

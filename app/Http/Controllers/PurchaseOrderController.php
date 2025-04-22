@@ -58,6 +58,12 @@ class PurchaseOrderController extends Controller
         return ResponseHelper::success($purchaseOrder);
     }
 
+    public function getPurchaseOrders()
+    {
+        $purchaseOrders = $this->purchaseOrderRepository->getPurchaseOrders();
+        return ResponseHelper::success($purchaseOrders);
+    }
+
     public function approve($id){
         $purchaseOrder = $this->purchaseOrderRepository->approve($id);
         return ResponseHelper::success($purchaseOrder);
