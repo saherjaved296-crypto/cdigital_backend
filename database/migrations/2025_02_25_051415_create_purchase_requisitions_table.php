@@ -16,7 +16,7 @@ return new class extends Migration
             $table->foreignId('company_id')->constrained('companies','id');
             $table->foreignId('requisition_type_id')->constrained('requisition_types','id')->cascadeOnDelete();
             $table->foreignId('purchase_order_id')->nullable()->constrained('purchase_orders','id')->cascadeOnDelete();
-            $table->foreignId('vendor_id')->nullable()->constrained('vendors','id')->cascadeOnDelete();
+            $table->foreignId('vendor_id')->nullable()->constrained('customer_and_vendors','id')->cascadeOnDelete();
             $table->foreignId('project_id')->nullable()->constrained('projects','id')->cascadeOnDelete();
             $table->foreignId('project_site_id')->nullable()->constrained('sites','id')->cascadeOnDelete();
             $table->string('pr_no')->nullable();
