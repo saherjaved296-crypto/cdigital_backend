@@ -23,13 +23,15 @@ class DatabaseSeeder extends Seeder
             UserSeeder::class,
             PermissionSeeder::class,
             TypeSeeder::class,
+            TypeItemSeeder::class,
             CategorySeeder::class,
             // ItemSeeder::class,
             // CustomerAndVendorSeeder::class,
             // ProjectSeeder::class,
             DemographySeeder::class,
-            // RequisitionTypeSeeder::class,
+            RequisitionTypeSeeder::class,
             // PurchaseRequisitionSeeder::class,
+            
         ]);
     }
 }

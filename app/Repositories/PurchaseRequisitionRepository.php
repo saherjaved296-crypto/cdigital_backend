@@ -172,4 +172,7 @@ class PurchaseRequisitionRepository implements PurchaseRequisitionRepositoryInte
         $model->delete();
         return $model;
     }
+
+
+
 }

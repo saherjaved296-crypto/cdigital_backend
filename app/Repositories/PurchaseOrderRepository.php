@@ -178,4 +178,8 @@ class PurchaseOrderRepository implements PurchaseOrderRepositoryInterface
         }
 
     }
+
+    public function getPurchaseOrders(){
+        return  $this->model->get();
+     }
 }
