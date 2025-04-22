@@ -101,7 +101,7 @@ class ItemController extends Controller
 
     public function getItems($sub_category_id=null)
     {
-        $items = Item::select('id', 'name')
+        $items = Item::with('parentcategory','subcategory')
         ->when($sub_category_id, function ($query, $sub_category_id) {
             return $query->where('sub_category_id', $sub_category_id);
         })->get();
