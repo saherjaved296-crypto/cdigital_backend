@@ -17,6 +17,8 @@ class CompanySeeder extends Seeder
         $company = Company::create([
             "name"=> "CDigital",
             'code' => 'CDG',
+            'email'=>"cdigital@gmail.com",
+            'address'=>'Chaklala Scheme 3',
             'description' => 'CDigital is a software development company',
             'status' => 'ACTIVE',
         ]);

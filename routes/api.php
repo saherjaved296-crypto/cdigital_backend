@@ -19,7 +19,6 @@ use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\ChartOfAccountController;
 use App\Http\Controllers\BankReconcilitionController;
 use App\Http\Controllers\PurchaseRequisitionController;
-use App\Http\Controllers\Admin\ChartOfAccountsController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\PurchaseOrderController;
 use App\Http\Controllers\DemographyController;
@@ -30,6 +29,7 @@ use App\Http\Controllers\CustomerBankReceiptController;
 use App\Http\Controllers\BankTransferVoucherController;
 use App\Http\Controllers\CustomerAndVendorController;
 use App\Http\Controllers\CustomerCreditNoteController;
+use App\Http\Controllers\CustomerRefundVoucherController;
 use App\Http\Controllers\JournalVoucherController;
 use App\Http\Controllers\SaleInvoiceController;
 use App\Http\Controllers\VendorBankPaymentController;
@@ -47,13 +47,13 @@ Route::resource('user', UserController::class);
 Route::get('/get-companies', [UserController::class, 'getCompanies']);
 Route::get('/get-roles', [UserController::class, 'getRoles']);
 
-Route::resource('chart-of-account', ChartOfAccountsController::class);
 // Purchase Requisition
 // Route::get('/purchase-requisition', [PurchaseRequisitionController::class, 'index'])->name('purchase-requisition.index');
 // Route::get('/purchase-requisition/{id}', [PurchaseRequisitionController::class, 'show'])->name('purchase-requisition.show');
 // Route::post('/purchase-requisition/store', [PurchaseRequisitionController::class, 'store'])->name('purchase-requisition.store');
 // Route::put('/purchase-requisition/{id}/update', [PurchaseRequisitionController::class, 'update'])->name('purchase-requisition.update');
 // Route::delete('/purchase-requisition/{id}/delete', [PurchaseRequisitionController::class, 'destroy'])->name('purchase-requisition.destroy');
+Route::get('/get-dropdowns/{type?}', [TypeController::class, 'all']);
 Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
 
         // Role and Permission
@@ -82,7 +82,6 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::get('/sub-categories/{categoryId?}', [CategoryController::class, 'subCategories']);
 
         Route::get('/get-vendors', [PurchaseQuotationController::class, 'getVendors']);
-        Route::get('/get-customers', [PurchaseQuotationController::class, 'getCustomers']);
         Route::get('/get-requisitions', [PurchaseQuotationController::class, 'getRequisitions']);
         
         Route::get('/get-categories', [ItemController::class, 'getCategories']);
@@ -93,6 +92,7 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::get('/get-sites/{id}', [PurchaseRequisitionController::class, 'getSites']);
         Route::get('/get-customers', [CustomerController::class, 'getCustomers']);
         Route::get('/get-customer-projects/{id}', [ProjectController::class, 'getCustomerProjects']);
+        Route::get('/get-project-boqs/{id}', [ProjectController::class, 'getProjectBoqs']);
 
         // Company
         Route::get('/company', [CompanyController::class, 'index']);
@@ -127,7 +127,7 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::get('get-chart-of-account-amount/{account_type?}', [ChartOfAccountController::class, 'getChartOfAccountAmount']);
 
         
-        Route::get('get-chart-of-accounts-for-edit/{id}', [ChartOfAccountController::class, 'getChartOfAccountForEdit']);
+        Route::get('get-chart-of-accounts-for-edit/{id}/{type?}', [ChartOfAccountController::class, 'getChartOfAccountForEdit']);
 
         Route::get('get-banks', [ChartOfAccountController::class, 'getBanks']);
 
@@ -146,6 +146,8 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
 
 
         Route::resource('type',TypeController::class);
+
+        Route::get('/get-dropdowns/{type?}', [TypeController::class, 'all']);
 
         Route::resource('category', CategoryController::class);
 
@@ -198,6 +200,12 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
 
         Route::post('post-vendor-debit-note/{id}', [VendorDebitNoteController::class, 'postVendorDebitNote']);
 
+        Route::resource('customer-refund-voucher', CustomerRefundVoucherController::class);
+
+        Route::get('get-customer-bank-receipts/{id}', [CustomerRefundVoucherController::class, 'getCustomerBankReceipts']);
+
+        Route::post('post-customer-refund-voucher/{id}', [CustomerRefundVoucherController::class, 'postCustomerRefundVoucher']);
+
 
         // Journal Voucher
         // Route::resource('journal-voucher', JournalVoucherController::class);
@@ -230,7 +238,6 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
 });
 
 
-Route::resource('chart-of-account',ChartOfAccountsController::class);
 
 // Route::resource('purchase-requisition',PurchaseRequisitionController::class);
 

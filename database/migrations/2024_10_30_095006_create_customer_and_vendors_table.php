@@ -21,11 +21,15 @@ return new class extends Migration
             $table->string('ntn_number')->nullable();
             $table->longText('management_notes')->nullable();
             $table->longText('address')->nullable();
+            $table->foreignId('client_type_id')->nullable()->constrained('types','id');
+            $table->foreignId('govt_department_id')->nullable()->constrained('types','id');
+            $table->string('private_institute_name')->nullable();
             $table->enum('type',['VENDOR','CUSTOMER']);
             $table->foreignId('country_id')->nullable()->constrained('demographies','id');
             $table->foreignId('city_id')->nullable()->constrained('demographies','id');
             $table->foreignId('created_by_id')->nullable()->constrained('users','id');
             $table->foreignId('updated_by_id')->nullable()->constrained('users','id');
+            $table->unique(['company_id', 'type', 'email'], 'customer_vendor_composite_unique');
             $table->softDeletes();
             $table->timestamps();
         });

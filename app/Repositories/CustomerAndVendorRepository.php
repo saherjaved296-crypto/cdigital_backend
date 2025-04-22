@@ -25,7 +25,7 @@ class CustomerAndVendorRepository implements CustomerAndVendorRepositoryInterfac
             abort(400, 'The per-page parameter must be an integer between 1 and 100.');
         }
 
-        $customerVendors =  $this->model::with('country','city','chartOfAccount')->where('type',$type)->filter(request(['search']))->paginate($row)->appends(request()->query());
+        $customerVendors =  $this->model::CompanyFilter()->with('country','city','chartOfAccount')->where('type',$type)->filter(request(['search']))->paginate($row)->appends(request()->query());
        
         return $customerVendors;
     }
@@ -37,6 +37,18 @@ class CustomerAndVendorRepository implements CustomerAndVendorRepositoryInterfac
 
     public function create($type,array $data)
     {
+         // check that company has record or not
+         $exists = $this->model->where([
+             'company_id'=> Auth::user()->company_id,
+             'name'=>$data['name']
+         ]
+            )->exists();
+        if ($exists) {
+            return [
+                'success' => false,
+                'message' => "This name already exists."
+            ];
+        }
         try {
             DB::beginTransaction();
            $vendor = $this->model->create([
@@ -71,14 +83,17 @@ class CustomerAndVendorRepository implements CustomerAndVendorRepositoryInterfac
                 CustomerVendorContactPerson::insert($contactPersons);
             }
             DB::commit();
-            return $vendor;
+            return [
+                'success' => true,
+                'vendor' => $vendor
+            ];
+            // return $vendor;
         } catch (\Throwable $th) {
             DB::rollBack();
             throw $th;
         }
          
     }
-
     public function update($type,$id, array $data)
     {
         $model = $this->model->findOrFail($id);
@@ -90,6 +105,7 @@ class CustomerAndVendorRepository implements CustomerAndVendorRepositoryInterfac
            $vendor = $model->update([
                 'name' => $data['name'],
                 'email' => $data['email'],
+                'chart_of_account_id' => $data['chart_of_account_id'],
                 'phone_number' => $data['phone_number'],
                 'ntn_number' => $data['ntn_number'],
                 'address' => $data['address'],

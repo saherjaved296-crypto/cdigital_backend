@@ -28,7 +28,7 @@ class UserSeeder extends Seeder
         $super_admin->assignRole('Super Admin');
 
         $company_admin = User::create([
-            'name' => 'Comany Admin',
+            'name' => 'Company Admin',
             'username' => 'company_admin',
             'email' => 'companyadmin@gmail.com',
             'password' => Hash::make('password'),

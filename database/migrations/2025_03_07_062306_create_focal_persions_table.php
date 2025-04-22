@@ -18,8 +18,8 @@ return new class extends Migration
             $table->string('designation');
             $table->string('email');
             $table->string('contact');
-            $table->string('mailing_address');
-            $table->string('office_phone');
+            $table->string('mailing_address')->nullable();
+            $table->string('office_phone')->nullable();
             $table->foreignId('created_by_id')->nullable()->constrained('users','id');
             $table->foreignId('updated_by_id')->nullable()->constrained('users','id');
             $table->softDeletes();

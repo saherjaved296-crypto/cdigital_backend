@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('purchase_quotation_items', function (Blueprint $table) {
             $table->id();
             $table->foreignId('purchase_quotation_id')->constrained('purchase_quotations','id');
-            $table->foreignId('purchase_requisition_item_id')->constrained('purchase_requisition_items','id');
+            $table->foreignId('project_boq_item_id')->constrained('project_boqs','id');
             $table->integer('quotation_price')->default(0);
             $table->foreignId('created_by_id')->nullable()->constrained('users','id');
             $table->foreignId('updated_by_id')->nullable()->constrained('users','id');
