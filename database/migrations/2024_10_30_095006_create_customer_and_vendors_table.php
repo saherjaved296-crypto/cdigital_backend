@@ -19,8 +19,12 @@ return new class extends Migration
             $table->string('email')->nullable();
             $table->text('phone_number')->nullable();
             $table->string('ntn_number')->nullable();
+            $table->string('pst_number')->nullable();
             $table->longText('management_notes')->nullable();
             $table->longText('address')->nullable();
+            $table->foreignId('client_type_id')->nullable()->constrained('types','id');
+            $table->foreignId('govt_department_id')->nullable()->constrained('types','id');
+            $table->string('private_institute_name')->nullable();
             $table->enum('type',['VENDOR','CUSTOMER']);
             $table->foreignId('country_id')->nullable()->constrained('demographies','id');
             $table->foreignId('city_id')->nullable()->constrained('demographies','id');

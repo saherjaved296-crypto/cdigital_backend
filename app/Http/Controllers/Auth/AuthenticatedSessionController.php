@@ -35,6 +35,7 @@ class AuthenticatedSessionController extends Controller
     }
 
     public function getUser(Request $request){
+        // $user = $request->user()->with('company');
         $user = $request->user();
         $roles = $user->getRoleNames();
         $permissions = $user->getAllPermissions();

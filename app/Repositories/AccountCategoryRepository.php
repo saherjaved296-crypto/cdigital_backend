@@ -33,7 +33,6 @@ class AccountCategoryRepository implements AccountCategoryRepositoryInterface
     {
         return $this->model->create([
             'company_id' => auth()->user()->company_id,
-            'chart_of_account_id' => $data['chart_of_account_id'],
             'name' => $data['name'],
             'code' => $data['code'],
             'description' => $data['description'],

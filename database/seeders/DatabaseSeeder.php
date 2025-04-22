@@ -25,6 +25,7 @@ class DatabaseSeeder extends Seeder
             TypeSeeder::class,
             TypeItemSeeder::class,
             CategorySeeder::class,
+            TaxSeeder::class,
             // ItemSeeder::class,
             // CustomerAndVendorSeeder::class,
             // ProjectSeeder::class,
