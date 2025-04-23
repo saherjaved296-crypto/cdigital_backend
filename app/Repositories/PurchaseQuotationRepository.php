@@ -23,12 +23,12 @@ class PurchaseQuotationRepository implements PurchaseQuotationRepositoryInterfac
         ->when($search, function ($query) use ($search) {
             $query->where('payment_terms', 'LIKE', "%{$search}%");
         })
-        ->with(['purchase_requisition'])->paginate($itemsPerPage);
+        ->with(['project'])->paginate($itemsPerPage);
     }
 
     public function find($id)
     {
-        return $this->model->with(['purchaseQuotationItems.purchaseRequisitionItem.item', 'purchaseOrders'])->findOrFail($id);
+        return $this->model->with(['purchaseQuotationItems.ProjectBoqItem.item'])->findOrFail($id);
     }
 
     public function approve($id){
@@ -70,7 +70,7 @@ class PurchaseQuotationRepository implements PurchaseQuotationRepositoryInterfac
             $purchaseQuotation = $this->model->create([
                 'company_id'       => Auth::user()->company_id,
                 'pq_no'            => $code,
-                'purchase_requisition_id'   => $data['requisition_id'],
+                'project_id'   => $data['project_id'],
                 'vendor_id'        => $data['vendor_id'],
                 'quotation_date'   => formatDateYmd($data['quotation_date']),
                 'delivery_date'    => formatDateYmd($data['delivery_date']),
@@ -86,7 +86,7 @@ class PurchaseQuotationRepository implements PurchaseQuotationRepositoryInterfac
                 foreach ($data['purchase_quotation_items'] as $item) {
                     $items[] = [
                         'purchase_quotation_id' => $purchaseQuotation->id,
-                        'purchase_requisition_item_id' => $item['item_id'] ,
+                        'project_boq_item_id' => $item['item_id'] ,
                         'quotation_price'       => $item['quotation_price'],
                         'created_by_id'         => Auth::id(),
                         'updated_by_id'         => Auth::id(),
@@ -117,11 +117,11 @@ class PurchaseQuotationRepository implements PurchaseQuotationRepositoryInterfac
             // Update Purchase Quotation
             $model->update([
                 'company_id'       => Auth::user()->company_id,
-                'purchase_requisition_id'   => $data['purchase_requisition_id'] ?? null,
-                'vendor_id'        => $data['vendor_id'] ?? null,
+                'project_id'   => $data['project_id'],
+                'vendor_id'        => $data['vendor_id'],
                 'quotation_date'   => formatDateYmd($data['quotation_date']),
                 'delivery_date'    => formatDateYmd($data['delivery_date']),
-                'payment_terms'    => $data['payment_terms'] ?? null,
+                'payment_terms'    => $data['payment_terms'],
                 'created_by_id'    => Auth::id(),
                 'updated_by_id'    => Auth::id(),
                 'created_at'       => now(),
@@ -139,7 +139,7 @@ class PurchaseQuotationRepository implements PurchaseQuotationRepositoryInterfac
                 foreach ($data['purchase_quotation_items'] as $item) {
                     $items[] = [
                         'purchase_quotation_id' => $id,
-                        'purchase_requisition_item_id' => $item['item_id'] ?? null,
+                        'project_boq_item_id' => $item['item_id'] ?? null,
                         'quotation_price'       => $item['quotation_price'] ?? null,
                         'created_by_id'         => Auth::id(),
                         'updated_by_id'         => Auth::id(),

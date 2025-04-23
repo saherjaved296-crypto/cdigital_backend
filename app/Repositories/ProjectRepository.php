@@ -43,7 +43,7 @@ class ProjectRepository implements ProjectRepositoryInterface
             'project_boqs.item', 
             'customer',
             'department',
-            'purchaseRequisitions',
+            // 'purchaseRequisitions',
         ])->findOrFail($id);
     }
 
@@ -63,12 +63,9 @@ class ProjectRepository implements ProjectRepositoryInterface
                 'code'            => $code,
                 'po_no'            => $data['po_no'],
                 'po_date' => formatDateYmd($data['po_date']),
-                'budget'          => $data['budget'],
-                'client_type'       => $data['client_type'],
-                'department_id'          => $data['department_id'],
-                'institute_name'          => $data['institute_name'],
                 'completion_date'   => formatDateYmd($data['completion_date']),
                 'customer_id'            => $data['customer_id'],
+                'po_total_price'            => $data['po_price'],
                 'status'   => 'ACTIVE',
                 'description'   => $data['description'],
                 'created_by_id'    => Auth::id(),
@@ -116,11 +113,11 @@ class ProjectRepository implements ProjectRepositoryInterface
             if (!empty($data['items'])) {
                 foreach ($data['items'] as $item) {
                     array_push($items, [
-                        'project_id' => $project->id, 
-                        'sub_category_id' => $item['sub_category_id'],
+                        'project_id' => $project->id,
                         'item_id'          => $item['item_id'],
                         'quantity'          => $item['quantity'],
-                        'unit_price'          => $item['unit_price'],
+                        'po_unit_price'          => $item['unit_price'],
+                        'budget_unit_price'          => $item['budget_price'],
                     ]);
                 }
             }
@@ -149,15 +146,12 @@ class ProjectRepository implements ProjectRepositoryInterface
                 'name'            => $data['name'],
                 'po_no'            => $data['po_no'],
                 'po_date' => formatDateYmd($data['po_date']),
-                'budget'          => $data['budget'],
-                'client_type'       => $data['client_type'],
-                'department_id'          => $data['department_id'],
-                'institute_name'          => $data['institute_name'],
                 'completion_date'   => formatDateYmd($data['completion_date']),
                 'customer_id'            => $data['customer_id'],
+                'po_total_price'            => $data['po_price'],
                 'status'   => 'ACTIVE',
                 'description'   => $data['description'],
-                'created_by_id'    => Auth::id(),
+                 'created_by_id'    => Auth::id(),
                 'updated_by_id'    => Auth::id(),
                 'created_at'       => now(),
                 'updated_at'       => now(),
@@ -210,12 +204,13 @@ class ProjectRepository implements ProjectRepositoryInterface
                 ProjectBoq::where('project_id', $id)->delete();
 
                 foreach ($data['items'] as $item) {
+                    
                     array_push($items, [
-                        'project_id' => $id, 
-                        'sub_category_id'          => $item['sub_category_id'],
+                        'project_id' => $id,
                         'item_id'          => $item['item_id'],
                         'quantity'          => $item['quantity'],
-                        'unit_price'          => $item['unit_price'],
+                        'po_unit_price'          => $item['po_unit_price'],
+                        'budget_unit_price'          => $item['budget_unit_price'],
                     ]);
                 }
             }
