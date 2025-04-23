@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\ChartOfAccount;
 use App\Models\Company;
 use App\Models\User;
 // use Illuminate\Database\Console\Seeds\WithoutModelEvents;
@@ -26,6 +27,8 @@ class DatabaseSeeder extends Seeder
             TypeItemSeeder::class,
             CategorySeeder::class,
             TaxSeeder::class,
+            ChartOfAccountSeeder::class,
+            AccountCategorySeeder::class,
             // ItemSeeder::class,
             CustomerAndVendorSeeder::class,
             // ProjectSeeder::class,
