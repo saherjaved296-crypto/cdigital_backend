@@ -22,8 +22,9 @@ class TypeItemSeeder extends Seeder
         $items = array_merge(
             AccountService::getGovtDepartments(),
             AccountService::getUnits(),
-            // AccountService::getRequisitionTypes(),
             AccountService::getFinancialYears(),
+            AccountService::getClientTypes(),
+            AccountService::getTaxTypes(),
         );
 
         try {
@@ -35,12 +36,12 @@ class TypeItemSeeder extends Seeder
                 }
     
                 return [
-                    'value' => $type['value'],
-                    'type_id' => $typeId
+                    'name' => $type['value'],
+                    'parent_id' => $typeId
                 ];
             }, $items);
     
-            TypeItem::insert($mapped_items);
+            Type::insert($mapped_items);
             
         } catch (\Exception $exception) {
             $this->command->warn("Something went wrong, skipping...." . $exception->getMessage() . PHP_EOL);

@@ -11,14 +11,11 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('items', function (Blueprint $table) {
+        Schema::create('customer_vendor_tax_types', function (Blueprint $table) {
             $table->id();
-            $table->string('name');
-            $table->string('code')->nullable();
-            $table->foreignId('unit_id')->nullable()->constrained('types','id');
-            $table->foreignId('category_id')->nullable()->constrained('categories','id');
-            $table->foreignId('sub_category_id')->nullable()->constrained('categories','id');
-            $table->enum('status',['ACTIVE','BLOCKED'])->default('ACTIVE');
+            $table->foreignId('customer_vendor_id')->constrained('customer_and_vendors','id')->cascadeOnDelete();
+            $table->foreignId('tax_type_id')->constrained('types','id')->cascadeOnDelete();
+            $table->string('tax_number');
             $table->text('description')->nullable();
             $table->foreignId('created_by_id')->nullable()->constrained('users','id');
             $table->foreignId('updated_by_id')->nullable()->constrained('users','id');
@@ -32,6 +29,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('items');
+        Schema::dropIfExists('customer_vendor_tax_types');
     }
 };

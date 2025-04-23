@@ -20,6 +20,10 @@ class CustomerAndVendorController extends Controller
         $customerAndVendors = $this->customerAndVendorRepository->all($type);
         return ResponseHelper::success($customerAndVendors);
     }
+    public function getTaxes(){
+        $taxes = $this->customerAndVendorRepository->getTaxes();
+        return ResponseHelper::success($taxes);
+    }
 
     public function show($type,$id)
     {

@@ -55,6 +55,8 @@ Route::get('/get-roles', [UserController::class, 'getRoles']);
 // Route::put('/purchase-requisition/{id}/update', [PurchaseRequisitionController::class, 'update'])->name('purchase-requisition.update');
 // Route::delete('/purchase-requisition/{id}/delete', [PurchaseRequisitionController::class, 'destroy'])->name('purchase-requisition.destroy');
 Route::get('/get-dropdowns/{type?}', [TypeController::class, 'all']);
+Route::get('/get-dropdowns-items/{type?}', [TypeController::class, 'dropdownItems']);
+Route::get('/get-taxes', [CustomerAndVendorController::class, 'getTaxes']);
 Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
 
         // Role and Permission
@@ -113,6 +115,9 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::get('/chart-of-account/{chart_of_account_id}/show', [ChartOfAccountController::class, 'show']); 
         Route::get('/get-parent-chart-of-account', [ChartOfAccountController::class, 'getParent']);
 
+        // Tax
+        Route::get('/get-taxes', [CustomerAndVendorController::class, 'getTaxes']);
+        Route::get('/get-dropdowns-items/{type?}', [TypeController::class, 'dropdownItems']);
         Route::get('/global-settings', [GlobalSettingController::class, 'index']);
 
         Route::resource('requisition-type', RequisitionTypeController::class);

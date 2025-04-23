@@ -23,7 +23,9 @@ class TypeSeeder extends Seeder
             'govt_departments',
             'units',
             'requisition_types',
-            'financial_years'
+            'financial_years',
+            'client_type',
+            'tax_types',
         ];
 
         $mapped_types = array_map(function ($type) {
