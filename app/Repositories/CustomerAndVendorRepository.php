@@ -38,7 +38,7 @@ class CustomerAndVendorRepository implements CustomerAndVendorRepositoryInterfac
     }
     public function find($type,$id)
     {
-        return $this->model->with(['contactPersons','applicable_taxes.tax_type'])->findOrFail($id);
+        return $this->model->with(['contactPersons','applicable_taxes.tax_type','company'])->findOrFail($id);
     }
 
     public function create($type,array $data)

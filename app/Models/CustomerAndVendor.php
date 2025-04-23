@@ -24,6 +24,9 @@ class CustomerAndVendor extends Model
     {
         return $this->belongsTo(Demography::class, 'country_id')->where('type', 'COUNTRY');
     }
+    public function company(){
+        return $this->belongsTo(Company::class);
+    }
     public function city()
     {
         return $this->belongsTo(Demography::class, 'city_id')->where('type', 'CITY');
