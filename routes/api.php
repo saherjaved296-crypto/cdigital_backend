@@ -54,9 +54,7 @@ Route::get('/get-roles', [UserController::class, 'getRoles']);
 // Route::post('/purchase-requisition/store', [PurchaseRequisitionController::class, 'store'])->name('purchase-requisition.store');
 // Route::put('/purchase-requisition/{id}/update', [PurchaseRequisitionController::class, 'update'])->name('purchase-requisition.update');
 // Route::delete('/purchase-requisition/{id}/delete', [PurchaseRequisitionController::class, 'destroy'])->name('purchase-requisition.destroy');
-Route::get('/get-dropdowns/{type?}', [TypeController::class, 'all']);
-Route::get('/get-dropdowns-items/{type?}', [TypeController::class, 'dropdownItems']);
-Route::get('/get-taxes', [CustomerAndVendorController::class, 'getTaxes']);
+Route::get('get_child_types/{parent_type_name}', [TypeController::class, 'getChildType']);
 Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
 
         // Role and Permission
