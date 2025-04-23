@@ -49,4 +49,10 @@ class CustomerAndVendorController extends Controller
         $this->customerAndVendorRepository->delete($type,$id);
         return ResponseHelper::success(null);
     }
+
+    public function getCustomerVendor($type)
+    {
+        $customerAndVendors = $this->customerAndVendorRepository->getCustomerVendor($type);
+        return ResponseHelper::success($customerAndVendors);
+    }
 }

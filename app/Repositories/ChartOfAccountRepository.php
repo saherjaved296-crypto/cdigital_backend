@@ -2,13 +2,15 @@
 
 namespace App\Repositories;
 
-use App\Models\AccountCategory;
-use App\Models\ChartOfAccount;
 use App\Models\Company;
+use App\Models\ChartOfAccount;
+use App\Models\AccountCategory;
+use App\Models\CustomerAndVendor;
 use App\Models\TransactionDetail;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Auth;
 use App\Repositories\Interfaces\ChartOfAccountRepositoryInterface;
-use Illuminate\Support\Facades\Log;
 
 class ChartOfAccountRepository implements ChartOfAccountRepositoryInterface
 {
@@ -37,44 +39,128 @@ class ChartOfAccountRepository implements ChartOfAccountRepositoryInterface
     {
         $company = Company::where('id',Auth::user()->company_id)->first();
         $response = $this->generateAccountNumber($company,$data);
-        return $this->model->create([
-            'company_id' => Auth::user()->company_id,
-            'parent_id' => $data['parent_id'],
-            'account_type' => $data['account_type'],
-            'account_nature' => $data['account_nature'],
-            'type' => $data['type'],
-            'name' => $data['name'],
-            'account_number' => $response['account_number'],
-            'level' => $response['level'],
-            'number' => $response['number'],
-            'extention' => $data['extention'] ?? false,
-            'active' => $data['active'] ?? true,
-            'allow_negative_balance' => $data['allow_negative_balance'] ?? false,
-            'credit_days' => $data['credit_days'] ?? 0,
-            'credit_limit' => $data['credit_limit'] ?? 0,
-            'rate' => $data['rate'] ?? 0,
-            'created_by_id' => Auth::user()->id,
-        ]);
+        
+        DB::beginTransaction();
+        
+        try {
+            $chartOfAccount = $this->model->create([
+                'company_id' => Auth::user()->company_id,
+                'parent_id' => $data['parent_id'],
+                'account_type' => $data['account_type'],
+                'account_nature' => $data['account_nature'],
+                'type' => $data['type'],
+                'name' => $data['name'],
+                'account_number' => $response['account_number'],
+                'level' => $response['level'],
+                'number' => $response['number'],
+                'extention' => $data['extention'] ?? false,
+                'active' => $data['active'] ?? true,
+                'allow_negative_balance' => $data['allow_negative_balance'] ?? false,
+                'credit_days' => $data['credit_days'] ?? 0,
+                'credit_limit' => $data['credit_limit'] ?? 0,
+                'rate' => $data['rate'] ?? 0,
+                'created_by_id' => Auth::user()->id,
+            ]);
+
+            // Update Customer Account
+            if (isset($data['customer_id']) && !empty($data['customer_id'])) {
+                CustomerAndVendor::where('id', $data['customer_id'])->update([
+                    'chart_of_account_id' => $chartOfAccount->id
+                ]);
+            }
+
+            // Update Vendor Account
+            if (isset($data['vendor_id']) && !empty($data['vendor_id'])) {
+                CustomerAndVendor::where('id', $data['vendor_id'])->update([
+                    'chart_of_account_id' => $chartOfAccount->id
+                ]);
+            }
+
+            // Update Account Category Account
+            if (isset($data['account_category_id']) && !empty($data['account_category_id'])) {
+                AccountCategory::where('id', $data['account_category_id'])->update([
+                    'chart_of_account_id' => $chartOfAccount->id
+                ]);
+            }
+
+            DB::commit();
+            return $chartOfAccount;
+        } catch (\Exception $e) {
+            DB::rollBack();
+            throw $e;
+        }
     }
 
     public function update($id, array $data)
     {
-        $model = $this->model->findOrFail($id);
-        $model->update([
-            'parent_id' => $data['parent_id'],
-            'account_type' => $data['account_type'],
-            'account_nature' => $data['account_nature'],
-            'type' => $data['type'],
-            'name' => $data['name'],
-            'extention' => $data['extention'] ?? false,
-            'active' => $data['active'] ?? true,
-            'allow_negative_balance' => $data['allow_negative_balance'] ?? false,
-            'credit_days' => $data['credit_days'] ?? 0,
-            'credit_limit' => $data['credit_limit'] ?? 0,
-            'rate' => $data['rate'] ?? 0,
-            'updated_by_id' => Auth::user()->id,
-        ]);
-        return $model;
+        $chartOfAccount = $this->model->findOrFail($id);
+        DB::beginTransaction();
+        
+        try {
+            $chartOfAccount->update([
+                'company_id' => Auth::user()->company_id,
+                'parent_id' => $data['parent_id'],
+                'account_type' => $data['account_type'],
+                'account_nature' => $data['account_nature'],
+                'type' => $data['type'],
+                'name' => $data['name'],
+                'extention' => $data['extention'] ?? false,
+                'active' => $data['active'] ?? true,
+                'allow_negative_balance' => $data['allow_negative_balance'] ?? false,
+                'credit_days' => $data['credit_days'] ?? 0,
+                'credit_limit' => $data['credit_limit'] ?? 0,
+                'rate' => $data['rate'] ?? 0,
+                'created_by_id' => Auth::user()->id,
+            ]);
+
+            // Update Customer Account
+            if (isset($data['customer_id']) && !empty($data['customer_id'])) {
+
+                // Unlink previous customer with this chart_of_account_id
+                CustomerAndVendor::where('chart_of_account_id', $id)->update([
+                    'chart_of_account_id' => null
+                ]);
+
+                // Now link customer
+                CustomerAndVendor::where('id', $data['customer_id'])->update([
+                    'chart_of_account_id' => $id
+                ]);
+            }
+
+            // Update Vendor Account
+            if (isset($data['vendor_id']) && !empty($data['vendor_id'])) {
+                
+                // Unlink previous vendor with this chart_of_account_id
+                CustomerAndVendor::where('chart_of_account_id', $id)->update([
+                    'chart_of_account_id' => null
+                ]);
+
+                // Now link vendor
+                CustomerAndVendor::where('id', $data['vendor_id'])->update([
+                    'chart_of_account_id' => $id
+                ]);
+            }
+
+            // Update Account Category Account
+            if (isset($data['account_category_id']) && !empty($data['account_category_id'])) {
+
+                // Unlink previous category with this chart_of_account_id
+                AccountCategory::where('chart_of_account_id', $id)->update([
+                    'chart_of_account_id' => null
+                ]);
+
+                // Link category
+                AccountCategory::where('id', $data['account_category_id'])->update([
+                    'chart_of_account_id' => $id
+                ]);
+            }
+
+            DB::commit();
+            return $chartOfAccount;
+        } catch (\Exception $e) {
+            DB::rollBack();
+            throw $e;
+        }
     }
 
     public function delete($id)

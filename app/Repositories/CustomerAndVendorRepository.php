@@ -150,4 +150,22 @@ class CustomerAndVendorRepository implements CustomerAndVendorRepositoryInterfac
         // $model->contacts()->delete();
         return $model;
     }
+
+    public function getCustomerVendor($type=null)
+    {
+        // return request()->all();
+        $customerVendor = $this->model
+        ->when($type,function($query)use($type){
+            $query->where('type',$type);
+        })->when(request()->has('with_out_linkage'),function($query){
+            if(request()->boolean('with_out_linkage')){
+                $query->whereNull('chart_of_account_id');
+            }
+        })
+        ->when(request()->has('with_account_id'),function($query) {
+            $query->orWhere('chart_of_account_id', request()->string('with_account_id'));
+        })->get();
+        
+        return $customerVendor;
+    } 
 }
