@@ -13,6 +13,7 @@ return new class extends Migration
     {
         Schema::create('types', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('parent_id')->nullable()->constrained('types','id')->cascadeOnDelete();
             $table->string('name');
             $table->longText('description')->nullable();
             $table->string('status')->default('active');
