@@ -23,6 +23,7 @@ return new class extends Migration
             $table->date('approved_date')->nullable();
             $table->foreignId('approved_by_id')->nullable()->constrained('users','id');
             $table->enum('status',['PENDING','APPROVED','REJECTED','CANCELLED'])->default('PENDING');
+            $table->enum('qoutation_status',['PENDING','COMPLETED'])->default('PENDING');
             $table->foreignId('created_by_id')->nullable()->constrained('users','id');
             $table->foreignId('updated_by_id')->nullable()->constrained('users','id');
             $table->softDeletes();
