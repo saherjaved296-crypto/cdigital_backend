@@ -24,7 +24,7 @@ class TypeItemSeeder extends Seeder
             AccountService::getUnits(),
             AccountService::getFinancialYears(),
             AccountService::getClientTypes(),
-            AccountService::geTaxTypes(),
+            AccountService::getTaxTypes(),
         );
 
         try {

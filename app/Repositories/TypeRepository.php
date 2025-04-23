@@ -37,9 +37,8 @@ class TypeRepository implements TypeRepositoryInterface
         return $types;
     }
     public function getDropdownItems($type=null){
-        $type = $this->model->where('name',$type)->first();
-        // dd($type);
-        return $this->model->where('parent_id',$type->id)->get();
+        $parent_type = $this->model->where('name',$type)->first();
+        return TypeItem::where('type_id',$parent_type->id)->get();
     }
     public function getParentTypes(){
         return $this->model->where('parent', null)->get();
@@ -47,6 +46,7 @@ class TypeRepository implements TypeRepositoryInterface
 
     public function getChildType($parent_type_name)
     {
+        $parent = Type::where('name',$parent_type_name)->first();
         return TypeItem::where('value', $parent_type_name)->get();
     }
     public function find($id)

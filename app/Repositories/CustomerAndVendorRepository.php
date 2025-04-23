@@ -8,6 +8,7 @@ use App\Models\Tax;
 use Illuminate\Support\Facades\Auth;
 use App\Models\CustomerVendorContactPerson;
 use App\Models\CustomerVendorTax;
+use App\Models\CustomerVendorTaxType;
 use App\Repositories\Interfaces\CustomerAndVendorRepositoryInterface;
 
 class CustomerAndVendorRepository implements CustomerAndVendorRepositoryInterface
@@ -64,7 +65,7 @@ class CustomerAndVendorRepository implements CustomerAndVendorRepositoryInterfac
                 'phone_number' => $data['phone_number'],
                 'ntn_number' => $data['ntn_number'],
                 'pst_number' => $data['pst_no'],
-                'client_type_id' => $data['client_type'],
+                'client_type_id' => $data['client_type_id'],
                 'govt_department_id' => $data['department_id'],
                 'private_institute_name'=>$data['private_institute_name'],
                 'address' => $data['address'],
@@ -77,17 +78,24 @@ class CustomerAndVendorRepository implements CustomerAndVendorRepositoryInterfac
 
               //         applicable_tax:null,
           
-            if (isset($data['applicable_tax']) && is_array(($data['applicable_tax']))) {
-                foreach ($data['applicable_tax'] as $tax) {
-                    CustomerVendorTax::create([
-                       'customer_vendor_id' => $record->id,
-                        'tax_id' => $tax,
-                        'created_by_id' => Auth::id(),
-                        'created_at' => now(),
-                        'updated_at' => now(),
-                    ]);
-                }
-            }
+             // Prepare Purchase Voucher Items for Bulk Insert
+             $taxes = [];
+
+             if (!empty($data['applicable_taxes'])) {
+                 foreach ($data['applicable_taxes'] as $tax) {
+                     $taxes[] = [
+                         'customer_vendor_id' =>  $record->id,
+                         'tax_type_id' => $tax['tax_type_id'],
+                         'tax_number'   => $tax['tax_number'],
+                         'created_by_id'=> Auth::id(),
+                         'updated_by_id'=> Auth::id(),
+                         'created_at' => now(),
+                         'updated_at' => now(),
+                     ];
+                 }
+ 
+                 CustomerVendorTaxType::insert($taxes);
+             }
             $contactPersons = [];
             if (isset($data['contact_persons'])) {
                 foreach ($data['contact_persons'] as $contactPerson) {

@@ -64,7 +64,7 @@ class AccountService
             ['value' => 'Private', 'type' => 'client_type'],
         ];
     }
-    public static function geTaxTypes()
+    public static function getTaxTypes()
     {
         return [
             ['value' => 'GST', 'type' => 'tax_types'],
