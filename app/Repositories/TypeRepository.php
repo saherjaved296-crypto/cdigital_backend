@@ -38,7 +38,7 @@ class TypeRepository implements TypeRepositoryInterface
     }
    
     public function getParentTypes(){
-        return $this->model->where('parent', null)->get();
+        return $this->model->where('parent_id', null)->get();
     }
 
     public function getChildType($parent_type_name)

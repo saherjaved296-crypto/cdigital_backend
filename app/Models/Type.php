@@ -34,9 +34,5 @@ class Type extends Model
             });
         });
     }
-    public function chart_of_account()
-    {
-        return $this->belongsTo(ChartOfAccount::class);
-    }
     
 }
