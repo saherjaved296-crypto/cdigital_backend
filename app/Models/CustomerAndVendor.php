@@ -34,9 +34,9 @@ class CustomerAndVendor extends Model
         return $this->belongsTo(ChartOfAccount::class, 'chart_of_account_id', 'id');
     }
 
-    public function taxes()
+    public function applicable_taxes()
     {
-        return $this->hasMany(CustomerVendorTax::class, 'customer_vendor_id', 'id');
+        return $this->hasMany(CustomerVendorTaxType::class, 'customer_vendor_id', 'id');
     }
     public function contactPersons()
     {
