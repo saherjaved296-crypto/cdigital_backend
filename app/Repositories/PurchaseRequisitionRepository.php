@@ -28,7 +28,11 @@ class PurchaseRequisitionRepository implements PurchaseRequisitionRepositoryInte
 
     public function find($id)
     {
-        return $this->model->with('purchaseRequisitionItems.projectBoq','purchaseRequisitionItems.otherBoq', 'purchaseQuotations', 'createdBy', 'approvedBy')->findOrFail($id);
+        return $this->model->with(
+        'purchaseRequisitionItems.projectBoq',
+        'purchaseRequisitionItems.otherBoq',
+        'purchaseQuotations',
+        'createdBy', 'approvedBy')->findOrFail($id);
     }
 
 
@@ -44,12 +48,15 @@ class PurchaseRequisitionRepository implements PurchaseRequisitionRepositoryInte
             // Create Purchase Requisition
             $purchaseRequisition = $this->model->create([
                 'company_id'       => Auth::user()->company_id,
-                'title'            => $data['title'],
                 'pr_no'            => $code ?? null,
                 'requisition_date' => formatDateYmd($data['requisition_date']),
                 'requisition_type_id' => $data['requisition_type_id'],
                 'project_id'       => $data['project_id'],
                 'project_site_id'          => $data['project_site_id'],
+                'purchase_order_id'          => $data['purchase_order_id'],
+                'vendor_id'          => $data['vendor_id'],
+                'total_amount'          => $data['total_amount'],
+                'description'          => $data['description'],
                 'created_by_id'    => Auth::id(),
                 'updated_by_id'    => Auth::id(),
             ]);
@@ -61,8 +68,8 @@ class PurchaseRequisitionRepository implements PurchaseRequisitionRepositoryInte
                 foreach ($data['purchase_requisition_items'] as $item) {
                     $items[] = [
                         'purchase_requisition_id' => $purchaseRequisition->id,
-                        'project_boq_id'                 => $item['project_boq_id'],
-                        'estimated_price'          => $item['estimated_price'],
+                        'project_boq_id'          => $item['project_boq_id'],
+                        'estimated_price'         => $item['estimated_price'],
                         'quantity'                => $item['requisition_quantity'],
                         'created_by_id'           => Auth::id(),
                         'updated_by_id'           => Auth::id(),
@@ -118,11 +125,14 @@ class PurchaseRequisitionRepository implements PurchaseRequisitionRepositoryInte
             // Update Purchase Requisition
             $model->update([
                 'company_id'       => Auth::user()->company_id,
-                'title'            => $data['title'],
                 'requisition_date' => formatDateYmd($data['requisition_date']),
                 'requisition_type_id'          => $data['requisition_type_id'] ?? null,
                 'project_id'       => $data['project_id'] ?? null,
                 'project_site_id'          => $data['project_site_id'] ?? null,
+                'purchase_order_id'          => $data['purchase_order_id'],
+                'vendor_id'          => $data['vendor_id'],
+                'total_amount'          => $data['total_amount'],
+                'description'          => $data['description'],
                 'created_by_id'           => Auth::id(),
                 'updated_by_id'    => Auth::id(),
                 'updated_at'       => now(),
@@ -172,4 +182,7 @@ class PurchaseRequisitionRepository implements PurchaseRequisitionRepositoryInte
         $model->delete();
         return $model;
     }
+
+
+
 }

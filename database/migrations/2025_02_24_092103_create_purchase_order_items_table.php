@@ -1,0 +1,38 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::create('purchase_order_items', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('purchase_order_id')->constrained('purchase_orders','id')->cascadeOnDelete();
+            $table->foreignId('purchase_quotation_item_id')->constrained('purchase_quotation_items','id')->cascadeOnDelete();
+            $table->foreignId('tax_id')->nullable()->constrained('taxes','id')->cascadeOnDelete();
+            $table->integer('quantity')->default(1);
+            $table->double('negotiated_price')->default(0);
+            $table->double('tax_percent')->default(0);
+            $table->double('negotiated_price_with_tax')->default(0);
+            $table->double('total_price')->default(0);
+            $table->foreignId('created_by_id')->nullable()->constrained('users','id');
+            $table->foreignId('updated_by_id')->nullable()->constrained('users','id');
+            $table->softDeletes();
+            $table->timestamps();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('purchase_order_items');
+    }
+};

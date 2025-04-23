@@ -11,13 +11,12 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('purchase_order_items', function (Blueprint $table) {
+        Schema::create('customer_vendor_tax_types', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('purchase_order_id')->constrained('purchase_orders','id')->cascadeOnDelete();
-            $table->foreignId('purchase_quotation_item_id')->constrained('purchase_quotation_items','id')->cascadeOnDelete();
-            $table->integer('quantity')->nullable();
-            $table->double('po_price')->default(0);
-            $table->double('total_price')->default(0);
+            $table->foreignId('customer_vendor_id')->constrained('customer_and_vendors','id')->cascadeOnDelete();
+            $table->foreignId('tax_type_id')->constrained('types','id')->cascadeOnDelete();
+            $table->string('tax_number');
+            $table->text('description')->nullable();
             $table->foreignId('created_by_id')->nullable()->constrained('users','id');
             $table->foreignId('updated_by_id')->nullable()->constrained('users','id');
             $table->softDeletes();
@@ -30,6 +29,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('purchase_order_items');
+        Schema::dropIfExists('customer_vendor_tax_types');
     }
 };

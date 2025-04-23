@@ -17,65 +17,22 @@ class TypeSeeder extends Seeder
     public function run(): void
     {
         Schema::disableForeignKeyConstraints();
-        Type::truncate();
-        Schema::enableForeignKeyConstraints();
         DB::beginTransaction();
-
-       
 
         $types = [
             'govt_departments',
-            'unit',
+            'units',
+            'requisition_types',
+            'financial_years',
+            'client_type',
+            'tax_types',
         ];
 
-        $sub_types = [
-            [
-                'parent_id' => 1, // For 'stock_status'
-                'types' => [
-                    ['name' => 'Hydromate', 'order' => 1],
-                    ['name' => 'Electricity', 'order' => 2],
-                    
-                ],
-            ],
-           [
-                'parent_id' => 2, // For 'stock_status'
-                'types' => [
-                    ['name' => 'Kilogram', 'order' => 1],
-                    ['name' => 'Gram', 'order' => 2],
-                    ['name' => 'Liter', 'order' => 3],
-                    ['name' => 'Milliliter', 'order' => 4],
-                    ['name' => 'Meter', 'order' => 5],
-                    ['name' => 'Centimeter', 'order' => 6],
-                    ['name' => 'Piece', 'order' => 7],
-                    ['name' => 'Box', 'order' => 8],
-                    ['name' => 'Pack', 'order' => 9],
-                    ['name' => 'Dozen', 'order' => 10],
-                ],
-            ],
-            
-            
+        $mapped_types = array_map(function ($type) {
+            return ['name' => $type];
+        }, $types);
 
-        ];
-
-        foreach ($types as $type) {
-            Type::create([
-                'name' => $type,
-            ]);
-        }
-
-        foreach ($sub_types as $subType) {
-            $type_array = [];
-            foreach ($subType['types'] as $type) {
-                array_push($type_array, [
-                    'name' => $type['name'],
-                    'parent_id' => $subType['parent_id'],
-                    'order' => $type['order'],
-                    'created_at' => Carbon::now(),
-                    'updated_at' => Carbon::now(),
-                ]);
-            }
-            Type::insert($type_array);
-        }
+        Type::insert($mapped_types);
 
         DB::commit();
     }

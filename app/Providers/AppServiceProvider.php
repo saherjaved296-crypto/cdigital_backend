@@ -66,9 +66,11 @@ use App\Repositories\Interfaces\OtherBankReceiptRepositoryInterface;
 use App\Repositories\Interfaces\VendorDebitNoteRepositoryInterface;
 use App\Repositories\VendorDebitNoteRepository;
 use App\Repositories\Interfaces\PettyCashRepositoryInterface;
+use App\Repositories\Interfaces\RequisitionTypeRepositoryInterface;
 use App\Repositories\JournalVoucherRepository;
 use App\Repositories\OtherBankReceiptRepository;
 use App\Repositories\PettyCashRepository;
+use App\Repositories\RequisitionTypeRepository;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -109,6 +111,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(VendorDebitNoteRepositoryInterface::class,VendorDebitNoteRepository::class);
         $this->app->bind(PettyCashRepositoryInterface::class,PettyCashRepository::class);
         $this->app->bind(CustomerRefundVoucherRepositoryInterface::class,CustomerRefundVoucherRepository::class);
+        $this->app->bind(RequisitionTypeRepositoryInterface::class,RequisitionTypeRepository::class);
 
 
     }

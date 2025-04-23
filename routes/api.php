@@ -37,6 +37,7 @@ use App\Http\Controllers\TaxPaymentController;
 use App\Http\Controllers\OtherBankReceiptController;
 use App\Http\Controllers\VendorDebitNoteController;
 use App\Http\Controllers\PettyCashController;
+use App\Http\Controllers\RequisitionTypeController;
 
 Route::post('v1/login', [AuthController::class, 'login']);
 
@@ -54,6 +55,8 @@ Route::get('/get-roles', [UserController::class, 'getRoles']);
 // Route::put('/purchase-requisition/{id}/update', [PurchaseRequisitionController::class, 'update'])->name('purchase-requisition.update');
 // Route::delete('/purchase-requisition/{id}/delete', [PurchaseRequisitionController::class, 'destroy'])->name('purchase-requisition.destroy');
 Route::get('/get-dropdowns/{type?}', [TypeController::class, 'all']);
+Route::get('/get-dropdowns-items/{type?}', [TypeController::class, 'dropdownItems']);
+Route::get('/get-taxes', [CustomerAndVendorController::class, 'getTaxes']);
 Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
 
         // Role and Permission
@@ -109,7 +112,13 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::get('/chart-of-account/{chart_of_account_id}/show', [ChartOfAccountController::class, 'show']); 
         Route::get('/get-parent-chart-of-account', [ChartOfAccountController::class, 'getParent']);
 
+        // Tax
+        Route::get('/get-taxes', [CustomerAndVendorController::class, 'getTaxes']);
+        Route::get('/get-dropdowns-items/{type?}', [TypeController::class, 'dropdownItems']);
         Route::get('/global-settings', [GlobalSettingController::class, 'index']);
+
+        Route::resource('requisition-type', RequisitionTypeController::class);
+
 
         Route::resource('project', ProjectController::class);
         Route::resource('item', ItemController::class);
@@ -122,6 +131,8 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::resource('purchase-order', PurchaseOrderController::class);
         Route::get('purchase-order-approve/{id}',[PurchaseOrderController::class,'approve']);
         Route::get('get-purchase-order/{id}', [PurchaseOrderController::class, 'getPurchaseOrder']);
+
+        Route::get('get-purchase-orders', [PurchaseOrderController::class, 'getPurchaseOrders']);
 
         Route::get('get-chart-of-accounts/{account_type?}', [ChartOfAccountController::class, 'getChartOfAccounts']);
         Route::get('get-chart-of-account-amount/{account_type?}', [ChartOfAccountController::class, 'getChartOfAccountAmount']);

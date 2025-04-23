@@ -9,4 +9,5 @@ interface CustomerAndVendorRepositoryInterface
     public function create($type,array $data);
     public function update($type,$id, array $data);
     public function delete($type,$id);
+    public function getTaxes();
 }

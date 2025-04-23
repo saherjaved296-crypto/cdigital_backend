@@ -15,12 +15,14 @@ class Type extends Model
     use SoftDeletes,Creator,UpdatedByModel,Updator,CreatedByModel;
     protected $guarded=[];
 
-    public function parent(){
-        // return $this->belongsTo(Type::class,'parent_id');
-        return $this->belongsTo(Type::class);
+    // public function parent(){
+    //     // return $this->belongsTo(Type::class,'parent_id');
+    //     return $this->belongsTo(Type::class);
+    // }
+    public function parent()
+    {
+        return $this->belongsTo(Type::class)->whereNull('parent_id');
     }
-    
-
 
     public function scopeFilter($query, array $filters)
     {

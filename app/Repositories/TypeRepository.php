@@ -3,6 +3,7 @@
 namespace App\Repositories;
 
 use App\Models\Type;
+use App\Models\TypeItem;
 use App\Repositories\Interfaces\TypeRepositoryInterface;
 
 class TypeRepository implements TypeRepositoryInterface
@@ -35,14 +36,16 @@ class TypeRepository implements TypeRepositoryInterface
        
         return $types;
     }
+   
     public function getParentTypes(){
-        return $this->model->where('parent_id', null)->get();
+        return $this->model->where('parent', null)->get();
     }
 
     public function getChildType($parent_type_name)
     {
         $parent_type = $this->model->where('name', $parent_type_name)->first();
-        return $this->model->where('parent_id', $parent_type->id)->get();
+        
+        return $this->model::where('parent_id', $parent_type->id)->get();
     }
     public function find($id)
     {
