@@ -88,7 +88,7 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::get('/get-requisitions', [PurchaseQuotationController::class, 'getRequisitions']);
         
         Route::get('/get-categories', [ItemController::class, 'getCategories']);
-        Route::get('/get-account-categories', [ItemController::class, 'getAccountCategories']);
+        // Route::get('/get-account-categories', [ItemController::class, 'getAccountCategories']);
         Route::get('/get-new-account-categories', [ItemController::class, 'getNewAccountCategories']);
         Route::get('/get-items/{sub_category_id?}', [ItemController::class, 'getItems']);
         Route::get('/get-units', [ItemController::class, 'getUnits'])->name('units.index');
@@ -166,6 +166,7 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::resource('category', CategoryController::class);
 
         Route::resource('account-category', AccountCategoryController::class);
+        Route::get('get-account-categories', [AccountCategoryController::class, 'getAccountCategories']);
 
         Route::resource('purchase-voucher', PurchaseVoucherController::class);
         Route::resource('bank-transfer-voucher', BankTransferVoucherController::class);
