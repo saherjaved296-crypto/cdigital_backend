@@ -19,11 +19,17 @@ class PurchaseQuotationRepository implements PurchaseQuotationRepositoryInterfac
 
     public function all($itemsPerPage = 10, $search = '')
     {
+        $status = '';
+        if(request()->has('status')){
+            $status = request()->get('status');
+        }   
         return $this->model
         ->when($search, function ($query) use ($search) {
             $query->where('payment_terms', 'LIKE', "%{$search}%");
+        })->when($status, function ($query) use ($status) {
+            $query->where('status', $status);
         })
-        ->with(['project'])->paginate($itemsPerPage);
+        ->with(['project','vendor'])->paginate($itemsPerPage);
     }
 
     public function find($id)
