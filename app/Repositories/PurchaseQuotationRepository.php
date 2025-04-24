@@ -20,14 +20,14 @@ class PurchaseQuotationRepository implements PurchaseQuotationRepositoryInterfac
     public function all($itemsPerPage = 10, $search = '')
     {
         $status = '';
-        if(request()->has('status')){
-            $status = request()->get('status');
+        if(request()->has('qoutation_status')){
+            $status = request()->get('qoutation_status');
         }   
         return $this->model
         ->when($search, function ($query) use ($search) {
             $query->where('payment_terms', 'LIKE', "%{$search}%");
         })->when($status, function ($query) use ($status) {
-            $query->where('status', $status);
+            $query->where('qoutation_status', $status);
         })
         ->with(['project','vendor'])->paginate($itemsPerPage);
     }
@@ -177,5 +177,19 @@ class PurchaseQuotationRepository implements PurchaseQuotationRepositoryInterfac
         $model->purchaseQuotationItems()->delete();
         $model->delete();
         return $model;
+    }
+
+    
+    public function getPurchaseQuotation($id)
+    {
+        return $this->model
+        ->whereHas('purchaseQuotationItems', function ($query) {
+            $query->where('item_status', 'PENDING');
+        })
+        ->with(['purchaseQuotationItems' => function ($query) {
+            $query->where('item_status', 'PENDING')
+                ->with(['ProjectBoqItem.item']);
+        }])
+        ->findOrFail($id);
     }
 }
