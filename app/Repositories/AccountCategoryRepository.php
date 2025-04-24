@@ -53,4 +53,15 @@ class AccountCategoryRepository implements AccountCategoryRepositoryInterface
         $model->delete();
         return $model;
     }
+
+    public function getAccountCategories()
+    {
+        return $this->model->when(request()->has('with_out_linkage'),function($query){
+            if(request()->boolean('with_out_linkage')){
+                $query->whereNull('chart_of_account_id');
+            }
+        })->when(request()->has('with_account_id'),function($query) {
+            $query->orWhere('chart_of_account_id', request()->string('with_account_id'));
+        })->get();
+    }
 }

@@ -214,14 +214,14 @@ class ChartOfAccountRepository implements ChartOfAccountRepositoryInterface
     
         if (!$chartOfAccount) {
             return [
-                'account_number' => $parentAccount->account_number . '-001',
+                'account_number' => $parentAccount->account_number . '-0001',
                 'number' => 1,
                 'level' => $parentAccount->level + 1
             ];
         }
     
         $nextNumber = $chartOfAccount->number + 1;
-        $leadingZeros = str_pad('', 3 - strlen($nextNumber), '0'); // Ensure 3 digits
+        $leadingZeros = str_pad('', 4 - strlen($nextNumber), '0'); // Ensure 3 digits
         return [
             'account_number' => $parentAccount->account_number . '-' . $leadingZeros . $nextNumber,
             'number' => $nextNumber,

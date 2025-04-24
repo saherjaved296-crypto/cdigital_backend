@@ -20,6 +20,9 @@ return new class extends Migration
             $table->double('percentage')->nullable();
             $table->double('fixed_amount')->nullable();
             $table->enum('type',['PERCENTAGE','FIXED_AMOUNT']);
+            $table->date('from_date')->nullable();
+            $table->date('to_date')->nullable();
+            $table->enum('status',['ACTIVE','BLOCKED'])->default('ACTIVE');
             $table->foreignId('created_by_id')->nullable()->constrained('users','id');
             $table->foreignId('updated_by_id')->nullable()->constrained('users','id');
             $table->softDeletes();
