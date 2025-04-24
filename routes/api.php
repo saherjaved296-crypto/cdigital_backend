@@ -56,7 +56,6 @@ Route::get('/get-roles', [UserController::class, 'getRoles']);
 // Route::delete('/purchase-requisition/{id}/delete', [PurchaseRequisitionController::class, 'destroy'])->name('purchase-requisition.destroy');
 Route::get('get_child_types/{parent_type_name}', [TypeController::class, 'getChildType']);
 Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
-
         // Role and Permission
         Route::get('/role', [RoleController::class, 'index']);
         Route::get('/role/create', [RoleController::class, 'create']);

@@ -9,6 +9,4 @@ class Tax extends Model
 {
     use softDeletes;
     protected $guarded=[];
-
-    //
 }
