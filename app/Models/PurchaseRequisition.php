@@ -15,6 +15,11 @@ class PurchaseRequisition extends Model
         return $this->belongsTo(Projects::class, 'project_id')->select('id', 'name');
     }
 
+    public function vendor()
+    {
+        return $this->belongsTo(CustomerAndVendor::class, 'vendor_id')->select('id', 'name');
+    }
+
     public function site()
     {
         return $this->belongsTo(Site::class, 'project_site_id')->select('id', 'name');

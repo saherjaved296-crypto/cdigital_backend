@@ -29,10 +29,7 @@ class PurchaseRequisitionRepository implements PurchaseRequisitionRepositoryInte
     public function find($id)
     {
         return $this->model->with(
-        'purchaseRequisitionItems.projectBoq',
-        'purchaseRequisitionItems.otherBoq',
-        'purchaseQuotations',
-        'createdBy', 'approvedBy')->findOrFail($id);
+        'project', 'vendor', 'createdBy', 'approvedBy')->findOrFail($id);
     }
 
 
@@ -60,26 +57,6 @@ class PurchaseRequisitionRepository implements PurchaseRequisitionRepositoryInte
                 'created_by_id'    => Auth::id(),
                 'updated_by_id'    => Auth::id(),
             ]);
-
-            // Prepare Purchase Requisition Items for Bulk Insert
-            $items = [];
-
-            if (!empty($data['purchase_requisition_items'])) {
-                foreach ($data['purchase_requisition_items'] as $item) {
-                    $items[] = [
-                        'purchase_requisition_id' => $purchaseRequisition->id,
-                        'project_boq_id'          => $item['project_boq_id'],
-                        'estimated_price'         => $item['estimated_price'],
-                        'quantity'                => $item['requisition_quantity'],
-                        'created_by_id'           => Auth::id(),
-                        'updated_by_id'           => Auth::id(),
-                        'created_at'              => now(),
-                        'updated_at'              => now(),
-                    ];
-                }
-
-                PurchaseRequisitionItem::insert($items);
-            }
 
             DB::commit();
             return $purchaseRequisition;
@@ -138,32 +115,6 @@ class PurchaseRequisitionRepository implements PurchaseRequisitionRepositoryInte
                 'updated_at'       => now(),
             ]);
 
-            // Prepare Purchase Requisition Items for Bulk Insert
-            $items = [];
-
-            if (!empty($data['purchase_requisition_item'])) {
-
-                // Delete old items against this purchase requisition if new items are present
-                PurchaseRequisitionItem::where('purchase_requisition_id', $id)->delete();
-                
-                foreach ($data['purchase_requisition_item'] as $item) {
-                    $items[] = [
-                        'purchase_requisition_id' => $id,
-                        'project_boq_id'                 => $item['project_boq_id'],
-                        'estimated_price'          => $item['estimated_price'],
-                        'quantity'                => $item['requisition_quantity'],
-                        'created_by_id'           => Auth::id(),
-                        'updated_by_id'           => Auth::id(),
-                        'updated_at'              => now(),
-                    ];
-                }
-            }
-
-            // Bulk Insert Purchase Requisition Items
-            if (!empty($items)) {
-                PurchaseRequisitionItem::insert($items);
-            }
-
             DB::commit();
         } catch (\Exception $e) {
             DB::rollBack();
@@ -177,8 +128,6 @@ class PurchaseRequisitionRepository implements PurchaseRequisitionRepositoryInte
     public function delete($id)
     {
         $model = $this->model->findOrFail($id);
-
-        $model->purchaseRequisitionItems()->delete();
         $model->delete();
         return $model;
     }

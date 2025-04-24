@@ -236,6 +236,7 @@ class PurchaseOrderRepository implements PurchaseOrderRepositoryInterface
     }
 
     public function getPurchaseOrders(){
-        return  $this->model->get();
+        return  $this->model->with('purchaseQuotation.project', 
+        'purchaseOrderItems.purchaseQuotationItem.ProjectBoqItem.item')->get();
      }
 }
