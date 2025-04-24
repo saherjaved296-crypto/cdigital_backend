@@ -64,7 +64,7 @@ class CustomerAndVendorSeeder extends Seeder
         $customers = [
             [
                 'company_id' => 1,
-                'name' => 'John Doe',
+                'name' => 'Safi Khan',
                 'management_notes' => 'lorem ipsum lorem ipsumlorem ipsum',
                 'address' => 'chaklala scheme 3', 
                 'phone_number' => '78766666666',
