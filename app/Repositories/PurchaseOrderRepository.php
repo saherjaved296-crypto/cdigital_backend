@@ -5,6 +5,7 @@ namespace App\Repositories;
 use App\Models\PurchaseOrder;
 use App\Models\PurchaseOrderItem;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Auth;
 use App\Repositories\Interfaces\PurchaseOrderRepositoryInterface;
 
@@ -22,17 +23,20 @@ class PurchaseOrderRepository implements PurchaseOrderRepositoryInterface
         return $this->model
         ->when($search, function ($query) use ($search) {
             $query->where('po_number', 'LIKE', "%{$search}%");
-        })->paginate($itemsPerPage);
+        })->with('purchaseQuotation.vendor')->paginate($itemsPerPage);
     }
 
     public function find($id)
     {
-        return $this->model->with('purchaseOrderItems.PurchaseQuotationItem.purchaseRequisitionItem.item')->findOrFail($id);
+        // dd($id);
+        return $this->model->with('purchaseOrderItems.purchaseQuotationItem.ProjectBoqItem.item')->findOrFail($id);
     }
 
 
     public function create(array $data)
     {
+        // Log::info('Purchase Order Data:', $data);
+        // dd($data);
         $existingPurchaseOrder = $this->model->where('purchase_quotation_id', $data['quotation_id'])->first();
         
         if($existingPurchaseOrder){
@@ -54,10 +58,11 @@ class PurchaseOrderRepository implements PurchaseOrderRepositoryInterface
                 'company_id'       => Auth::user()->company_id,
                 'po_number'            => $code ?? null,
                 'purchase_order_date' => formatDateYmd($data['purchase_order_date']),
+                'purchase_delivery_date' => formatDateYmd($data['purchase_delivery_date']),
                 'purchase_quotation_id' => $data['quotation_id'] ?? null,
                 'status'       => $data['status'] ?? null,
-                'description'          => $data['description'] ?? null,
-                'total_amount'            => $data['total_amount'],
+                'description'          => $data['payment_terms'] ?? null,
+                'total_amount_with_tax' => $data['total_amount'],
                 'created_by_id'    => Auth::id(),
                 'updated_by_id'    => Auth::id(),
                 'created_at'       => now(),
@@ -68,11 +73,19 @@ class PurchaseOrderRepository implements PurchaseOrderRepositoryInterface
             $items = [];
 
             if (!empty($data['purchase_order_items'])) {
+                $grand_total_amount_without_tax = 0;
                 foreach ($data['purchase_order_items'] as $item) {
+                    $grand_total_amount_without_tax += ($item['negotiated_price'] * $item['quantity']) ?? 0;
                     $items[] = [
                         'purchase_order_id' => $purchaseOrder->id,
-                        'purchase_quotation_item_id' => $item['item_id'] ?? null,
+                        'purchase_quotation_item_id' => $item['id'] ?? null,
                         'quantity'                => $item['quantity'] ?? null,
+                        'tax_id'=> $item['tax_type'] ?? null,
+                        'negotiated_unit_price'=> $item['negotiated_price'] ?? null,
+                        'tax_percent'=> $item['tax_price'] ?? null,
+                        'negotiated_unit_price_with_tax'=> $item['negotiated_unit_price_w_t'] ?? null,
+                        'negotiated_total_price_with_tax'=> $item['negotiated_total_price_w_t'] ?? null,
+                        'negotiated_total_price_with_out_tax'=> ($item['negotiated_price'] * $item['quantity']) ?? null,
                         'created_by_id'           => Auth::id(),
                         'updated_by_id'           => Auth::id(),
                         'created_at'              => now(),
@@ -85,6 +98,11 @@ class PurchaseOrderRepository implements PurchaseOrderRepositoryInterface
             if (!empty($items)) {
                 PurchaseOrderItem::insert($items);
             }
+
+            $purchaseOrder->update([
+                'total_amount_without_tax' => $grand_total_amount_without_tax,
+            ]);
+
 
             DB::commit();
             return [
@@ -138,7 +156,7 @@ class PurchaseOrderRepository implements PurchaseOrderRepositoryInterface
     }
     public function getPurchaseOrder($id){
        return  $this->model->
-            with(['purchaseOrderItems.PurchaseQuotationItem.purchaseRequisitionItem.item',
+            with(['purchaseOrderItems.purchaseQuotationItem.ProjectBoqItem.item',
                 'purchaseQuotation.vendor'
             ])->findOrFail($id);
     }
