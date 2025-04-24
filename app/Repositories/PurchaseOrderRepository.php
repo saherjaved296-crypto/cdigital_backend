@@ -194,8 +194,9 @@ class PurchaseOrderRepository implements PurchaseOrderRepositoryInterface
     public function getPurchaseOrder($id){
        return  $this->model->
             with(['purchaseOrderItems.purchaseQuotationItem.ProjectBoqItem.item',
-                'purchaseQuotation.vendor'
+                'purchaseQuotation.vendor','purchaseOrderItems.tax'
             ])->findOrFail($id);
+            
     }
     
 
