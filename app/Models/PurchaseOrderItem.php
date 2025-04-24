@@ -19,4 +19,9 @@ class PurchaseOrderItem extends Model
     {
         return $this->belongsTo(PurchaseOrder::class, 'purchase_order_id','id');
     }
+
+    public function tax()
+    {
+        return $this->belongsTo(Tax::class, 'tax_id','id');
+    }
 }
