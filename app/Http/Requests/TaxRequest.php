@@ -14,7 +14,13 @@ class TaxRequest extends FormRequest
     public function rules()
     {
         return [
-            // Define your validation rules here
+            "name" => "required|string",
+            "type" => "required",
+            "percentage" => "nullable",
+            "fixed_amount" => "nullable",
+            "from_date" => "required",
+            "to_date" => "required",
+            "description"=>"nullable",
         ];
     }
 }

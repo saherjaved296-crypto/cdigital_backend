@@ -26,6 +26,7 @@ class TypeSeeder extends Seeder
             'financial_years',
             'client_type',
             'tax_types',
+            'tax_types_for_taxes',
         ];
 
         $mapped_types = array_map(function ($type) {

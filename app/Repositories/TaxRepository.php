@@ -4,7 +4,11 @@ namespace App\Repositories;
 
 use App\Models\Tax;
 use App\Repositories\Interfaces\TaxRepositoryInterface;
-
+use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Redirect;
+use Carbon\Carbon;
 class TaxRepository implements TaxRepositoryInterface
 {
     protected $model;
@@ -16,7 +20,14 @@ class TaxRepository implements TaxRepositoryInterface
 
     public function all()
     {
-        return $this->model->all();
+        $row = (int) request('row', 10);
+
+        if ($row < 1 || $row > 100) {
+            abort(400, 'The per-page parameter must be an integer between 1 and 100.');
+        }
+        $taxes =  $this->model::filter(request(['search']))->paginate($row)->appends(request()->query());
+
+        return $taxes;
     }
 
     public function find($id)
@@ -24,9 +35,39 @@ class TaxRepository implements TaxRepositoryInterface
         return $this->model->findOrFail($id);
     }
 
+    // public function create(array $data)
+    // {
+    //     return $this->model->create($data);
+    // }
     public function create(array $data)
     {
-        return $this->model->create($data);
+
+        DB::beginTransaction();
+        try {
+
+            // Create Project
+            $record = $this->model->create([
+                'company_id'            => Auth::user()->company_id,
+                'name'            => $data['name'],
+                'type'            => $data['type']==85?'PERCENTAGE':'FIXED_AMOUNT',
+                'percentage'            => $data['percentage'],
+                'fixed_amount'            => $data['fixed_amount'],
+                'from_date' => formatDateYmd($data['from_date']),
+                'to_date'   => formatDateYmd($data['to_date']),
+                'description'   => $data['description'],
+                'status'   => 'ACTIVE',
+                'created_by_id'    => Auth::id(),
+                'updated_by_id'    => Auth::id(),
+                'created_at'       => now(),
+                'updated_at'       => now(),
+            ]);
+
+            DB::commit();
+            return $record;
+        } catch (\Exception $e) {
+            DB::rollBack();
+            throw $e;
+        }
     }
 
     public function update($id, array $data)

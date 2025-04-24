@@ -71,6 +71,8 @@ use App\Repositories\JournalVoucherRepository;
 use App\Repositories\OtherBankReceiptRepository;
 use App\Repositories\PettyCashRepository;
 use App\Repositories\RequisitionTypeRepository;
+use App\Repositories\Interfaces\TaxRepositoryInterface;
+use App\Repositories\TaxRepository;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -112,8 +114,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(PettyCashRepositoryInterface::class,PettyCashRepository::class);
         $this->app->bind(CustomerRefundVoucherRepositoryInterface::class,CustomerRefundVoucherRepository::class);
         $this->app->bind(RequisitionTypeRepositoryInterface::class,RequisitionTypeRepository::class);
-
-
+        $this->app->bind(TaxRepositoryInterface::class,TaxRepository::class);
     }
 
     /**

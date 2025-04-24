@@ -38,6 +38,7 @@ use App\Http\Controllers\OtherBankReceiptController;
 use App\Http\Controllers\VendorDebitNoteController;
 use App\Http\Controllers\PettyCashController;
 use App\Http\Controllers\RequisitionTypeController;
+use App\Http\Controllers\TaxController;
 
 Route::post('v1/login', [AuthController::class, 'login']);
 
@@ -55,6 +56,7 @@ Route::get('/get-roles', [UserController::class, 'getRoles']);
 // Route::put('/purchase-requisition/{id}/update', [PurchaseRequisitionController::class, 'update'])->name('purchase-requisition.update');
 // Route::delete('/purchase-requisition/{id}/delete', [PurchaseRequisitionController::class, 'destroy'])->name('purchase-requisition.destroy');
 Route::get('get_child_types/{parent_type_name}', [TypeController::class, 'getChildType']);
+Route::resource('tax', TaxController::class);
 Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         // Role and Permission
         Route::get('/role', [RoleController::class, 'index']);
@@ -119,7 +121,7 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
 
         Route::resource('requisition-type', RequisitionTypeController::class);
 
-
+        Route::resource('tax', TaxController::class);
         Route::resource('project', ProjectController::class);
         Route::resource('item', ItemController::class);
         Route::resource('purchase-requisition', PurchaseRequisitionController::class);

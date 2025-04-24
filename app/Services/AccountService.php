@@ -72,6 +72,13 @@ class AccountService
             ['value' => 'SST', 'type' => 'tax_types'],
         ];
     }
+    public static function getTaxTypesForTaxes()
+    {
+        return [
+            ['value' => 'Percentage', 'type' => 'tax_types_for_taxes'],
+            ['value' => 'Fixed Amount', 'type' => 'tax_types_for_taxes'],
+        ];
+    }
     public static function getFinancialYears()
     {
         return [
