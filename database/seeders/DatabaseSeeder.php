@@ -29,7 +29,7 @@ class DatabaseSeeder extends Seeder
             TaxSeeder::class,
             ChartOfAccountSeeder::class,
             AccountCategorySeeder::class,
-            // ItemSeeder::class,
+            ItemSeeder::class,
             CustomerAndVendorSeeder::class,
             // ProjectSeeder::class,
             DemographySeeder::class,
