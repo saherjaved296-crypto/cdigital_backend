@@ -34,14 +34,8 @@ class TaxRepository implements TaxRepositoryInterface
     {
         return $this->model->findOrFail($id);
     }
-
-    // public function create(array $data)
-    // {
-    //     return $this->model->create($data);
-    // }
     public function create(array $data)
     {
-
         DB::beginTransaction();
         try {
 
@@ -73,7 +67,26 @@ class TaxRepository implements TaxRepositoryInterface
     public function update($id, array $data)
     {
         $model = $this->model->findOrFail($id);
-        $model->update($data);
+        DB::beginTransaction();
+        try {
+            // Update TAx
+            $model->update([
+                'name'            => $data['name'],
+                'type'            => $data['type']==85?'PERCENTAGE':'FIXED_AMOUNT',
+                'percentage'            => $data['percentage'],
+                'fixed_amount'            => $data['fixed_amount'],
+                'from_date' => formatDateYmd($data['from_date']),
+                'to_date'   => formatDateYmd($data['to_date']),
+                'description'   => $data['description'],
+                'updated_by_id'    => Auth::id(),
+                'updated_at'       => now(),
+            ]);
+            DB::commit();
+        } catch (\Exception $e) {
+            DB::rollBack();
+            throw $e;
+        }
+
         return $model;
     }
 
