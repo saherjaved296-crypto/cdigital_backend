@@ -36,7 +36,7 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
     {
         return $this->model->with(
             [
-                'vendor.chartOfAccount',
+                'vendor',
                 'purchaseVoucherItems.account.categories',
                 'createdBy',
                 'approvedBy',
@@ -86,7 +86,7 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
             $purchaseVoucher = $this->model->create([
                 'company_id' => Auth::user()->company_id,
                 'purchase_requisition_id' => $data['purchase_requisition_id'],
-                'vendor_id' => $data['vendor_id'],
+                'vendor_account_id' => $vendorAccount->id,
                 'code' => $code,
                 'date' => formatDateYmd($data['date']),
                 'bill_invoice_date' => formatDateYmd($data['bill_invoice_date']),
@@ -172,7 +172,7 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
             // vendor transaction
             TransactionDetail::create([
                 'transaction_id' => $transaction->id,
-                'chart_of_account_id' => $purchase_voucher->vendor->chart_of_account_id,
+                'chart_of_account_id' => $purchase_voucher->vendor->id,
                 'amount' => $purchase_voucher->total_amount,
                 'type' => 'CREDIT',
                 'description' => $purchase_voucher->description,
