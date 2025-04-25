@@ -132,6 +132,15 @@ class PurchaseRequisitionRepository implements PurchaseRequisitionRepositoryInte
         return $model;
     }
 
+    public function getRequisitions()
+    {
+        return $this->model
+        ->when(request()->has('vendor_id'),function($query) {
+            $query->where('vendor_id', request()->string('vendor_id'));
+        })
+        ->where('status', 'APPROVED')->get();
+    }
+
 
 
 }

@@ -53,15 +53,9 @@ class PurchaseQuotationController extends Controller
         return ResponseHelper::success(null);
     }
 
-    public function getRequisitions()
-    {
-        $requisitions = PurchaseRequisition::where('status', 'APPROVED')->with(['purchaseRequisitionItems.item', 'project', 'site'])->get();
-        return response()->json($requisitions);
-    }
-
     public function getVendors()
     {
-        $vendors = CustomerAndVendor::where('type', 'VENDOR')->get();
+        $vendors = CustomerAndVendor::where('type', 'VENDOR')->with('chartOfAccount')->get();
         return response()->json($vendors);
     }
 

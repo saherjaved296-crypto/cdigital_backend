@@ -39,36 +39,42 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
                 'vendor.chartOfAccount',
                 'purchaseVoucherItems.account.categories',
                 'createdBy',
-                'approvedBy'
+                'approvedBy',
+                'company'
             ])->findOrFail($id);
     }
 
     public function create(array $data)
     {
 
-        $existingPurchaseVoucher = $this->model->where('purchase_order_id', $data['purchase_order_id'])->first();
+        // return [
+        //     'success' => true,
+        //     'purchaseVoucher' => $data
+        // ];
+
+        // $existingPurchaseVoucher = $this->model->where('purchase_order_id', $data['purchase_order_id'])->first();
         
-        if($existingPurchaseVoucher){
-            return [
-                'success' => false,
-                'message' => "Purchase Voucher for this Purchase Order already exists"
-            ];
-        }
+        // if($existingPurchaseVoucher){
+        //     return [
+        //         'success' => false,
+        //         'message' => "Purchase Voucher for this Purchase Order already exists"
+        //     ];
+        // }
 
         $current_year = date('y');
 
             // Generate Voucher Code
             $code = generateVoucherCode('purchase_vouchers', 'code', 11, 'PV-', $current_year);
 
-            $purchase_order = PurchaseOrder::where('id', $data['purchase_order_id'])
-            ->with('purchaseQuotation.vendor')->first();
+            // $purchase_order = PurchaseOrder::where('id', $data['purchase_order_id'])
+            // ->with('purchaseQuotation.vendor')->first();
             
 
-            $vendor = $purchase_order->purchaseQuotation->vendor;
+            $vendor = CustomerAndVendor::where('id', $data['vendor_id'])->first();
 
             $vendorAccount = ChartOfAccount::find($vendor->chart_of_account_id);
 
-            $tax_amount = ($data['amount'] * $vendorAccount->rate) / 100;
+            $tax_amount = ($data['total_amount'] * $vendorAccount->rate) / 100;
         
         try {
             DB::beginTransaction();
@@ -79,13 +85,13 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
             // Create Purchase Voucher
             $purchaseVoucher = $this->model->create([
                 'company_id' => Auth::user()->company_id,
-                'vendor_id' => $vendor->id,
-                'purchase_order_id' => $data['purchase_order_id'],
+                'purchase_requisition_id' => $data['purchase_requisition_id'],
+                'vendor_id' => $data['vendor_id'],
                 'code' => $code,
                 'date' => formatDateYmd($data['date']),
                 'bill_invoice_date' => formatDateYmd($data['bill_invoice_date']),
                 'bill_invoice_number' => $data['bill_invoice_number'],
-                'total_amount' => $data['amount'],
+                'total_amount' => $data['total_amount'],
                 'tax_amount' => $tax_amount,
                 'description'          => $data['description'],
                 'created_by_id'    => Auth::id(),
@@ -132,7 +138,7 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
 
             DB::beginTransaction();
 
-            if ($purchase_voucher->id == $id && $purchase_voucher->status == 'APPROVED') {
+            if ($purchase_voucher->id == $id && $purchase_voucher->status == 'POSTED') {
                 return [
                     'success' => false,
                     'message' => "Purchase Voucher already posted"
@@ -150,7 +156,7 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
             }
             
             $purchase_voucher->update([
-                'status' => 'APPROVED',
+                'status' => 'POSTED',
                 'approved_by_id' => Auth::id(),
                 'approved_date' => now(),
             ]);
