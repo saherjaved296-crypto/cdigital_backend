@@ -21,7 +21,7 @@ class PurchaseVoucher extends Model
         return $this->hasMany(PurchaseVoucherItem::class);
     }
     public function vendor(){
-        return $this->belongsTo(CustomerAndVendor::class,'vendor_id','id')->where('type','VENDOR');
+        return $this->belongsTo(ChartOfAccount::class,'vendor_account_id','id');
     }
     public function postedBy(){
         return $this->belongsTo(User::class,'posted_by_id','id');
