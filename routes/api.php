@@ -84,7 +84,7 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::get('/sub-categories/{categoryId?}', [CategoryController::class, 'subCategories']);
 
         Route::get('/get-vendors', [PurchaseQuotationController::class, 'getVendors']);
-        Route::get('/get-requisitions', [PurchaseQuotationController::class, 'getRequisitions']);
+        Route::get('/get-requisitions', [PurchaseRequisitionController::class, 'getRequisitions']);
         
         Route::get('/get-categories', [ItemController::class, 'getCategories']);
         // Route::get('/get-account-categories', [ItemController::class, 'getAccountCategories']);

@@ -66,4 +66,10 @@ class PurchaseRequisitionController extends Controller
         return response()->json($sites);
     }
 
+    public function getRequisitions()
+    {
+        $purchaseRequisition = $this->purchaseRequisitionRepository->getRequisitions();
+        return ResponseHelper::success($purchaseRequisition);
+    }
+
 }

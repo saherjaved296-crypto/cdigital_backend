@@ -204,7 +204,7 @@ class CustomerAndVendorRepository implements CustomerAndVendorRepositoryInterfac
     public function getCustomerVendor($type=null)
     {
         // return request()->all();
-        $customerVendor = $this->model
+        $customerVendor = $this->model->with('chartOfAccount')
         ->when($type,function($query)use($type){
             $query->where('type',$type);
         })->when(request()->has('with_out_linkage'),function($query){
