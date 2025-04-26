@@ -43,7 +43,7 @@ class TaxRepository implements TaxRepositoryInterface
             $record = $this->model->create([
                 'company_id'            => Auth::user()->company_id,
                 'name'            => $data['name'],
-                'type'            => $data['type']==85?'PERCENTAGE':'FIXED_AMOUNT',
+                'type'            => $data['type']=='Percentage'?'PERCENTAGE':'FIXED_AMOUNT',
                 'percentage'            => $data['percentage'],
                 'fixed_amount'            => $data['fixed_amount'],
                 'from_date' => formatDateYmd($data['from_date']),
@@ -72,7 +72,7 @@ class TaxRepository implements TaxRepositoryInterface
             // Update TAx
             $model->update([
                 'name'            => $data['name'],
-                'type'            => $data['type']==85?'PERCENTAGE':'FIXED_AMOUNT',
+                'type'            => $data['type']=='Percentage'?'PERCENTAGE':'FIXED_AMOUNT',
                 'percentage'            => $data['percentage'],
                 'fixed_amount'            => $data['fixed_amount'],
                 'from_date' => formatDateYmd($data['from_date']),
