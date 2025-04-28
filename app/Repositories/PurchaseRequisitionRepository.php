@@ -29,7 +29,7 @@ class PurchaseRequisitionRepository implements PurchaseRequisitionRepositoryInte
     public function find($id)
     {
         return $this->model->with(
-        'project', 'vendor', 'createdBy', 'approvedBy')->findOrFail($id);
+        'project','purchaseOrder.purchaseOrderItems.purchaseQuotationItem.ProjectBoqItem.item','purchaseOrder.purchaseOrderItems.tax', 'vendor', 'createdBy', 'approvedBy')->findOrFail($id);
     }
 
 

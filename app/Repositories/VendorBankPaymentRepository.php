@@ -260,7 +260,7 @@ class VendorBankPaymentRepository implements VendorBankPaymentRepositoryInterfac
 
     public function getVendorPurchaseVouchers($id)
     {
-        return PurchaseVoucher::where('vendor_id', $id)
+        return PurchaseVoucher::where('vendor_account_id', $id)
         ->whereColumn('paid_amount', '<', 'total_amount')
         ->with('purchaseVoucherItems.account')->get();
     }
