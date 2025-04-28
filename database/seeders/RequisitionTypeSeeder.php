@@ -18,19 +18,19 @@ class RequisitionTypeSeeder extends Seeder
             'type' => 'VBP'
         ]);
         RequisitionType::create([
-            'name' => "Project Other Vendor",
-            'type' => 'VBP'
-        ]);
-        RequisitionType::create([
-            'name' => "Vendor Other",
-            'type' => 'VBP'
-        ]);
-        RequisitionType::create([
             'name' => "Project Others",
             'type' => 'OBP'
         ]);
         RequisitionType::create([
-            'name' => "Other",
+            'name' => "Vendor Project Others",
+            'type' => 'VBP'
+        ]);
+        RequisitionType::create([
+            'name' => "Vendor Others",
+            'type' => 'VBP'
+        ]);
+        RequisitionType::create([
+            'name' => "Others",
             'type' => 'OBP'
         ]);
     }
