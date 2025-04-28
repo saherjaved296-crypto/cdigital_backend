@@ -36,8 +36,8 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
     {
         return $this->model->with(
             [
-                'vendor',
-                'purchaseVoucherItems.account.categories',
+                'vendor.customerAndVendors',
+                'purchaseVoucherItems.account',
                 'createdBy',
                 'approvedBy',
                 'company'
@@ -47,27 +47,10 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
     public function create(array $data)
     {
 
-        // return [
-        //     'success' => true,
-        //     'purchaseVoucher' => $data
-        // ];
-
-        // $existingPurchaseVoucher = $this->model->where('purchase_order_id', $data['purchase_order_id'])->first();
-        
-        // if($existingPurchaseVoucher){
-        //     return [
-        //         'success' => false,
-        //         'message' => "Purchase Voucher for this Purchase Order already exists"
-        //     ];
-        // }
-
         $current_year = date('y');
 
             // Generate Voucher Code
             $code = generateVoucherCode('purchase_vouchers', 'code', 11, 'PV-', $current_year);
-
-            // $purchase_order = PurchaseOrder::where('id', $data['purchase_order_id'])
-            // ->with('purchaseQuotation.vendor')->first();
             
 
             $vendor = CustomerAndVendor::where('id', $data['vendor_id'])->first();
@@ -78,9 +61,6 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
         
         try {
             DB::beginTransaction();
-            
-            
-
 
             // Create Purchase Voucher
             $purchaseVoucher = $this->model->create([
@@ -111,6 +91,63 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
                         'amount'                => $item['amount'],
                         'created_by_id'           => Auth::id(),
                         'updated_by_id'           => Auth::id(),
+                    ];
+                }
+
+                PurchaseVoucherItem::insert($items);
+            }
+
+            DB::commit();
+            return [
+                'success' => true,
+                'purchaseVoucher' => $purchaseVoucher
+            ];
+        } catch (\Exception $e) {
+            DB::rollBack();
+            throw $e;
+        }
+    }
+
+    public function update($id, array $data)
+    {
+        $model = $this->model->findOrFail($id);
+        $vendor = CustomerAndVendor::where('id', $data['vendor_id'])->first();
+        $vendorAccount = ChartOfAccount::find($vendor->chart_of_account_id);
+        $tax_amount = ($data['amount'] * $vendorAccount->rate) / 100;
+        
+        try {
+            DB::beginTransaction();
+
+            // Update Purchase Voucher
+            $purchaseVoucher = $model->update([
+                'purchase_requisition_id' => $data['purchase_requisition_id'],
+                'vendor_account_id' => $vendorAccount->id,
+                'date' => formatDateYmd($data['date']),
+                'bill_invoice_date' => formatDateYmd($data['bill_invoice_date']),
+                'bill_invoice_number' => $data['bill_invoice_number'],
+                'total_amount' => $data['total_amount'],
+                'tax_amount' => $tax_amount,
+                'description'          => $data['description'],
+                'created_by_id'    => Auth::id(),
+                'updated_by_id'    => Auth::id(),
+                'created_at'       => now(),
+                'updated_at'       => now(),
+            ]);
+
+            // Prepare Purchase Voucher Items for Bulk Insert
+            $items = [];
+
+            if (!empty($data['account_info'])) {
+
+                PurchaseVoucherItem::where('purchase_voucher_id', $id)->delete();
+
+                foreach ($data['account_info'] as $item) {
+                    $items[] = [
+                        'purchase_voucher_id' => $id,
+                        'account_id' => $item['account_id'],
+                        'amount'                => $item['amount'],
+                        'updated_by_id'           => Auth::id(),
+                        'updated_at'       => now(),
                     ];
                 }
 
@@ -204,61 +241,7 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
         }
     }
 
-    public function update($id, array $data)
-    {
-        $model = $this->model->findOrFail($id);
-        $vendor = $model->vendor;
-
-            $vendorAccount = ChartOfAccount::find($vendor->chart_of_account_id);
-
-            $tax_amount = ($data['amount'] * $vendorAccount->rate) / 100;
-        try {
-            DB::beginTransaction();
-
-            // Update Purchase Voucher
-            $purchaseVoucher = $model->update([
-                'date' => formatDateYmd($data['date']),
-                'bill_invoice_date' => formatDateYmd($data['bill_invoice_date']),
-                'bill_invoice_number' => $data['bill_invoice_number'],
-                'total_amount' => $data['amount'],
-                'tax_amount' => $tax_amount,
-                'description'          => $data['description'],
-                'created_by_id'    => Auth::id(),
-                'updated_by_id'    => Auth::id(),
-                'created_at'       => now(),
-                'updated_at'       => now(),
-            ]);
-
-            // Prepare Purchase Voucher Items for Bulk Insert
-            $items = [];
-
-            if (!empty($data['account_info'])) {
-
-                PurchaseVoucherItem::where('purchase_voucher_id', $id)->delete();
-
-                foreach ($data['account_info'] as $item) {
-                    $items[] = [
-                        'purchase_voucher_id' => $id,
-                        'account_id' => $item['account_id'],
-                        'amount'                => $item['amount'],
-                        'updated_by_id'           => Auth::id(),
-                        'updated_at'       => now(),
-                    ];
-                }
-
-                PurchaseVoucherItem::insert($items);
-            }
-
-            DB::commit();
-            return [
-                'success' => true,
-                'purchaseVoucher' => $purchaseVoucher
-            ];
-        } catch (\Exception $e) {
-            DB::rollBack();
-            throw $e;
-        }
-    }
+    
 
     public function delete($id)
     {
