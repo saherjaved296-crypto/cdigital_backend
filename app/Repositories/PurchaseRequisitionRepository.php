@@ -2,6 +2,7 @@
 
 namespace App\Repositories;
 
+use App\Models\PurchaseOrderItem;
 use Illuminate\Support\Facades\DB;
 use App\Models\PurchaseRequisition;
 use Illuminate\Support\Facades\Auth;
@@ -58,8 +59,46 @@ class PurchaseRequisitionRepository implements PurchaseRequisitionRepositoryInte
                 'updated_by_id'    => Auth::id(),
             ]);
 
+            // Prepare Purchase Requisition Items for Bulk Insert
+            $items = [];
+
+            if (!empty($data['purchase_requisition_items'])) {
+                foreach ($data['purchase_requisition_items'] as $item) {
+                    $items[] = [
+                        'purchase_requisition_id' => $purchaseRequisition->id,
+                        'purchase_order_item_id' => $item['purchase_order_item_id'],
+                        'amount'                => $item['amount'],
+                        'quantity'                => $item['quantity'],
+                        'created_by_id'           => Auth::id(),
+                        'updated_by_id'           => Auth::id(),
+                    ];
+
+                    // Subtract quantity 
+                    $orderItem = PurchaseOrderItem::find($item['purchase_order_item_id']);
+                    if ($orderItem) {
+
+                        if ($orderItem->remaining_quantity < $item['quantity']) {
+                            return [
+                                'success' => false,
+                                'message' => "Item's Requested quantity exceeds item's remaining quantity"
+                            ];
+                        }
+                        
+                        $newQty = $orderItem->remaining_quantity - $item['quantity'];
+                        $orderItem->update([
+                            'remaining_quantity' => $newQty
+                        ]);
+                    }
+                }
+
+                PurchaseRequisitionItem::insert($items);
+            }
+
             DB::commit();
-            return $purchaseRequisition;
+            return [
+                'success' => true,
+                'purchaseRequisition' => $purchaseRequisition
+            ];
         } catch (\Exception $e) {
             DB::rollBack();
             throw $e;
@@ -94,13 +133,13 @@ class PurchaseRequisitionRepository implements PurchaseRequisitionRepositoryInte
     }
     public function update($id, array $data)
     {
-        $model = $this->model->findOrFail($id);
+        $purchaseRequisition = $this->model->findOrFail($id);
         
         try {
             DB::beginTransaction();
 
             // Update Purchase Requisition
-            $model->update([
+            $purchaseRequisition->update([
                 'company_id'       => Auth::user()->company_id,
                 'requisition_date' => formatDateYmd($data['requisition_date']),
                 'requisition_type_id'          => $data['requisition_type_id'] ?? null,
@@ -115,13 +154,53 @@ class PurchaseRequisitionRepository implements PurchaseRequisitionRepositoryInte
                 'updated_at'       => now(),
             ]);
 
+            // Prepare Purchase Requisition Items for Bulk Insert
+            $items = [];
+
+            if (!empty($data['purchase_requisition_items'])) {
+
+                PurchaseRequisitionItem::where('purchase_requisition_id', $id)->delete();
+
+                foreach ($data['purchase_requisition_items'] as $item) {
+                    $items[] = [
+                        'purchase_requisition_id' => $id,
+                        'purchase_order_item_id' => $item['purchase_order_item_id'],
+                        'amount'                => $item['amount'],
+                        'quantity'                => $item['quantity'],
+                        'created_by_id'           => Auth::id(),
+                        'updated_by_id'           => Auth::id(),
+                    ];
+
+                    // Subtract quantity 
+                    $orderItem = PurchaseOrderItem::find($item['purchase_order_item_id']);
+                    if ($orderItem) {
+
+                        if ($orderItem->remaining_quantity < $item['quantity']) {
+                            return [
+                                'success' => false,
+                                'message' => "Item's Requested quantity exceeds item's remaining quantity"
+                            ];
+                        }
+                        
+                        $newQty = $orderItem->remaining_quantity - $item['quantity'];
+                        $orderItem->update([
+                            'remaining_quantity' => $newQty
+                        ]);
+                    }
+                }
+
+                PurchaseRequisitionItem::insert($items);
+            }
+
             DB::commit();
+            return [
+                'success' => true,
+                'purchaseRequisition' => $purchaseRequisition
+            ];
         } catch (\Exception $e) {
             DB::rollBack();
             throw $e;
         }
-
-        return $model;
     }
 
 
