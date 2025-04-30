@@ -75,6 +75,7 @@ class PurchaseOrderRepository implements PurchaseOrderRepositoryInterface
                         'purchase_order_id' => $purchaseOrder->id,
                         'purchase_quotation_item_id' => $item['id'] ?? null,
                         'quantity'                => $item['quantity'] ?? null,
+                        'remaining_quantity'                => $item['quantity'] ?? null,
                         'tax_id'=> $item['tax_type'] ?? null,
                         'negotiated_unit_price'=> $item['negotiated_price'] ?? null,
                         'tax_percent'=> $item['tax_price'] ?? null,
@@ -152,6 +153,7 @@ class PurchaseOrderRepository implements PurchaseOrderRepositoryInterface
                         'purchase_order_id' => $id,
                         'purchase_quotation_item_id' => $item['id'] ?? null,
                         'quantity'                => $item['quantity'] ?? null,
+                        'remaining_quantity'                => $item['quantity'] ?? null,
                         'tax_id'=> $item['tax_type'] ?? null,
                         'negotiated_unit_price'=> $item['negotiated_price'] ?? null,
                         'tax_percent'=> $item['tax_price'] ?? null,
@@ -235,8 +237,15 @@ class PurchaseOrderRepository implements PurchaseOrderRepositoryInterface
 
     }
 
-    public function getPurchaseOrders(){
-        return  $this->model->with('purchaseQuotation.project', 
-        'purchaseOrderItems.purchaseQuotationItem.ProjectBoqItem.item')->get();
-     }
+    public function getPurchaseOrders()
+    {
+        return $this->model->with([
+            'purchaseQuotation.project',
+            'purchaseOrderItems' => function ($query) {
+                $query->where('remaining_quantity', '>', 0)
+                    ->with('purchaseQuotationItem.projectBoqItem.item');
+            }
+        ])->get();
+    }
+
 }
