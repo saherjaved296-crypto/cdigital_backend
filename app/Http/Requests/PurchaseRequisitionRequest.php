@@ -14,7 +14,6 @@ class PurchaseRequisitionRequest extends FormRequest
     public function rules()
     {
         return [
-            'title' => 'required|string|max:255',
             'requisition_date' => 'nullable|date',
             'type_id' => 'nullable|integer',
             'project_id' => 'nullable|integer',
