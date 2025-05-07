@@ -20,6 +20,7 @@ return new class extends Migration
             $table->integer('remaining_quantity')->default(0);
             $table->double('negotiated_unit_price')->default(0);
             $table->double('tax_percent')->default(0);
+            $table->double('tax_amount')->default(0);
             $table->double('negotiated_unit_price_with_tax')->default(0);
             $table->double('negotiated_total_price_with_tax')->default(0);
             $table->double('negotiated_total_price_with_out_tax')->default(0);
