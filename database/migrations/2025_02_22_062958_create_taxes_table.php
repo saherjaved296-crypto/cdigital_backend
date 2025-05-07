@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('taxes', function (Blueprint $table) {
             $table->id();
             $table->foreignId('company_id')->constrained('companies','id')->cascadeOnDelete();
-            $table->foreignId('financial_year_id')->nullable()->constrained('types','id')->cascadeOnDelete();
+            $table->foreignId('chart_of_account_id')->nullable()->constrained('chart_of_accounts','id')->cascadeOnDelete();
             $table->string('name');
             $table->text('description')->nullable();
             $table->double('percentage')->nullable();
