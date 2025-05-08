@@ -32,6 +32,7 @@ class PurchaseRequisitionRepository implements PurchaseRequisitionRepositoryInte
         return $this->model->with(
         'purchaseRequisitionItems.purchaseOrderItem.purchaseQuotationItem.ProjectBoqItem.item',
         'project',
+        'purchaseRequisitionItems.tax',
         'purchaseOrder.purchaseOrderItems.purchaseQuotationItem.ProjectBoqItem.item',
         'purchaseOrder.purchaseOrderItems.tax', 
         'vendor', 
