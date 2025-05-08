@@ -18,7 +18,7 @@ return new class extends Migration
             $table->foreignId('purchase_voucher_id')->nullable()->constrained('purchase_vouchers','id')->cascadeOnDelete();
             $table->string('code')->unique();
             $table->date('date');
-            $table->double('total_amount');
+            $table->decimal('total_amount',20,2);
             $table->text('description');
             $table->integer('number')->default(1);
             $table->boolean('on_account')->default(false);

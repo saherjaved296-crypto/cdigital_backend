@@ -16,7 +16,7 @@ return new class extends Migration
             $table->foreignId('vendor_debit_note_id')->constrained('vendor_debit_notes','id')->cascadeOnDelete();
             $table->foreignId('purchase_voucher_item_id')->constrained('purchase_voucher_items','id');
             $table->foreignId('chart_of_account_id')->constrained('chart_of_accounts','id')->cascadeOnDelete();
-            $table->double('amount');
+            $table->decimal('amount',20,2);
             $table->foreignId('created_by_id')->nullable()->constrained('users','id');
             $table->foreignId('updated_by_id')->nullable()->constrained('users','id');
             $table->softDeletes();

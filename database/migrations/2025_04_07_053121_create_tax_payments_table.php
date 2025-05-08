@@ -19,7 +19,7 @@ return new class extends Migration
             $table->date('date');
             $table->string('challan_number');
             $table->string('cheque_number');
-            $table->double('total_amount');
+            $table->decimal('total_amount',20,2);
             $table->longText('description');
             $table->integer('number')->default(1);
             $table->enum('status',['PENDING','APPROVED','REJECTED'])->default('PENDING');

@@ -17,8 +17,8 @@ return new class extends Migration
             $table->foreignId('customer_id')->constrained('customer_and_vendors','id');
             $table->string('name');
             $table->string('code')->nullable();
-            $table->double('po_total_price')->default(0);
-            $table->double('budget_total_price')->default(0);
+            $table->decimal('po_total_price',20,2)->default(0);
+            $table->decimal('budget_total_price',20,2)->default(0);
             $table->longText('description')->nullable();
             $table->enum('status',['ACTIVE','BLOCKED','COMPLETED'])->default('ACTIVE');
             $table->string('po_no')->nullable();

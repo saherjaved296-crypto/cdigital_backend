@@ -21,9 +21,9 @@ return new class extends Migration
             $table->date('date');
             $table->string('cheque_number')->nullable();
             $table->text('description');
-            $table->double('total_amount');
-            $table->double('adjusted_amount');
-            $table->double('cheque_amount');
+            $table->decimal('total_amount',20,2);
+            $table->decimal('adjusted_amount',20,2);
+            $table->decimal('cheque_amount',20,2);
             $table->integer('number')->default(1);
             $table->enum('status',['PENDING','APPROVED','REJECTED'])->default('PENDING');
             $table->date('approved_date')->nullable();

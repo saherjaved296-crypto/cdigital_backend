@@ -18,7 +18,7 @@ return new class extends Migration
             $table->string('cheque_no');
             $table->date('cheque_date');
             $table->string('description');
-            $table->double('cheque_amount');
+            $table->decimal('cheque_amount',20,2)->default(0);
             $table->enum('present',['YES','NO'])->default('YES');
            
             $table->foreignId('customer_id')->nullable()->constrained('customer_and_vendors','id');
