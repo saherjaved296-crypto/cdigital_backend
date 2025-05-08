@@ -17,8 +17,6 @@ return new class extends Migration
             $table->foreignId('purchase_order_item_id')->constrained('purchase_order_items','id')->cascadeOnDelete();
             $table->foreignId('tax_id')->constrained('taxes', 'id')->cascadeOnDelete();
             $table->text('description')->nullable();
-            $table->double('amount');
-            $table->double('tax_amount')->default(0);
             $table->decimal('amount',20,2);
             $table->decimal('tax_amount',20,2)->default(0);
             $table->integer('quantity')->default(1);
