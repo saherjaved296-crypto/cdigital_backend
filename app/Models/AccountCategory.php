@@ -14,6 +14,6 @@ class AccountCategory extends Model
 
     public function chartOfAccount()
     {
-        return $this->belongsTo(ChartOfAccount::class, 'chart_of_account_id', 'id');
+        return $this->hasOne(ChartOfAccount::class, 'account_category_id', 'id');
     }
 }

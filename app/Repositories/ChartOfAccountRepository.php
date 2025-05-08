@@ -45,6 +45,7 @@ class ChartOfAccountRepository implements ChartOfAccountRepositoryInterface
         try {
             $chartOfAccount = $this->model->create([
                 'company_id' => Auth::user()->company_id,
+                'account_category_id' => $data['account_category_id'],
                 'parent_id' => $data['parent_id'],
                 'account_type' => $data['account_type'],
                 'account_nature' => $data['account_nature'],
@@ -76,13 +77,6 @@ class ChartOfAccountRepository implements ChartOfAccountRepositoryInterface
                 ]);
             }
 
-            // Update Account Category Account
-            if (isset($data['account_category_id']) && !empty($data['account_category_id'])) {
-                AccountCategory::where('id', $data['account_category_id'])->update([
-                    'chart_of_account_id' => $chartOfAccount->id
-                ]);
-            }
-
             DB::commit();
             return $chartOfAccount;
         } catch (\Exception $e) {
@@ -100,6 +94,7 @@ class ChartOfAccountRepository implements ChartOfAccountRepositoryInterface
             $chartOfAccount->update([
                 'company_id' => Auth::user()->company_id,
                 'parent_id' => $data['parent_id'],
+                'account_category_id' => $data['account_category_id'],
                 'account_type' => $data['account_type'],
                 'account_nature' => $data['account_nature'],
                 'type' => $data['type'],
@@ -137,20 +132,6 @@ class ChartOfAccountRepository implements ChartOfAccountRepositoryInterface
 
                 // Now link vendor
                 CustomerAndVendor::where('id', $data['vendor_id'])->update([
-                    'chart_of_account_id' => $id
-                ]);
-            }
-
-            // Update Account Category Account
-            if (isset($data['account_category_id']) && !empty($data['account_category_id'])) {
-
-                // Unlink previous category with this chart_of_account_id
-                AccountCategory::where('chart_of_account_id', $id)->update([
-                    'chart_of_account_id' => null
-                ]);
-
-                // Link category
-                AccountCategory::where('id', $data['account_category_id'])->update([
                     'chart_of_account_id' => $id
                 ]);
             }
@@ -246,8 +227,8 @@ class ChartOfAccountRepository implements ChartOfAccountRepositoryInterface
         ->when(request()->has('with_out_linkage'),function($query) {
             if(request()->boolean('with_out_linkage')){
                 $query->whereDoesntHave('customerAndVendors')
-                ->whereDoesntHave('categories')
-                ->whereDoesntHave('accountCategories');
+                ->whereDoesntHave('tax')
+                ->whereDoesntHave('accountCategory');
             }
         })
         ->when(request()->has('with_account_id'),function($query) {

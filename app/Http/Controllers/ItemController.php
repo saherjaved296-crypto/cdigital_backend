@@ -110,7 +110,7 @@ class ItemController extends Controller
 
     public function getNewAccountCategories()
     {
-        $categories = AccountCategory::whereNull('chart_of_account_id')->get();
+        $categories = AccountCategory::whereDoesntHave('chartOfAccount')->get();
         return response()->json([
             'success' => true,
             'data' => $categories,
