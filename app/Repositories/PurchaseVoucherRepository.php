@@ -2,14 +2,16 @@
 
 namespace App\Repositories;
 
+use App\Models\Tax;
 use App\Models\Category;
 use App\Models\Transaction;
 use App\Models\PurchaseOrder;
-use App\Helpers\ResponseHelper;
 use App\Models\ChartOfAccount;
+use App\Helpers\ResponseHelper;
 use App\Models\PurchaseVoucher;
 use App\Models\CustomerAndVendor;
 use App\Models\TransactionDetail;
+use App\Models\PurchaseVoucherTax;
 use Illuminate\Support\Facades\DB;
 use App\Models\PurchaseVoucherItem;
 use Illuminate\Support\Facades\Auth;
@@ -71,7 +73,7 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
                 'date' => formatDateYmd($data['date']),
                 'bill_invoice_date' => formatDateYmd($data['bill_invoice_date']),
                 'bill_invoice_number' => $data['bill_invoice_number'],
-                'total_amount' => $data['total_amount'],
+                'total_amount' => $data['total_net_amount'],
                 'tax_amount' => $tax_amount,
                 'description'          => $data['description'],
                 'created_by_id'    => Auth::id(),
@@ -82,7 +84,6 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
 
             // Prepare Purchase Voucher Items for Bulk Insert
             $items = [];
-
             if (!empty($data['account_info'])) {
                 foreach ($data['account_info'] as $item) {
                     $items[] = [
@@ -96,6 +97,35 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
 
                 PurchaseVoucherItem::insert($items);
             }
+
+            // Prepare Purchase Voucher Taxes for Bulk Insert
+            $taxes = [];
+            if (!empty($data['taxes'])) {
+                foreach ($data['taxes'] as $tax) {
+                    $taxes[] = [
+                        'purchase_voucher_id' => $purchaseVoucher->id,
+                        'tax_id' => $tax['tax_id'],
+                        'amount'                => $tax['tax_amount'],
+                        'created_by_id'           => Auth::id(),
+                        'updated_by_id'           => Auth::id(),
+                    ];
+                }
+
+                PurchaseVoucherTax::insert($taxes);
+            }
+
+
+            // insert withholding tax
+            $withholdingTax = Tax::CompanyFilter()->where('is_withholding', 1)->first();
+
+            PurchaseVoucherTax::create([
+                'purchase_voucher_id' => $purchaseVoucher->id,
+                'tax_id' => $withholdingTax->id,
+                'amount'                => $data['withholding_tax'],
+                'created_by_id'           => Auth::id(),
+                'updated_by_id'           => Auth::id(),
+            ]);
+            
 
             DB::commit();
             return [
@@ -125,7 +155,7 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
                 'date' => formatDateYmd($data['date']),
                 'bill_invoice_date' => formatDateYmd($data['bill_invoice_date']),
                 'bill_invoice_number' => $data['bill_invoice_number'],
-                'total_amount' => $data['total_amount'],
+                'total_amount' => $data['total_net_amount'],
                 'tax_amount' => $tax_amount,
                 'description'          => $data['description'],
                 'created_by_id'    => Auth::id(),
@@ -153,6 +183,36 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
 
                 PurchaseVoucherItem::insert($items);
             }
+
+            // Prepare Purchase Voucher Taxes for Bulk Insert
+            $taxes = [];
+            if (!empty($data['taxes'])) {
+
+                PurchaseVoucherTax::where('purchase_voucher_id', $id)->delete();
+
+                foreach ($data['taxes'] as $tax) {
+                    $taxes[] = [
+                        'purchase_voucher_id' => $purchaseVoucher->id,
+                        'tax_id' => $tax['tax_id'],
+                        'amount'                => $tax['tax_amount'],
+                        'created_by_id'           => Auth::id(),
+                        'updated_by_id'           => Auth::id(),
+                    ];
+                }
+
+                PurchaseVoucherTax::insert($taxes);
+            }
+
+            // insert withholding tax
+            $withholdingTax = Tax::CompanyFilter()->where('is_withholding', 1)->first();
+
+            PurchaseVoucherTax::create([
+                'purchase_voucher_id' => $purchaseVoucher->id,
+                'tax_id' => $withholdingTax->id,
+                'amount'                => $data['withholding_tax'],
+                'created_by_id'           => Auth::id(),
+                'updated_by_id'           => Auth::id(),
+            ]);
 
             DB::commit();
             return [

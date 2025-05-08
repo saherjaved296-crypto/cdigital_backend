@@ -21,7 +21,7 @@ class PurchaseVoucherRequest extends FormRequest
             'date' => 'required|date',
             'bill_invoice_date' => 'required|date',
             'bill_invoice_number' => 'required',
-            'total_amount' => 'required|integer',
+            'total_net_amount' => 'required',
             'description' => 'required|string|max:500',
             'created_by_id' => 'nullable|integer',
             'updated_by_id' => 'nullable|integer',
