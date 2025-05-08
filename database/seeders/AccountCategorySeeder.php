@@ -23,7 +23,6 @@ class AccountCategorySeeder extends Seeder
     'created_at' => '2025-04-23 10:49:58',
     'updated_at' => '2025-04-23 10:50:19',
   ],
-
   [
     'id' => 4,
     'company_id' => 1,
@@ -39,7 +38,6 @@ class AccountCategorySeeder extends Seeder
   [
     'id' => 5,
     'company_id' => 1,
-    
     'name' => 'Admin Expense',
     'code' => NULL,
     'description' => NULL,
@@ -52,7 +50,6 @@ class AccountCategorySeeder extends Seeder
   [
     'id' => 6,
     'company_id' => 1,
-    
     'name' => 'Assets',
     'code' => NULL,
     'description' => NULL,
@@ -65,7 +62,6 @@ class AccountCategorySeeder extends Seeder
   [
     'id' => 7,
     'company_id' => 1,
-    
     'name' => 'Assets PL',
     'code' => NULL,
     'description' => NULL,
@@ -78,7 +74,6 @@ class AccountCategorySeeder extends Seeder
   [
     'id' => 8,
     'company_id' => 1,
-    
     'name' => 'Assets Sale',
     'code' => NULL,
     'description' => NULL,
@@ -91,7 +86,6 @@ class AccountCategorySeeder extends Seeder
   [
     'id' => 9,
     'company_id' => 1,
-    
     'name' => 'Bank Charges',
     'code' => NULL,
     'description' => NULL,
@@ -104,7 +98,6 @@ class AccountCategorySeeder extends Seeder
   [
     'id' => 10,
     'company_id' => 1,
-    
     'name' => 'Commission',
     'code' => NULL,
     'description' => NULL,
@@ -117,7 +110,6 @@ class AccountCategorySeeder extends Seeder
   [
     'id' => 11,
     'company_id' => 1,
-    
     'name' => 'Cumputer Mant',
     'code' => NULL,
     'description' => NULL,
@@ -130,7 +122,6 @@ class AccountCategorySeeder extends Seeder
   [
     'id' => 12,
     'company_id' => 1,
-    
     'name' => 'Cost of Sale',
     'code' => NULL,
     'description' => NULL,
@@ -143,7 +134,6 @@ class AccountCategorySeeder extends Seeder
   [
     'id' => 13,
     'company_id' => 1,
-    
     'name' => 'Credit Cost',
     'code' => NULL,
     'description' => NULL,
@@ -156,7 +146,6 @@ class AccountCategorySeeder extends Seeder
   [
     'id' => 14,
     'company_id' => 1,
-    
     'name' => 'Curr Exchange',
     'code' => NULL,
     'description' => NULL,
@@ -169,7 +158,6 @@ class AccountCategorySeeder extends Seeder
   [
     'id' => 15,
     'company_id' => 1,
-    
     'name' => 'Discount',
     'code' => NULL,
     'description' => NULL,
@@ -182,7 +170,6 @@ class AccountCategorySeeder extends Seeder
   [
     'id' => 16,
     'company_id' => 1,
-    
     'name' => 'ED Cess',
     'code' => NULL,
     'description' => NULL,
@@ -195,7 +182,6 @@ class AccountCategorySeeder extends Seeder
   [
     'id' => 17,
     'company_id' => 1,
-    
     'name' => 'FGH',
     'code' => NULL,
     'description' => NULL,
@@ -208,7 +194,6 @@ class AccountCategorySeeder extends Seeder
   [
     'id' => 18,
     'company_id' => 1,
-    
     'name' => 'Group Sale',
     'code' => NULL,
     'description' => NULL,
