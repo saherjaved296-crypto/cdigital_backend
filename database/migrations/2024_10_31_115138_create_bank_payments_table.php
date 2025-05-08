@@ -18,8 +18,8 @@ return new class extends Migration
             $table->string('code')->comment('BPV-YY-XXXX');
             $table->date('date');
             $table->string('cheque_number');
-            $table->double('total_amount');
-            $table->double('outstanding_amount');
+            $table->decimal('total_amount',20,2);
+            $table->decimal('outstanding_amount',20,2)->default(0);
             $table->longText('description');
             $table->integer('number')->default(1);
             $table->enum('status',['PENDING','APPROVED','REJECTED'])->default('PENDING');

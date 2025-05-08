@@ -19,8 +19,8 @@ return new class extends Migration
             $table->string('code')->comment('CBRV-YY-XXXX')->unique();
             $table->date('date');
             $table->string('cheque_number');
-            $table->double('total_amount');
-            $table->double('received_amount');
+            $table->decimal('total_amount',20,2);
+            $table->decimal('received_amount',20,2);
             $table->text('description');
             $table->boolean('on_account')->default(false);
             $table->enum('status',['PENDING','APPROVED','CANCELLED'])->default('PENDING');
