@@ -16,7 +16,7 @@ return new class extends Migration
             $table->foreignId('project_id')->nullable()->comment('For Project id')->constrained('projects','id');
             $table->string('name');
             $table->string('designation');
-            $table->string('email');
+            $table->string('email')->nullable();
             $table->string('contact');
             $table->string('mailing_address')->nullable();
             $table->string('office_phone')->nullable();

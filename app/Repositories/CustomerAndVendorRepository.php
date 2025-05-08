@@ -34,7 +34,7 @@ class CustomerAndVendorRepository implements CustomerAndVendorRepositoryInterfac
     }
 
     public function getTaxes(){
-         return Tax::all();
+         return Tax::where('is_withholding',0)->get();
     }
     public function find($type,$id)
     {
