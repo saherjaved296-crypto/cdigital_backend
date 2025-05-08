@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('credit_cards', function (Blueprint $table) {
             $table->id();
             $table->string('bank_name');
-            $table->double('rate');
+            $table->decimal('rate',20,2);
             $table->foreignId('card_type')->nullable()->constrained('types','id');
             $table->foreignId('created_by_id')->nullable()->constrained('users','id');
             $table->foreignId('updated_by_id')->nullable()->constrained('users','id');

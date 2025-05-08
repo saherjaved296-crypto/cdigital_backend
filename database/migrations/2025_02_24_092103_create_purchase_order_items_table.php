@@ -18,12 +18,12 @@ return new class extends Migration
             $table->foreignId('tax_id')->nullable()->constrained('taxes','id')->cascadeOnDelete();
             $table->integer('quantity')->default(1);
             $table->integer('remaining_quantity')->default(0);
-            $table->double('negotiated_unit_price')->default(0);
-            $table->double('tax_percent')->default(0);
-            $table->double('tax_amount')->default(0);
-            $table->double('negotiated_unit_price_with_tax')->default(0);
-            $table->double('negotiated_total_price_with_tax')->default(0);
-            $table->double('negotiated_total_price_with_out_tax')->default(0);
+            $table->decimal('negotiated_unit_price',20,2)->default(0);
+            $table->decimal('tax_percent',20,2)->default(0);
+            $table->decimal('tax_amount',20,2)->default(0);
+            $table->decimal('negotiated_unit_price_with_tax',20,2)->default(0);
+            $table->decimal('negotiated_total_price_with_tax',20,2)->default(0);
+            $table->decimal('negotiated_total_price_with_out_tax',20,2)->default(0);
             $table->foreignId('created_by_id')->nullable()->constrained('users','id');
             $table->foreignId('updated_by_id')->nullable()->constrained('users','id');
             $table->softDeletes();

@@ -17,8 +17,9 @@ return new class extends Migration
             $table->foreignId('chart_of_account_id')->nullable()->constrained('chart_of_accounts','id')->cascadeOnDelete();
             $table->string('name');
             $table->text('description')->nullable();
-            $table->double('percentage')->nullable();
-            $table->double('fixed_amount')->nullable();
+            $table->boolean('is_withholding')->default(false);
+            $table->decimal('percentage',5,2)->nullable();
+            $table->decimal('fixed_amount',20,2)->nullable();
             $table->enum('type',['PERCENTAGE','FIXED_AMOUNT']);
             $table->date('from_date')->nullable();
             $table->date('to_date')->nullable();

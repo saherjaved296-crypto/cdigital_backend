@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('account_categories', function (Blueprint $table) {
             $table->id();
             $table->foreignId('company_id')->constrained('companies','id')->cascadeOnDelete();
-            $table->foreignId('chart_of_account_id')->nullable()->unique()->constrained('chart_of_accounts','id')->cascadeOnDelete();
+            // $table->foreignId('chart_of_account_id')->nullable()->unique()->constrained('chart_of_accounts','id')->cascadeOnDelete();
             $table->string('name');
             $table->string('code')->nullable();
             $table->text('description')->nullable();

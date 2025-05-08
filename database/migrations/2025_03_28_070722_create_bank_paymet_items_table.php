@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('bank_payment_id')->nullable()->constrained('bank_payments','id');
             $table->foreignId('account_id')->constrained('chart_of_accounts','id')->onDeleteCascade();
-            $table->double('amount');
+            $table->decimal('amount',20,2);
             $table->foreignId('created_by_id')->nullable()->constrained('users','id');
             $table->foreignId('updated_by_id')->nullable()->constrained('users','id');
             $table->softDeletes();

@@ -22,7 +22,7 @@ return new class extends Migration
             $table->string('pr_no')->nullable();
             $table->text('description');
             $table->date('requisition_date')->nullable();
-            $table->double('total_amount');
+            $table->decimal('total_amount',20,2);
             $table->date('approved_date')->nullable();
             $table->foreignId('approved_by_id')->nullable()->constrained('users','id');
             $table->enum('status',['PENDING','APPROVED','REJECTED','CANCELLED'])->default('PENDING');
