@@ -26,18 +26,9 @@ class TaxSeeder extends Seeder
         Tax::create([
             'company_id' => 1,
             'name' => 'Withholding Tax',
-            'description' => 'Withholding Tax on Services',
+            'description' => 'Withholding Tax',
             'percentage' => 10,
-            'fixed_amount' => null,
-            'type' => 'PERCENTAGE',
-            'created_by_id' => 1,
-            'updated_by_id' => 1,
-        ]);
-        Tax::create([
-            'company_id' => 1,
-            'name' => 'Income Tax',
-            'description' => 'Income Tax on Services',
-            'percentage' => 15,
+            'is_withholding' => true,
             'fixed_amount' => null,
             'type' => 'PERCENTAGE',
             'created_by_id' => 1,
