@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('company_id')->comment('company')->constrained('companies','id');
             $table->foreignId('parent_id')->nullable()->constrained('chart_of_accounts','id');
-            $table->foreignId('account_category_id')->nullable()->comment('type')->constrained('types','id');
+            $table->foreignId('account_category_id')->nullable()->comment('type')->constrained('account_categories','id');
             $table->enum('type',['GROUP','DETAIL']);
             $table->enum('account_nature',['ASSETS','LIABILITIES','EQUITY','INCOME','EXPENSE','NONE']);
             $table->enum('account_type',['RECEIVABLE_ACCOUNT','PAYABLE_ACCOUNT','BANK_ACCOUNT','NORMAL_ACCOUNT'])->nullable();
