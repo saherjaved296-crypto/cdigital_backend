@@ -96,4 +96,13 @@ class TaxRepository implements TaxRepositoryInterface
         $model->delete();
         return $model;
     }
+
+    public function getTaxes($id)
+    {
+        return $this->model->whereHas('purchaseRequisitionItems', function($query) use ($id){
+            $query->where('purchase_requisition_id', $id);
+        })->withSum('purchaseRequisitionItems','tax_amount')->get();
+    }
+
+
 }

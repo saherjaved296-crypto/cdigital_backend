@@ -19,4 +19,9 @@ class Tax extends Model
         });
     }
 
+    public function purchaseRequisitionItems()
+    {
+        return $this->hasMany(PurchaseRequisitionItem::class, 'tax_id','id');
+    }
+
 }

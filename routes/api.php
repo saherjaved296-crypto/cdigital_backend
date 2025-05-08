@@ -145,6 +145,8 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
 
         Route::get('get-banks', [ChartOfAccountController::class, 'getBanks']);
 
+        Route::get('get-taxes/{id}', [TaxController::class, 'getTaxes']);
+
         Route::get('get_child_types/{parent_type_name}', [TypeController::class, 'getChildType']);
 
         Route::get('demgraphy/{type}/{id?}', [DemographyController::class, 'getType']);

@@ -15,6 +15,11 @@ class PurchaseRequisitionItem extends Model
         return $this->belongsTo(Item::class, 'item_id','id');
     }
 
+    public function purchaseOrderItem()
+    {
+        return $this->belongsTo(PurchaseOrderItem::class, 'purchase_order_item_id','id');
+    }
+
     public function projectBoq()
     {
         return $this->belongsTo(ProjectBOQ::class, 'project_boq_id','id');
