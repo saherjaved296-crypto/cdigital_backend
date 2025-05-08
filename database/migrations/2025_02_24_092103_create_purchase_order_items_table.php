@@ -19,8 +19,8 @@ return new class extends Migration
             $table->integer('quantity')->default(1);
             $table->integer('remaining_quantity')->default(0);
             $table->decimal('negotiated_unit_price',20,2)->default(0);
-            $table->decimal('tax_percent',20,2)->default(0);
-            $table->decimal('tax_amount',20,2)->default(0);
+            $table->decimal('tax_percent',5,2)->default(0);
+            $table->decimal('unit_tax_amount',20,2)->default(0);
             $table->decimal('negotiated_unit_price_with_tax',20,2)->default(0);
             $table->decimal('negotiated_total_price_with_tax',20,2)->default(0);
             $table->decimal('negotiated_total_price_with_out_tax',20,2)->default(0);

@@ -45,4 +45,10 @@ class TaxController extends Controller
         $this->taxRepository->delete($id);
         return ResponseHelper::success(null);
     }
+
+    public function getTaxes($id)
+    {
+        $taxes = $this->taxRepository->getTaxes($id);
+        return ResponseHelper::success($taxes);
+    }
 }

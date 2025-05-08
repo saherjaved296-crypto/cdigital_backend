@@ -64,15 +64,6 @@ class PurchaseRequisitionRepository implements PurchaseRequisitionRepositoryInte
 
             if (!empty($data['purchase_requisition_items'])) {
                 foreach ($data['purchase_requisition_items'] as $item) {
-                    $items[] = [
-                        'purchase_requisition_id' => $purchaseRequisition->id,
-                        'purchase_order_item_id' => $item['purchase_order_item_id'],
-                        'amount'                => $item['amount'],
-                        'quantity'                => $item['quantity'],
-                        'created_by_id'           => Auth::id(),
-                        'updated_by_id'           => Auth::id(),
-                    ];
-
                     // Subtract quantity 
                     $orderItem = PurchaseOrderItem::find($item['purchase_order_item_id']);
                     if ($orderItem) {
@@ -89,6 +80,18 @@ class PurchaseRequisitionRepository implements PurchaseRequisitionRepositoryInte
                             'remaining_quantity' => $newQty
                         ]);
                     }
+                    $items[] = [
+                        'purchase_requisition_id' => $purchaseRequisition->id,
+                        'purchase_order_item_id' => $item['purchase_order_item_id'],
+                        'tax_id' => $orderItem->tax_id,
+                        'amount'                => $item['amount'],
+                        'tax_amount'                => $item['quantity'] * $orderItem->unit_tax_amount,
+                        'quantity'                => $item['quantity'],
+                        'created_by_id'           => Auth::id(),
+                        'updated_by_id'           => Auth::id(),
+                    ];
+
+                    
                 }
 
                 PurchaseRequisitionItem::insert($items);
@@ -162,14 +165,6 @@ class PurchaseRequisitionRepository implements PurchaseRequisitionRepositoryInte
                 PurchaseRequisitionItem::where('purchase_requisition_id', $id)->delete();
 
                 foreach ($data['purchase_requisition_items'] as $item) {
-                    $items[] = [
-                        'purchase_requisition_id' => $id,
-                        'purchase_order_item_id' => $item['purchase_order_item_id'],
-                        'amount'                => $item['amount'],
-                        'quantity'                => $item['quantity'],
-                        'created_by_id'           => Auth::id(),
-                        'updated_by_id'           => Auth::id(),
-                    ];
 
                     // Subtract quantity 
                     $orderItem = PurchaseOrderItem::find($item['purchase_order_item_id']);
@@ -187,6 +182,19 @@ class PurchaseRequisitionRepository implements PurchaseRequisitionRepositoryInte
                             'remaining_quantity' => $newQty
                         ]);
                     }
+
+                    $items[] = [
+                        'purchase_requisition_id' => $id,
+                        'purchase_order_item_id' => $item['purchase_order_item_id'],
+                        'tax_id' => $orderItem->tax_id,
+                        'amount'                => $item['amount'],
+                        'tax_amount'                => $item['quantity'] * $orderItem->unit_tax_amount,
+                        'quantity'                => $item['quantity'],
+                        'created_by_id'           => Auth::id(),
+                        'updated_by_id'           => Auth::id(),
+                    ];
+
+                    
                 }
 
                 PurchaseRequisitionItem::insert($items);
