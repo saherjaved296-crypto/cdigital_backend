@@ -59,8 +59,9 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
             $vendor = CustomerAndVendor::where('id', $data['vendor_id'])->first();
 
             $vendorAccount = ChartOfAccount::find($vendor->chart_of_account_id);
-
             $tax_amount = ($data['total_amount'] * $vendorAccount->rate) / 100;
+
+            
         
         try {
             DB::beginTransaction();
@@ -74,7 +75,7 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
                 'date' => formatDateYmd($data['date']),
                 'bill_invoice_date' => formatDateYmd($data['bill_invoice_date']),
                 'bill_invoice_number' => $data['bill_invoice_number'],
-                'total_amount' => $data['total_net_amount'],
+                'total_amount' => $data['total_amount'],
                 'tax_amount' => $tax_amount,
                 'description'          => $data['description'],
                 'created_by_id'    => Auth::id(),
@@ -114,18 +115,6 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
 
                 PurchaseVoucherTax::insert($taxes);
             }
-
-
-            // insert withholding tax
-            $withholdingTax = Tax::CompanyFilter()->where('is_withholding', 1)->first();
-
-            PurchaseVoucherTax::create([
-                'purchase_voucher_id' => $purchaseVoucher->id,
-                'tax_id' => $withholdingTax->id,
-                'amount'                => $data['withholding_tax'],
-                'created_by_id'           => Auth::id(),
-                'updated_by_id'           => Auth::id(),
-            ]);
             
 
             DB::commit();
@@ -144,7 +133,7 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
         $model = $this->model->findOrFail($id);
         $vendor = CustomerAndVendor::where('id', $data['vendor_id'])->first();
         $vendorAccount = ChartOfAccount::find($vendor->chart_of_account_id);
-        $tax_amount = ($data['amount'] * $vendorAccount->rate) / 100;
+        $tax_amount = ($data['total_amount'] * $vendorAccount->rate) / 100;
         
         try {
             DB::beginTransaction();
@@ -156,7 +145,7 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
                 'date' => formatDateYmd($data['date']),
                 'bill_invoice_date' => formatDateYmd($data['bill_invoice_date']),
                 'bill_invoice_number' => $data['bill_invoice_number'],
-                'total_amount' => $data['total_net_amount'],
+                'total_amount' => $data['total_amount'],
                 'tax_amount' => $tax_amount,
                 'description'          => $data['description'],
                 'created_by_id'    => Auth::id(),
@@ -193,7 +182,7 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
 
                 foreach ($data['taxes'] as $tax) {
                     $taxes[] = [
-                        'purchase_voucher_id' => $purchaseVoucher->id,
+                        'purchase_voucher_id' => $id,
                         'tax_id' => $tax['tax_id'],
                         'amount'                => $tax['tax_amount'],
                         'created_by_id'           => Auth::id(),
@@ -203,17 +192,6 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
 
                 PurchaseVoucherTax::insert($taxes);
             }
-
-            // insert withholding tax
-            $withholdingTax = Tax::CompanyFilter()->where('is_withholding', 1)->first();
-
-            PurchaseVoucherTax::create([
-                'purchase_voucher_id' => $purchaseVoucher->id,
-                'tax_id' => $withholdingTax->id,
-                'amount'                => $data['withholding_tax'],
-                'created_by_id'           => Auth::id(),
-                'updated_by_id'           => Auth::id(),
-            ]);
 
             DB::commit();
             return [
