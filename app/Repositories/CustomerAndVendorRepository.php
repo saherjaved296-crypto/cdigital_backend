@@ -211,6 +211,10 @@ class CustomerAndVendorRepository implements CustomerAndVendorRepositoryInterfac
             if(request()->boolean('with_out_linkage')){
                 $query->whereNull('chart_of_account_id');
             }
+        })->when(request()->has('with_linkage'),function($query){
+            if(request()->boolean('with_linkage')){
+                $query->whereHas('chartOfAccount');
+            }
         })
         ->when(request()->has('with_account_id'),function($query) {
             $query->orWhere('chart_of_account_id', request()->string('with_account_id'));

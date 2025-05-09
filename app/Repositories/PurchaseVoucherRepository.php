@@ -40,6 +40,7 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
             [
                 'vendor.customerAndVendors',
                 'purchaseVoucherItems.account',
+                'purchaseVoucherTaxes.tax',
                 'createdBy',
                 'approvedBy',
                 'company'
