@@ -32,4 +32,9 @@ class PurchaseRequisitionItem extends Model
     {
         return $this->belongsTo(PurchaseRequisition::class, 'purchase_requisition_id','id');
     }
+
+    public function tax()
+    {
+        return $this->belongsTo(Tax::class, 'tax_id','id');
+    }
 }
