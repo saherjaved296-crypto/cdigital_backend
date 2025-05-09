@@ -227,7 +227,8 @@ class ChartOfAccountRepository implements ChartOfAccountRepositoryInterface
         ->when(request()->has('with_out_linkage'),function($query) {
             if(request()->boolean('with_out_linkage')){
                 $query->whereDoesntHave('customerAndVendors')
-                ->whereDoesntHave('tax')
+                ->whereDoesntHave('companyTax')
+                ->whereDoesntHave('vendorTax')
                 ->whereDoesntHave('accountCategory');
             }
         })
