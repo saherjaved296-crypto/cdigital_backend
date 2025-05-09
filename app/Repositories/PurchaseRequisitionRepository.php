@@ -21,22 +21,22 @@ class PurchaseRequisitionRepository implements PurchaseRequisitionRepositoryInte
     public function all($itemsPerPage = 10, $search = '')
     {
         return $this->model
-        ->when($search, function ($query) use ($search) {
-            $query->where('title', 'LIKE', "%{$search}%");
-        })
-        ->with(['project', 'site', 'purchaseRequisitionItems'])->paginate($itemsPerPage);
+            ->when($search, function ($query) use ($search) {
+                $query->where('title', 'LIKE', "%{$search}%");
+            })
+            ->with(['project', 'site', 'purchaseRequisitionItems'])->paginate($itemsPerPage);
     }
 
     public function find($id)
     {
         return $this->model->with(
-        'purchaseRequisitionItems.purchaseOrderItem.purchaseQuotationItem.ProjectBoqItem.item',
-        'project',
-        'purchaseOrder.purchaseOrderItems.purchaseQuotationItem.ProjectBoqItem.item',
-        'purchaseOrder.purchaseOrderItems.tax', 
-        'vendor', 
-        'createdBy', 
-        'approvedBy'
+            'purchaseRequisitionItems.purchaseOrderItem.purchaseQuotationItem.ProjectBoqItem.item',
+            'project',
+            'purchaseOrder.purchaseOrderItems.purchaseQuotationItem.ProjectBoqItem.item',
+            'purchaseOrder.purchaseOrderItems.tax',
+            'vendor',
+            'createdBy',
+            'approvedBy'
         )->findOrFail($id);
     }
 
@@ -81,7 +81,7 @@ class PurchaseRequisitionRepository implements PurchaseRequisitionRepositoryInte
                                 'message' => "Item's Requested quantity exceeds item's remaining quantity"
                             ];
                         }
-                        
+
                         $newQty = $orderItem->remaining_quantity - $item['quantity'];
                         $orderItem->update([
                             'remaining_quantity' => $newQty
@@ -97,8 +97,6 @@ class PurchaseRequisitionRepository implements PurchaseRequisitionRepositoryInte
                         'created_by_id'           => Auth::id(),
                         'updated_by_id'           => Auth::id(),
                     ];
-
-                    
                 }
 
                 PurchaseRequisitionItem::insert($items);
@@ -115,13 +113,14 @@ class PurchaseRequisitionRepository implements PurchaseRequisitionRepositoryInte
         }
     }
 
-    public function approve($id){
+    public function approve($id)
+    {
         $model = $this->model->findOrFail($id);
         try {
             DB::beginTransaction();
-           
-            if ($model->status=='PENDING') {
-                
+
+            if ($model->status == 'PENDING') {
+
                 // Update Purchase Requisition Status
                 $model->update([
                     'status'       => 'APPROVED',
@@ -138,13 +137,11 @@ class PurchaseRequisitionRepository implements PurchaseRequisitionRepositoryInte
             DB::rollBack();
             throw $e;
         }
-
-        
     }
     public function update($id, array $data)
     {
         $purchaseRequisition = $this->model->findOrFail($id);
-        
+
         try {
             DB::beginTransaction();
 
@@ -183,7 +180,7 @@ class PurchaseRequisitionRepository implements PurchaseRequisitionRepositoryInte
                                 'message' => "Item's Requested quantity exceeds item's remaining quantity"
                             ];
                         }
-                        
+
                         $newQty = $orderItem->remaining_quantity - $item['quantity'];
                         $orderItem->update([
                             'remaining_quantity' => $newQty
@@ -200,8 +197,6 @@ class PurchaseRequisitionRepository implements PurchaseRequisitionRepositoryInte
                         'created_by_id'           => Auth::id(),
                         'updated_by_id'           => Auth::id(),
                     ];
-
-                    
                 }
 
                 PurchaseRequisitionItem::insert($items);
@@ -229,12 +224,13 @@ class PurchaseRequisitionRepository implements PurchaseRequisitionRepositoryInte
     public function getRequisitions()
     {
         return $this->model
-        ->when(request()->has('vendor_id'),function($query) {
-            $query->where('vendor_id', request()->string('vendor_id'));
-        })
-        ->where('status', 'APPROVED')->get();
+            ->when(request()->has('vendor_id'), function ($query) {
+                $query->where('vendor_id', request()->string('vendor_id'));
+            })
+            ->when(request()->has('dont_have_pv'), function ($query) {
+                $query->whereDoesntHave('purchaseVouchers');
+            })
+            ->where('status', 'APPROVED')
+            ->get();
     }
-
-
-
 }
