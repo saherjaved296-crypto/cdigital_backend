@@ -40,7 +40,7 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
             [
                 'vendor.customerAndVendors',
                 'purchaseVoucherItems.account',
-                'purchaseVoucherTaxes.tax',
+                'purchaseVoucherTaxes.tax.companyTaxAccount',
                 'createdBy',
                 'approvedBy',
                 'company'
@@ -209,7 +209,7 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
         try {
 
             $purchase_voucher = $this->model->where('id', $id)
-            ->with(['vendor','purchaseVoucherItems'])
+            ->with(['vendor','purchaseVoucherItems', 'purchaseVoucherTaxes.tax'])
             ->first();
 
             DB::beginTransaction();
@@ -221,10 +221,15 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
                 ];
             }
 
-            $total_debit = collect($purchase_voucher->purchaseVoucherItems)->sum('amount');
-            $total_credit = $purchase_voucher->total_amount;
+            $total_items_amount = collect($purchase_voucher->purchaseVoucherItems)->sum('amount');
+            $total_taxes_amount = collect($purchase_voucher->purchaseVoucherTaxes)->sum('amount');
 
-            if ($total_debit !== $total_credit) {
+           
+
+            $total_debit = $total_items_amount + $total_taxes_amount;
+            $total_credit = $purchase_voucher->total_amount;
+            
+            if ($total_debit != $total_credit) {
                 return [
                     'success' => false,
                     'message' => "Debit amount and Credit amount must be equal."
@@ -262,6 +267,19 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
                     'transaction_id' => $transaction->id,
                     'chart_of_account_id' => $item->account_id,
                     'amount' => $item->amount,
+                    'type' => 'DEBIT',
+                    'description' => $purchase_voucher->description,
+                    'reference' => $purchase_voucher->code,
+                ]);
+            }
+
+
+            // taxes transaction
+            foreach ($purchase_voucher->purchaseVoucherTaxes as $voucherTax) {
+                TransactionDetail::create([
+                    'transaction_id' => $transaction->id,
+                    'chart_of_account_id' => $voucherTax->tax->company_tax_account_id,
+                    'amount' => $voucherTax->amount,
                     'type' => 'DEBIT',
                     'description' => $purchase_voucher->description,
                     'reference' => $purchase_voucher->code,

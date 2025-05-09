@@ -25,4 +25,11 @@ class Tax extends Model
         return $this->hasMany(PurchaseRequisitionItem::class, 'tax_id','id');
     }
 
+    public function companyTaxAccount(){
+        return $this->belongsTo(ChartOfAccount::class, 'company_tax_account_id','id');
+    }
+    public function vendorTaxAccount(){
+        return $this->belongsTo(ChartOfAccount::class, 'vendor_tax_account_id','id');
+    }
+
 }
