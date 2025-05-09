@@ -44,8 +44,11 @@ class ChartOfAccount extends Model
         return $this->belongsTo(AccountCategory::class, 'account_category_id', 'id');
     }
 
-    public function tax(){
-        return $this->hasOne(Tax::class,'chart_of_account_id','id');
+    public function companyTax(){
+        return $this->hasOne(Tax::class,'company_tax_account_id','id');
+    }
+    public function vendorTax(){
+        return $this->hasOne(Tax::class,'vendor_tax_account_id','id');
     }
 
 }

@@ -42,7 +42,8 @@ class TaxRepository implements TaxRepositoryInterface
             // Create Project
             $record = $this->model->create([
                 'company_id'            => Auth::user()->company_id,
-                'chart_of_account_id'   => $data['chart_of_account_id'],
+                'company_tax_account_id'   => $data['company_tax_account_id'],
+                'vendor_tax_account_id'   => $data['vendor_tax_account_id'],
                 'name'            => $data['name'],
                 'type'            => $data['type']=='Percentage'?'PERCENTAGE':'FIXED_AMOUNT',
                 'percentage'            => $data['percentage'],
@@ -73,7 +74,8 @@ class TaxRepository implements TaxRepositoryInterface
             // Update TAx
             $model->update([
                 'name'            => $data['name'],
-                'chart_of_account_id'   => $data['chart_of_account_id'],
+                'company_tax_account_id'   => $data['company_tax_account_id'],
+                'vendor_tax_account_id'   => $data['vendor_tax_account_id'],
                 'type'            => $data['type']=='Percentage'?'PERCENTAGE':'FIXED_AMOUNT',
                 'percentage'            => $data['percentage'],
                 'fixed_amount'            => $data['fixed_amount'],
