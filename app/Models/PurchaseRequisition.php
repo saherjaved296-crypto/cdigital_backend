@@ -35,6 +35,14 @@ class PurchaseRequisition extends Model
     {
         return $this->hasMany(PurchaseQuotation::class, 'purchase_requisition_id','id');
     }
+
+    
+    public function purchaseVouchers()
+    {
+        return $this->hasMany(PurchaseVoucher::class, 'purchase_requisition_id', 'id');
+    }
+
+
     public function purchaseOrder()
     {
         return $this->belongsTo(PurchaseOrder::class, 'purchase_order_id','id');
