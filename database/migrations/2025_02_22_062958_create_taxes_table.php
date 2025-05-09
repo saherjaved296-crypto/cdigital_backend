@@ -14,7 +14,8 @@ return new class extends Migration
         Schema::create('taxes', function (Blueprint $table) {
             $table->id();
             $table->foreignId('company_id')->constrained('companies','id')->cascadeOnDelete();
-            $table->foreignId('chart_of_account_id')->nullable()->constrained('chart_of_accounts','id')->cascadeOnDelete();
+            $table->foreignId('company_tax_account_id')->nullable()->constrained('chart_of_accounts','id')->cascadeOnDelete();
+            $table->foreignId('vendor_tax_account_id')->nullable()->constrained('chart_of_accounts','id')->cascadeOnDelete();
             $table->string('name');
             $table->text('description')->nullable();
             $table->boolean('is_withholding')->default(false);

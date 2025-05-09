@@ -14,7 +14,7 @@ class TaxSeeder extends Seeder
   [
     'id' => 1,
     'company_id' => 1,
-    'chart_of_account_id' => 36,
+    'company_tax_account_id' => 36,
     'name' => 'GST',
     'description' => 'General Sales Tax',
     'is_withholding' => 0,
@@ -33,7 +33,7 @@ class TaxSeeder extends Seeder
   [
     'id' => 2,
     'company_id' => 1,
-    'chart_of_account_id' => 34,
+    'company_tax_account_id' => 34,
     'name' => 'Withholding Tax',
     'description' => 'Withholding Tax',
     'is_withholding' => 1,
@@ -52,7 +52,7 @@ class TaxSeeder extends Seeder
   [
     'id' => 3,
     'company_id' => 1,
-    'chart_of_account_id' => 37,
+    'company_tax_account_id' => 37,
     'name' => 'PST KP',
     'description' => NULL,
     'is_withholding' => 0,
@@ -71,7 +71,7 @@ class TaxSeeder extends Seeder
   [
     'id' => 4,
     'company_id' => 1,
-    'chart_of_account_id' => 38,
+    'company_tax_account_id' => 38,
     'name' => 'PST Punjab',
     'description' => NULL,
     'is_withholding' => 0,
@@ -90,7 +90,7 @@ class TaxSeeder extends Seeder
   [
     'id' => 5,
     'company_id' => 1,
-    'chart_of_account_id' => 39,
+    'company_tax_account_id' => 39,
     'name' => 'PST Sindh',
     'description' => NULL,
     'is_withholding' => 0,
