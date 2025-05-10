@@ -5,7 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class VendorBankPaymentItem extends Model
+class PvVbpv extends Model
 {
     use softDeletes;
     protected $guarded=[];

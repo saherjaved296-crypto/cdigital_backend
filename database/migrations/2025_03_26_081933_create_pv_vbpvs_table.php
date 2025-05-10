@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('vendor_bank_payment_items', function (Blueprint $table) {
+        Schema::create('pv_vbpvs', function (Blueprint $table) {
             $table->id();
             $table->foreignId('vendor_bank_payment_id')->constrained('vendor_bank_payments','id')->cascadeOnDelete();
             $table->foreignId('purchase_voucher_id')->constrained('purchase_vouchers','id')->cascadeOnDelete();
@@ -28,6 +28,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('vendor_bank_payment_items');
+        Schema::dropIfExists('pv_vbpvs');
     }
 };
