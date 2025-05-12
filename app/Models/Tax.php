@@ -31,5 +31,8 @@ class Tax extends Model
     public function vendorTaxAccount(){
         return $this->belongsTo(ChartOfAccount::class, 'vendor_tax_account_id','id');
     }
+    public function purchaseVoucherTaxes(){
+        return $this->hasMany(PurchaseVoucherTax::class,'tax_id','id');
+    }
 
 }

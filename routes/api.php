@@ -202,6 +202,8 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
 
         Route::get('get-vendor-purchase-vouchers/{id}', [VendorBankPaymentController::class, 'getVendorPurchaseVouchers']);
 
+        Route::get('get-vendor-purchase-voucher-taxes/{id}', [PurchaseVoucherController::class, 'getVendorPurchaseVoucherTaxes']);
+
         Route::get('get-sale-invoices', [SaleInvoiceController::class, 'getSaleInvoices']);
         Route::get('/get-customer-sale-invoice/{id}', [SaleInvoiceController::class, 'getCustomerSaleInvoice']);
 

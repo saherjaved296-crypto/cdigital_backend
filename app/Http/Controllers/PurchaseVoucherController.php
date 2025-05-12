@@ -61,6 +61,12 @@ class PurchaseVoucherController extends Controller
         return ResponseHelper::success($purchaseOrder);
     }
 
+    public function getVendorPurchaseVoucherTaxes($id)
+    {
+        $purchaseVoucherTaxes = $this->purchaseVoucherRepository->getVendorPurchaseVoucherTaxes($id);
+        return ResponseHelper::success($purchaseVoucherTaxes);
+    }
+
 
     public function postPurchaseVoucher($id)
     {

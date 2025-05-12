@@ -309,5 +309,9 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
 
     public function voucherSubCategories(){
         return  Category::whereNotNull('parent_id')->whereHas('chartOfAccount')->with('chartOfAccount')->get();
-     }
+    }
+
+    public function getVendorPurchaseVoucherTaxes($id){
+        return  $this->model->whereHas('purchaseVoucherTaxes')->get();
+    }
 }

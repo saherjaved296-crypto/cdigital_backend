@@ -2,6 +2,7 @@
 
 namespace App\Repositories;
 
+use App\Models\Tax;
 use App\Models\Transaction;
 use App\Models\ChartOfAccount;
 use App\Models\AccountCategory;
@@ -257,13 +258,24 @@ class VendorBankPaymentRepository implements VendorBankPaymentRepositoryInterfac
     {
         return PurchaseVoucher::whereColumn('paid_amount', '<', 'total_amount')->whereHas('vendor.customerAndVendors',function($query) use($id){
             return $query->where('id',$id)->where('type','VENDOR');
-        })->get();
+        })->with('purchaseVoucherTaxes.tax')->get();
     }
 
-    public function getVendorPurchaseVouchers($id)
+    public function getVendorPurchaseVouchers($vendor_id)
     {
-        return PurchaseVoucher::where('vendor_account_id', $id)
+        $vendor = CustomerAndVendor::where('id', $vendor_id)->first();
+
+        $data['purchaseVouchers'] = PurchaseVoucher::where('vendor_account_id', $vendor->chart_of_account_id)->where('status','POSTED')
         ->whereColumn('paid_amount', '<', 'total_amount')
-        ->with('purchaseVoucherItems.account')->get();
+        ->with('purchaseVoucherItems.account','purchaseVoucherTaxes')->get();
+
+        $purchaseVoucher_ids = PurchaseVoucher::where('vendor_account_id', $vendor->chart_of_account_id)->where('status','POSTED')
+        ->whereColumn('paid_amount', '<', 'total_amount')->pluck('id');
+
+        $data['taxes'] = Tax::whereHas('purchaseVoucherTaxes', function($query)use($purchaseVoucher_ids){
+            $query->whereIn('purchase_voucher_id',$purchaseVoucher_ids);
+        })->get();
+
+        return $data;
     }
 }
