@@ -11,4 +11,9 @@ class PvVbpvTax extends Model
     protected $guarded=[];
 
     //
+
+    public function pvVbpv()
+    {
+        return $this->belongsTo(PvVbpv::class,'pv_vbpv_id','id');
+    }
 }

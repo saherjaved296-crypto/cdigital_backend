@@ -13,4 +13,11 @@ class PvVbpv extends Model
     public function purchaseVoucher(){
         return $this->belongsTo(PurchaseVoucher::class,'purchase_voucher_id','id');
     }
+
+    public function vendorBankPayment(){
+        return $this->belongsTo(VendorBankPayment::class,'vendor_bank_payment_id','id');
+    }
+    public function pvVbpvTax(){
+        return $this->hasMany(PvVbpvTax::class,'pv_vbpv_id','id');
+    }
 }

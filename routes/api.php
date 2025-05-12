@@ -184,6 +184,7 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         
         // vendor-bank-payments
         Route::resource('tax-payment', TaxPaymentController::class);
+        Route::get('get-vbpv-taxes', [TaxPaymentController::class, 'getVbpvTaxes']);
         Route::get('get-vendor-bank-payments', [TaxPaymentController::class, 'getVendorBankPayments']);
         Route::get('update-tax-payment-status/{id}/{status}',[TaxPaymentController::class,'updateTaxPaymentStatus']);
 
