@@ -2,14 +2,16 @@
 
 namespace App\Repositories;
 
+use App\Models\Tax;
+use App\Models\PvVbpvTax;
 use App\Models\TaxPayment;
-use App\Models\VendorBankPayment;
-use App\Models\TaxPaymentItem;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
-use App\Repositories\Interfaces\TaxPaymentRepositoryInterface;
 use App\Models\Transaction;
+use App\Models\TaxPaymentItem;
 use App\Models\TransactionDetail;
+use App\Models\VendorBankPayment;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
+use App\Repositories\Interfaces\TaxPaymentRepositoryInterface;
 
 class TaxPaymentRepository implements TaxPaymentRepositoryInterface
 {
@@ -38,6 +40,16 @@ class TaxPaymentRepository implements TaxPaymentRepositoryInterface
     }
     public function getVendorBankPayments(){
         return $query = VendorBankPayment::with('chartOfAccount.customerAndVendors')->get();
+    }
+    public function getVbpvTaxes(){
+        $data['vpbvTaxes'] = VendorBankPayment::CompanyFilter()->where('status','POSTED')->whereHas('pvVbpv.pvVbpvTax',function($query){
+            $query->whereIn('tax_id',request()->tax_ids)->whereColumn('amount','!=','paid_amount');
+        })->with(['pvVbpv.pvVbpvTax'=>function($query){
+            $query->whereIn('tax_id',request()->tax_ids)->whereColumn('amount','!=','paid_amount');
+        }])->get();
+
+        $data['taxes'] = Tax::whereIn('id',request()->tax_ids)->get();
+        return $data;
     }
 
     public function create(array $data)

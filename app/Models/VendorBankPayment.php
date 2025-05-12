@@ -2,12 +2,13 @@
 
 namespace App\Models;
 
+use App\Traits\CompanyFilterTrait;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class VendorBankPayment extends Model
 {
-    use softDeletes;
+    use softDeletes,CompanyFilterTrait;
     protected $guarded=[];
 
     public function creator()
@@ -19,8 +20,8 @@ class VendorBankPayment extends Model
         return $this->belongsTo(User::class, 'approved_by_id', 'id');
     }
 
-    public function vendorBankPaymentItems(){
-        return $this->hasMany(VendorBankPaymentItem::class);
+    public function pvVbpv(){
+        return $this->hasMany(PvVbpv::class,'vendor_bank_payment_id','id');
     }
 
     public function chartOfAccount(){
