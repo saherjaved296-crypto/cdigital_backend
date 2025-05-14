@@ -229,7 +229,11 @@ class PurchaseRequisitionRepository implements PurchaseRequisitionRepositoryInte
                 $query->where('vendor_id', request()->string('vendor_id'));
             })
             ->when(request()->has('dont_have_pv'), function ($query) {
-                $query->whereDoesntHave('purchaseVouchers');
+                $query->whereDoesntHave('purchaseVoucher');
+            })
+            ->when(request()->has('dont_have_obpv'), function ($query) {
+                if(request()->has('dont_have_obpv'))
+                    $query->whereDoesntHave('otherBankPaymentVoucher')->whereNull('vendor_id');
             })
             ->where('status', 'APPROVED')
             ->get();

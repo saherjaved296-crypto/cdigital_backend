@@ -2,19 +2,19 @@
 
 namespace App\Repositories;
 
-use App\Models\BankPayment;
+use App\Models\OtherBankPayment;
 use App\Models\BankPaymetItem;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use App\Models\Transaction;
 use App\Models\TransactionDetail;
-use App\Repositories\Interfaces\BankPaymentRepositoryInterface;
+use App\Repositories\Interfaces\OtherBankPaymentRepositoryInterface;
 
-class BankPaymentRepository implements BankPaymentRepositoryInterface
+class OtherBankPaymentRepository implements OtherBankPaymentRepositoryInterface
 {
     protected $model;
 
-    public function __construct(BankPayment $model)
+    public function __construct(OtherBankPayment $model)
     {
         $this->model = $model;
     }
@@ -97,7 +97,7 @@ class BankPaymentRepository implements BankPaymentRepositoryInterface
             DB::commit();
             return [
                 'success' => true,
-                'BankPayment' => $bankPayment
+                'OtherBankPayment' => $bankPayment
             ];
         } catch (\Exception $e) {
             DB::rollBack();
@@ -145,14 +145,14 @@ class BankPaymentRepository implements BankPaymentRepositoryInterface
             DB::commit();
             return [
                 'success' => true,
-                'BankPayment' => $bankPayment
+                'OtherBankPayment' => $bankPayment
             ];
         } catch (\Exception $e) {
             DB::rollBack();
             throw $e;
         }
     }
-    public function updateOtherBankPaymentStatus($id,$status){
+    public function updateOtherOtherBankPaymentStatus($id,$status){
         $model = $this->model->findOrFail($id);
         try {
             $bankPayment = $this->model->where('id', $id)
@@ -192,7 +192,7 @@ class BankPaymentRepository implements BankPaymentRepositoryInterface
                 $transaction = Transaction::create([
                     'company_id' => Auth::user()->company_id,
                     'transactionable_id' => $bankPayment->id,
-                    'transactionable_type' => BankPayment::class,
+                    'transactionable_type' => OtherBankPayment::class,
                     'created_by_id'    => Auth::id(),
                     'updated_by_id'    => Auth::id(),
                 ]);

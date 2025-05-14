@@ -3,48 +3,48 @@
 namespace App\Http\Controllers;
 
 use App\Helpers\ResponseHelper;
-use App\Repositories\Interfaces\BankPaymentRepositoryInterface;
+use App\Repositories\Interfaces\OtherBankPaymentRepositoryInterface;
 use Illuminate\Http\Request;
 use App\Http\Requests\BankPaymentRequest;
 
-class BankPaymentController extends Controller
+class OtherBankPaymentController extends Controller
 {
-    protected $bankPaymentRepository;
+    protected $otherBankPaymentRepository;
 
-    public function __construct(BankPaymentRepositoryInterface $bankPaymentRepository)
+    public function __construct(OtherBankPaymentRepositoryInterface $otherBankPaymentRepository)
     {
-        $this->bankPaymentRepository = $bankPaymentRepository;
+        $this->otherBankPaymentRepository = $otherBankPaymentRepository;
     }
 
     public function index()
     {
-        $bankPayments = $this->bankPaymentRepository->all();
+        $bankPayments = $this->otherBankPaymentRepository->all();
         return ResponseHelper::success($bankPayments);
     }
 
     public function show($id)
     {
-        $bankPayment = $this->bankPaymentRepository->find($id);
+        $bankPayment = $this->otherBankPaymentRepository->find($id);
         return ResponseHelper::success($bankPayment);
     }
 
     public function store(BankPaymentRequest $request)
     {
-        $bankPayment = $this->bankPaymentRepository->create($request->all());
+        $bankPayment = $this->otherBankPaymentRepository->create($request->all());
         return ResponseHelper::success($bankPayment,201);
     }
     public function update(BankPaymentRequest $request, $id)
     {
-        $bankPayment = $this->bankPaymentRepository->update($id, $request->all());
+        $bankPayment = $this->otherBankPaymentRepository->update($id, $request->all());
         return ResponseHelper::success($bankPayment);
     }
     public function updateOtherBankPaymentStatus($id,$status){
-        $this->bankPaymentRepository->updateOtherBankPaymentStatus($id,$status);
+        $this->otherBankPaymentRepository->updateOtherBankPaymentStatus($id,$status);
         return ResponseHelper::success(null);
     }
     public function destroy($id)
     {
-        $this->bankPaymentRepository->delete($id);
+        $this->otherBankPaymentRepository->delete($id);
         return ResponseHelper::success(null);
     }
 }

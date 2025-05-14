@@ -11,9 +11,10 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('bank_payments', function (Blueprint $table) {
+        Schema::create('other_bank_payments', function (Blueprint $table) {
             $table->id();
             $table->foreignId('company_id')->constrained('companies','id')->cascadeOnDelete();
+            $table->foreignId('purchase_requisition_id')->unique()->nullable()->constrained('purchase_requisitions','id')->cascadeOnDelete();
             $table->foreignId('bank_account_id')->constrained('chart_of_accounts','id')->onDeleteCascade();
             $table->string('code')->comment('BPV-YY-XXXX');
             $table->date('date');
