@@ -4,8 +4,10 @@
 use App\Models\Type;
 use App\Models\ChartOfAccount;
 use App\Models\TransactionDetail;
-use Haruncpi\LaravelIdGenerator\IdGenerator;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Auth;
+use Haruncpi\LaravelIdGenerator\IdGenerator;
 
 if (!function_exists('format_date')) {
     function format_date($date, $format = 'd-m-Y')
@@ -96,5 +98,28 @@ if(!function_exists('ItemhasAmount')){
             return [
                 'success' => true
             ];
+    }
+}
+
+if(!function_exists('generateCode')){
+    function generateCode($table,$prefix)
+    {
+        $lastCode= DB::table($table)->where('company_id', Auth::user()->company_id)->orderBy('number', 'desc')->first();
+
+        $current_year = date('y');
+        if (!$lastCode) {
+            return [
+                'code' =>  "$prefix-{$current_year}-0001",
+                'number' => 1,
+            ];
+        }
+    
+        $nextNumber = $lastCode->number + 1;
+        $leadingZeros = str_pad('', 4 - strlen($nextNumber), '0'); // Ensure 3 digits
+        return [
+                'code' =>  "$prefix-{$current_year}-{$leadingZeros}",
+                'number' => $nextNumber,
+            ];
+        
     }
 }

@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Helpers\ResponseHelper;
 use App\Repositories\Interfaces\OtherBankPaymentRepositoryInterface;
 use Illuminate\Http\Request;
-use App\Http\Requests\BankPaymentRequest;
+use App\Http\Requests\OtherBankPaymentRequest;
 
 class OtherBankPaymentController extends Controller
 {
@@ -28,12 +28,12 @@ class OtherBankPaymentController extends Controller
         return ResponseHelper::success($bankPayment);
     }
 
-    public function store(BankPaymentRequest $request)
+    public function store(OtherBankPaymentRequest $request)
     {
         $bankPayment = $this->otherBankPaymentRepository->create($request->all());
         return ResponseHelper::success($bankPayment,201);
     }
-    public function update(BankPaymentRequest $request, $id)
+    public function update(OtherBankPaymentRequest $request, $id)
     {
         $bankPayment = $this->otherBankPaymentRepository->update($id, $request->all());
         return ResponseHelper::success($bankPayment);

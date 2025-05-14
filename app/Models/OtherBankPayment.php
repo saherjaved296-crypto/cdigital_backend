@@ -22,8 +22,8 @@ class OtherBankPayment extends Model
     public function bank_account(){
         return $this->belongsTo(ChartOfAccount::class,'bank_account_id','id')->where('type','DETAIL');
     }
-    public function bank_payment_items(){
-        return $this->hasMany(BankPaymetItem::class,'bank_payment_id','id');
+    public function other_bank_payment_items(){
+        return $this->hasMany(OtherBankPaymentItem::class,'other_bank_payment_id','id');
     }
     public function approved_by(){
         return $this->belongsTo(User::class, 'approved_by_id', 'id');
