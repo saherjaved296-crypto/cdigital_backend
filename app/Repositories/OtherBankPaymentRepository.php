@@ -35,7 +35,7 @@ class OtherBankPaymentRepository implements OtherBankPaymentRepositoryInterface
 
     public function find($id)
     {
-        return $this->model->with('bank_payment_items.account','bank_account','createdBy','approved_by')->findOrFail($id);
+        return $this->model->with('other_bank_payment_items.account','bank_account','createdBy','approved_by')->findOrFail($id);
     }
 
     public function create(array $data)
@@ -59,8 +59,6 @@ class OtherBankPaymentRepository implements OtherBankPaymentRepositoryInterface
                 'description'          => $data['description'],
                 'created_by_id'    => Auth::id(),
                 'updated_by_id'    => Auth::id(),
-                'created_at'       => now(),
-                'updated_at'       => now(),
             ]);
 
             // Prepare Purchase Voucher Items for Bulk Insert
@@ -94,28 +92,31 @@ class OtherBankPaymentRepository implements OtherBankPaymentRepositoryInterface
     public function update($id, array $data)
     {
         $model = $this->model->findOrFail($id);
-        // $model->update($data);
-        // return $model;
+        
+        if(!$model){
+            return [
+                'success' => false,
+                'message' => "Other Bank Payment not found"
+            ];
+        }
         try {
             DB::beginTransaction();
-            // Create Purchase Voucher
             $bankPayment = $model->update([
-                'bank_account_id' => $data['chart_of_account_id'],
+                'bank_account_id' => $data['bank_account_id'],
+                'purchase_requisition_id' => $data['purchase_requisition_id'],
+                'cheque_number' => $data['cheque_number'], 
                 'date' =>  formatDateYmd($data['date']),
-                'cheque_number' => $data['check_no'], 
                 'total_amount' => $data['amount'], 
-                'outstanding_amount' => $data['amount'], 
                 'description'          => $data['description'],
                 'updated_by_id'    => Auth::id(),
-                'updated_at'       => now(),
             ]);
 
             // Prepare Purchase Voucher Items for Bulk Insert
             $items = [];
             
-            if (!empty($data['bank_payment_items'])) {
-                OtherBankPaymentItem::where('bank_payment_id', $id)->delete();
-                foreach ($data['bank_payment_items'] as $item) {
+            if (!empty($data['other_accounts'])) {
+                OtherBankPaymentItem::where('other_bank_payment_id', $model->id)->delete();
+                foreach ($data['other_accounts'] as $item) {
                     $items[] = [
                         'other_bank_payment_id' =>  $id,
                         'account_id' => $item['account_id'],
