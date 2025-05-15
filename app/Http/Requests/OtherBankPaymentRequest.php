@@ -7,7 +7,7 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Validation\ValidationException;
 
-class BankPaymentRequest extends FormRequest
+class OtherBankPaymentRequest extends FormRequest
 {
     public function authorize()
     {
@@ -17,11 +17,15 @@ class BankPaymentRequest extends FormRequest
     public function rules()
     {
         return [
-            'chart_of_account_id' => 'required|integer',
-            'date' => 'required|date',
-            'check_no' => 'required',
-            'amount' => 'required|integer',
+            'purchase_requisition_id' => 'required|integer',
+            'bank_account_id' => 'required|integer',
+            'date' => 'required|date|date_format:Y-m-d',
+            'cheque_number' => 'required',
+            'amount' => 'required|numeric',
             'description' => 'required|string|max:500',
+            'other_accounts' => 'required|array',
+            'other_accounts.*.account_id' => 'required|integer',
+            'other_accounts.*.amount' => 'required|numeric',
         ];
     }
 
