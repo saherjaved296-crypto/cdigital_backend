@@ -28,7 +28,7 @@ class OtherBankPaymentRepository implements OtherBankPaymentRepositoryInterface
         if ($row < 1 || $row > 100) {
             abort(400, 'The per-page parameter must be an integer between 1 and 100.');
         }
-        $otherBankPayment =  $this->model::with('other_bank_payment_items','company')->filter(request(['search']))->paginate($row)->appends(request()->query());
+        $otherBankPayment =  $this->model::CompanyFilter()->with('other_bank_payment_items','company')->orderBy('code','desc')->filter(request(['search']))->paginate($row)->appends(request()->query());
 
         return $otherBankPayment;
     }
@@ -43,7 +43,7 @@ class OtherBankPaymentRepository implements OtherBankPaymentRepositoryInterface
         // return $data;
         $code_response = generateCode('other_bank_payments','OBPV');
 
-        // return $code_response;
+        return $code_response;
         try {
             DB::beginTransaction();
             // Create Purchase Voucher
@@ -140,10 +140,9 @@ class OtherBankPaymentRepository implements OtherBankPaymentRepositoryInterface
         }
     }
     public function updateOtherBankPaymentStatus($id,$status){
-        $model = $this->model->findOrFail($id);
         try {
             $bankPayment = $this->model->where('id', $id)
-            ->with(['bank_account','bank_payment_items'])
+            ->with(['bank_account','other_bank_payment_items'])
             ->first();
            if ($bankPayment->id == $id && $bankPayment->status == 'APPROVED') {
                 return [
@@ -152,30 +151,26 @@ class OtherBankPaymentRepository implements OtherBankPaymentRepositoryInterface
                 ];
            }
 
-            $total_debit = collect($bankPayment->bank_payment_items)->sum('amount');
+            $total_debit = collect($bankPayment->other_bank_payment_items)->sum('amount');
             $total_credit = $bankPayment->total_amount;
 
            
-            if ($total_debit !== $total_credit) {
+            if ($total_debit != $total_credit) {
                 return [
                     'success' => false,
                     'message' => "Debit amount and Credit amount must be equal."
                 ];
             }
+
             DB::beginTransaction();
            
-            if ($model->status=='PENDING') {
-                
-                // Update Purchase Requisition Status
-                $model->update([
-                    'status'       => $status,
+                $bankPayment->update([
+                    'status'       => 'POSTED',
                     'approved_by_id' => Auth::id(),
                     'updated_by_id'    => Auth::id(),
                     'updated_at'       => now(),
                 ]);
-            }
 
-            if ($status=='APPROVED') {
                 $transaction = Transaction::create([
                     'company_id' => Auth::user()->company_id,
                     'transactionable_id' => $bankPayment->id,
@@ -194,7 +189,7 @@ class OtherBankPaymentRepository implements OtherBankPaymentRepositoryInterface
                     'reference' => $bankPayment->code,
                 ]);
                 // category transaction
-                foreach ($bankPayment->bank_payment_items as $otherBankPaymentItem) {
+                foreach ($bankPayment->other_bank_payment_items as $otherBankPaymentItem) {
                     TransactionDetail::create([
                         'transaction_id' => $transaction->id,
                         'chart_of_account_id' => $otherBankPaymentItem->account->id,
@@ -204,7 +199,6 @@ class OtherBankPaymentRepository implements OtherBankPaymentRepositoryInterface
                         'reference' => $bankPayment->code,
                     ]);
                 }
-            }
 
             DB::commit();
         } catch (\Exception $e) {
@@ -212,7 +206,7 @@ class OtherBankPaymentRepository implements OtherBankPaymentRepositoryInterface
             throw $e;
         }
 
-        return $model;
+        return $bankPayment;
     }
     public function delete($id)
     {

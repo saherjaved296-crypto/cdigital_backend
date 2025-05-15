@@ -117,9 +117,32 @@ if(!function_exists('generateCode')){
         $nextNumber = $lastCode->number + 1;
         $leadingZeros = str_pad('', 4 - strlen($nextNumber), '0'); // Ensure 3 digits
         return [
-                'code' =>  "$prefix-{$current_year}-{$leadingZeros}",
+                'code' =>  "$prefix-{$current_year}-{$leadingZeros}{$nextNumber}",
                 'number' => $nextNumber,
             ];
         
     }
+//     function generateCode($table, $prefix)
+// {
+//     $currentYear = date('y'); 
+//     $lastCode = DB::table($table)
+//         ->where('company_id', Auth::user()->company_id)
+//         ->orderBy('number', 'desc')
+//         ->first();
+
+//     if (!$lastCode || substr($lastCode->code, -8, 2) != $currentYear) {
+//         return [
+//             'code' => "$prefix-{$currentYear}-0001",
+//             'number' => 1,
+//         ];
+//     }
+
+//     $nextNumber = $lastCode->number + 1;
+//     $formattedNumber = str_pad($nextNumber, 4, '0', STR_PAD_LEFT); // Ensure 4 digits (0001)
+    
+//     return [
+//         'code' => "$prefix-{$currentYear}-{$formattedNumber}",
+//         'number' => $nextNumber,
+//     ];
+// }
 }
