@@ -43,7 +43,7 @@ class OtherBankPaymentRepository implements OtherBankPaymentRepositoryInterface
         // return $data;
         $code_response = generateCode('other_bank_payments','OBPV');
 
-        return $code_response;
+        // return $code_response;
         try {
             DB::beginTransaction();
             // Create Purchase Voucher
