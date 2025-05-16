@@ -42,17 +42,11 @@ class TaxPaymentRepository implements TaxPaymentRepositoryInterface
         return $query = VendorBankPayment::with('chartOfAccount.customerAndVendors')->get();
     }
     public function getVbpvTaxes(){
-        $data['vpbvTaxes'] = VendorBankPayment::CompanyFilter()->where('status','POSTED')->whereHas('pvVbpv.pvVbpvTax',function($query){
+        $data['vendorBankPaymentVouchers'] = VendorBankPayment::CompanyFilter()->where('status','POSTED')->whereHas('vbpvTaxes',function($query){
             $query->whereIn('tax_id',request()->tax_ids)->whereColumn('amount','!=','paid_amount');
-        })->with(['pvVbpv.pvVbpvTax'=>function($query){
+        })->with(['vbpvTaxes'=>function($query){
             $query->whereIn('tax_id',request()->tax_ids)->whereColumn('amount','!=','paid_amount');
         }])->get();
-
-        // $data['vpbvTaxes'] = VendorBankPayment::CompanyFilter()->where('status','POSTED')->whereHas('pvVbpv.pvVbpvTax',function($query){
-        //     $query->whereIn('tax_id',request()->tax_ids)->whereColumn('amount','!=','paid_amount');
-        // })->with(['pvVbpv.pvVbpvTax'=>function($query){
-        //     $query->whereIn('tax_id',request()->tax_ids)->whereColumn('amount','!=','paid_amount');
-        // }])->get();
 
         $data['taxes'] = Tax::whereIn('id',request()->tax_ids)->get();
         return $data;
