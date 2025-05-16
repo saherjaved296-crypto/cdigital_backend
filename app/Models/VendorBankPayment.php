@@ -35,4 +35,8 @@ class VendorBankPayment extends Model
     public function lessTaxChartOfAccount(){
         return $this->belongsTo(ChartOfAccount::class,'less_tax_account_id','id');
     }
+
+    public function vbpvTaxes(){
+        return $this->hasMany(VbpvTax::class,'vendor_bank_payment_id','id');
+    }
 }
