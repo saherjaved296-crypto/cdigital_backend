@@ -21,7 +21,7 @@ class PurchaseVoucher extends Model
         return $this->hasMany(PurchaseVoucherItem::class);
     }
     public function purchaseVoucherTaxes(){
-        return $this->hasMany(PurchaseVoucherTax::class);
+        return $this->hasMany(PurchaseVoucherTax::class,'purchase_voucher_id','id');
     }
     public function vendor(){
         return $this->belongsTo(ChartOfAccount::class,'vendor_account_id','id');
