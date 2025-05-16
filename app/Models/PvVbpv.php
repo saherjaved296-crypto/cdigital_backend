@@ -17,7 +17,7 @@ class PvVbpv extends Model
     public function vendorBankPayment(){
         return $this->belongsTo(VendorBankPayment::class,'vendor_bank_payment_id','id');
     }
-    public function pvVbpvTax(){
+    public function pvVbpvTaxs(){
         return $this->hasMany(PvVbpvTax::class,'pv_vbpv_id','id');
     }
 }

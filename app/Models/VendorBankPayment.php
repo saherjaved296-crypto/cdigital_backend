@@ -20,7 +20,7 @@ class VendorBankPayment extends Model
         return $this->belongsTo(User::class, 'approved_by_id', 'id');
     }
 
-    public function pvVbpv(){
+    public function pvVbpvs(){
         return $this->hasMany(PvVbpv::class,'vendor_bank_payment_id','id');
     }
 
@@ -34,5 +34,9 @@ class VendorBankPayment extends Model
 
     public function lessTaxChartOfAccount(){
         return $this->belongsTo(ChartOfAccount::class,'less_tax_account_id','id');
+    }
+
+    public function vbpvTaxes(){
+        return $this->hasMany(VbpvTax::class,'vendor_bank_payment_id','id');
     }
 }
