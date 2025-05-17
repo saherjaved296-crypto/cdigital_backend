@@ -35,7 +35,7 @@ class TaxSeeder extends Seeder
     'id' => 2,
     'company_id' => 1,
     'company_tax_account_id' => 34,
-    'vendor_tax_account_id' => NULL,
+    'vendor_tax_account_id' => 34,
     'name' => 'Withholding Tax',
     'description' => 'Withholding Tax',
     'is_withholding' => 1,
