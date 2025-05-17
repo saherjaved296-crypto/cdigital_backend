@@ -20,7 +20,7 @@ class TaxPaymentRequest extends FormRequest
             'bank_account_id' => 'required|integer',
             'date' => 'required|date|date_format:Y-m-d',
             'cheque_number' => 'required',
-            'amount' => 'required|integer',
+            'amount' => 'required|numeric',
             'description' => 'required|string|max:500',
             'payment_vouchers' => 'required|array',
             'payment_vouchers.*.vendor_bank_payment_id' => 'required|integer',
