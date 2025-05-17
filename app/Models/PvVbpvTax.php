@@ -16,4 +16,9 @@ class PvVbpvTax extends Model
     {
         return $this->belongsTo(PvVbpv::class,'pv_vbpv_id','id');
     }
+
+    public function tax()
+    {
+        return $this->belongsTo(Tax::class, 'tax_id','id');
+    }
 }
