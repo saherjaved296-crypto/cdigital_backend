@@ -77,6 +77,12 @@ class PurchaseVoucherController extends Controller
 
         return ResponseHelper::error($reponse['message'],400);
     }
+    public function getVendorPurchaseVouchers($vendor_account_id)
+    {
+        $reponse = $this->purchaseVoucherRepository->getVendorPurchaseVouchers($vendor_account_id);
+            return ResponseHelper::success($reponse,200);
+
+    }
 
 
 }

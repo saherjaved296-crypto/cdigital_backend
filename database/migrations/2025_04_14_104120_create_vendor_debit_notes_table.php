@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('vendor_debit_notes', function (Blueprint $table) {
             $table->id();
             $table->foreignId('company_id')->constrained('companies','id')->cascadeOnDelete();
-            $table->foreignId('vendor_id')->constrained('customer_and_vendors','id')->cascadeOnDelete();
+            $table->foreignId('vendor_account_id')->constrained('chart_of_accounts','id')->cascadeOnDelete();
             $table->foreignId('purchase_voucher_id')->nullable()->constrained('purchase_vouchers','id')->cascadeOnDelete();
             $table->string('code')->unique();
             $table->date('date');
@@ -22,7 +22,7 @@ return new class extends Migration
             $table->text('description');
             $table->integer('number')->default(1);
             $table->boolean('on_account')->default(false);
-            $table->enum('status',['PENDING','APPROVED','REJECTED'])->default('PENDING');
+            $table->enum('status',['PENDING','POSTED','REJECTED'])->default('PENDING');
             $table->date('approval_date')->nullable();
             $table->foreignId('approved_by_id')->nullable()->constrained('users','id');
             $table->foreignId('created_by_id')->nullable()->constrained('users','id');
