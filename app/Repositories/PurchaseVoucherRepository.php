@@ -314,4 +314,11 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
     public function getVendorPurchaseVoucherTaxes($id){
         return  $this->model->whereHas('purchaseVoucherTaxes')->get();
     }
+
+    public function getVendorPurchaseVouchers($vendor_account_id){
+        return  $this->model->where('vendor_account_id',$vendor_account_id)
+        ->with(['purchaseVoucherItems.account','purchaseVoucherTaxes.tax'])
+        ->withSum('debitNotes as total_debit_note_amount','total_amount')
+        ->get();
+    }
 }

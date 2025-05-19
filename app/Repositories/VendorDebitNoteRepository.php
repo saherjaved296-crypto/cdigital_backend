@@ -39,8 +39,7 @@ class VendorDebitNoteRepository implements VendorDebitNoteRepositoryInterface
 
     public function create(array $data)
     {
-        $current_year = date('y');
-        $code = generateVoucherCode('vendor_debit_notes', 'code', 12, 'VDN-', $current_year);
+        $code_response = generateCode('vendor_debit_notes', 'VDN');
 
         try {
             DB::beginTransaction();
@@ -48,9 +47,10 @@ class VendorDebitNoteRepository implements VendorDebitNoteRepositoryInterface
             // Create Vendor Debit Note
             $vendorDebitNote = $this->model->create([
                 'company_id' => Auth::user()->company_id,
-                'vendor_id' => $data['vendor_id'],
+                'vendor_account_id' => $data['vendor_account_id'],
                 'purchase_voucher_id' => $data['purchase_voucher_id'],
-                'code' => $code,
+                'code' => $code_response['code'],
+                'number' => $code_response['number'],
                 'date' => formatDateYmd($data['date']),
                 'total_amount' => $data['current_dn_amount'],
                 'description'          => $data['description'],
@@ -65,10 +65,12 @@ class VendorDebitNoteRepository implements VendorDebitNoteRepositoryInterface
                     $items[] = [
                         'vendor_debit_note_id' => $vendorDebitNote->id,
                         'purchase_voucher_item_id' => $item['purchase_voucher_item_id'],
-                        'chart_of_account_id' => $item['chart_of_account_id'],
-                        'amount'                => $item['amount'],
+                        'chart_of_account_id' => $item['account_id'],
+                        'amount'                => $item['adjust_amount'],
                         'created_by_id'           => Auth::id(),
                         'updated_by_id'           => Auth::id(),
+                        'created_at'       => now(),
+                        'updated_at'       => now(),
                     ];
                 }
     
