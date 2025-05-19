@@ -2,14 +2,16 @@
 
 namespace App\Repositories;
 
+use App\Models\Tax;
 use App\Models\Category;
 use App\Models\Transaction;
 use App\Models\PurchaseOrder;
-use App\Helpers\ResponseHelper;
 use App\Models\ChartOfAccount;
+use App\Helpers\ResponseHelper;
 use App\Models\PurchaseVoucher;
 use App\Models\CustomerAndVendor;
 use App\Models\TransactionDetail;
+use App\Models\PurchaseVoucherTax;
 use Illuminate\Support\Facades\DB;
 use App\Models\PurchaseVoucherItem;
 use Illuminate\Support\Facades\Auth;
@@ -38,6 +40,7 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
             [
                 'vendor.customerAndVendors',
                 'purchaseVoucherItems.account',
+                'purchaseVoucherTaxes.tax.companyTaxAccount',
                 'createdBy',
                 'approvedBy',
                 'company'
@@ -56,8 +59,9 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
             $vendor = CustomerAndVendor::where('id', $data['vendor_id'])->first();
 
             $vendorAccount = ChartOfAccount::find($vendor->chart_of_account_id);
-
             $tax_amount = ($data['total_amount'] * $vendorAccount->rate) / 100;
+
+            
         
         try {
             DB::beginTransaction();
@@ -82,7 +86,6 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
 
             // Prepare Purchase Voucher Items for Bulk Insert
             $items = [];
-
             if (!empty($data['account_info'])) {
                 foreach ($data['account_info'] as $item) {
                     $items[] = [
@@ -96,6 +99,23 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
 
                 PurchaseVoucherItem::insert($items);
             }
+
+            // Prepare Purchase Voucher Taxes for Bulk Insert
+            $taxes = [];
+            if (!empty($data['taxes'])) {
+                foreach ($data['taxes'] as $tax) {
+                    $taxes[] = [
+                        'purchase_voucher_id' => $purchaseVoucher->id,
+                        'tax_id' => $tax['tax_id'],
+                        'amount'                => $tax['tax_amount'],
+                        'created_by_id'           => Auth::id(),
+                        'updated_by_id'           => Auth::id(),
+                    ];
+                }
+
+                PurchaseVoucherTax::insert($taxes);
+            }
+            
 
             DB::commit();
             return [
@@ -113,7 +133,7 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
         $model = $this->model->findOrFail($id);
         $vendor = CustomerAndVendor::where('id', $data['vendor_id'])->first();
         $vendorAccount = ChartOfAccount::find($vendor->chart_of_account_id);
-        $tax_amount = ($data['amount'] * $vendorAccount->rate) / 100;
+        $tax_amount = ($data['total_amount'] * $vendorAccount->rate) / 100;
         
         try {
             DB::beginTransaction();
@@ -154,6 +174,25 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
                 PurchaseVoucherItem::insert($items);
             }
 
+            // Prepare Purchase Voucher Taxes for Bulk Insert
+            $taxes = [];
+            if (!empty($data['taxes'])) {
+
+                PurchaseVoucherTax::where('purchase_voucher_id', $id)->delete();
+
+                foreach ($data['taxes'] as $tax) {
+                    $taxes[] = [
+                        'purchase_voucher_id' => $id,
+                        'tax_id' => $tax['tax_id'],
+                        'amount'                => $tax['tax_amount'],
+                        'created_by_id'           => Auth::id(),
+                        'updated_by_id'           => Auth::id(),
+                    ];
+                }
+
+                PurchaseVoucherTax::insert($taxes);
+            }
+
             DB::commit();
             return [
                 'success' => true,
@@ -170,7 +209,7 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
         try {
 
             $purchase_voucher = $this->model->where('id', $id)
-            ->with(['vendor','purchaseVoucherItems'])
+            ->with(['vendor','purchaseVoucherItems', 'purchaseVoucherTaxes.tax'])
             ->first();
 
             DB::beginTransaction();
@@ -182,10 +221,15 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
                 ];
             }
 
-            $total_debit = collect($purchase_voucher->purchaseVoucherItems)->sum('amount');
-            $total_credit = $purchase_voucher->total_amount;
+            $total_items_amount = collect($purchase_voucher->purchaseVoucherItems)->sum('amount');
+            $total_taxes_amount = collect($purchase_voucher->purchaseVoucherTaxes)->sum('amount');
 
-            if ($total_debit !== $total_credit) {
+           
+
+            $total_debit = $total_items_amount + $total_taxes_amount;
+            $total_credit = $purchase_voucher->total_amount;
+            
+            if ($total_debit != $total_credit) {
                 return [
                     'success' => false,
                     'message' => "Debit amount and Credit amount must be equal."
@@ -229,6 +273,19 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
                 ]);
             }
 
+
+            // taxes transaction
+            foreach ($purchase_voucher->purchaseVoucherTaxes as $voucherTax) {
+                TransactionDetail::create([
+                    'transaction_id' => $transaction->id,
+                    'chart_of_account_id' => $voucherTax->tax->company_tax_account_id,
+                    'amount' => $voucherTax->amount,
+                    'type' => 'DEBIT',
+                    'description' => $purchase_voucher->description,
+                    'reference' => $purchase_voucher->code,
+                ]);
+            }
+
             
             DB::commit();
             return [
@@ -252,5 +309,9 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
 
     public function voucherSubCategories(){
         return  Category::whereNotNull('parent_id')->whereHas('chartOfAccount')->with('chartOfAccount')->get();
-     }
+    }
+
+    public function getVendorPurchaseVoucherTaxes($id){
+        return  $this->model->whereHas('purchaseVoucherTaxes')->get();
+    }
 }

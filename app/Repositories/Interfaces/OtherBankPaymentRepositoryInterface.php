@@ -2,7 +2,7 @@
 
 namespace App\Repositories\Interfaces;
 
-interface BankPaymentRepositoryInterface
+interface OtherBankPaymentRepositoryInterface
 {
     public function all();
     public function find($id);

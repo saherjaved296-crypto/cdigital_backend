@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('purchase_quotation_id')->constrained('purchase_quotations','id');
             $table->foreignId('project_boq_item_id')->constrained('project_boqs','id');
-            $table->double('quotation_price')->default(0);
+            $table->decimal('quotation_price',20,2)->default(0);
             $table->enum('item_status',['PENDING','COMPLETED'])->default('PENDING');
             $table->foreignId('created_by_id')->nullable()->constrained('users','id');
             $table->foreignId('updated_by_id')->nullable()->constrained('users','id');

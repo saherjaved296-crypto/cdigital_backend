@@ -2,66 +2,136 @@
 
 namespace Database\Seeders;
 
-use App\Models\Tax;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 
 class TaxSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
-    public function run(): void
+    public function run()
     {
-        Tax::create([
-            'company_id' => 1,
-            'name' => 'GST',
-            'description' => 'General Sales Tax',
-            'percentage' => 17,
-            'fixed_amount' => null,
-            'type' => 'PERCENTAGE',
-            'created_by_id' => 1,
-            'updated_by_id' => 1,
-        ]);
-        Tax::create([
-            'company_id' => 1,
-            'name' => 'Withholding Tax',
-            'description' => 'Withholding Tax on Services',
-            'percentage' => 10,
-            'fixed_amount' => null,
-            'type' => 'PERCENTAGE',
-            'created_by_id' => 1,
-            'updated_by_id' => 1,
-        ]);
-        Tax::create([
-            'company_id' => 1,
-            'name' => 'Income Tax',
-            'description' => 'Income Tax on Services',
-            'percentage' => 15,
-            'fixed_amount' => null,
-            'type' => 'PERCENTAGE',
-            'created_by_id' => 1,
-            'updated_by_id' => 1,
-        ]);
-        Tax::create([
-            'company_id' => 1,
-            'name' => 'PST KP',
-            'description' => '',
-            'percentage' => null,
-            'fixed_amount' => 1000,
-            'type' => 'FIXED_AMOUNT',
-            'created_by_id' => 1,
-            'updated_by_id' => 1,
-        ]);
-        Tax::create([
-            'company_id' => 1,
-            'name' => 'PST Punjab',
-            'description' => '',
-            'percentage' => null,
-            'fixed_amount' => 1000,
-            'type' => 'FIXED_AMOUNT',
-            'created_by_id' => 1,
-            'updated_by_id' => 1,
-        ]);
+        DB::table('taxes')->insert(
+            [
+  [
+    'id' => 1,
+    'company_id' => 1,
+    'company_tax_account_id' => 36,
+    'vendor_tax_account_id' => 40,
+    'name' => 'GST',
+    'description' => 'General Sales Tax',
+    'is_withholding' => 0,
+    'percentage' => '17.00',
+    'fixed_amount' => NULL,
+    'type' => 'PERCENTAGE',
+    'from_date' => '2025-05-08',
+    'to_date' => '2025-05-08',
+    'status' => 'ACTIVE',
+    'created_by_id' => 1,
+    'updated_by_id' => 2,
+    'deleted_at' => NULL,
+    'created_at' => '2025-05-08 09:35:44',
+    'updated_at' => '2025-05-09 10:47:56',
+  ],
+  [
+    'id' => 2,
+    'company_id' => 1,
+    'company_tax_account_id' => 34,
+    'vendor_tax_account_id' => 34,
+    'name' => 'Withholding Tax',
+    'description' => 'Withholding Tax',
+    'is_withholding' => 1,
+    'percentage' => '10.00',
+    'fixed_amount' => NULL,
+    'type' => 'PERCENTAGE',
+    'from_date' => '2025-05-08',
+    'to_date' => '2025-05-08',
+    'status' => 'ACTIVE',
+    'created_by_id' => 1,
+    'updated_by_id' => 2,
+    'deleted_at' => NULL,
+    'created_at' => '2025-05-08 09:35:44',
+    'updated_at' => '2025-05-08 09:38:24',
+  ],
+  [
+    'id' => 3,
+    'company_id' => 1,
+    'company_tax_account_id' => 37,
+    'vendor_tax_account_id' => 41,
+    'name' => 'PST KP',
+    'description' => NULL,
+    'is_withholding' => 0,
+    'percentage' => '17.00',
+    'fixed_amount' => NULL,
+    'type' => 'PERCENTAGE',
+    'from_date' => '2025-05-08',
+    'to_date' => '2025-05-08',
+    'status' => 'ACTIVE',
+    'created_by_id' => 1,
+    'updated_by_id' => 2,
+    'deleted_at' => NULL,
+    'created_at' => '2025-05-08 09:35:44',
+    'updated_at' => '2025-05-09 10:48:18',
+  ],
+  [
+    'id' => 4,
+    'company_id' => 1,
+    'company_tax_account_id' => 38,
+    'vendor_tax_account_id' => 42,
+    'name' => 'PST Punjab',
+    'description' => NULL,
+    'is_withholding' => 0,
+    'percentage' => '17.00',
+    'fixed_amount' => NULL,
+    'type' => 'PERCENTAGE',
+    'from_date' => '2025-05-08',
+    'to_date' => '2025-05-08',
+    'status' => 'ACTIVE',
+    'created_by_id' => 1,
+    'updated_by_id' => 2,
+    'deleted_at' => NULL,
+    'created_at' => '2025-05-08 09:35:44',
+    'updated_at' => '2025-05-09 10:48:41',
+  ],
+  [
+    'id' => 5,
+    'company_id' => 1,
+    'company_tax_account_id' => 39,
+    'vendor_tax_account_id' => 43,
+    'name' => 'PST Sindh',
+    'description' => NULL,
+    'is_withholding' => 0,
+    'percentage' => '10.00',
+    'fixed_amount' => NULL,
+    'type' => 'PERCENTAGE',
+    'from_date' => '2025-05-08',
+    'to_date' => '2025-05-08',
+    'status' => 'ACTIVE',
+    'created_by_id' => 2,
+    'updated_by_id' => 2,
+    'deleted_at' => NULL,
+    'created_at' => '2025-05-08 09:42:35',
+    'updated_at' => '2025-05-09 10:48:51',
+  ],
+  [
+    'id' => 6,
+    'company_id' => 1,
+    'company_tax_account_id' => 44,
+    'vendor_tax_account_id' => 45,
+    'name' => 'PST Balochistan',
+    'description' => NULL,
+    'is_withholding' => 0,
+    'percentage' => '10.00',
+    'fixed_amount' => NULL,
+    'type' => 'PERCENTAGE',
+    'from_date' => '2025-05-09',
+    'to_date' => '2025-05-09',
+    'status' => 'ACTIVE',
+    'created_by_id' => 2,
+    'updated_by_id' => 2,
+    'deleted_at' => NULL,
+    'created_at' => '2025-05-09 10:39:36',
+    'updated_at' => '2025-05-09 10:39:36',
+  ],
+]
+        );
     }
 }

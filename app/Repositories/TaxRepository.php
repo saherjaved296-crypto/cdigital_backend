@@ -42,6 +42,8 @@ class TaxRepository implements TaxRepositoryInterface
             // Create Project
             $record = $this->model->create([
                 'company_id'            => Auth::user()->company_id,
+                'company_tax_account_id'   => $data['company_tax_account_id'],
+                'vendor_tax_account_id'   => $data['vendor_tax_account_id'],
                 'name'            => $data['name'],
                 'type'            => $data['type']=='Percentage'?'PERCENTAGE':'FIXED_AMOUNT',
                 'percentage'            => $data['percentage'],
@@ -72,6 +74,8 @@ class TaxRepository implements TaxRepositoryInterface
             // Update TAx
             $model->update([
                 'name'            => $data['name'],
+                'company_tax_account_id'   => $data['company_tax_account_id'],
+                'vendor_tax_account_id'   => $data['vendor_tax_account_id'],
                 'type'            => $data['type']=='Percentage'?'PERCENTAGE':'FIXED_AMOUNT',
                 'percentage'            => $data['percentage'],
                 'fixed_amount'            => $data['fixed_amount'],
@@ -96,4 +100,13 @@ class TaxRepository implements TaxRepositoryInterface
         $model->delete();
         return $model;
     }
+
+    public function getTaxes($id)
+    {
+        return $this->model->whereHas('purchaseRequisitionItems', function($query) use ($id){
+            $query->where('purchase_requisition_id', $id);
+        })->withSum('purchaseRequisitionItems','tax_amount')->get();
+    }
+
+
 }

@@ -20,8 +20,8 @@ class TaxPayment extends Model
     public function company(){
         return $this->belongsTo(Company::class, 'company_id', 'id');
     }
-    public function tax_payment_items(){
-        return $this->hasMany(TaxPaymentItem::class,'tax_payment_id','id');
+    public function vbpvTpvTaxs(){
+        return $this->hasMany(VbpvTpvTax::class,'tax_payment_id','id');
     }
     public function bank_account(){
         return $this->belongsTo(ChartOfAccount::class, 'bank_account_id', 'id');

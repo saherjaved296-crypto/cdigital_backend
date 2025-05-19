@@ -17,12 +17,12 @@ return new class extends Migration
             $table->foreignId('bank_account_id')->constrained('chart_of_accounts','id')->onDeleteCascade();
             $table->string('code')->comment('TPV-YY-XXXX');
             $table->date('date');
-            $table->string('challan_number');
+            $table->string('challan_number')->nullable();
             $table->string('cheque_number');
-            $table->double('total_amount');
+            $table->decimal('total_amount',20,2);
             $table->longText('description');
             $table->integer('number')->default(1);
-            $table->enum('status',['PENDING','APPROVED','REJECTED'])->default('PENDING');
+            $table->enum('status',allowed: ['PENDING','POSTED','REJECTED'])->default('PENDING');
             $table->date('approved_date')->nullable();
             $table->foreignId('approved_by_id')->nullable()->constrained('users','id');
             $table->foreignId('created_by_id')->nullable()->constrained('users','id');

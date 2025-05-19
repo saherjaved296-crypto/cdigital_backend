@@ -2,61 +2,192 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
-use App\Models\Demography;
+use Illuminate\Support\Facades\DB;
 
 class DemographySeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
-    public function run(): void
+    public function run()
     {
-        $india = Demography::create([
-            'name' => 'India',
-            'type' => 'COUNTRY',
-            'parent_id' => null,
-        ]);
-        $usa = Demography::create([
-            'name' => 'USA',
-            'type' => 'COUNTRY',
-            'parent_id' => null,
-        ]);
-
-        $demography = [
+        DB::table('demographies')->insert(
             [
-                'name' => 'New Delhi',
-                'type' => 'CITY',
-                'parent_id' =>  $india->id, 
-            ],
-            [
-                'name' => 'Mumbai',
-                'type' => 'CITY',
-                'parent_id' =>  $india->id, 
-            ],
-            [
-               'name' => 'Kolkata',
-                'type' => 'CITY',
-                'parent_id' => $india->id, 
-            ],
-            [
-                'name' => 'Washington',
-                'type' => 'CITY',
-                'parent_id' =>  $usa->id, 
-            ],
-            [
-                'name' => 'New York',
-                'type' => 'CITY',
-                'parent_id' =>  $usa->id, 
-            ],
-            [
-               'name' => 'New Jersy',
-                'type' => 'CITY',
-                'parent_id' =>  $usa->id, 
-            ],
-        ];
-
-        Demography::insert($demography);
+  [
+    'id' => 1,
+    'name' => 'Pakistan',
+    'type' => 'COUNTRY',
+    'parent_id' => NULL,
+    'created_by_id' => NULL,
+    'updated_by_id' => NULL,
+    'deleted_at' => NULL,
+    'created_at' => '2025-05-08 09:35:44',
+    'updated_at' => '2025-05-08 09:35:44',
+  ],
+  [
+    'id' => 2,
+    'name' => 'China',
+    'type' => 'COUNTRY',
+    'parent_id' => NULL,
+    'created_by_id' => NULL,
+    'updated_by_id' => NULL,
+    'deleted_at' => NULL,
+    'created_at' => '2025-05-08 09:35:44',
+    'updated_at' => '2025-05-08 09:35:44',
+  ],
+  [
+    'id' => 3,
+    'name' => 'Islamabad',
+    'type' => 'CITY',
+    'parent_id' => 1,
+    'created_by_id' => NULL,
+    'updated_by_id' => NULL,
+    'deleted_at' => NULL,
+    'created_at' => '2025-05-08 09:35:44',
+    'updated_at' => '2025-05-08 09:35:44',
+  ],
+  [
+    'id' => 4,
+    'name' => 'Lahore',
+    'type' => 'CITY',
+    'parent_id' => 1,
+    'created_by_id' => NULL,
+    'updated_by_id' => NULL,
+    'deleted_at' => NULL,
+    'created_at' => '2025-05-08 09:35:44',
+    'updated_at' => '2025-05-08 09:35:44',
+  ],
+  [
+    'id' => 5,
+    'name' => 'Karachi',
+    'type' => 'CITY',
+    'parent_id' => 1,
+    'created_by_id' => NULL,
+    'updated_by_id' => NULL,
+    'deleted_at' => NULL,
+    'created_at' => '2025-05-08 09:35:44',
+    'updated_at' => '2025-05-08 09:35:44',
+  ],
+  [
+    'id' => 6,
+    'name' => 'Beijing',
+    'type' => 'CITY',
+    'parent_id' => 2,
+    'created_by_id' => NULL,
+    'updated_by_id' => NULL,
+    'deleted_at' => NULL,
+    'created_at' => '2025-05-08 09:35:44',
+    'updated_at' => '2025-05-08 09:35:44',
+  ],
+  [
+    'id' => 7,
+    'name' => 'Chongqing',
+    'type' => 'CITY',
+    'parent_id' => 2,
+    'created_by_id' => NULL,
+    'updated_by_id' => NULL,
+    'deleted_at' => NULL,
+    'created_at' => '2025-05-08 09:35:44',
+    'updated_at' => '2025-05-08 09:35:44',
+  ],
+  [
+    'id' => 8,
+    'name' => 'Shanghai',
+    'type' => 'CITY',
+    'parent_id' => 2,
+    'created_by_id' => NULL,
+    'updated_by_id' => NULL,
+    'deleted_at' => NULL,
+    'created_at' => '2025-05-08 09:35:44',
+    'updated_at' => '2025-05-08 09:35:44',
+  ],
+  [
+    'id' => 9,
+    'name' => 'India',
+    'type' => 'COUNTRY',
+    'parent_id' => NULL,
+    'created_by_id' => NULL,
+    'updated_by_id' => NULL,
+    'deleted_at' => NULL,
+    'created_at' => '2025-05-08 09:35:44',
+    'updated_at' => '2025-05-08 09:35:44',
+  ],
+  [
+    'id' => 10,
+    'name' => 'USA',
+    'type' => 'COUNTRY',
+    'parent_id' => NULL,
+    'created_by_id' => NULL,
+    'updated_by_id' => NULL,
+    'deleted_at' => NULL,
+    'created_at' => '2025-05-08 09:35:44',
+    'updated_at' => '2025-05-08 09:35:44',
+  ],
+  [
+    'id' => 11,
+    'name' => 'New Delhi',
+    'type' => 'CITY',
+    'parent_id' => 9,
+    'created_by_id' => NULL,
+    'updated_by_id' => NULL,
+    'deleted_at' => NULL,
+    'created_at' => NULL,
+    'updated_at' => NULL,
+  ],
+  [
+    'id' => 12,
+    'name' => 'Mumbai',
+    'type' => 'CITY',
+    'parent_id' => 9,
+    'created_by_id' => NULL,
+    'updated_by_id' => NULL,
+    'deleted_at' => NULL,
+    'created_at' => NULL,
+    'updated_at' => NULL,
+  ],
+  [
+    'id' => 13,
+    'name' => 'Kolkata',
+    'type' => 'CITY',
+    'parent_id' => 9,
+    'created_by_id' => NULL,
+    'updated_by_id' => NULL,
+    'deleted_at' => NULL,
+    'created_at' => NULL,
+    'updated_at' => NULL,
+  ],
+  [
+    'id' => 14,
+    'name' => 'Washington',
+    'type' => 'CITY',
+    'parent_id' => 10,
+    'created_by_id' => NULL,
+    'updated_by_id' => NULL,
+    'deleted_at' => NULL,
+    'created_at' => NULL,
+    'updated_at' => NULL,
+  ],
+  [
+    'id' => 15,
+    'name' => 'New York',
+    'type' => 'CITY',
+    'parent_id' => 10,
+    'created_by_id' => NULL,
+    'updated_by_id' => NULL,
+    'deleted_at' => NULL,
+    'created_at' => NULL,
+    'updated_at' => NULL,
+  ],
+  [
+    'id' => 16,
+    'name' => 'New Jersy',
+    'type' => 'CITY',
+    'parent_id' => 10,
+    'created_by_id' => NULL,
+    'updated_by_id' => NULL,
+    'deleted_at' => NULL,
+    'created_at' => NULL,
+    'updated_at' => NULL,
+  ],
+]
+        );
     }
 }

@@ -16,7 +16,7 @@ return new class extends Migration
             $table->foreignId('petty_cash_id')->constrained('petty_cashes','id')->cascadeOnDelete();
             $table->foreignId('expense_account_id')->constrained('chart_of_accounts','id')->cascadeOnDelete();
             $table->date('expense_date');
-            $table->double('amount');
+            $table->decimal('amount',20,2);
             $table->text('description')->nullable();
             $table->foreignId('created_by_id')->nullable()->constrained('users','id');
             $table->foreignId('updated_by_id')->nullable()->constrained('users','id');

@@ -34,7 +34,12 @@ class CustomerAndVendorRepository implements CustomerAndVendorRepositoryInterfac
     }
 
     public function getTaxes(){
-         return Tax::all();
+         return Tax::where('is_withholding',0)->
+            when(request()->has('with_w_h'),function($request){
+                if(request()->boolean('with_w_h')){
+                    $request->orWhere('is_withholding',1);
+                }
+            })->get();
     }
     public function find($type,$id)
     {
@@ -210,6 +215,10 @@ class CustomerAndVendorRepository implements CustomerAndVendorRepositoryInterfac
         })->when(request()->has('with_out_linkage'),function($query){
             if(request()->boolean('with_out_linkage')){
                 $query->whereNull('chart_of_account_id');
+            }
+        })->when(request()->has('with_linkage'),function($query){
+            if(request()->boolean('with_linkage')){
+                $query->whereHas('chartOfAccount');
             }
         })
         ->when(request()->has('with_account_id'),function($query) {

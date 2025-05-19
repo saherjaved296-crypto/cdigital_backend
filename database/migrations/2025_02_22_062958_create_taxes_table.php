@@ -14,11 +14,13 @@ return new class extends Migration
         Schema::create('taxes', function (Blueprint $table) {
             $table->id();
             $table->foreignId('company_id')->constrained('companies','id')->cascadeOnDelete();
-            $table->foreignId('financial_year_id')->nullable()->constrained('types','id')->cascadeOnDelete();
+            $table->foreignId('company_tax_account_id')->nullable()->constrained('chart_of_accounts','id')->cascadeOnDelete();
+            $table->foreignId('vendor_tax_account_id')->nullable()->constrained('chart_of_accounts','id')->cascadeOnDelete();
             $table->string('name');
             $table->text('description')->nullable();
-            $table->double('percentage')->nullable();
-            $table->double('fixed_amount')->nullable();
+            $table->boolean('is_withholding')->default(false);
+            $table->decimal('percentage',5,2)->nullable();
+            $table->decimal('fixed_amount',20,2)->nullable();
             $table->enum('type',['PERCENTAGE','FIXED_AMOUNT']);
             $table->date('from_date')->nullable();
             $table->date('to_date')->nullable();

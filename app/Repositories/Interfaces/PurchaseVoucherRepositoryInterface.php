@@ -11,4 +11,5 @@ interface PurchaseVoucherRepositoryInterface
     public function delete($id);
     public function voucherSubCategories();
     public function postPurchaseVoucher($id);
+    public function getVendorPurchaseVoucherTaxes($id);
 }

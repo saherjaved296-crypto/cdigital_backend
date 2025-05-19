@@ -11,11 +11,12 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('bank_paymet_items', function (Blueprint $table) {
+        Schema::create('pv_vbpv_taxes', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('bank_payment_id')->nullable()->constrained('bank_payments','id');
-            $table->foreignId('account_id')->constrained('chart_of_accounts','id')->onDeleteCascade();
-            $table->double('amount');
+            $table->foreignId('pv_vbpv_id')->constrained('pv_vbpvs','id')->onDelete('cascade');
+            $table->foreignId('tax_id')->constrained('taxes','id')->onDelete('cascade');
+            $table->decimal('amount',10,2);
+            $table->decimal('paid_amount',10,2)->default(0)->comment('paid ammount will be effect in the tax payment voucher');
             $table->foreignId('created_by_id')->nullable()->constrained('users','id');
             $table->foreignId('updated_by_id')->nullable()->constrained('users','id');
             $table->softDeletes();
@@ -28,6 +29,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('bank_paymet_items');
+        Schema::dropIfExists('pv_vbpv_taxes');
     }
 };

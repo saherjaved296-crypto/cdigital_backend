@@ -16,6 +16,7 @@ return new class extends Migration
             $table->foreignId('company_id')->constrained('companies','id')->cascadeOnDelete();
             $table->integer('transactionable_id');
             $table->string('transactionable_type');
+            $table->unique('company_id','transactionable_id','transactionable_type');
             $table->foreignId('created_by_id')->nullable()->constrained('users','id');
             $table->foreignId('updated_by_id')->nullable()->constrained('users','id');
             $table->softDeletes();

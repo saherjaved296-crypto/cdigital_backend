@@ -2,12 +2,13 @@
 
 namespace App\Models;
 
+use App\Traits\CompanyFilterTrait;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Tax extends Model
 {
-    use softDeletes;
+    use softDeletes,CompanyFilterTrait;
     protected $guarded=[];
     public function scopeFilter($query, array $filters)
     {
@@ -17,6 +18,21 @@ class Tax extends Model
             ->orWhere('from_date', 'like', '%' . $search . '%')
             ->orWhere('to_date', 'like', '%' . $search . '%');
         });
+    }
+
+    public function purchaseRequisitionItems()
+    {
+        return $this->hasMany(PurchaseRequisitionItem::class, 'tax_id','id');
+    }
+
+    public function companyTaxAccount(){
+        return $this->belongsTo(ChartOfAccount::class, 'company_tax_account_id','id');
+    }
+    public function vendorTaxAccount(){
+        return $this->belongsTo(ChartOfAccount::class, 'vendor_tax_account_id','id');
+    }
+    public function purchaseVoucherTaxes(){
+        return $this->hasMany(PurchaseVoucherTax::class,'tax_id','id');
     }
 
 }

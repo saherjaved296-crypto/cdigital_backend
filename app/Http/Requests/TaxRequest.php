@@ -18,8 +18,8 @@ class TaxRequest extends FormRequest
             "type" => "required",
             "percentage" => "nullable",
             "fixed_amount" => "nullable",
-            "from_date" => "required",
-            "to_date" => "required",
+            // "from_date" => "required",
+            // "to_date" => "required",
             "description"=>"nullable",
         ];
     }

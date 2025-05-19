@@ -21,11 +21,11 @@ return new class extends Migration
             $table->date('bill_invoice_date')->nullable();
             $table->string('bill_invoice_number')->nullable();
             $table->longText('description');
-            $table->double('total_amount');
+            $table->decimal('total_amount',20,2);
             $table->boolean('is_advance_adjust')->default(false);
             $table->boolean('is_debit_note_adjust')->default(false);
-            $table->double('paid_amount')->default(0);
-            $table->double('tax_amount')->default(0);
+            $table->decimal('paid_amount',20,2)->default(0);
+            $table->decimal('tax_amount',20,2)->default(0);
             $table->date('posted_date')->nullable();
             $table->foreignId('posted_by_id')->nullable()->constrained('users','id')->setNullOnDelete();
             $table->enum('status',['PENDING','POSTED','CANCELLED'])->default('PENDING');

@@ -14,7 +14,6 @@ class AccountCategorySeeder extends Seeder
   [
     'id' => 1,
     'company_id' => 1,
-    'chart_of_account_id' => 26,
     'name' => 'Other Sale',
     'code' => NULL,
     'description' => NULL,
@@ -25,35 +24,8 @@ class AccountCategorySeeder extends Seeder
     'updated_at' => '2025-04-23 10:50:19',
   ],
   [
-    'id' => 2,
-    'company_id' => 1,
-    'chart_of_account_id' => 32,
-    'name' => 'Customer Tax',
-    'code' => NULL,
-    'description' => NULL,
-    'created_by_id' => 2,
-    'updated_by_id' => NULL,
-    'deleted_at' => NULL,
-    'created_at' => '2025-04-23 10:54:21',
-    'updated_at' => '2025-04-23 11:10:39',
-  ],
-  [
-    'id' => 3,
-    'company_id' => 1,
-    'chart_of_account_id' => 34,
-    'name' => 'Supplier Tax',
-    'code' => NULL,
-    'description' => NULL,
-    'created_by_id' => 2,
-    'updated_by_id' => NULL,
-    'deleted_at' => NULL,
-    'created_at' => '2025-04-23 11:01:29',
-    'updated_at' => '2025-04-23 11:02:00',
-  ],
-  [
     'id' => 4,
     'company_id' => 1,
-    'chart_of_account_id' => 35,
     'name' => 'Petty Cash',
     'code' => NULL,
     'description' => NULL,
@@ -66,7 +38,6 @@ class AccountCategorySeeder extends Seeder
   [
     'id' => 5,
     'company_id' => 1,
-    'chart_of_account_id' => NULL,
     'name' => 'Admin Expense',
     'code' => NULL,
     'description' => NULL,
@@ -79,7 +50,6 @@ class AccountCategorySeeder extends Seeder
   [
     'id' => 6,
     'company_id' => 1,
-    'chart_of_account_id' => NULL,
     'name' => 'Assets',
     'code' => NULL,
     'description' => NULL,
@@ -92,7 +62,6 @@ class AccountCategorySeeder extends Seeder
   [
     'id' => 7,
     'company_id' => 1,
-    'chart_of_account_id' => NULL,
     'name' => 'Assets PL',
     'code' => NULL,
     'description' => NULL,
@@ -105,7 +74,6 @@ class AccountCategorySeeder extends Seeder
   [
     'id' => 8,
     'company_id' => 1,
-    'chart_of_account_id' => NULL,
     'name' => 'Assets Sale',
     'code' => NULL,
     'description' => NULL,
@@ -118,7 +86,6 @@ class AccountCategorySeeder extends Seeder
   [
     'id' => 9,
     'company_id' => 1,
-    'chart_of_account_id' => NULL,
     'name' => 'Bank Charges',
     'code' => NULL,
     'description' => NULL,
@@ -131,7 +98,6 @@ class AccountCategorySeeder extends Seeder
   [
     'id' => 10,
     'company_id' => 1,
-    'chart_of_account_id' => NULL,
     'name' => 'Commission',
     'code' => NULL,
     'description' => NULL,
@@ -144,7 +110,6 @@ class AccountCategorySeeder extends Seeder
   [
     'id' => 11,
     'company_id' => 1,
-    'chart_of_account_id' => NULL,
     'name' => 'Cumputer Mant',
     'code' => NULL,
     'description' => NULL,
@@ -157,7 +122,6 @@ class AccountCategorySeeder extends Seeder
   [
     'id' => 12,
     'company_id' => 1,
-    'chart_of_account_id' => NULL,
     'name' => 'Cost of Sale',
     'code' => NULL,
     'description' => NULL,
@@ -170,7 +134,6 @@ class AccountCategorySeeder extends Seeder
   [
     'id' => 13,
     'company_id' => 1,
-    'chart_of_account_id' => NULL,
     'name' => 'Credit Cost',
     'code' => NULL,
     'description' => NULL,
@@ -183,7 +146,6 @@ class AccountCategorySeeder extends Seeder
   [
     'id' => 14,
     'company_id' => 1,
-    'chart_of_account_id' => NULL,
     'name' => 'Curr Exchange',
     'code' => NULL,
     'description' => NULL,
@@ -196,7 +158,6 @@ class AccountCategorySeeder extends Seeder
   [
     'id' => 15,
     'company_id' => 1,
-    'chart_of_account_id' => NULL,
     'name' => 'Discount',
     'code' => NULL,
     'description' => NULL,
@@ -209,7 +170,6 @@ class AccountCategorySeeder extends Seeder
   [
     'id' => 16,
     'company_id' => 1,
-    'chart_of_account_id' => NULL,
     'name' => 'ED Cess',
     'code' => NULL,
     'description' => NULL,
@@ -222,7 +182,6 @@ class AccountCategorySeeder extends Seeder
   [
     'id' => 17,
     'company_id' => 1,
-    'chart_of_account_id' => NULL,
     'name' => 'FGH',
     'code' => NULL,
     'description' => NULL,
@@ -235,7 +194,6 @@ class AccountCategorySeeder extends Seeder
   [
     'id' => 18,
     'company_id' => 1,
-    'chart_of_account_id' => NULL,
     'name' => 'Group Sale',
     'code' => NULL,
     'description' => NULL,

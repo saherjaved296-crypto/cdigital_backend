@@ -10,5 +10,6 @@ interface TaxPaymentRepositoryInterface
     public function update($id, array $data);
     public function delete($id);
     public function getVendorBankPayments();
+    public function getVbpvTaxes();
     public function updateTaxPaymentStatus($id,$status);
 }

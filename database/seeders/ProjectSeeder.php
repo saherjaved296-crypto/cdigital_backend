@@ -2,100 +2,58 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
 
 class ProjectSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
     public function run()
     {
-        DB::table('projects')->insert([
+        DB::table('projects')->insert(
             [
-                'company_id' => 1,
-                'customer_id' => 1,
-                'name' => 'Project Alpha',
-                'code' => 'PA001',
-                'description' => 'Description for Project Alpha',
-                'status' => 'ACTIVE',
-                'budget' => 2000,
-                'po_no' => 'PO-123',
-                'po_date' => '2025-03-15',
-                'completion_date' => '2025-03-15',
-                'created_by_id' => 1,
-                'updated_by_id' => 1,
-                'created_at' => now(),
-                'updated_at' => now(),
-            ],
-            [
-                'company_id' => 1,
-                'customer_id' => 2,
-                'name' => 'Project Beta',
-                'code' => 'PB002',
-                'description' => 'Description for Project Beta',
-                'status' => 'ACTIVE',
-                'budget' => 3000,
-                'po_no' => 'PO-123',
-                'po_date' => '2025-03-15',
-                'completion_date' => '2025-03-15',
-                'created_by_id' => 1,
-                'updated_by_id' => 1,
-                'created_at' => now(),
-                'updated_at' => now(),
-            ],
-            [
-                'company_id' => 1,
-                'customer_id' => 3,
-                'name' => 'Project Gamma',
-                'code' => 'PG003',
-                'description' => 'Description for Project Gamma',
-                'status' => 'ACTIVE',
-                'budget' => 4000,
-                'po_no' => 'PO-123',
-                'po_date' => '2025-03-15',
-                'completion_date' => '2025-03-15',
-                'created_by_id' => 1,
-                'updated_by_id' => 1,
-                'created_at' => now(),
-                'updated_at' => now(),
-            ],
-            [
-                'company_id' => 1,
-                'customer_id' => 1,
-                'name' => 'Project Delta',
-                'code' => 'PD004',
-                'description' => 'Description for Project Delta',
-                'status' => 'ACTIVE',
-                'budget' => 3000,
-                'po_no' => 'PO-123',
-                'po_date' => '2025-03-15',
-                'completion_date' => '2025-03-15',
-                'created_by_id' => 1,
-                'updated_by_id' => 1,
-                'created_at' => now(),
-                'updated_at' => now(),
-            ],
-            [
-                'company_id' => 1,
-                'customer_id' => 2,
-                'name' => 'Project Epsilon',
-                'code' => 'PE005',
-                'description' => 'Description for Project Epsilon',
-                'status' => 'ACTIVE',
-                'budget' => 5000,
-                'po_no' => 'PO-123',
-                'po_date' => '2025-03-15',
-                'completion_date' => '2025-03-15',
-                'created_by_id' => 1,
-                'updated_by_id' => 1,
-                'created_at' => now(),
-                'updated_at' => now(),
-            ],
-        ]);
+  [
+    'id' => 1,
+    'company_id' => 1,
+    'customer_id' => 1,
+    'name' => 'Project ABC',
+    'code' => 'PJD-25-00001',
+    'po_total_price' => '580000.00',
+    'budget_total_price' => '0.00',
+    'description' => '<p>Project Creation</p>',
+    'status' => 'ACTIVE',
+    'po_no' => 'PO1234',
+    'po_date' => '2025-05-07',
+    'completion_date' => '2025-05-29',
+    'date_of_creation' => NULL,
+    'date_of_approval' => NULL,
+    'created_by_id' => 2,
+    'updated_by_id' => 2,
+    'deleted_at' => NULL,
+    'created_at' => '2025-05-08 10:24:21',
+    'updated_at' => '2025-05-08 10:24:21',
+  ],
+  [
+    'id' => 4,
+    'company_id' => 1,
+    'customer_id' => 2,
+    'name' => 'Project XYZ',
+    'code' => 'PJD-25-00002',
+    'po_total_price' => '350000.00',
+    'budget_total_price' => '0.00',
+    'description' => '<p>Project xyz</p>',
+    'status' => 'ACTIVE',
+    'po_no' => 'xyz1234',
+    'po_date' => '2025-04-29',
+    'completion_date' => '2025-05-29',
+    'date_of_creation' => NULL,
+    'date_of_approval' => NULL,
+    'created_by_id' => 2,
+    'updated_by_id' => 2,
+    'deleted_at' => NULL,
+    'created_at' => '2025-05-08 10:28:37',
+    'updated_at' => '2025-05-08 10:28:37',
+  ],
+]
+        );
     }
 }

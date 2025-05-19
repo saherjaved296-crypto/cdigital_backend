@@ -17,8 +17,8 @@ return new class extends Migration
             $table->foreignId('sub_category_id')->nullable()->constrained('categories','id')->cascadeOnDelete();
             $table->foreignId('item_id')->constrained('items','id')->cascadeOnDelete();
             $table->integer('quantity');
-            $table->double('po_unit_price');
-            $table->double('budget_unit_price');
+            $table->decimal('po_unit_price',20,2);
+            $table->decimal('budget_unit_price',20,2);
             $table->longText('description')->nullable();
             $table->foreignId('created_by_id')->nullable()->constrained('users','id');
             $table->foreignId('updated_by_id')->nullable()->constrained('users','id');

@@ -11,11 +11,13 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('vendor_bank_payment_items', function (Blueprint $table) {
+        Schema::create('account_categories', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('vendor_bank_payment_id')->constrained('vendor_bank_payments','id')->cascadeOnDelete();
-            $table->foreignId('purchase_voucher_id')->constrained('purchase_vouchers','id')->cascadeOnDelete();
-            $table->decimal('amount', 20, 2);
+            $table->foreignId('company_id')->constrained('companies','id')->cascadeOnDelete();
+            // $table->foreignId('chart_of_account_id')->nullable()->unique()->constrained('chart_of_accounts','id')->cascadeOnDelete();
+            $table->string('name');
+            $table->string('code')->nullable();
+            $table->text('description')->nullable();
             $table->foreignId('created_by_id')->nullable()->constrained('users','id');
             $table->foreignId('updated_by_id')->nullable()->constrained('users','id');
             $table->softDeletes();
@@ -28,6 +30,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('vendor_bank_payment_items');
+        Schema::dropIfExists('account_categories');
     }
 };

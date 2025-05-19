@@ -20,7 +20,7 @@ return new class extends Migration
             $table->foreignId('sale_id')->constrained('sales','id');
             $table->string('code')->unique()->message('CCN-YY-XXXX');
             $table->text('description')->nullable();
-            $table->double('total_amount');
+            $table->decimal('total_amount',20,2);
             $table->integer('number')->default(1);
             $table->enum('status',['PENDING','APPROVED','REJECTED'])->default('PENDING');
             $table->date('approved_date')->nullable();

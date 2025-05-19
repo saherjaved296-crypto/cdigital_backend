@@ -2,12 +2,13 @@
 
 namespace App\Models;
 
+use App\Traits\CompanyFilterTrait;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class BankPayment extends Model
+class OtherBankPayment extends Model
 {
-    use softDeletes;
+    use softDeletes,CompanyFilterTrait;
     protected $guarded=[];
     public function scopeFilter($query, array $filters)
     {
@@ -22,8 +23,8 @@ class BankPayment extends Model
     public function bank_account(){
         return $this->belongsTo(ChartOfAccount::class,'bank_account_id','id')->where('type','DETAIL');
     }
-    public function bank_payment_items(){
-        return $this->hasMany(BankPaymetItem::class,'bank_payment_id','id');
+    public function other_bank_payment_items(){
+        return $this->hasMany(OtherBankPaymentItem::class,'other_bank_payment_id','id');
     }
     public function approved_by(){
         return $this->belongsTo(User::class, 'approved_by_id', 'id');

@@ -1,9 +1,9 @@
 <?php
 
-use App\Http\Controllers\AccountCategoryController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\TaxController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ItemController;
 use App\Http\Controllers\RoleController;
@@ -14,31 +14,32 @@ use App\Http\Controllers\VendorController;
 use App\Http\Controllers\CompanyController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\PettyCashController;
+use App\Http\Controllers\DemographyController;
+use App\Http\Controllers\TaxPaymentController;
+use App\Http\Controllers\BankPaymentController;
+use App\Http\Controllers\SaleInvoiceController;
 use App\Http\Controllers\GlobalSettingController;
+use App\Http\Controllers\PurchaseOrderController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\ChartOfAccountController;
-use App\Http\Controllers\BankReconcilitionController;
-use App\Http\Controllers\PurchaseRequisitionController;
-use App\Http\Controllers\Auth\AuthenticatedSessionController;
-use App\Http\Controllers\PurchaseOrderController;
-use App\Http\Controllers\DemographyController;
-use App\Http\Controllers\PurchaseQuotationController;
-use App\Http\Controllers\PurchaseVoucherController;
-use App\Http\Controllers\BankPaymentController;
-use App\Http\Controllers\CustomerBankReceiptController;
-use App\Http\Controllers\BankTransferVoucherController;
-use App\Http\Controllers\CustomerAndVendorController;
-use App\Http\Controllers\CustomerCreditNoteController;
-use App\Http\Controllers\CustomerRefundVoucherController;
 use App\Http\Controllers\JournalVoucherController;
-use App\Http\Controllers\SaleInvoiceController;
-use App\Http\Controllers\VendorBankPaymentController;
-use App\Http\Controllers\TaxPaymentController;
-use App\Http\Controllers\OtherBankReceiptController;
-use App\Http\Controllers\VendorDebitNoteController;
-use App\Http\Controllers\PettyCashController;
+use App\Http\Controllers\AccountCategoryController;
+use App\Http\Controllers\PurchaseVoucherController;
 use App\Http\Controllers\RequisitionTypeController;
-use App\Http\Controllers\TaxController;
+use App\Http\Controllers\VendorDebitNoteController;
+use App\Http\Controllers\OtherBankPaymentController;
+use App\Http\Controllers\OtherBankReceiptController;
+use App\Http\Controllers\BankReconcilitionController;
+use App\Http\Controllers\CustomerAndVendorController;
+use App\Http\Controllers\PurchaseQuotationController;
+use App\Http\Controllers\VendorBankPaymentController;
+use App\Http\Controllers\CustomerCreditNoteController;
+use App\Http\Controllers\BankTransferVoucherController;
+use App\Http\Controllers\CustomerBankReceiptController;
+use App\Http\Controllers\PurchaseRequisitionController;
+use App\Http\Controllers\CustomerRefundVoucherController;
+use App\Http\Controllers\Auth\AuthenticatedSessionController;
 
 Route::post('v1/login', [AuthController::class, 'login']);
 
@@ -145,6 +146,8 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
 
         Route::get('get-banks', [ChartOfAccountController::class, 'getBanks']);
 
+        Route::get('get-taxes/{id}', [TaxController::class, 'getTaxes']);
+
         Route::get('get_child_types/{parent_type_name}', [TypeController::class, 'getChildType']);
 
         Route::get('demgraphy/{type}/{id?}', [DemographyController::class, 'getType']);
@@ -172,16 +175,17 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::resource('bank-transfer-voucher', BankTransferVoucherController::class);
         Route::post('post-bank-transfer-voucher/{id}', [BankTransferVoucherController::class, 'postBankTransferVoucher']);
 
-        Route::resource('other-bank-payment', BankPaymentController::class);
+        Route::resource('other-bank-payment', OtherBankPaymentController::class);
 
         Route::resource('other-bank-receipt', OtherBankReceiptController::class);
 
-        Route::get('update-other-bank-payment-status/{id}/{status}',[BankPaymentController::class,'updateOtherBankPaymentStatus']);
+        Route::get('update-other-bank-payment-status/{id}/{status}',[OtherBankPaymentController::class,'updateOtherBankPaymentStatus']);
 
         Route::get('update-other-bank-receipt-status/{id}/{status}',[OtherBankReceiptController::class,'updateOtherBankReceiptStatus']);
         
         // vendor-bank-payments
         Route::resource('tax-payment', TaxPaymentController::class);
+        Route::get('get-vbpv-taxes', [TaxPaymentController::class, 'getVbpvTaxes']);
         Route::get('get-vendor-bank-payments', [TaxPaymentController::class, 'getVendorBankPayments']);
         Route::get('update-tax-payment-status/{id}/{status}',[TaxPaymentController::class,'updateTaxPaymentStatus']);
 
@@ -198,6 +202,8 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::get('get-purchase-voucher/{id}', [VendorBankPaymentController::class, 'getPurchaseVoucher']);
 
         Route::get('get-vendor-purchase-vouchers/{id}', [VendorBankPaymentController::class, 'getVendorPurchaseVouchers']);
+
+        Route::get('get-vendor-purchase-voucher-taxes/{id}', [PurchaseVoucherController::class, 'getVendorPurchaseVoucherTaxes']);
 
         Route::get('get-sale-invoices', [SaleInvoiceController::class, 'getSaleInvoices']);
         Route::get('/get-customer-sale-invoice/{id}', [SaleInvoiceController::class, 'getCustomerSaleInvoice']);
