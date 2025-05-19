@@ -20,7 +20,7 @@ class VendorDebitNoteItem extends Model
     {
         return $this->belongsTo(PurchaseVoucherItem::class, 'purchase_voucher_item_id', 'id');
     }
-    public function categoryAccount()
+    public function account()
     {
         return $this->belongsTo(ChartOfAccount::class, 'chart_of_account_id', 'id');
     }

@@ -28,7 +28,7 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
 
     public function all($itemsPerPage = 10, $search = '')
     {
-        return $this->model
+        return $this->model->CompanyFilter()
         ->when($search, function ($query) use ($search) {
             $query->where('code', 'LIKE', "%{$search}%");
         })->paginate($itemsPerPage);
@@ -316,7 +316,7 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
     }
 
     public function getVendorPurchaseVouchers($vendor_account_id){
-        return  $this->model->where('vendor_account_id',$vendor_account_id)
+        return  $this->model->where('vendor_account_id',$vendor_account_id)->where('status','POSTED')
         ->with(['purchaseVoucherItems.account','purchaseVoucherTaxes.tax'])
         ->withSum('debitNotes as total_debit_note_amount','total_amount')
         ->get();

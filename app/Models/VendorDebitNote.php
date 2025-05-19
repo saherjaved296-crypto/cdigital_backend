@@ -2,12 +2,13 @@
 
 namespace App\Models;
 
+use App\Traits\CompanyFilterTrait;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class VendorDebitNote extends Model
 {
-    use softDeletes;
+    use softDeletes,CompanyFilterTrait;
     protected $guarded=[];
 
     //
@@ -16,9 +17,9 @@ class VendorDebitNote extends Model
     {
         return $this->belongsTo(Company::class, 'company_id', 'id');
     }
-    public function vendor()
+    public function vendorAccount()
     {
-        return $this->belongsTo(CustomerAndVendor::class, 'vendor_id', 'id');
+        return $this->belongsTo(ChartOfAccount::class, 'vendor_account_id', 'id');
     }
     public function purchaseVoucher()
     {

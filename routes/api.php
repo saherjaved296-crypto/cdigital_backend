@@ -219,8 +219,6 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
 
         Route::resource('vendor-debit-note', VendorDebitNoteController::class);
 
-        Route::get('get-vendor-debit-notes/{id}', [VendorDebitNoteController::class, 'getVendorDebitNotes']);
-
         Route::post('post-vendor-debit-note/{id}', [VendorDebitNoteController::class, 'postVendorDebitNote']);
 
         Route::resource('customer-refund-voucher', CustomerRefundVoucherController::class);
