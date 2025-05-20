@@ -238,6 +238,7 @@ class ChartOfAccountRepository implements ChartOfAccountRepositoryInterface
         ->when(request()->has('with_out_account_id'),function($query) {
             $query->whereNot('id', request()->string('with_out_account_id'));
         })
+        ->with('company')
         ->get();
 
         // $query = $this->model->CompanyFilter()->where('type', 'DETAIL');

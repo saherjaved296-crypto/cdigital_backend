@@ -40,6 +40,9 @@ use App\Http\Controllers\CustomerBankReceiptController;
 use App\Http\Controllers\PurchaseRequisitionController;
 use App\Http\Controllers\CustomerRefundVoucherController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
+// Reports
+use App\Http\Controllers\ReportGeneralLedgerController;
+
 
 Route::post('v1/login', [AuthController::class, 'login']);
 
@@ -58,6 +61,7 @@ Route::get('/get-roles', [UserController::class, 'getRoles']);
 // Route::delete('/purchase-requisition/{id}/delete', [PurchaseRequisitionController::class, 'destroy'])->name('purchase-requisition.destroy');
 Route::get('get_child_types/{parent_type_name}', [TypeController::class, 'getChildType']);
 Route::resource('tax', TaxController::class);
+Route::get('get-report-general-ledger', [ReportGeneralLedgerController::class, 'index']);
 Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         // Role and Permission
         Route::get('/role', [RoleController::class, 'index']);
@@ -141,7 +145,6 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::get('get-chart-of-accounts/{account_type?}', [ChartOfAccountController::class, 'getChartOfAccounts']);
         Route::get('get-chart-of-account-amount/{account_type?}', [ChartOfAccountController::class, 'getChartOfAccountAmount']);
 
-        
         Route::get('get-chart-of-accounts-for-edit/{id}/{type?}', [ChartOfAccountController::class, 'getChartOfAccountForEdit']);
 
         Route::get('get-banks', [ChartOfAccountController::class, 'getBanks']);
@@ -253,6 +256,11 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         // 
         Route::resource('petty-cash', PettyCashController::class);
         Route::post('post-petty-cash/{id}', [PettyCashController::class, 'postPettyCash']);
+
+        // Reports 
+        // get-report-general-ledger
+        Route::get('get-report-general-ledger', [ReportGeneralLedgerController::class, 'index']);
+        
 
 
 
