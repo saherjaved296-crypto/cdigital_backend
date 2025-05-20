@@ -204,6 +204,8 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
 
         Route::get('get-purchase-voucher/{id}', [VendorBankPaymentController::class, 'getPurchaseVoucher']);
 
+        Route::get('get-vendor-purchase-vouchers-dn/{vendor_account_id}', [PurchaseVoucherController::class, 'getVendorPurchaseVouchers']);
+
         Route::get('get-vendor-purchase-vouchers/{id}', [VendorBankPaymentController::class, 'getVendorPurchaseVouchers']);
 
         Route::get('get-vendor-purchase-voucher-taxes/{id}', [PurchaseVoucherController::class, 'getVendorPurchaseVoucherTaxes']);
@@ -219,8 +221,6 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::resource('credit-note', CustomerCreditNoteController::class);
 
         Route::resource('vendor-debit-note', VendorDebitNoteController::class);
-
-        Route::get('get-vendor-debit-notes/{id}', [VendorDebitNoteController::class, 'getVendorDebitNotes']);
 
         Route::post('post-vendor-debit-note/{id}', [VendorDebitNoteController::class, 'postVendorDebitNote']);
 

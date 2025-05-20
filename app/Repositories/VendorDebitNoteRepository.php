@@ -21,17 +21,18 @@ class VendorDebitNoteRepository implements VendorDebitNoteRepositoryInterface
 
     public function all($itemsPerPage = 10, $search = '')
     {
-        return $this->model
+        return $this->model->CompanyFilter()
             ->when($search, function ($query) use ($search) {
                 $query->where('code', 'LIKE', "%{$search}%");
-            })->paginate($itemsPerPage);
+            })->orderBy('code','desc')->paginate($itemsPerPage);
     }
 
     public function find($id)
     {
         return $this->model->with([
-            'vendorDebitNoteItems.categoryAccount',
-            'vendor.chartOfAccount',
+            'vendorDebitNoteItems.account',
+            'vendorDebitNoteItems.purchaseVoucherItem',
+            'vendorAccount',
             'createdBy',
             'approvedBy'
             ])->findOrFail($id);
@@ -39,18 +40,17 @@ class VendorDebitNoteRepository implements VendorDebitNoteRepositoryInterface
 
     public function create(array $data)
     {
-        $current_year = date('y');
-        $code = generateVoucherCode('vendor_debit_notes', 'code', 12, 'VDN-', $current_year);
-
+        $code_response = generateCode('vendor_debit_notes', 'VDN');
         try {
             DB::beginTransaction();
 
             // Create Vendor Debit Note
             $vendorDebitNote = $this->model->create([
                 'company_id' => Auth::user()->company_id,
-                'vendor_id' => $data['vendor_id'],
+                'vendor_account_id' => $data['vendor_account_id'],
                 'purchase_voucher_id' => $data['purchase_voucher_id'],
-                'code' => $code,
+                'code' => $code_response['code'],
+                'number' => $code_response['number'],
                 'date' => formatDateYmd($data['date']),
                 'total_amount' => $data['current_dn_amount'],
                 'description'          => $data['description'],
@@ -65,10 +65,12 @@ class VendorDebitNoteRepository implements VendorDebitNoteRepositoryInterface
                     $items[] = [
                         'vendor_debit_note_id' => $vendorDebitNote->id,
                         'purchase_voucher_item_id' => $item['purchase_voucher_item_id'],
-                        'chart_of_account_id' => $item['chart_of_account_id'],
-                        'amount'                => $item['amount'],
+                        'chart_of_account_id' => $item['account_id'],
+                        'amount'                => $item['adjust_amount'],
                         'created_by_id'           => Auth::id(),
                         'updated_by_id'           => Auth::id(),
+                        'created_at'       => now(),
+                        'updated_at'       => now(),
                     ];
                 }
     
@@ -90,12 +92,12 @@ class VendorDebitNoteRepository implements VendorDebitNoteRepositoryInterface
     {
         $model = $this->model->findOrFail($id);
 
+        // return $data;
         try {
             DB::beginTransaction();
 
             // Update Vendor Debit Note
             $vendorDebitNote = $model->update([
-                'purchase_voucher_id' => $data['purchase_voucher_id'],
                 'date' => formatDateYmd($data['date']),
                 'total_amount' => $data['current_dn_amount'],
                 'description'          => $data['description'],
@@ -115,10 +117,12 @@ class VendorDebitNoteRepository implements VendorDebitNoteRepositoryInterface
                     $items[] = [
                         'vendor_debit_note_id' => $id,
                         'purchase_voucher_item_id' => $item['purchase_voucher_item_id'],
-                        'chart_of_account_id' => $item['chart_of_account_id'],
-                        'amount'                => $item['amount'],
+                        'chart_of_account_id' => $item['account_id'],
+                        'amount'                => $item['adjust_amount'],
                         'created_by_id'           => Auth::id(),
                         'updated_by_id'           => Auth::id(),
+                        'created_at'       => now(),
+                        'updated_at'       => now(),
                     ];
                 }
 
@@ -143,11 +147,6 @@ class VendorDebitNoteRepository implements VendorDebitNoteRepositoryInterface
         return $model;
     }
 
-    public function getVendorDebitNotes($id)
-    {
-        return $this->model->where('vendor_id', $id)->sum('total_amount');
-    }
-
     public function postVendorDebitNote($id)
     {
         try {
@@ -155,6 +154,7 @@ class VendorDebitNoteRepository implements VendorDebitNoteRepositoryInterface
             $vendorDebitNote = $this->model->where('id', $id)
                 ->with(['vendorDebitNoteItems'])
                 ->first();
+
 
             DB::beginTransaction();
 
@@ -179,7 +179,7 @@ class VendorDebitNoteRepository implements VendorDebitNoteRepositoryInterface
             // vendor transaction
             TransactionDetail::create([
                 'transaction_id' => $transaction->id,
-                'chart_of_account_id' => $vendorDebitNote->vendor->chartOfAccount->id,
+                'chart_of_account_id' => $vendorDebitNote->vendor_account_id,
                 'amount' => $vendorDebitNote->total_amount,
                 'type' => 'DEBIT',
                 'description' => $vendorDebitNote->description,
@@ -199,7 +199,7 @@ class VendorDebitNoteRepository implements VendorDebitNoteRepositoryInterface
             }
             
             $vendorDebitNote->update([
-                'status' => 'APPROVED',
+                'status' => 'POSTED',
                 'approved_by_id' => Auth::id(),
                 'approval_date' => now(),
             ]);

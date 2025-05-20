@@ -2,12 +2,13 @@
 
 namespace App\Models;
 
+use App\Traits\CompanyFilterTrait;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class PurchaseVoucher extends Model
 {
-    use softDeletes;
+    use softDeletes,CompanyFilterTrait;
     protected $guarded=[];
 
 
@@ -25,6 +26,9 @@ class PurchaseVoucher extends Model
     }
     public function vendor(){
         return $this->belongsTo(ChartOfAccount::class,'vendor_account_id','id');
+    }
+    public function debitNotes(){
+        return $this->hasMany(VendorDebitNote::class,'purchase_voucher_id','id');
     }
     public function postedBy(){
         return $this->belongsTo(User::class,'posted_by_id','id');
