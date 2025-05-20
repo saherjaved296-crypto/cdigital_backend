@@ -22,9 +22,17 @@ class ReportGeneralLedgerRepository implements ReportGeneralLedgerRepositoryInte
         if ($row < 1 || $row > 100) {
             abort(400, 'The per-page parameter must be an integer between 1 and 100.');
         }
-        $reportGeneralLedger =  $this->model::with('transaction.company')->when(isset($data['account']), function ($q) use ($data) {
+        $reportGeneralLedger =  $this->model::with('transaction.company')
+        ->when(isset($data['account']), function ($q) use ($data) {
           $q->where('chart_of_account_id', $data['account']);
-        })->paginate($row)->appends(request()->query());
+        })
+         ->when(isset($data['from_date']) && isset($data['to_date']), function ($q) use ($data) {
+            $q->whereHas('transaction', function ($query) use ($data) {
+                $query->whereBetween('date', [ formatDateYmd($data['from_date']),  formatDateYmd($data['to_date'])]);
+            });
+        })
+        ->paginate($row)->appends(request()->query());
+       
 
         return $reportGeneralLedger;
     }
