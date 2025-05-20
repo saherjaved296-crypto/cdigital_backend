@@ -2,12 +2,13 @@
 
 namespace App\Models;
 
+use App\Traits\CompanyFilterTrait;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class TaxPayment extends Model
 {
-    use softDeletes;
+    use softDeletes,CompanyFilterTrait;
     protected $guarded=[];
     public function scopeFilter($query, array $filters)
     {
