@@ -164,32 +164,23 @@ class TaxPaymentRepository implements TaxPaymentRepositoryInterface
 
     public function updateTaxPaymentStatus($id,$status){
        
-        $model = $this->model->findOrFail($id);
-         $model->update([
-                    'status'       => 'POSTED',
-                    'approved_by_id' => Auth::id(),
-                    'updated_by_id'    => Auth::id(),
-                    'updated_at'       => now(),
-                ]);
-
-                return [
-                    'success' => true,
-                    'message' => "Tax Payment Approved Successfully"
-                ];
+       
         try {
-            
 
+             
             $taxPayment = $this->model->where('id', $id)
-            ->with(['bank_account','tax_payment_items'])
+            ->with(['bank_account','vbpvTpvTaxs'])
             ->first();
-           if ($taxPayment->id == $id && $taxPayment->status == 'APPROVED') {
+
+            // return $taxPayment;
+           if ($taxPayment->id == $id && $taxPayment->status == 'POSTED') {
                 return [
                     'success' => false,
                     'message' => "Tax Payment already approved"
                 ];
             }
 
-            $total_debit = collect($taxPayment->tax_payment_items)->sum('amount');
+            $total_debit = collect($taxPayment->vbpvTpvTaxs)->sum('amount');
             $total_credit = $taxPayment->total_amount;
 
            
@@ -200,22 +191,11 @@ class TaxPaymentRepository implements TaxPaymentRepositoryInterface
                 ];
             }
 
-           
+           return 'after check';
 
             DB::beginTransaction();
             // dd($model->status);
-            if ($model->status=='PENDING') {
-                
-                // Update Purchase Requisition Status
-                $model->update([
-                    'status'       => $status,
-                    'approved_by_id' => Auth::id(),
-                    'updated_by_id'    => Auth::id(),
-                    'updated_at'       => now(),
-                ]);
-            }
-
-            if ($status=='APPROVED') {
+            
                 $transaction = Transaction::create([
                     'company_id' => Auth::user()->company_id,
                     'transactionable_id' => $taxPayment->id,
@@ -227,32 +207,40 @@ class TaxPaymentRepository implements TaxPaymentRepositoryInterface
                  // vendor transaction
                  TransactionDetail::create([
                     'transaction_id' => $transaction->id,
-                    'chart_of_account_id' => $taxPayment->bank_account->id,
+                    'chart_of_account_id' => $taxPayment->bank_account_id,
                     'amount' => $taxPayment->total_amount,
                     'type' => 'CREDIT',
                     'description' => $taxPayment->description,
                     'reference' => $taxPayment->code,
                 ]);
                 // category transaction
-                foreach ($taxPayment->tax_payment_items as $tax_payment_item) {
+                foreach ($taxPayment->vbpvTpvTaxs as $vbpvTpvTax) {
                     TransactionDetail::create([
                         'transaction_id' => $transaction->id,
-                        'chart_of_account_id' => $tax_payment_item->vendor_bank_payment->lessTaxChartOfAccount->id,
-                        'amount' => $tax_payment_item->amount,
+                        'chart_of_account_id' => $vbpvTpvTax->tax->vendor_tax_account_id,
+                        'amount' => $vbpvTpvTax->amount,
                         'type' => 'DEBIT',
                         'description' => $taxPayment->description,
                         'reference' => $taxPayment->code,
                     ]);
                 }
-            }
+
+                $taxPayment->update([
+                    'status'       => 'POSTED',
+                    'approved_by_id' => Auth::id(),
+                    'updated_by_id'    => Auth::id(),
+                    'updated_at'       => now(),
+                ]);
 
             DB::commit();
+
+        return $taxPayment;
+
         } catch (\Exception $e) {
             DB::rollBack();
             throw $e;
         }
 
-        return $model;
     }
 
     public function delete($id)

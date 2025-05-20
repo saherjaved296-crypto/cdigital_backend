@@ -32,8 +32,8 @@ class TaxPaymentController extends Controller
         return ResponseHelper::success($vendorBankPayments);
     }
     public function updateTaxPaymentStatus($id,$status){
-        $this->taxPaymentRepository->updateTaxPaymentStatus($id,$status);
-        return ResponseHelper::success(null);
+        
+        return ResponseHelper::success($this->taxPaymentRepository->updateTaxPaymentStatus($id,$status));
     }
     public function getVbpvTaxes(){
         $taxes = $this->taxPaymentRepository->getVbpvTaxes();
