@@ -33,5 +33,8 @@ class PurchaseQuotation extends Model
     {
         return $this->hasOne(PurchaseOrder::class, 'purchase_quotation_id','id');
     }
+    public function attachment(){
+        return $this->morphOne(Image::class,'imageable');
+    }
 
 }

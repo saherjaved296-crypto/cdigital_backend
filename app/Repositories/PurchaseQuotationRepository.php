@@ -5,6 +5,7 @@ namespace App\Repositories;
 use App\Models\PurchaseQuotation;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 use App\Models\PurchaseQuotationItem;
 use App\Repositories\Interfaces\PurchaseQuotationRepositoryInterface;
 
@@ -102,6 +103,17 @@ class PurchaseQuotationRepository implements PurchaseQuotationRepositoryInterfac
                 }
                 PurchaseQuotationItem::insert($items);
             }
+            // dd($data);
+             if (isset($data['attachment']) && !empty($data['attachment'])) {
+                $attachment = $data['attachment']->store('purchases/quotations', 'public');
+                $path = request()->getSchemeAndHttpHost() . '/storage/' . $attachment;
+                
+                $purchaseQuotation->attachment()->create([
+                    'name' => $attachment,
+                    'url' => $path,
+                ]);
+            }
+            
 
             DB::commit();
             return $purchaseQuotation;
