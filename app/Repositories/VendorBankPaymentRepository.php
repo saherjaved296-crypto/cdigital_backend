@@ -323,6 +323,7 @@ class VendorBankPaymentRepository implements VendorBankPaymentRepositoryInterfac
                 'company_id' => Auth::user()->company_id,
                 'transactionable_id' => $vendorBankPayment->id,
                 'transactionable_type' => VendorBankPayment::class,
+                'date' => $vendorBankPayment->date,
                 'created_by_id'    => Auth::id(),
                 'updated_by_id'    => Auth::id(),
             ]);
