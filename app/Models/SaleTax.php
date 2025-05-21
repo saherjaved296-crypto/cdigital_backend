@@ -5,7 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class SaleItem extends Model
+class SaleTax extends Model
 {
     use softDeletes;
     protected $guarded=[];

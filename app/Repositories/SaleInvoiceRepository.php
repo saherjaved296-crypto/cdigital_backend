@@ -6,6 +6,7 @@ use App\Models\Sale;
 use App\Models\SaleItem;
 use App\Models\Transaction;
 use App\Models\AccountCategory;
+use App\Models\SaleTax;
 use App\Models\TransactionDetail;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
@@ -35,17 +36,18 @@ class SaleInvoiceRepository implements SaleInvoiceRepositoryInterface
 
     public function create(array $data)
     {
-        $current_year = date('y');
-        $code = generateVoucherCode('sales', 'code', 11, 'SI-', $current_year);
-        $otherSales = AccountCategory::where('name', 'LIKE', "%other sales%")->first();
+        $sale = AccountCategory::CompanyFilter()->where('name', "Sale")->first();
 
-        if (!$otherSales) {
-            return [
-                'success' => false,
-                'message' => "Other Sales account does not exists"
-            ];
+        if (!$sale) {
+            if(!$sale->chartOfAccount){
+                return [
+                    'success' => false,
+                    'message' => "Sales account does not exists"
+                ];
+            }
         }
-
+        
+        $code_response= generateCode('sales','SI');
         try {
             DB::beginTransaction();
 
@@ -54,30 +56,33 @@ class SaleInvoiceRepository implements SaleInvoiceRepositoryInterface
                 'company_id' => Auth::user()->company_id,
                 'customer_id' => $data['customer_id'],
                 'project_id' => $data['project_id'],
-                'other_sale_account_id' => $otherSales->chart_of_account_id,
-                'code' => $code,
+                'sale_account_id' => $sale->chartOfAccount->id,
+                'code' => $code_response['code'],
+                'number' => $code_response['number'],
                 'date' => formatDateYmd($data['date']),
-                'invoice_number' => $data['invoice_number'],
                 'description'          => $data['description'],
+                'amount' => $data['amount'],
+                'total_tax_amount' => $data['total_tax_amount'],
                 'total_amount' => $data['total_amount'],
                 'created_by_id'    => Auth::id(),
                 'created_at'       => now(),
             ]);
+            
 
             // Prepare Sale Invoice Items for Bulk Insert
-            $items = [];
-            if (!empty($data['sale_items'])){
-                foreach ($data['sale_items'] as $item) {
-                    $items[] = [
+            $taxes = [];
+            if (!empty($data['taxes'])){
+                foreach ($data['taxes'] as $tax) {
+                    $taxes[] = [
                         'sale_id' => $saleInvoice->id,
-                        'description'                => $item['description'],
-                        'amount'                => $item['amount'],
+                        'tax_id' => $tax['tax_id'],
+                        'amount'                => $tax['amount'],
                         'created_by_id'           => Auth::id(),
                         'updated_by_id'           => Auth::id(),
                     ];
                 }
     
-                SaleItem::insert($items);
+                SaleTax::insert($taxes);
             }
 
             DB::commit();

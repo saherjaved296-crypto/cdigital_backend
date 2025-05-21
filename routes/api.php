@@ -97,7 +97,7 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::get('/get-customers', [CustomerController::class, 'getCustomers']);
         Route::get('/get-customer-vendors/{type?}', [CustomerAndVendorController::class, 'getCustomerVendor']);
         Route::get('/get-new-vendors', [CustomerController::class, 'getNewVendors']);
-        Route::get('/get-customer-projects/{id}', [ProjectController::class, 'getCustomerProjects']);
+        Route::get('/get-projects', [ProjectController::class, 'getProjects']);
         Route::get('/get-project-boqs/{id}', [ProjectController::class, 'getProjectBoqs']);
 
         // Company
