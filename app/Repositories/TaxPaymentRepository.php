@@ -40,9 +40,8 @@ class TaxPaymentRepository implements TaxPaymentRepositoryInterface
     {
         return $this->model->with('vbpvTpvTaxs.tax.vendorTaxAccount','bank_account','createdBy','approved_by')->findOrFail($id);
     }
-    public function getVendorBankPayments(){
-        return $query = VendorBankPayment::with('chartOfAccount.customerAndVendors')->get();
-    }
+
+    
     public function getVbpvTaxes(){
         $data['vendorBankPaymentVouchers'] = VendorBankPayment::CompanyFilter()->where('status','POSTED')
         ->whereHas('vbpvTaxes',function($query){

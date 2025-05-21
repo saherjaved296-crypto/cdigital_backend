@@ -215,5 +215,12 @@ class VendorDebitNoteRepository implements VendorDebitNoteRepositoryInterface
         }
     }
 
-
+    public function getVendorDebitNotes()
+    {
+        return $this->model->when(request()->has('vendor_id'), function ($query) {
+                return $query->where('vendor_id', request()->input('vendor_id'))
+                            ->where('on_account', 1);
+            })
+            ->get();
+    }
 }

@@ -407,4 +407,15 @@ class VendorBankPaymentRepository implements VendorBankPaymentRepositoryInterfac
 
         return $data;
     }
+
+    public function getVendorBankPayments()
+    {
+        return $this->model->when(request()->has('vendor_account_id'), function ($query) {
+                return $query->where('vendor_account_id', request()->input('vendor_account_id'))
+                            ->where('on_account', 1)
+                            ->whereColumn('adjusted_amount', '!=', 'total_amount');
+            })
+            ->with('chartOfAccount.customerAndVendors')
+            ->get();
+    }
 }

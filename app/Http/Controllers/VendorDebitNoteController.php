@@ -48,12 +48,6 @@ class VendorDebitNoteController extends Controller
         return ResponseHelper::success(null);
     }
 
-    public function getVendorDebitNotes($id)
-    {
-        $vouchers = $this->vendorDebitNoteRepository->getVendorDebitNotes($id);
-        return ResponseHelper::success($vouchers);
-    }
-
     public function postVendorDebitNote($id)
     {
         $response = $this->vendorDebitNoteRepository->postVendorDebitNote($id);
@@ -61,5 +55,10 @@ class VendorDebitNoteController extends Controller
             return ResponseHelper::success($response['vendorDebitNote'],200);
         }
         return ResponseHelper::error($response['message'],400);
+    }
+
+    public function getVendorDebitNotes(){
+        $vendorDebitNotes = $this->vendorDebitNoteRepository->getVendorDebitNotes();
+        return ResponseHelper::success($vendorDebitNotes);
     }
 }

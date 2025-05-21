@@ -10,4 +10,6 @@ interface VendorDebitNoteRepositoryInterface
     public function update($id, array $data);
     public function delete($id);
     public function postVendorDebitNote($id);
+    public function getVendorDebitNotes();
+
 }
