@@ -186,7 +186,6 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         // vendor-bank-payments
         Route::resource('tax-payment', TaxPaymentController::class);
         Route::get('get-vbpv-taxes', [TaxPaymentController::class, 'getVbpvTaxes']);
-        Route::get('get-vendor-bank-payments', [TaxPaymentController::class, 'getVendorBankPayments']);
         Route::get('update-tax-payment-status/{id}/{status}',[TaxPaymentController::class,'updateTaxPaymentStatus']);
 
         Route::get('voucher-sub-categories', [PurchaseVoucherController::class, 'voucherSubCategories']);
@@ -204,6 +203,10 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::get('get-vendor-purchase-vouchers-dn/{vendor_account_id}', [PurchaseVoucherController::class, 'getVendorPurchaseVouchers']);
 
         Route::get('get-vendor-purchase-vouchers/{id}', [VendorBankPaymentController::class, 'getVendorPurchaseVouchers']);
+
+        Route::get('get-vendor-bank-payments', [VendorBankPaymentController::class, 'getVendorBankPayments']);
+        
+        Route::get('get-vendor-debit-notes', [VendorDebitNoteController::class, 'getVendorDebitNotes']);
 
         Route::get('get-vendor-purchase-voucher-taxes/{id}', [PurchaseVoucherController::class, 'getVendorPurchaseVoucherTaxes']);
 
