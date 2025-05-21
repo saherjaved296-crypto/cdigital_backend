@@ -11,4 +11,13 @@ class SaleTax extends Model
     protected $guarded=[];
 
     //
+
+    public function sale()
+    {
+        return $this->belongsTo(Sale::class,'sale_id','id');
+    }
+    public function tax()
+    {
+        return $this->belongsTo(Tax::class,'tax_id','id');
+    }
 }
