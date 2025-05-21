@@ -246,6 +246,7 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
                 'company_id' => Auth::user()->company_id,
                 'transactionable_id' => $purchase_voucher->id,
                 'transactionable_type' => PurchaseVoucher::class,
+                'date' => $purchase_voucher->date,
                 'created_by_id'    => Auth::id(),
                 'updated_by_id'    => Auth::id(),
             ]);
