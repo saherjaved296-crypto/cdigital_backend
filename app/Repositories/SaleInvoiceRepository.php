@@ -73,6 +73,9 @@ class SaleInvoiceRepository implements SaleInvoiceRepositoryInterface
             $taxes = [];
             if (!empty($data['taxes'])){
                 foreach ($data['taxes'] as $tax) {
+                    if($tax['amount'] == 0){
+                        continue;
+                    }
                     $taxes[] = [
                         'sale_id' => $saleInvoice->id,
                         'tax_id' => $tax['tax_id'],
@@ -98,43 +101,41 @@ class SaleInvoiceRepository implements SaleInvoiceRepositoryInterface
 
     public function update($id, array $data)
     {
-        $model = $this->model->findOrFail($id);
+        $saleInvoice = $this->model->findOrFail($id);
 
         try {
             DB::beginTransaction();
 
             // Update Sale Invoice
-            $saleInvoice = $model->update([
+            $saleInvoice->update([
                 'customer_id' => $data['customer_id'],
                 'project_id' => $data['project_id'],
                 'date' => formatDateYmd($data['date']),
-                'invoice_number' => $data['invoice_number'],
                 'description'          => $data['description'],
+                'amount' => $data['amount'],
+                'total_tax_amount' => $data['total_tax_amount'],
                 'total_amount' => $data['total_amount'],
-                'created_by_id'    => Auth::id(),
                 'updated_by_id'    => Auth::id(),
-                'created_at'       => now(),
-                'updated_at'       => now(),
             ]);
 
             // Prepare Sale Invoice Items for Bulk Insert
-            $items = [];
-
-            if (!empty($data['sale_items'])) {
-
-                SaleItem::where('sale_id', $id)->delete();
-
-                foreach ($data['sale_items'] as $item) {
-                    $items[] = [
-                        'sale_id' => $id,
-                        'description'           => $item['description'],
-                        'amount'                => $item['amount'],
+            $taxes = [];
+            if (!empty($data['taxes'])){
+                SaleTax::where('sale_id', $saleInvoice->id)->delete();
+                foreach ($data['taxes'] as $tax) {
+                    if($tax['amount'] == 0){
+                        continue;
+                    }
+                    $taxes[] = [
+                        'sale_id' => $saleInvoice->id,
+                        'tax_id' => $tax['tax_id'],
+                        'amount'                => $tax['amount'],
                         'created_by_id'           => Auth::id(),
                         'updated_by_id'           => Auth::id(),
                     ];
                 }
-
-                SaleItem::insert($items);
+    
+                SaleTax::insert($taxes);
             }
 
             DB::commit();
