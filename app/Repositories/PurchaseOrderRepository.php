@@ -3,13 +3,13 @@
 namespace App\Repositories;
 
 use App\Models\PurchaseOrder;
+use App\Services\Base64FileUploader;
 use App\Models\PurchaseOrderItem;
 use App\Models\PurchaseQuotation;
 use App\Models\PurchaseQuotationItem;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Storage;
 use App\Repositories\Interfaces\PurchaseOrderRepositoryInterface;
 
 class PurchaseOrderRepository implements PurchaseOrderRepositoryInterface
@@ -110,55 +110,15 @@ class PurchaseOrderRepository implements PurchaseOrderRepositoryInterface
 
             $purchaseOrder->update($pq_item);
 
-
             if (!empty(request()->attachment)) {
-                $data = request()->attachment;
+                $uploader = new Base64FileUploader();
+                $file = $uploader->upload(request()->attachment, 'purchases/orders');
 
-                // Match any data URI with base64 content
-                if (preg_match('/^data:(.*);base64,/', $data, $matches)) {
-                    $mime = $matches[1]; // Extract MIME type
-                    $base64Data = substr($data, strpos($data, ',') + 1); // Remove "data:*;base64," part
-                    $decodedData = base64_decode($base64Data);
-
-                    // If decoding failed
-                    if ($decodedData === false) {
-                        throw new \Exception("Base64 decode failed");
-                    }
-
-                    // Map MIME types to file extensions
-                    $mimeToExtension = [
-                        'image/jpeg' => 'jpg',
-                        'image/png' => 'png',
-                        'application/pdf' => 'pdf',
-                        'application/msword' => 'doc',
-                        'application/vnd.openxmlformats-officedocument.wordprocessingml.document' => 'docx',
-                    ];
-
-                    // Check if MIME type is valid
-                    if (!array_key_exists($mime, $mimeToExtension)) {
-                        throw new \Exception("Unsupported file type: " . $mime);
-                    }
-
-                    // Get file extension from MIME type
-                    $extension = $mimeToExtension[$mime];
-                    $filename = uniqid() . '.' . $extension;
-
-                    // Store the file in the 'public' disk (storage/app/public)
-                    Storage::disk('public')->put("purchases/orders/$filename", $decodedData);
-
-                    // Get full URL path for the file
-                    $path = request()->getSchemeAndHttpHost() . "/storage/purchases/orders/$filename";
-
-                    // Save attachment info in the database
-                     $purchaseOrder->attachment()->create([
-                        'name' => "purchases/orders/$filename",
-                        'url' => $path,
-                    ]);
-                } else {
-                    throw new \Exception("Invalid base64 format");
-                }
+               $purchaseOrder->attachment()->create([
+                    'name' => $file['name'],
+                    'url' => $file['url'],
+                ]);
             }
-
             DB::commit();
             return [
                 'success' => true,
@@ -234,52 +194,14 @@ class PurchaseOrderRepository implements PurchaseOrderRepositoryInterface
 
             $model->update($pq_item);
 
-             if (!empty(request()->attachment)) {
-                $data = request()->attachment;
+            if (!empty(request()->attachment)) {
+                $uploader = new Base64FileUploader();
+                $file = $uploader->upload(request()->attachment, 'purchases/orders');
 
-                // Match any data URI with base64 content
-                if (preg_match('/^data:(.*);base64,/', $data, $matches)) {
-                    $mime = $matches[1]; // Extract MIME type
-                    $base64Data = substr($data, strpos($data, ',') + 1); // Remove "data:*;base64," part
-                    $decodedData = base64_decode($base64Data);
-
-                    // If decoding failed
-                    if ($decodedData === false) {
-                        throw new \Exception("Base64 decode failed");
-                    }
-
-                    // Map MIME types to file extensions
-                    $mimeToExtension = [
-                        'image/jpeg' => 'jpg',
-                        'image/png' => 'png',
-                        'application/pdf' => 'pdf',
-                        'application/msword' => 'doc',
-                        'application/vnd.openxmlformats-officedocument.wordprocessingml.document' => 'docx',
-                    ];
-
-                    // Check if MIME type is valid
-                    if (!array_key_exists($mime, $mimeToExtension)) {
-                        throw new \Exception("Unsupported file type: " . $mime);
-                    }
-
-                    // Get file extension from MIME type
-                    $extension = $mimeToExtension[$mime];
-                    $filename = uniqid() . '.' . $extension;
-
-                    // Store the file in the 'public' disk (storage/app/public)
-                    Storage::disk('public')->put("purchases/orders/$filename", $decodedData);
-
-                    // Get full URL path for the file
-                    $path = request()->getSchemeAndHttpHost() . "/storage/purchases/orders/$filename";
-
-                    // Save attachment info in the database
-                     $model->attachment()->update([
-                        'name' => "purchases/orders/$filename",
-                        'url' => $path,
-                    ]);
-                } else {
-                    throw new \Exception("Invalid base64 format");
-                }
+               $model->attachment()->update([
+                    'name' => $file['name'],
+                    'url' => $file['url'],
+                ]);
             }
 
             DB::commit();
