@@ -49,7 +49,7 @@ class PurchaseRequisitionController extends Controller
 
     public function update(Request $request, $id)
     {
-        $reponse = $this->purchaseRequisitionRepository->create($request->all());
+        $reponse = $this->purchaseRequisitionRepository->update($id,$request->all());
 
         if($reponse['success'] == true){
             return ResponseHelper::success($reponse['purchaseRequisition'],200);

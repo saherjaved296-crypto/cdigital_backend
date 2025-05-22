@@ -3,11 +3,11 @@
 namespace App\Repositories;
 
 use App\Models\PurchaseQuotation;
+use App\Services\Base64FileUploader;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use App\Models\PurchaseQuotationItem;
 use App\Repositories\Interfaces\PurchaseQuotationRepositoryInterface;
-
 class PurchaseQuotationRepository implements PurchaseQuotationRepositoryInterface
 {
     protected $model;
@@ -102,6 +102,19 @@ class PurchaseQuotationRepository implements PurchaseQuotationRepositoryInterfac
                 }
                 PurchaseQuotationItem::insert($items);
             }
+            
+
+            $uploader = new Base64FileUploader();
+
+            if (!empty(request()->attachment)) {
+                $file = $uploader->upload(request()->attachment, 'purchases/quotations');
+
+               $purchaseQuotation->attachment()->create([
+                    'name' => $file['name'],
+                    'url' => $file['url'],
+                ]);
+            }
+
 
             DB::commit();
             return $purchaseQuotation;
@@ -159,7 +172,15 @@ class PurchaseQuotationRepository implements PurchaseQuotationRepositoryInterfac
             if (!empty($items)) {
                 PurchaseQuotationItem::insert($items);
             }
+            if (!empty(request()->attachment)) {
+                $uploader = new Base64FileUploader();
+                $file = $uploader->upload(request()->attachment, 'purchases/quotations');
 
+               $model->attachment()->update([
+                    'name' => $file['name'],
+                    'url' => $file['url'],
+                ]);
+            }
             DB::commit();
         } catch (\Exception $e) {
             DB::rollBack();

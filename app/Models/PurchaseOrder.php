@@ -19,4 +19,7 @@ class PurchaseOrder extends Model
     {
         return $this->belongsTo(PurchaseQuotation::class, 'purchase_quotation_id','id');
     }
+    public function attachment(){
+        return $this->morphOne(Image::class,'imageable');
+    }
 }

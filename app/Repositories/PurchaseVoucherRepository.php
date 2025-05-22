@@ -17,6 +17,7 @@ use App\Models\VendorBankPayment;
 use App\Models\PurchaseVoucherTax;
 use Illuminate\Support\Facades\DB;
 use App\Models\PurchaseVoucherItem;
+use App\Services\Base64FileUploader;
 use Illuminate\Support\Facades\Auth;
 use App\Repositories\Interfaces\PurchaseVoucherRepositoryInterface;
 
@@ -121,6 +122,17 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
                 PurchaseVoucherTax::insert($taxes);
             }
 
+
+            if (!empty(request()->attachment)) {
+                $uploader = new Base64FileUploader();
+                $file = $uploader->upload(request()->attachment, 'purchases/vouchers');
+
+              $purchaseVoucher->attachment()->create([
+                    'name' => $file['name'],
+                    'url' => $file['url'],
+                ]);
+            }
+
             // Prepare Advance Payment for Bulk Insert
             $advance_payments = [];
             if (!empty($data['advance_payments'])) {
@@ -164,7 +176,6 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
 
                 Adjustmentable::insert($debit_notes);
             }
-            
 
             DB::commit();
             return [
@@ -240,6 +251,15 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
                 }
 
                 PurchaseVoucherTax::insert($taxes);
+            }
+            if (!empty(request()->attachment)) {
+                $uploader = new Base64FileUploader();
+                $file = $uploader->upload(request()->attachment, 'purchases/vouchers');
+
+              $model->attachment()->update([
+                    'name' => $file['name'],
+                    'url' => $file['url'],
+                ]);
             }
 
             DB::commit();

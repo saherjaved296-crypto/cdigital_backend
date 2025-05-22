@@ -3,6 +3,7 @@
 namespace App\Repositories;
 
 use App\Models\PurchaseOrder;
+use App\Services\Base64FileUploader;
 use App\Models\PurchaseOrderItem;
 use App\Models\PurchaseQuotation;
 use App\Models\PurchaseQuotationItem;
@@ -109,7 +110,15 @@ class PurchaseOrderRepository implements PurchaseOrderRepositoryInterface
 
             $purchaseOrder->update($pq_item);
 
+            if (!empty(request()->attachment)) {
+                $uploader = new Base64FileUploader();
+                $file = $uploader->upload(request()->attachment, 'purchases/orders');
 
+               $purchaseOrder->attachment()->create([
+                    'name' => $file['name'],
+                    'url' => $file['url'],
+                ]);
+            }
             DB::commit();
             return [
                 'success' => true,
@@ -184,6 +193,16 @@ class PurchaseOrderRepository implements PurchaseOrderRepositoryInterface
             }
 
             $model->update($pq_item);
+
+            if (!empty(request()->attachment)) {
+                $uploader = new Base64FileUploader();
+                $file = $uploader->upload(request()->attachment, 'purchases/orders');
+
+               $model->attachment()->update([
+                    'name' => $file['name'],
+                    'url' => $file['url'],
+                ]);
+            }
 
             DB::commit();
             return [

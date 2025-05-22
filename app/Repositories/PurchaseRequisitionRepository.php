@@ -4,6 +4,7 @@ namespace App\Repositories;
 
 use App\Models\PurchaseOrderItem;
 use Illuminate\Support\Facades\DB;
+use App\Services\Base64FileUploader;
 use App\Models\PurchaseRequisition;
 use Illuminate\Support\Facades\Auth;
 use App\Models\PurchaseRequisitionItem;
@@ -103,6 +104,16 @@ class PurchaseRequisitionRepository implements PurchaseRequisitionRepositoryInte
                 PurchaseRequisitionItem::insert($items);
             }
 
+            
+            if (!empty(request()->attachment)) {
+                $uploader = new Base64FileUploader();
+                $file = $uploader->upload(request()->attachment, 'purchases/requisitions');
+
+               $purchaseRequisition->attachment()->create([
+                    'name' => $file['name'],
+                    'url' => $file['url'],
+                ]);
+            }
             DB::commit();
             return [
                 'success' => true,
@@ -141,6 +152,7 @@ class PurchaseRequisitionRepository implements PurchaseRequisitionRepositoryInte
     }
     public function update($id, array $data)
     {
+        // dd('sdklf');
         $purchaseRequisition = $this->model->findOrFail($id);
 
         try {
@@ -202,7 +214,15 @@ class PurchaseRequisitionRepository implements PurchaseRequisitionRepositoryInte
 
                 PurchaseRequisitionItem::insert($items);
             }
+            if (!empty(request()->attachment)) {
+                $uploader = new Base64FileUploader();
+                $file = $uploader->upload(request()->attachment, 'purchases/requisitions');
 
+               $purchaseRequisition->attachment()->update([
+                    'name' => $file['name'],
+                    'url' => $file['url'],
+                ]);
+            }
             DB::commit();
             return [
                 'success' => true,
