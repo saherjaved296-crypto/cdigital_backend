@@ -22,6 +22,7 @@ return new class extends Migration
             $table->text('description');
             $table->integer('number')->default(1);
             $table->boolean('on_account')->default(false);
+            $table->boolean('is_adjusted')->default(false);
             $table->enum('status',['PENDING','POSTED','REJECTED'])->default('PENDING');
             $table->date('approval_date')->nullable();
             $table->foreignId('approved_by_id')->nullable()->constrained('users','id');

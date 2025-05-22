@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Traits\CompanyFilterTrait;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Eloquent\Relations\MorphToMany;
 
 class PurchaseVoucher extends Model
 {
@@ -29,6 +30,14 @@ class PurchaseVoucher extends Model
     }
     public function debitNotes(){
         return $this->hasMany(VendorDebitNote::class,'purchase_voucher_id','id');
+    }
+    public function dnAdjustments(): MorphToMany
+    {
+        return $this->morphedByMany(VendorDebitNote::class, 'adjustmentable');
+    }
+    public function vbpvAdjustments(): MorphToMany
+    {
+        return $this->morphedByMany(VendorBankPayment::class, 'adjustmentable');
     }
     public function postedBy(){
         return $this->belongsTo(User::class,'posted_by_id','id');
