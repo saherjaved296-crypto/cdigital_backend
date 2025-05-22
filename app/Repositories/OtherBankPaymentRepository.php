@@ -175,6 +175,7 @@ class OtherBankPaymentRepository implements OtherBankPaymentRepositoryInterface
                     'company_id' => Auth::user()->company_id,
                     'transactionable_id' => $bankPayment->id,
                     'transactionable_type' => OtherBankPayment::class,
+                    'date' => $bankPayment->date,
                     'created_by_id'    => Auth::id(),
                     'updated_by_id'    => Auth::id(),
                 ]);

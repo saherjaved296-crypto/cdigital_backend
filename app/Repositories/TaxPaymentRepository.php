@@ -31,7 +31,7 @@ class TaxPaymentRepository implements TaxPaymentRepositoryInterface
          if ($row < 1 || $row > 100) {
              abort(400, 'The per-page parameter must be an integer between 1 and 100.');
          }
-         $taxPayment =  $this->model::with('vbpvTpvTaxs','company')->filter(request(['search']))->paginate($row)->appends(request()->query());
+         $taxPayment =  $this->model::CompanyFilter()->with('vbpvTpvTaxs','company')->filter(request(['search']))->paginate($row)->appends(request()->query());
  
          return $taxPayment;
     }
@@ -40,14 +40,18 @@ class TaxPaymentRepository implements TaxPaymentRepositoryInterface
     {
         return $this->model->with('vbpvTpvTaxs.tax.vendorTaxAccount','bank_account','createdBy','approved_by')->findOrFail($id);
     }
-    public function getVendorBankPayments(){
-        return $query = VendorBankPayment::with('chartOfAccount.customerAndVendors')->get();
-    }
+
+    
     public function getVbpvTaxes(){
-        $data['vendorBankPaymentVouchers'] = VendorBankPayment::CompanyFilter()->where('status','POSTED')->whereHas('vbpvTaxes',function($query){
-            $query->whereIn('tax_id',request()->tax_ids)->where('is_paid',false);
+        $data['vendorBankPaymentVouchers'] = VendorBankPayment::CompanyFilter()->where('status','POSTED')
+        ->whereHas('vbpvTaxes',function($query){
+            $query->whereIn('tax_id',request()->tax_ids)->where('is_paid',false)->when(request('vendor_bank_payment_ids'),function($query){
+                $query->orWhereIn('vendor_bank_payment_id',request('vendor_bank_payment_ids'));
+            });
         })->with(['vbpvTaxes'=>function($query){
-            $query->whereIn('tax_id',request()->tax_ids)->where('is_paid',false);
+            $query->whereIn('tax_id',request()->tax_ids)->where('is_paid',false)->when(request('vendor_bank_payment_ids'),function($query){
+                $query->orWhereIn('vendor_bank_payment_id',request('vendor_bank_payment_ids'));
+            });;
         }])->get();
 
         $data['taxes'] = Tax::whereIn('id',request()->tax_ids)->get();
@@ -103,8 +107,9 @@ class TaxPaymentRepository implements TaxPaymentRepositoryInterface
                         }
                     }
                 }
-                }
                 VbpvTpvTax::insert($VendorBankPaymentTaxPaymentVouchers);
+            }
+            
             DB::commit();
             return [
                 'success' => true,
@@ -118,15 +123,14 @@ class TaxPaymentRepository implements TaxPaymentRepositoryInterface
 
     public function update($id, array $data)
     {
-        $model = $this->model->findOrFail($id);
+        $taxPayment = $this->model->findOrFail($id);
         try {
             DB::beginTransaction();
             // Create Purchase Voucher
-             $taxPayment = $model->update([
-                'bank_account_id' => $data['chart_of_account_id'],
+            $taxPayment->update([
+                'bank_account_id' => $data['bank_account_id'],
                 'date' =>  $data['date'],
-                'challan_number' => $data['challan_no'], 
-                'cheque_number' => $data['check_no'], 
+                'cheque_number' => $data['cheque_number'], 
                 'total_amount' => $data['amount'], 
                 'description'          => $data['description'],
                 'updated_by_id'    => Auth::id(),
@@ -134,22 +138,38 @@ class TaxPaymentRepository implements TaxPaymentRepositoryInterface
             ]);
 
             // Prepare Purchase Voucher Items for Bulk Insert
-            $items = [];
-            
-            if (!empty($data['tax_payment_items'])) {
-                TaxPaymentItem::where('tax_payment_id', $id)->delete();
-                foreach ($data['tax_payment_items'] as $item) {
-                    $items[] = [
-                        'tax_payment_id' =>  $id,
-                        'vendor_bank_payment_id' => $item['vendor_bank_payment_id'],
-                        'amount'                => $item['less_tax_amount'],
-                        'created_by_id'           => Auth::id(),
-                        'updated_by_id'           => Auth::id(),
-                    ];
-                }
+           // Prepare Purchase Voucher Items for Bulk Insert
+            $VendorBankPaymentTaxPaymentVouchers = [];
 
-                TaxPaymentItem::insert($items);
+            if (!empty($data['payment_vouchers'])) {
+                VbpvTpvTax::where('tax_payment_id',$id)->forceDelete();
+                foreach ($data['payment_vouchers'] as $payment_voucher) {
+                    foreach ($payment_voucher['voucher_taxes'] as $voucher_tax) {
+                        if ($voucher_tax['is_selected']) {
+                            $VendorBankPaymentTaxPaymentVouchers[] = [
+                                'tax_payment_id' =>  $taxPayment->id,
+                                'vendor_bank_payment_id' => $payment_voucher['vendor_bank_payment_id'],
+                                'tax_id' => $voucher_tax['tax_id'],
+                                'vbpv_tax_id' => $voucher_tax['vbpv_tax_id'],
+                                'amount'                => $voucher_tax['amount'],
+                                'created_by_id'           => Auth::id(),
+                                'updated_by_id'           => Auth::id(),
+                                'created_at' => now(),
+                                'updated_at' => now(),
+                            ];
+
+                            VbpvTax::where('id', $voucher_tax['vbpv_tax_id'])
+                            ->update([
+                                'is_paid' => true,
+                                'updated_by_id' => Auth::id(),
+                                'updated_at' => now(),
+                            ]);
+                        }
+                    }
+                }
+                VbpvTpvTax::insert($VendorBankPaymentTaxPaymentVouchers);
             }
+            
 
             DB::commit();
             return [
@@ -166,8 +186,6 @@ class TaxPaymentRepository implements TaxPaymentRepositoryInterface
        
        
         try {
-
-             
             $taxPayment = $this->model->where('id', $id)
             ->with(['bank_account','vbpvTpvTaxs'])
             ->first();
@@ -176,30 +194,29 @@ class TaxPaymentRepository implements TaxPaymentRepositoryInterface
            if ($taxPayment->id == $id && $taxPayment->status == 'POSTED') {
                 return [
                     'success' => false,
-                    'message' => "Tax Payment already approved"
+                    'message' => "Tax Payment already POSTED"
                 ];
             }
 
+            
             $total_debit = collect($taxPayment->vbpvTpvTaxs)->sum('amount');
             $total_credit = $taxPayment->total_amount;
 
            
-            if ($total_debit !== $total_credit) {
+            if ($total_debit != $total_credit) {
                 return [
                     'success' => false,
                     'message' => "Debit amount and Credit amount must be equal."
                 ];
             }
 
-           return 'after check';
-
             DB::beginTransaction();
-            // dd($model->status);
             
                 $transaction = Transaction::create([
                     'company_id' => Auth::user()->company_id,
                     'transactionable_id' => $taxPayment->id,
                     'transactionable_type' => TaxPayment::class,
+                    'date' => $taxPayment->date,
                     'created_by_id'    => Auth::id(),
                     'updated_by_id'    => Auth::id(),
                 ]);

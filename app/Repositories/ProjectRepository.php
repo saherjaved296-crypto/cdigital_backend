@@ -239,9 +239,11 @@ class ProjectRepository implements ProjectRepositoryInterface
         return $model;
     }
 
-    public function getCustomerProjects($id)
+    public function getProjects()
     {
-        return $this->model->where('customer_id', $id)->get();
+        return $this->model->when(request()->has('customer_id'),function($query){
+            $query->where('customer_id',request()->customer_id);
+        })->get();
     }
 
     public function getProjectBoqs($id){

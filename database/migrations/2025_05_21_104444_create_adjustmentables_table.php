@@ -11,10 +11,10 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('sale_items', function (Blueprint $table) {
+        Schema::create('adjustmentables', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('sale_id')->constrained('sales','id')->cascadeOnDelete();
-            $table->longtext('description')->nullable();
+            $table->foreignId('purchase_voucher_id')->constrained('purchase_vouchers','id');
+            $table->morphs('adjustmentable');
             $table->decimal('amount',20,2);
             $table->foreignId('created_by_id')->nullable()->constrained('users','id');
             $table->foreignId('updated_by_id')->nullable()->constrained('users','id');
@@ -28,6 +28,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('sale_projects');
+        Schema::dropIfExists('adjustmentables');
     }
 };

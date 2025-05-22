@@ -323,6 +323,7 @@ class VendorBankPaymentRepository implements VendorBankPaymentRepositoryInterfac
                 'company_id' => Auth::user()->company_id,
                 'transactionable_id' => $vendorBankPayment->id,
                 'transactionable_type' => VendorBankPayment::class,
+                'date' => $vendorBankPayment->date,
                 'created_by_id'    => Auth::id(),
                 'updated_by_id'    => Auth::id(),
             ]);
@@ -405,5 +406,16 @@ class VendorBankPaymentRepository implements VendorBankPaymentRepositoryInterfac
         })->get();
 
         return $data;
+    }
+
+    public function getVendorBankPayments()
+    {
+        return $this->model->when(request()->has('vendor_account_id'), function ($query) {
+                return $query->where('vendor_account_id', request()->input('vendor_account_id'))
+                            ->where('on_account', 1)
+                            ->whereColumn('adjusted_amount', '!=', 'total_amount');
+            })
+            ->with('chartOfAccount.customerAndVendors')
+            ->get();
     }
 }

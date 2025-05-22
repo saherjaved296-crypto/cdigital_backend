@@ -101,7 +101,7 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::get('/get-customers', [CustomerController::class, 'getCustomers']);
         Route::get('/get-customer-vendors/{type?}', [CustomerAndVendorController::class, 'getCustomerVendor']);
         Route::get('/get-new-vendors', [CustomerController::class, 'getNewVendors']);
-        Route::get('/get-customer-projects/{id}', [ProjectController::class, 'getCustomerProjects']);
+        Route::get('/get-projects', [ProjectController::class, 'getProjects']);
         Route::get('/get-project-boqs/{id}', [ProjectController::class, 'getProjectBoqs']);
 
         // Company
@@ -189,7 +189,6 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         // vendor-bank-payments
         Route::resource('tax-payment', TaxPaymentController::class);
         Route::get('get-vbpv-taxes', [TaxPaymentController::class, 'getVbpvTaxes']);
-        Route::get('get-vendor-bank-payments', [TaxPaymentController::class, 'getVendorBankPayments']);
         Route::get('update-tax-payment-status/{id}/{status}',[TaxPaymentController::class,'updateTaxPaymentStatus']);
 
         Route::get('voucher-sub-categories', [PurchaseVoucherController::class, 'voucherSubCategories']);
@@ -207,6 +206,10 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::get('get-vendor-purchase-vouchers-dn/{vendor_account_id}', [PurchaseVoucherController::class, 'getVendorPurchaseVouchers']);
 
         Route::get('get-vendor-purchase-vouchers/{id}', [VendorBankPaymentController::class, 'getVendorPurchaseVouchers']);
+
+        Route::get('get-vendor-bank-payments', [VendorBankPaymentController::class, 'getVendorBankPayments']);
+        
+        Route::get('get-vendor-debit-notes', [VendorDebitNoteController::class, 'getVendorDebitNotes']);
 
         Route::get('get-vendor-purchase-voucher-taxes/{id}', [PurchaseVoucherController::class, 'getVendorPurchaseVoucherTaxes']);
 

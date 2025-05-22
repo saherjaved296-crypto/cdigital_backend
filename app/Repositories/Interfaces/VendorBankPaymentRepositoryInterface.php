@@ -12,5 +12,7 @@ interface VendorBankPaymentRepositoryInterface
     public function getPurchaseVoucher($id);
     public function getVendorPurchaseVouchers($id);
     public function postVendorBankPayment($id);
+    public function getVendorBankPayments();
+
 
 }

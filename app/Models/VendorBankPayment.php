@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Traits\CompanyFilterTrait;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Eloquent\Relations\MorphToMany;
 
 class VendorBankPayment extends Model
 {
@@ -38,5 +39,10 @@ class VendorBankPayment extends Model
 
     public function vbpvTaxes(){
         return $this->hasMany(VbpvTax::class,'vendor_bank_payment_id','id');
+    }
+
+    public function pvAdjustments(): MorphToMany
+    {
+        return $this->morphToMany(Adjustmentable::class, 'adjustmentsable');
     }
 }
