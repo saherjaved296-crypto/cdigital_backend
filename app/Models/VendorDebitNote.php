@@ -5,6 +5,8 @@ namespace App\Models;
 use App\Traits\CompanyFilterTrait;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
+use Illuminate\Database\Eloquent\Relations\MorphToMany;
 
 class VendorDebitNote extends Model
 {
@@ -40,5 +42,10 @@ class VendorDebitNote extends Model
     public function updatedBy()
     {
         return $this->belongsTo(User::class, 'updated_by_id', 'id');
+    }
+
+    public function pvAdjustments(): MorphMany
+    {
+        return $this->morphMany(Adjustmentable::class, 'adjustmentsable');
     }
 }
