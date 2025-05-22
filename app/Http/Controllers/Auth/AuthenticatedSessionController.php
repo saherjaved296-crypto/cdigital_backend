@@ -79,6 +79,7 @@ class AuthenticatedSessionController extends Controller
         return response()->json([
             'user' => $user,
             'roles' => $roles,
+            'companyData'=>$user->company,
             'abilityRules' => $abilityRules,
         ], 200);
         
