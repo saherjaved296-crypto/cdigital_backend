@@ -14,7 +14,7 @@ class AccountCategorySeeder extends Seeder
   [
     'id' => 1,
     'company_id' => 1,
-    'name' => 'Other Sale',
+    'name' => 'Sale',
     'code' => NULL,
     'description' => NULL,
     'created_by_id' => 2,
