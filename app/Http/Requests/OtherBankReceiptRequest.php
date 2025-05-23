@@ -16,12 +16,16 @@ class OtherBankReceiptRequest extends FormRequest
     public function rules()
     {
         return [
-            'chart_of_account_id' => 'required|integer',
+            'bank_account_id' => 'required|integer',
             'date' => 'required|date',
-            'check_no' => 'required',
-            'bill_no' => 'required',
-            'amount' => 'required|integer',
+            'bill_date' => 'required|date',
+            'cheque_number' => 'required',
+            'bill_number' => 'required',
+            'amount' => 'required|numeric',
             'description' => 'required|string|max:500',
+            'other_accounts' => 'required|array',
+            'other_accounts.*.account_id' => 'required|integer',
+            'other_accounts.*.amount' => 'required|numeric',
         ];
     }
 

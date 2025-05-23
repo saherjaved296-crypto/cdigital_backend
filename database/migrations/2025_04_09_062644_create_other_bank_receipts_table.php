@@ -19,10 +19,11 @@ return new class extends Migration
             $table->date('date');
             $table->string('cheque_number')->nullable();
             $table->string('bill_number')->nullable();
+            $table->date('bill_date')->nullable();
             $table->text('description');
-            $table->decimal('total_amount',20,2);
+            $table->decimal('amount',20,2);
             $table->integer('number')->default(1);
-            $table->enum('status',['PENDING','APPROVED','REJECTED'])->default('PENDING');
+            $table->enum('status',['PENDING','POSTED','REJECTED'])->default('PENDING');
             $table->date('approved_date')->nullable();
             $table->foreignId('approved_by_id')->nullable()->constrained('users','id');
             $table->foreignId('created_by_id')->nullable()->constrained('users','id');
