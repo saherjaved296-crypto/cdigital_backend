@@ -20,9 +20,10 @@ return new class extends Migration
             $table->date('date');
             $table->string('cheque_number');
             $table->decimal('total_amount',20,2);
-            $table->decimal('received_amount',20,2);
+            $table->decimal('cheque_amount',20,2);
             $table->text('description');
             $table->boolean('on_account')->default(false);
+            $table->integer('number')->default(0);
             $table->enum('status',['PENDING','APPROVED','CANCELLED'])->default('PENDING');
             $table->date('approved_date')->nullable();
             $table->foreignId('approved_by_id')->nullable()->constrained('users','id');
