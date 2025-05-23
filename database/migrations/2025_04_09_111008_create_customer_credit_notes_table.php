@@ -16,13 +16,14 @@ return new class extends Migration
             $table->foreignId('company_id')->constrained('companies','id')->cascadeOnDelete();
             $table->foreignId('customer_id')->constrained('customer_and_vendors','id');
             $table->foreignId('sale_account_id')->constrained('chart_of_accounts','id');
-            $table->date('date')->nullable();
             $table->foreignId('sale_id')->constrained('sales','id');
+            $table->date('date')->nullable();
             $table->string('code')->unique()->message('CCN-YY-XXXX');
-            $table->text('description')->nullable();
             $table->decimal('total_amount',20,2);
+            $table->text('description')->nullable();
             $table->integer('number')->default(1);
-            $table->enum('status',['PENDING','APPROVED','REJECTED'])->default('PENDING');
+            $table->boolean('is_adjusted')->default(false);
+            $table->enum('status',['PENDING','POSTED','REJECTED'])->default('POSTED');
             $table->date('approved_date')->nullable();
             $table->foreignId('approved_by_id')->nullable()->constrained('users','id');
             $table->foreignId('created_by_id')->nullable()->constrained('users','id');
