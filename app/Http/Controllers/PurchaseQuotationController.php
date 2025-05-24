@@ -72,4 +72,10 @@ class PurchaseQuotationController extends Controller
         $purchaseQuotation = $this->purchaseQuotationRepository->getPurchaseQuotation($id);
         return ResponseHelper::success($purchaseQuotation);
     }
+
+    public function getPurchaseQuotations()
+    {
+        $purchaseQuotation = $this->purchaseQuotationRepository->getPurchaseQuotations();
+        return ResponseHelper::success($purchaseQuotation);
+    }
 }
