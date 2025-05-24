@@ -33,11 +33,11 @@ class PurchaseVoucher extends Model
     }
     public function dnAdjustments(): MorphToMany
     {
-        return $this->morphedByMany(VendorDebitNote::class, 'adjustmentable');
+        return $this->morphedByMany(VendorDebitNote::class, 'adjustmentable')->withPivot('amount');
     }
     public function vbpvAdjustments(): MorphToMany
     {
-        return $this->morphedByMany(VendorBankPayment::class, 'adjustmentable');
+        return $this->morphedByMany(VendorBankPayment::class, 'adjustmentable')->withPivot('amount');
     }
     public function postedBy(){
         return $this->belongsTo(User::class,'posted_by_id','id');

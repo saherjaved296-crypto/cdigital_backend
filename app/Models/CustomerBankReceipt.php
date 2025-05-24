@@ -60,4 +60,8 @@ class CustomerBankReceipt extends Model
     {
         return $this->hasMany(TotalSaleTax::class,'customer_bank_receipt_id','id');
     }
+
+    public function bankChartOfAccount(){
+        return $this->belongsTo(ChartOfAccount::class,'bank_account_id','id');
+    }
 }

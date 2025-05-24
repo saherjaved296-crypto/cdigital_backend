@@ -190,7 +190,7 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
 
     public function update($id, array $data)
     {
-        $model = $this->model->findOrFail($id);
+        $purchaseVoucher = $this->model->where('id', $id)->with('vbpvAdjustments', 'dnAdjustments')->first();
         $vendor = CustomerAndVendor::where('id', $data['vendor_id'])->first();
         $vendorAccount = ChartOfAccount::find($vendor->chart_of_account_id);
         $tax_amount = ($data['total_amount'] * $vendorAccount->rate) / 100;
@@ -199,7 +199,7 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
             DB::beginTransaction();
 
             // Update Purchase Voucher
-            $purchaseVoucher = $model->update([
+            $purchaseVoucher->update([
                 'purchase_requisition_id' => $data['purchase_requisition_id'],
                 'vendor_account_id' => $vendorAccount->id,
                 'date' => formatDateYmd($data['date']),
@@ -256,10 +256,61 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
                 $uploader = new Base64FileUploader();
                 $file = $uploader->upload(request()->attachment, 'purchases/vouchers');
 
-              $model->attachment()->update([
+              $purchaseVoucher->attachment()->update([
                     'name' => $file['name'],
                     'url' => $file['url'],
                 ]);
+            }
+
+            // Prepare Advance Payment for Bulk Insert
+            $advance_payments = [];
+            if (!empty($data['advance_payments'])) {
+                
+                $purchaseVoucher->vbpvAdjustments()->detach();
+
+                foreach ($data['advance_payments'] as $advance_payment) {
+
+                    $advance_payments[] = [
+                        'purchase_voucher_id' => $purchaseVoucher->id,
+                        'adjustmentable_id' => $advance_payment['vbp_id'],
+                        'adjustmentable_type' => VendorBankPayment::class,
+                        'amount'                => $advance_payment['current_adjusted_amount'],
+                        'created_by_id'           => Auth::id(),
+                        'updated_by_id'           => Auth::id(),
+                    ];
+
+                    $vendorBankPayment = VendorBankPayment::find($advance_payment['vbp_id']);
+                    $newAdjustedAmount = $advance_payment['current_adjusted_amount'];
+                    $vendorBankPayment->update([
+                        'adjusted_amount' => $newAdjustedAmount
+                    ]);
+                }
+
+                Adjustmentable::insert($advance_payments);
+            }
+
+            // Prepare Debit Note for Bulk Insert
+            $debit_notes = [];
+            if (!empty($data['debit_notes'])) {
+
+                $purchaseVoucher->dnAdjustments()->detach();
+
+                foreach ($data['debit_notes'] as $debit_note) {
+                    $debit_notes[] = [
+                        'purchase_voucher_id' => $purchaseVoucher->id,
+                        'adjustmentable_id' => $debit_note['debit_note_id'],
+                        'adjustmentable_type' => VendorDebitNote::class,
+                        'amount'                => $debit_note['debit_note_amount'],
+                        'created_by_id'           => Auth::id(),
+                        'updated_by_id'           => Auth::id(),
+                    ];
+
+                    VendorDebitNote::where('id', $debit_note['debit_note_id'])->update([
+                        'is_adjusted' => 1
+                    ]);
+                }
+
+                Adjustmentable::insert($debit_notes);
             }
 
             DB::commit();
