@@ -200,6 +200,8 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::resource('vendor-bank-payment', VendorBankPaymentController::class);
 
         Route::post('post-vendor-bank-payment/{id}', [VendorBankPaymentController::class, 'postVendorBankPayment']);
+        
+        Route::post('post-customer-bank-receipt/{id}', [CustomerBankReceiptController::class, 'postCustomerBankReceipt']);
 
         Route::get('get-purchase-voucher/{id}', [VendorBankPaymentController::class, 'getPurchaseVoucher']);
 
