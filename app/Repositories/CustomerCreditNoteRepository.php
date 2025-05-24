@@ -2,12 +2,14 @@
 
 namespace App\Repositories;
 
+use App\Models\Sale;
 use App\Models\Transaction;
 use App\Models\AccountCategory;
 use App\Models\TransactionDetail;
 use App\Models\CustomerCreditNote;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
+use App\Models\CustomerCreditNoteTax;
 use App\Models\CustomerCreditNoteItem;
 use App\Repositories\Interfaces\CustomerCreditNoteRepositoryInterface;
 
@@ -31,34 +33,20 @@ class CustomerCreditNoteRepository implements CustomerCreditNoteRepositoryInterf
 
     public function find($id)
     {
-        return $this->model->with(['customer.chartOfAccount', 'otherSalesChartOfAccount','customerCreditNoteItems.saleItem','sale','customer.chartOfAccount'])->findOrFail($id);
+        return $this->model->with(['customer.chartOfAccount', 'saleChartOfAccount','creditNoteTaxes.tax.companyTaxAccount','creditNoteTaxes.saleTax','sale'])->findOrFail($id);
     }
 
     public function create(array $data)
     {
-        $current_year = date('y');
-        $code = generateVoucherCode('customer_credit_notes', 'code', 12, 'CCN-', $current_year);
-        $otherSales = AccountCategory::where('name', 'LIKE', "%other sales%")->first();
+        $code_response = generateCode('customer_credit_notes', 'CCN');
 
-        if (!$otherSales) {
-            return [
-                'success' => false,
-                'message' => "Other Sales account does not exists"
-            ];
-        }
-        // Check if the customer credit note already exists
-        $customer_credit_note = $this->model->where('sale_id', $data['invoice_number'])
-        ->where('customer_id', $data['customer_id'])
-        ->where('company_id', Auth::user()->company_id)
-        ->where('status', '!=', 'POSTED')
-        ->first();
-        if ($customer_credit_note) {
+        $saleInvoice = Sale::where('id', $data['sale_invoice_id'])->first();  
+        if (!$saleInvoice) {
             return [
                 'success' => false,
                 'message' => "Customer Credit Note already available for this Sale Invoice"
             ];
         }
-
         try {
             DB::beginTransaction();
 
@@ -66,34 +54,35 @@ class CustomerCreditNoteRepository implements CustomerCreditNoteRepositoryInterf
             $customerCreditNote = $this->model->create([
                 'company_id' => Auth::user()->company_id,
                 'customer_id' => $data['customer_id'],
-                'sale_account_id' => $otherSales->chart_of_account_id,
-                'sale_id' => $data['invoice_number'],
-                'code' => $code,
+                'sale_account_id' => $saleInvoice->sale_account_id,
+                'sale_id' => $saleInvoice->id,
+                'code' => $code_response['code'],
+                'number' => $code_response['number'],
                 'date' => formatDateYmd($data['date']),
                 'description'          => $data['description'],
                 'total_amount' => $data['total_amount'],
-                'status'=>'PENDING',
+                'amount' => $data['amount'],
                 'created_by_id'    => Auth::id(),
                 'created_at'       => now(),
             ]);
 
             // Prepare Sale Invoice Items for Bulk Insert
-            $items = [];
-            if (!empty($data['sale_items'])){
-                foreach ($data['sale_items'] as $item) {
-                    if(!empty($item['description']) && !empty($item['amount'])){
-                        $items[] = [
+            $taxes = [];
+            if (!empty($data['taxes'])){
+                foreach ($data['taxes'] as $item) {
+                        $taxes[] = [
                             'customer_credit_note_id' => $customerCreditNote->id,
-                            'sale_item_id' => $item['sale_item_id'],
-                            'description'                => $item['description'],
+                            'tax_id' => $item['tax_id'],
+                            'sale_tax_id' => $item['sale_tax_id'],
                             'amount'                => $item['amount'],
                             'created_by_id'           => Auth::id(),
                             'updated_by_id'           => Auth::id(),
+                            'created_at'       => now(),
+                            'updated_at'       => now(),
                         ];
-                    }
+                    
                 }
-    
-                CustomerCreditNoteItem::insert($items);
+                CustomerCreditNoteTax::insert($taxes);
             }
 
             DB::commit();
@@ -112,10 +101,10 @@ class CustomerCreditNoteRepository implements CustomerCreditNoteRepositoryInterf
         try {
 
             $customer_credit_note = $this->model->where('id', $id)
-            ->with(['customerCreditNoteItems'])
+            ->with(['creditNoteTaxes'])
             ->first();
 
-            DB::beginTransaction();
+           
 
             if ($customer_credit_note->id == $id && $customer_credit_note->status == 'POSTED') {
                 return [
@@ -124,7 +113,7 @@ class CustomerCreditNoteRepository implements CustomerCreditNoteRepositoryInterf
                 ];
             }
 
-            $total_debit = (float) collect($customer_credit_note->customerCreditNoteItems)->sum('amount');
+            $total_debit = (float) collect($customer_credit_note->creditNoteTaxes)->sum('amount') + (float) $customer_credit_note->amount;
             $total_credit = (float) $customer_credit_note->total_amount;
             
             if ($total_debit !== $total_credit) {
@@ -134,31 +123,17 @@ class CustomerCreditNoteRepository implements CustomerCreditNoteRepositoryInterf
                     'message' => "Debit amount and Credit amount must be equal.".$total_debit.$total_credit
                 ];
             }
+             DB::beginTransaction();
             
-            $customer_credit_note->update([
-                'status' => 'APPROVED',
-                'approved_by_id'=> Auth::id(),
-                'approved_date' => now(),
-            ]);
 
             $transaction = Transaction::create([
                 'company_id' => Auth::user()->company_id,
                 'transactionable_id' => $customer_credit_note->id,
                 'transactionable_type' => CustomerCreditNote::class,
+                'date' => $customer_credit_note->date,
                 'created_by_id'    => Auth::id(),
                 'updated_by_id'    => Auth::id(),
             ]);
-            // Other Sale Transaction
-            TransactionDetail::create([
-                'transaction_id' => $transaction->id,
-                'chart_of_account_id' => $customer_credit_note->sale_account_id,
-                'amount' => $customer_credit_note->total_amount,
-                'type' => 'DEBIT',
-                'description' => $customer_credit_note->description,
-                'reference' => $customer_credit_note->code,
-            ]);
-
-
             // Customer Transaction
             TransactionDetail::create([
                 'transaction_id' => $transaction->id,
@@ -169,7 +144,36 @@ class CustomerCreditNoteRepository implements CustomerCreditNoteRepositoryInterf
                 'reference' => $customer_credit_note->code,
             ]);
 
-            
+            // Other Sale Transaction
+            TransactionDetail::create([
+                'transaction_id' => $transaction->id,
+                'chart_of_account_id' => $customer_credit_note->sale_account_id,
+                'amount' => $customer_credit_note->amount,
+                'type' => 'DEBIT',
+                'description' => $customer_credit_note->description,
+                'reference' => $customer_credit_note->code,
+            ]);
+
+            // Insert Credit Note Taxes
+            if (!empty($customer_credit_note->creditNoteTaxes)) {
+                foreach ($customer_credit_note->creditNoteTaxes as $tax) {
+                    TransactionDetail::create([
+                        'transaction_id' => $transaction->id,
+                        'chart_of_account_id' => $tax->tax->company_tax_account_id,
+                        'amount' => $tax->amount,
+                        'type' => 'DEBIT',
+                        'description' => $customer_credit_note->description,
+                        'reference' => $customer_credit_note->code,
+                    ]);
+                }
+            }
+
+            $customer_credit_note->update([
+                'status' => 'POSTED',
+                'approved_by_id'=> Auth::id(),
+                'approved_date' => now(),
+            ]);
+
             DB::commit();
             return [
                 'success' => true,
@@ -183,62 +187,46 @@ class CustomerCreditNoteRepository implements CustomerCreditNoteRepositoryInterf
 
     public function update($id,array $data)
     {
-        $otherSales = AccountCategory::where('name', 'LIKE', "%other sales%")->first();
-
-        if (!$otherSales) {
-            return [
-                'success' => false,
-                'message' => "Other Sales account does not exists"
-            ];
-        }
-        // Check if the customer credit note already exists
-        $customer_credit_note = $this->model->where('sale_id', $data['invoice_number'])
-        ->where('customer_id', $data['customer_id'])
-        ->where('company_id', Auth::user()->company_id)
-        ->where('status', '!=', 'POSTED')
-        ->where('id', '!=', $id)
-        ->first();
-        if ($customer_credit_note) {
-            return [
-                'success' => false,
-                'message' => "Customer Credit Note already available for this Sale Invoice"
-            ];
-        }
+        
+        // return [
+        //     'success' => false,
+        //     'message' => "Update method not implemented yet."
+        // ];
 
         try {
-            $model = $this->model->findOrFail($id);
+            $customerCreditNote = $this->model->findOrFail($id);
             DB::beginTransaction();
 
             // Create Sale Invoice
-            $customerCreditNote = $model->update([
+            $customerCreditNote->update([
                 'customer_id' => $data['customer_id'],
-                'sale_account_id' => $otherSales->chart_of_account_id,
-                'sale_id' => $data['invoice_number'],
+                'sale_id' => $data['sale_invoice_id'],
                 'date' => formatDateYmd($data['date']),
                 'description'          => $data['description'],
                 'total_amount' => $data['total_amount'],
+                'amount' => $data['amount'],
                 'updated_by_id'    => Auth::id(),
                 'updated_at'       => now(),
             ]);
 
             // Prepare Sale Invoice Items for Bulk Insert
-            $items = [];
-            if (!empty($data['sale_items'])){
-                CustomerCreditNoteItem::where('customer_credit_note_id', $id)->delete();
-                foreach ($data['sale_items'] as $item) {
-                    if(!empty($item['description']) && !empty($item['amount'])){
-                        $items[] = [
-                            'customer_credit_note_id' => $id,
-                            'sale_item_id' => $item['sale_item_id'],
-                            'description'                => $item['description'],
+            $taxes = [];
+            if (!empty($data['taxes'])){
+                CustomerCreditNoteTax::where('customer_credit_note_id', $id)->delete();
+                foreach ($data['taxes'] as $item) {
+                        $taxes[] = [
+                            'customer_credit_note_id' => $customerCreditNote->id,
+                            'tax_id' => $item['tax_id'],
+                            'sale_tax_id' => $item['sale_tax_id'],
                             'amount'                => $item['amount'],
                             'created_by_id'           => Auth::id(),
                             'updated_by_id'           => Auth::id(),
+                            'created_at'       => now(),
+                            'updated_at'       => now(),
                         ];
-                    }
+                    
                 }
-    
-                CustomerCreditNoteItem::insert($items);
+                CustomerCreditNoteTax::insert($taxes);
             }
 
             DB::commit();

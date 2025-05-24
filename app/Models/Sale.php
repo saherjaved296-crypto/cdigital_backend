@@ -20,7 +20,7 @@ class Sale extends Model
     }
 
     public function saleTaxes(){
-        return $this->hasMany(SaleTax::class);
+        return $this->hasMany(SaleTax::class,'sale_id','id');
     }
 
     public function customer(){
