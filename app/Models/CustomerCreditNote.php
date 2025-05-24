@@ -32,4 +32,9 @@ class CustomerCreditNote extends Model
     public function saleChartOfAccount(){
         return $this->belongsTo(ChartOfAccount::class,'sale_account_id','id');
     }
+
+    public function creditNoteTaxes()
+    {
+        return $this->hasMany(CustomerCreditNoteTax::class,'customer_credit_note_id','id');
+    }
 }

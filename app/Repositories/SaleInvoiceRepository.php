@@ -268,6 +268,6 @@ class SaleInvoiceRepository implements SaleInvoiceRepositoryInterface
 
     public function getCustomerSaleInvoice($customer_id)
     {
-        return $this->model->where('customer_id', $customer_id)->get();
+        return $this->model->where('customer_id', $customer_id)->with('saleTaxes')->get();
     }
 }
