@@ -213,4 +213,12 @@ class PurchaseQuotationRepository implements PurchaseQuotationRepositoryInterfac
         }])
         ->findOrFail($id);
     }
+
+    public function getPurchaseQuotations()
+    {
+        return $this->model->where('status', 'APPROVED')
+        ->with('vendor')->get();
+    }
+
+
 }

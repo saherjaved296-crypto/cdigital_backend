@@ -260,7 +260,8 @@ class PurchaseOrderRepository implements PurchaseOrderRepositoryInterface
 
     public function getPurchaseOrders()
     {
-        return $this->model->whereHas('purchaseOrderItems', function($query){
+        return $this->model->where('status', 'APPROVED')
+        ->whereHas('purchaseOrderItems', function($query){
             $query->where('remaining_quantity', '>', 0);
         })
         ->with([
