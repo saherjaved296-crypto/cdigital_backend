@@ -19,7 +19,7 @@ return new class extends Migration
             $table->longText('description')->nullable();
             $table->string('cheque_number');
             $table->enum('status',['PENDING','POSTED','REJECTED'])->default('PENDING');
-            $table->decimal('tota_amount', 20, 2)->default(0);
+            $table->decimal('total_amount', 20, 2)->default(0);
             $table->integer('number')->default(0);
             $table->date('approved_date')->nullable();
             $table->foreignId('created_by_id')->nullable()->constrained('users','id');
