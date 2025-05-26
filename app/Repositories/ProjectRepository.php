@@ -43,29 +43,29 @@ class ProjectRepository implements ProjectRepositoryInterface
             'project_boqs.item', 
             'customer',
             'department',
-            'purchaseRequisitions',
+            // 'purchaseRequisitions',
         ])->findOrFail($id);
     }
 
     public function create(array $data)
     {
-        DB::beginTransaction();
 
+        $current_year = date('y');
+        $code = generateVoucherCode('projects', 'code', 12, 'PJD-', $current_year);
+        
+        DB::beginTransaction();
         try {
 
             // Create Project
-            // return Auth::user();
             $project = $this->model->create([
                 'company_id'            => Auth::user()->company_id,
                 'name'            => $data['name'],
-                'code'            => $data['code'],
+                'code'            => $code,
                 'po_no'            => $data['po_no'],
-                'po_date' => $data['po_date'],
-                'budget'          => $data['budget'],
-                'client_type'       => $data['client_type'],
-                'department_id'          => $data['department_id'],
-                'completion_date'   => $data['completion_date'],
+                'po_date' => formatDateYmd($data['po_date']),
+                'completion_date'   => formatDateYmd($data['completion_date']),
                 'customer_id'            => $data['customer_id'],
+                'po_total_price'            => $data['po_price'],
                 'status'   => 'ACTIVE',
                 'description'   => $data['description'],
                 'created_by_id'    => Auth::id(),
@@ -84,8 +84,6 @@ class ProjectRepository implements ProjectRepositoryInterface
                         'designation'   => $focal_person['designation'],
                         'email'   => $focal_person['email'],
                         'contact'   => $focal_person['contact'],
-                        'mailing_address'   => $focal_person['mailing_address'],
-                        'office_phone'   => $focal_person['office_phone'],
                     ]);
                 }
             }
@@ -115,12 +113,11 @@ class ProjectRepository implements ProjectRepositoryInterface
             if (!empty($data['items'])) {
                 foreach ($data['items'] as $item) {
                     array_push($items, [
-                        'project_id' => $project->id, 
+                        'project_id' => $project->id,
                         'item_id'          => $item['item_id'],
-                        'code'          => $item['code'],
                         'quantity'          => $item['quantity'],
-                        'unit_price'          => $item['unit_price'],
-                        'total_price'          => $item['total_price'],
+                        'po_unit_price'          => $item['unit_price'],
+                        'budget_unit_price'          => $item['budget_price'],
                     ]);
                 }
             }
@@ -141,26 +138,20 @@ class ProjectRepository implements ProjectRepositoryInterface
     {
         $model = $this->model->findOrFail($id);
         DB::beginTransaction();
-        
-        $po_date= Carbon::parse($data['po_date'])->format('Y-m-d');
-        $complettion_date= Carbon::parse($data['completion_date'])->format('Y-m-d');
         try {
 
             // Update Project
             $model->update([
                 'company_id'            => Auth::user()->company_id,
                 'name'            => $data['name'],
-                'code'            => $data['code'],
                 'po_no'            => $data['po_no'],
-                'po_date' => $po_date,
-                'budget'          => $data['budget'],
-                'client_type'       => $data['client_type'],
-                'department_id'          => $data['department_id'],
-                'completion_date'   => $complettion_date,
+                'po_date' => formatDateYmd($data['po_date']),
+                'completion_date'   => formatDateYmd($data['completion_date']),
                 'customer_id'            => $data['customer_id'],
+                'po_total_price'            => $data['po_price'],
                 'status'   => 'ACTIVE',
                 'description'   => $data['description'],
-                'created_by_id'    => Auth::id(),
+                 'created_by_id'    => Auth::id(),
                 'updated_by_id'    => Auth::id(),
                 'created_at'       => now(),
                 'updated_at'       => now(),
@@ -179,8 +170,6 @@ class ProjectRepository implements ProjectRepositoryInterface
                         'designation'   => $focal_person['designation'],
                         'email'   => $focal_person['email'],
                         'contact'   => $focal_person['contact'],
-                        'mailing_address'   => $focal_person['mailing_address'],
-                        'office_phone'   => $focal_person['office_phone'],
                     ]);
                 }
             }
@@ -215,13 +204,13 @@ class ProjectRepository implements ProjectRepositoryInterface
                 ProjectBoq::where('project_id', $id)->delete();
 
                 foreach ($data['items'] as $item) {
+                    
                     array_push($items, [
-                        'project_id' => $id, 
+                        'project_id' => $id,
                         'item_id'          => $item['item_id'],
-                        'code'          => $item['code'],
                         'quantity'          => $item['quantity'],
-                        'unit_price'          => $item['unit_price'],
-                        'total_price'          => $item['quantity'] * $item['unit_price'],
+                        'po_unit_price'          => $item['po_unit_price'],
+                        'budget_unit_price'          => $item['budget_unit_price'],
                     ]);
                 }
             }
@@ -250,9 +239,15 @@ class ProjectRepository implements ProjectRepositoryInterface
         return $model;
     }
 
-    public function getCustomerProjects($id)
+    public function getProjects()
     {
-        return $this->model->where('customer_id', $id)->get();
+        return $this->model->when(request()->has('customer_id'),function($query){
+            $query->where('customer_id',request()->customer_id);
+        })->get();
+    }
+
+    public function getProjectBoqs($id){
+        return ProjectBoq::where('project_id', $id)->get();
     }
 
 

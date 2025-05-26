@@ -9,5 +9,7 @@ interface ProjectRepositoryInterface
     public function create(array $data);
     public function update($id, array $data);
     public function delete($id);
-    public function getCustomerProjects($id);
+    public function getProjects();
+    public function getProjectBoqs($id);
+    
 }

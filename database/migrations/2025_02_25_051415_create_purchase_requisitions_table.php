@@ -14,12 +14,15 @@ return new class extends Migration
         Schema::create('purchase_requisitions', function (Blueprint $table) {
             $table->id();
             $table->foreignId('company_id')->constrained('companies','id');
-            $table->string('title');
-            $table->string('pr_no')->nullable();
-            $table->date('requisition_date')->nullable();
-            $table->foreignId('requisition_type_id')->nullable()->constrained('requisition_types','id')->cascadeOnDelete();
+            $table->foreignId('requisition_type_id')->constrained('requisition_types','id')->cascadeOnDelete();
+            $table->foreignId('purchase_order_id')->nullable()->constrained('purchase_orders','id')->cascadeOnDelete();
+            $table->foreignId('vendor_id')->nullable()->constrained('customer_and_vendors','id')->cascadeOnDelete();
             $table->foreignId('project_id')->nullable()->constrained('projects','id')->cascadeOnDelete();
             $table->foreignId('project_site_id')->nullable()->constrained('sites','id')->cascadeOnDelete();
+            $table->string('pr_no')->nullable();
+            $table->text('description');
+            $table->date('requisition_date')->nullable();
+            $table->decimal('total_amount',20,2);
             $table->date('approved_date')->nullable();
             $table->foreignId('approved_by_id')->nullable()->constrained('users','id');
             $table->enum('status',['PENDING','APPROVED','REJECTED','CANCELLED'])->default('PENDING');

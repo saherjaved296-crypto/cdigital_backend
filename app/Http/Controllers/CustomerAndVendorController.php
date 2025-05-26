@@ -20,6 +20,10 @@ class CustomerAndVendorController extends Controller
         $customerAndVendors = $this->customerAndVendorRepository->all($type);
         return ResponseHelper::success($customerAndVendors);
     }
+    public function getTaxes(){
+        $taxes = $this->customerAndVendorRepository->getTaxes();
+        return ResponseHelper::success($taxes);
+    }
 
     public function show($type,$id)
     {
@@ -30,7 +34,12 @@ class CustomerAndVendorController extends Controller
     public function store($type,Request $request)
     {
         $customerAndVendor = $this->customerAndVendorRepository->create($type,$request->all());
-        return ResponseHelper::success($customerAndVendor,201);
+       
+        if($customerAndVendor['success'] == true){
+            return ResponseHelper::success($customerAndVendor,201);
+        }
+
+        return ResponseHelper::error($customerAndVendor['message'],400);
     }
 
     public function update($type,Request $request, $id)
@@ -43,5 +52,11 @@ class CustomerAndVendorController extends Controller
     {
         $this->customerAndVendorRepository->delete($type,$id);
         return ResponseHelper::success(null);
+    }
+
+    public function getCustomerVendor($type)
+    {
+        $customerAndVendors = $this->customerAndVendorRepository->getCustomerVendor($type);
+        return ResponseHelper::success($customerAndVendors);
     }
 }

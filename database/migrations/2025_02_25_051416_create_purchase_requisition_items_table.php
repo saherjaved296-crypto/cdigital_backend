@@ -13,11 +13,13 @@ return new class extends Migration
     {
         Schema::create('purchase_requisition_items', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('purchase_requisition_id')->nullable()->constrained('purchase_requisitions','id');
-            $table->foreignId('item_id')->nullable()->constrained('items','id')->cascadeOnDelete();
-            $table->longText('item_detail')->nullable();
-            $table->integer('estimated_price')->nullable();
-            $table->integer('quantity')->nullable();
+            $table->foreignId('purchase_requisition_id')->constrained('purchase_requisitions','id');
+            $table->foreignId('purchase_order_item_id')->constrained('purchase_order_items','id')->cascadeOnDelete();
+            $table->foreignId('tax_id')->constrained('taxes', 'id')->cascadeOnDelete();
+            $table->text('description')->nullable();
+            $table->decimal('amount',20,2);
+            $table->decimal('tax_amount',20,2)->default(0);
+            $table->integer('quantity')->default(1);
             $table->foreignId('created_by_id')->nullable()->constrained('users','id');
             $table->foreignId('updated_by_id')->nullable()->constrained('users','id');
             $table->softDeletes();

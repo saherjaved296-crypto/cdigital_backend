@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Models\CustomerAndVendor;
+use App\Repositories\TaxRepository;
 use App\Repositories\ItemRepository;
 use App\Repositories\RoleRepository;
 use App\Repositories\TypeRepository;
@@ -15,15 +16,30 @@ use App\Repositories\ProjectRepository;
 use Illuminate\Support\ServiceProvider;
 use App\Repositories\CategoryRepository;
 use App\Repositories\CustomerRepository;
+use App\Repositories\PettyCashRepository;
 use App\Repositories\DemographyRepository;
 use App\Repositories\TaxPaymentRepository;
+use App\Repositories\SaleInvoiceRepository;
 use App\Repositories\GlobalSettingRepository;
 use App\Repositories\PurchaseOrderRepository;
 use App\Repositories\ChartOfAccountRepository;
+use App\Repositories\JournalVoucherRepository;
 use App\Repositories\AccountCategoryRepository;
+use App\Repositories\PurchaseVoucherRepository;
+use App\Repositories\RequisitionTypeRepository;
+use App\Repositories\VendorDebitNoteRepository;
+use App\Repositories\OtherBankPaymentRepository;
+use App\Repositories\OtherBankReceiptRepository;
 use App\Repositories\BankReconcilitionRepository;
 use App\Repositories\CustomerAndVendorRepository;
+use App\Repositories\PurchaseQuotationRepository;
+use App\Repositories\VendorBankPaymentRepository;
+use App\Repositories\CustomerCreditNoteRepository;
+use App\Repositories\BankTransferVoucherRepository;
+use App\Repositories\CustomerBankReceiptRepository;
 use App\Repositories\PurchaseRequisitionRepository;
+use App\Repositories\CustomerRefundVoucherRepository;
+use App\Repositories\Interfaces\TaxRepositoryInterface;
 use App\Repositories\Interfaces\ItemRepositoryInterface;
 use App\Repositories\Interfaces\RoleRepositoryInterface;
 use App\Repositories\Interfaces\TypeRepositoryInterface;
@@ -34,37 +50,34 @@ use App\Repositories\Interfaces\CompanyRepositoryInterface;
 use App\Repositories\Interfaces\ProjectRepositoryInterface;
 use App\Repositories\Interfaces\CategoryRepositoryInterface;
 use App\Repositories\Interfaces\CustomerRepositoryInterface;
+use App\Repositories\Interfaces\PettyCashRepositoryInterface;
 use App\Repositories\Interfaces\DemographyRepositoryInterface;
 use App\Repositories\Interfaces\TaxPaymentRepositoryInterface;
 use App\Repositories\Interfaces\SaleInvoiceRepositoryInterface;
 use App\Repositories\Interfaces\GlobalSettingRepositoryInterface;
 use App\Repositories\Interfaces\PurchaseOrderRepositoryInterface;
 use App\Repositories\Interfaces\ChartOfAccountRepositoryInterface;
+use App\Repositories\Interfaces\JournalVoucherRepositoryInterface;
 use App\Repositories\Interfaces\AccountCategoryRepositoryInterface;
 use App\Repositories\Interfaces\PurchaseVoucherRepositoryInterface;
+use App\Repositories\Interfaces\RequisitionTypeRepositoryInterface;
+use App\Repositories\Interfaces\VendorDebitNoteRepositoryInterface;
+use App\Repositories\Interfaces\OtherBankPaymentRepositoryInterface;
+use App\Repositories\Interfaces\OtherBankReceiptRepositoryInterface;
 use App\Repositories\Interfaces\BankReconcilitionRepositoryInterface;
 use App\Repositories\Interfaces\CustomerAndVendorRepositoryInterface;
 use App\Repositories\Interfaces\PurchaseQuotationRepositoryInterface;
 use App\Repositories\Interfaces\VendorBankPaymentRepositoryInterface;
-use App\Repositories\Interfaces\PurchaseRequisitionRepositoryInterface;
-use App\Repositories\PurchaseQuotationRepository;
-use App\Repositories\PurchaseVoucherRepository;
-use App\Repositories\BankPaymentRepository;
-use App\Repositories\CustomerCreditNoteRepository;
-use App\Repositories\CustomerBankReceiptRepository;
-use App\Repositories\Interfaces\BankPaymentRepositoryInterface;
-use App\Repositories\Interfaces\CustomerBankReceiptRepositoryInterface;
-use App\Repositories\BankTransferVoucherRepository;
-use App\Repositories\Interfaces\BankTransferVoucherRepositoryInterface;
 use App\Repositories\Interfaces\CustomerCreditNoteRepositoryInterface;
-use App\Repositories\Interfaces\JournalVoucherRepositoryInterface;
-use App\Repositories\SaleInvoiceRepository;
-use App\Repositories\VendorBankPaymentRepository;
-use App\Repositories\Interfaces\OtherBankReceiptRepositoryInterface;
-use App\Repositories\Interfaces\PettyCashRepositoryInterface;
-use App\Repositories\JournalVoucherRepository;
-use App\Repositories\OtherBankReceiptRepository;
-use App\Repositories\PettyCashRepository;
+use App\Repositories\Interfaces\BankTransferVoucherRepositoryInterface;
+use App\Repositories\Interfaces\CustomerBankReceiptRepositoryInterface;
+use App\Repositories\Interfaces\PurchaseRequisitionRepositoryInterface;
+use App\Repositories\Interfaces\CustomerRefundVoucherRepositoryInterface;
+use App\Repositories\ReportGeneralLedgerRepository;
+use App\Repositories\Interfaces\ReportGeneralLedgerRepositoryInterface;
+
+
+
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -92,7 +105,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(DemographyRepositoryInterface::class,DemographyRepository::class);
         $this->app->bind(AccountCategoryRepositoryInterface::class,AccountCategoryRepository::class);
         $this->app->bind(PurchaseVoucherRepositoryInterface::class,PurchaseVoucherRepository::class);
-        $this->app->bind(BankPaymentRepositoryInterface::class,BankPaymentRepository::class);
+        $this->app->bind(OtherBankPaymentRepositoryInterface::class,OtherBankPaymentRepository::class);
         $this->app->bind(VendorBankPaymentRepositoryInterface::class,VendorBankPaymentRepository::class);
         $this->app->bind(SaleInvoiceRepositoryInterface::class,SaleInvoiceRepository::class);
         $this->app->bind(BankTransferVoucherRepositoryInterface::class,BankTransferVoucherRepository::class);
@@ -102,9 +115,12 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(OtherBankReceiptRepositoryInterface::class,OtherBankReceiptRepository::class);
         $this->app->bind(CustomerAndVendorRepositoryInterface::class,CustomerAndVendorRepository::class);
         $this->app->bind(JournalVoucherRepositoryInterface::class,JournalVoucherRepository::class);
+        $this->app->bind(VendorDebitNoteRepositoryInterface::class,VendorDebitNoteRepository::class);
         $this->app->bind(PettyCashRepositoryInterface::class,PettyCashRepository::class);
-
-
+        $this->app->bind(CustomerRefundVoucherRepositoryInterface::class,CustomerRefundVoucherRepository::class);
+        $this->app->bind(RequisitionTypeRepositoryInterface::class,RequisitionTypeRepository::class);
+        $this->app->bind(TaxRepositoryInterface::class,TaxRepository::class);
+        $this->app->bind(ReportGeneralLedgerRepositoryInterface::class, ReportGeneralLedgerRepository::class);
     }
 
     /**

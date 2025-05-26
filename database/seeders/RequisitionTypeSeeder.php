@@ -14,11 +14,24 @@ class RequisitionTypeSeeder extends Seeder
     public function run(): void
     {
         RequisitionType::create([
-            'name' => "Project",
-            'is_project' => 1
+            'name' => "Project BOQs",
+            'type' => 'VBP'
         ]);
         RequisitionType::create([
-            'name' => "Other",
+            'name' => "Project Others",
+            'type' => 'OBP'
+        ]);
+        RequisitionType::create([
+            'name' => "Vendor Project Others",
+            'type' => 'VBP'
+        ]);
+        RequisitionType::create([
+            'name' => "Vendor Others",
+            'type' => 'VBP'
+        ]);
+        RequisitionType::create([
+            'name' => "Others",
+            'type' => 'OBP'
         ]);
     }
 }

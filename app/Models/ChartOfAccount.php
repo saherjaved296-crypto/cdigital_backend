@@ -2,14 +2,15 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletes;
 use App\Traits\Creator;
 use App\Traits\Updator;
+use App\Traits\CompanyFilterTrait;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class ChartOfAccount extends Model
 {
-    use SoftDeletes,Creator,Updator;
+    use SoftDeletes,Creator,Updator,CompanyFilterTrait;
     protected $guarded=[];
     public function parent(){
         return $this->belongsTo(Type::class,'parent_id','id');
@@ -37,14 +38,17 @@ class ChartOfAccount extends Model
         return $this->hasOne(BankPayment::class, 'bank_account_id', 'id');
     }
 
-    public function categories()
+
+    public function accountCategory()
     {
-        return $this->hasOne(Category::class, 'chart_of_account_id', 'id');
+        return $this->belongsTo(AccountCategory::class, 'account_category_id', 'id');
     }
 
-    public function accountCategories()
-    {
-        return $this->hasOne(AccountCategory::class, 'chart_of_account_id', 'id');
+    public function companyTax(){
+        return $this->hasOne(Tax::class,'company_tax_account_id','id');
+    }
+    public function vendorTax(){
+        return $this->hasOne(Tax::class,'vendor_tax_account_id','id');
     }
 
 }

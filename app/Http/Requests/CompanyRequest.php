@@ -16,9 +16,10 @@ class CompanyRequest extends FormRequest
         return [
             'name' => 'required|string',
             'legal_name' => 'required|string',
-            'code' => 'required|string',
+            'code' => 'nullable|string',
             'phone' => 'required|string',
-            'fix' => 'nullable|string',
+            'email' => 'required|string',
+            'address' => 'required|string',
             'description' => 'nullable|string',
             'logo' => 'nullable|image',
         ];

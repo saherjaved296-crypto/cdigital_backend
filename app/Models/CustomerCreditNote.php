@@ -24,17 +24,17 @@ class CustomerCreditNote extends Model
     {
         return $this->belongsTo(Sale::class,'sale_id','id');
     }
-    public function customerCreditNoteItems()
-    {
-        return $this->hasMany(CustomerCreditNoteItem::class,'customer_credit_note_id','id');
-    }
-    
     public function company()
     {
         return $this->belongsTo(Company::class,'company_id','id');
     }
 
-    public function otherSalesChartOfAccount(){
+    public function saleChartOfAccount(){
         return $this->belongsTo(ChartOfAccount::class,'sale_account_id','id');
+    }
+
+    public function creditNoteTaxes()
+    {
+        return $this->hasMany(CustomerCreditNoteTax::class,'customer_credit_note_id','id');
     }
 }

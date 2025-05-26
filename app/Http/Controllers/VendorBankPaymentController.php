@@ -54,9 +54,15 @@ class VendorBankPaymentController extends Controller
         return ResponseHelper::success(null);
     }
 
-    public function getPurchaseVouchers()
+    public function getPurchaseVoucher($id)
     {
-        $vouchers = $this->vendorBankPaymentRepository->getPurchaseVouchers();
+        $vouchers = $this->vendorBankPaymentRepository->getPurchaseVoucher($id);
+        return ResponseHelper::success($vouchers);
+    }
+
+    public function getVendorPurchaseVouchers($id)
+    {
+        $vouchers = $this->vendorBankPaymentRepository->getVendorPurchaseVouchers($id);
         return ResponseHelper::success($vouchers);
     }
 
@@ -67,5 +73,10 @@ class VendorBankPaymentController extends Controller
             return ResponseHelper::success($response['vendorBankPayment'],200);
         }
         return ResponseHelper::error($response['message'],400);
+    }
+
+    public function getVendorBankPayments(){
+        $vendorBankPayments = $this->vendorBankPaymentRepository->getVendorBankPayments();
+        return ResponseHelper::success($vendorBankPayments);
     }
 }

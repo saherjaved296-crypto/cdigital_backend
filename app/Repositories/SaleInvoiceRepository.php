@@ -6,6 +6,7 @@ use App\Models\Sale;
 use App\Models\SaleItem;
 use App\Models\Transaction;
 use App\Models\AccountCategory;
+use App\Models\SaleTax;
 use App\Models\TransactionDetail;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
@@ -30,22 +31,23 @@ class SaleInvoiceRepository implements SaleInvoiceRepositoryInterface
 
     public function find($id)
     {
-        return $this->model->with(['customer.chartOfAccount', 'otherSalesChartOfAccount', 'creator', 'approved_by','saleItems'])->findOrFail($id);
+        return $this->model->with(['customer.chartOfAccount', 'saleChartOfAccount', 'creator', 'approved_by','saleTaxes.tax.companyTaxAccount'])->findOrFail($id);
     }
 
     public function create(array $data)
     {
-        $current_year = date('y');
-        $code = generateVoucherCode('sales', 'code', 11, 'SI-', $current_year);
-        $otherSales = AccountCategory::where('name', 'LIKE', "%other sales%")->first();
+        $sale = AccountCategory::CompanyFilter()->where('name', "Sale")->first();
 
-        if (!$otherSales) {
-            return [
-                'success' => false,
-                'message' => "Other Sales account does not exists"
-            ];
+        if (!$sale) {
+            if(!$sale->chartOfAccount){
+                return [
+                    'success' => false,
+                    'message' => "Sales account does not exists"
+                ];
+            }
         }
-
+        
+        $code_response= generateCode('sales','SI');
         try {
             DB::beginTransaction();
 
@@ -54,30 +56,36 @@ class SaleInvoiceRepository implements SaleInvoiceRepositoryInterface
                 'company_id' => Auth::user()->company_id,
                 'customer_id' => $data['customer_id'],
                 'project_id' => $data['project_id'],
-                'other_sale_account_id' => $otherSales->chart_of_account_id,
-                'code' => $code,
+                'sale_account_id' => $sale->chartOfAccount->id,
+                'code' => $code_response['code'],
+                'number' => $code_response['number'],
                 'date' => formatDateYmd($data['date']),
-                'invoice_number' => $data['invoice_number'],
                 'description'          => $data['description'],
+                'amount' => $data['amount'],
+                'total_tax_amount' => $data['total_tax_amount'],
                 'total_amount' => $data['total_amount'],
                 'created_by_id'    => Auth::id(),
                 'created_at'       => now(),
             ]);
+            
 
             // Prepare Sale Invoice Items for Bulk Insert
-            $items = [];
-            if (!empty($data['sale_items'])){
-                foreach ($data['sale_items'] as $item) {
-                    $items[] = [
+            $taxes = [];
+            if (!empty($data['taxes'])){
+                foreach ($data['taxes'] as $tax) {
+                    if($tax['amount'] == 0){
+                        continue;
+                    }
+                    $taxes[] = [
                         'sale_id' => $saleInvoice->id,
-                        'description'                => $item['description'],
-                        'amount'                => $item['amount'],
+                        'tax_id' => $tax['tax_id'],
+                        'amount'                => $tax['amount'],
                         'created_by_id'           => Auth::id(),
                         'updated_by_id'           => Auth::id(),
                     ];
                 }
     
-                SaleItem::insert($items);
+                SaleTax::insert($taxes);
             }
 
             DB::commit();
@@ -93,43 +101,41 @@ class SaleInvoiceRepository implements SaleInvoiceRepositoryInterface
 
     public function update($id, array $data)
     {
-        $model = $this->model->findOrFail($id);
+        $saleInvoice = $this->model->findOrFail($id);
 
         try {
             DB::beginTransaction();
 
             // Update Sale Invoice
-            $saleInvoice = $model->update([
+            $saleInvoice->update([
                 'customer_id' => $data['customer_id'],
                 'project_id' => $data['project_id'],
                 'date' => formatDateYmd($data['date']),
-                'invoice_number' => $data['invoice_number'],
                 'description'          => $data['description'],
+                'amount' => $data['amount'],
+                'total_tax_amount' => $data['total_tax_amount'],
                 'total_amount' => $data['total_amount'],
-                'created_by_id'    => Auth::id(),
                 'updated_by_id'    => Auth::id(),
-                'created_at'       => now(),
-                'updated_at'       => now(),
             ]);
 
             // Prepare Sale Invoice Items for Bulk Insert
-            $items = [];
-
-            if (!empty($data['sale_items'])) {
-
-                SaleItem::where('sale_id', $id)->delete();
-
-                foreach ($data['sale_items'] as $item) {
-                    $items[] = [
-                        'sale_id' => $id,
-                        'description'           => $item['description'],
-                        'amount'                => $item['amount'],
+            $taxes = [];
+            if (!empty($data['taxes'])){
+                SaleTax::where('sale_id', $saleInvoice->id)->delete();
+                foreach ($data['taxes'] as $tax) {
+                    if($tax['amount'] == 0){
+                        continue;
+                    }
+                    $taxes[] = [
+                        'sale_id' => $saleInvoice->id,
+                        'tax_id' => $tax['tax_id'],
+                        'amount'                => $tax['amount'],
                         'created_by_id'           => Auth::id(),
                         'updated_by_id'           => Auth::id(),
                     ];
                 }
-
-                SaleItem::insert($items);
+    
+                SaleTax::insert($taxes);
             }
 
             DB::commit();
@@ -148,48 +154,45 @@ class SaleInvoiceRepository implements SaleInvoiceRepositoryInterface
         try {
 
             $saleInvoice = $this->model->where('id', $id)
-                ->with(['saleItems'])
+                ->with(['saleTaxes.tax', 'customer.chartOfAccount', 'saleChartOfAccount'])
                 ->first();
 
+                if(!$saleInvoice){
+                    return [
+                        'success' => false,
+                        'message' => "Sale Invoice not found."
+                    ];
+                }
+                if($saleInvoice->status == 'POSTED'){
+                    return [
+                        'success' => false,
+                        'message' => "Sale Invoice already posted."
+                    ];
+                }
+
                 // $saleInvoice->customer->chartOfAccount->id
+                $total_debit = (float) $saleInvoice->total_amount;
+            $total_taxes = (float) collect($saleInvoice->saleTaxes)->sum('amount');
+            $amount_with_out_tax = (float) $saleInvoice->amount;
 
-            DB::beginTransaction();
-
-            $total_debit = (float) collect($saleInvoice->saleItems)->sum('amount');
-            $total_credit = (float) $saleInvoice->total_amount;
-
-            if ($total_debit !== $total_credit) {
+            $total_credit = $total_taxes + $amount_with_out_tax;
+            if ($total_debit != $total_credit) {
                 return [
                     'success' => false,
                     'message' => "Debit amount and Credit amount must be equal."
                 ];
             }
 
-
-            $saleInvoice->update([
-                'status' => 'APPROVED',
-                'approved_by_id' => Auth::id(),
-                'approved_date' => now(),
-            ]);
+            DB::beginTransaction();
 
             $transaction = Transaction::create([
                 'company_id' => Auth::user()->company_id,
                 'transactionable_id' => $saleInvoice->id,
                 'transactionable_type' => Sale::class,
+                'date'=>$saleInvoice->date,
                 'created_by_id'    => Auth::id(),
                 'updated_by_id'    => Auth::id(),
             ]);
-
-            // Other Sale Transaction
-            TransactionDetail::create([
-                'transaction_id' => $transaction->id,
-                'chart_of_account_id' => $saleInvoice->other_sale_account_id,
-                'amount' => $saleInvoice->total_amount,
-                'type' => 'CREDIT',
-                'description' => $saleInvoice->description,
-                'reference' => $saleInvoice->code,
-            ]);
-
 
             // Customer Transaction
             TransactionDetail::create([
@@ -199,6 +202,41 @@ class SaleInvoiceRepository implements SaleInvoiceRepositoryInterface
                 'type' => 'DEBIT',
                 'description' => $saleInvoice->description,
                 'reference' => $saleInvoice->code,
+                'created_by_id'    => Auth::id(),
+                'updated_by_id'    => Auth::id(),
+            ]);
+
+            // Sale Transaction
+            TransactionDetail::create([
+                'transaction_id' => $transaction->id,
+                'chart_of_account_id' => $saleInvoice->sale_account_id,
+                'amount' => $saleInvoice->amount,
+                'type' => 'CREDIT',
+                'description' => $saleInvoice->description,
+                'reference' => $saleInvoice->code,
+                'created_by_id'    => Auth::id(),
+                'updated_by_id'    => Auth::id(),
+            ]);
+
+            
+
+            foreach ($saleInvoice->saleTaxes as $tax) {
+                TransactionDetail::create([
+                    'transaction_id' => $transaction->id,
+                    'chart_of_account_id' => $tax->tax->company_tax_account_id,
+                    'amount' => $tax->amount,
+                    'type' => 'CREDIT',
+                    'description' => $saleInvoice->description,
+                    'reference' => $saleInvoice->code,
+                    'created_by_id'    => Auth::id(),
+                'updated_by_id'    => Auth::id(),
+                ]);
+            }
+
+            $saleInvoice->update([
+                'status' => 'POSTED',
+                'approved_by_id' => Auth::id(),
+                'approved_date' => now(),
             ]);
 
 
@@ -222,11 +260,14 @@ class SaleInvoiceRepository implements SaleInvoiceRepositoryInterface
 
     public function getSaleInvoices()
     {
-        return $this->model->whereColumn('paid_amount', '<', 'total_amount')->get();
+        return $this->model->when(request()->has('customer_id'), function ($query) {
+                return $query->where('customer_id', request()->input('customer_id'));
+            })
+        ->whereColumn('paid_amount', '<', 'total_amount')->with('saleTaxes.tax')->get();
     }
 
     public function getCustomerSaleInvoice($customer_id)
     {
-        return $this->model->where('customer_id', $customer_id)->get();
+        return $this->model->where('customer_id', $customer_id)->with('saleTaxes')->get();
     }
 }

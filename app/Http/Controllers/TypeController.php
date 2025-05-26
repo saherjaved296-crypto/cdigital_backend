@@ -22,11 +22,20 @@ class TypeController extends Controller
         $types = $this->typeRepository->all();
         return ResponseHelper::success($types);
     }
-   
+
+    public function all($type=null)
+    {
+        $types = $this->typeRepository->all($type);
+        return ResponseHelper::success($types);
+    }
 
     public function getParentTypes(){
         $parents = $this->typeRepository->getParentTypes();
         return ResponseHelper::success($parents,200);
+    }
+    public function dropdownItems($type=null){
+        $dropdownItems = $this->typeRepository->getDropdownItems($type);
+        return ResponseHelper::success($dropdownItems,200);
     }
     public function getChildType($parent_type_name){
         $types = $this->typeRepository->getChildType(parent_type_name: $parent_type_name);

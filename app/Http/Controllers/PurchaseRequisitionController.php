@@ -38,14 +38,24 @@ class PurchaseRequisitionController extends Controller
 
     public function store(Request $request)
     {
-        $purchaseRequisition = $this->purchaseRequisitionRepository->create($request->all());
-        return ResponseHelper::success($purchaseRequisition,201);
+        $reponse = $this->purchaseRequisitionRepository->create($request->all());
+
+        if($reponse['success'] == true){
+            return ResponseHelper::success($reponse['purchaseRequisition'],201);
+        }
+
+        return ResponseHelper::error($reponse['message'],400);
     }
 
     public function update(Request $request, $id)
     {
-        $purchaseRequisition = $this->purchaseRequisitionRepository->update($id, $request->all());
-        return ResponseHelper::success($purchaseRequisition);
+        $reponse = $this->purchaseRequisitionRepository->update($id,$request->all());
+
+        if($reponse['success'] == true){
+            return ResponseHelper::success($reponse['purchaseRequisition'],200);
+        }
+
+        return ResponseHelper::error($reponse['message'],400);
     }
 
     public function destroy($id)
@@ -65,4 +75,11 @@ class PurchaseRequisitionController extends Controller
         $sites = Site::where('project_id', $id)->select('id', 'name')->get();
         return response()->json($sites);
     }
+
+    public function getRequisitions()
+    {
+        $purchaseRequisition = $this->purchaseRequisitionRepository->getRequisitions();
+        return ResponseHelper::success($purchaseRequisition);
+    }
+
 }

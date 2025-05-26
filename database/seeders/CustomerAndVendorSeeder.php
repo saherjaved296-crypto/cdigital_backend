@@ -2,156 +2,154 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
-use App\Models\Demography;
-use App\Models\CustomerAndVendor;
+use Illuminate\Support\Facades\DB;
+
 class CustomerAndVendorSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
-    public function run(): void
+    public function run()
     {
-        // Create Countries
-        $Pakistan = Demography::create([
-            'name' => 'Pakistan',
-            'type' => 'COUNTRY',
-            'parent_id' => null,
-        ]);
-        $china = Demography::create([
-            'name' => 'China',
-            'type' => 'COUNTRY',
-            'parent_id' => null,
-        ]);
-
-        // Create Cities
-
-        $islamabad = Demography::create([
-                'name' => 'Islamabad',
-                'type' => 'CITY',
-                'parent_id' =>  $Pakistan->id, 
-        ]);
-        $lahore = Demography::create([
-                'name' => 'Lahore',
-                'type' => 'CITY',
-                'parent_id' =>  $Pakistan->id, 
-        ]);
-        $karachi = Demography::create([
-                'name' => 'Karachi',
-                'type' => 'CITY',
-                'parent_id' => $Pakistan->id, 
-        ]);
-
-        $beijing = Demography::create([
-            'name' => 'Beijing',
-            'type' => 'CITY',
-            'parent_id' =>  $china->id, 
-        ]);
-        $chongqing = Demography::create([
-            'name' => 'Chongqing',
-            'type' => 'CITY',
-            'parent_id' =>  $china->id, 
-        ]);
-        $shanghai = Demography::create([
-            'name' => 'Shanghai',
-            'type' => 'CITY',
-            'parent_id' =>  $china->id, 
-        ]);
-
-        // Create Customers
-
-        $customers = [
+        DB::table('customer_and_vendors')->insert(
             [
-                'company_id' => 1,
-                'name' => 'John Doe',
-                'management_notes' => 'lorem ipsum lorem ipsumlorem ipsum',
-                'address' => 'chaklala scheme 3', 
-                'phone_number' => '78766666666',
-                'management_notes' => 'management notes',
-                'ntn_number' => '4444444444444',
-                'email' => 'john@example.com',
-                'type' => 'CUSTOMER',
-                'country_id'=>$Pakistan->id,
-                'city_id'=>$islamabad->id,
-
-            ],
-            [
-                'company_id' => 1,
-                'name' => 'Smith',
-                'management_notes' => 'lorem ipsum lorem ipsumlorem ipsum',
-                'address' => 'chaklala scheme 3',
-                'phone_number' => '78766666666',
-                'management_notes' => 'management notes',
-                'ntn_number' => '5443444844444',
-                'email' => 'smith@example.com',
-                'type' => 'CUSTOMER',
-                'country_id'=>$Pakistan->id,
-                'city_id'=>$karachi->id,
-
-            ],
-            [
-                'company_id' => 1,
-                'name' => 'Bright',
-                'management_notes' => 'lorem ipsum lorem ipsumlorem ipsum',
-                'address' => 'chaklala scheme 3',
-                'phone_number' => '78766666666',
-                'management_notes' => 'management notes',
-                'ntn_number' => '2444444444444',
-                'email' => 'bright@example.com',
-                'type' => 'CUSTOMER',
-                'country_id'=>$Pakistan->id,
-                'city_id'=>$lahore->id,
-
-            ],
-        ];
-
-        CustomerAndVendor::insert($customers);
-
-        // Insert Vendors
-
-        $vendors = [
-            [
-                'company_id' => 1,
-                'name' => 'John Doe',
-                'management_notes' => 'lorem ipsum lorem ipsumlorem ipsum',
-                'address' => 'chaklala scheme 3',
-                'phone_number' => '78766666666',
-                'management_notes' => 'management notes',
-                'ntn_number' => '4444444444444',
-                'email' => 'doe@example.com',
-                'type' => 'VENDOR',
-                'country_id'=>$china->id,
-                'city_id'=>$beijing->id,
-            ],
-            [
-                'company_id' => 1,
-                'name' => 'Mr Gold',
-                'management_notes' => 'lorem ipsum lorem ipsumlorem ipsum',
-                'address' => 'chaklala scheme 3',
-                'phone_number' => '78766666666',
-                'management_notes' => 'management notes',
-                'ntn_number' => '5443444844444',
-                'email' => 'gold@example.com',
-                'type' => 'VENDOR',
-                'country_id'=>$china->id,
-                'city_id'=>$chongqing->id,
-            ],
-            [
-                'company_id' => 1,
-                'name' => 'Luke',
-                'management_notes' => 'lorem ipsum lorem ipsumlorem ipsum',
-                'address' => 'chaklala scheme 3',
-                'phone_number' => '78766666666',
-                'management_notes' => 'management notes',
-                'ntn_number' => '2444444444444',
-                'email' => 'luke@example.com',
-                'type' => 'VENDOR',
-                'country_id'=>$china->id,
-                'city_id'=>$shanghai->id,
-            ],
-        ];
-
-        CustomerAndVendor::insert($vendors);
+  [
+    'id' => 1,
+    'company_id' => 1,
+    'chart_of_account_id' => 5,
+    'name' => 'Customer A',
+    'email' => 'CustomerA@example.com',
+    'phone_number' => '78766666666',
+    'ntn_number' => '4444444444444',
+    'pst_number' => NULL,
+    'management_notes' => 'management notes',
+    'address' => 'chaklala scheme 3',
+    'client_type_id' => NULL,
+    'govt_department_id' => NULL,
+    'private_institute_name' => NULL,
+    'type' => 'CUSTOMER',
+    'country_id' => 1,
+    'city_id' => 3,
+    'created_by_id' => NULL,
+    'updated_by_id' => NULL,
+    'deleted_at' => NULL,
+    'created_at' => NULL,
+    'updated_at' => '2025-05-08 09:37:07',
+  ],
+  [
+    'id' => 2,
+    'company_id' => 1,
+    'chart_of_account_id' => 6,
+    'name' => 'Customer B',
+    'email' => 'customerB@example.com',
+    'phone_number' => '78766666666',
+    'ntn_number' => '5443444844444',
+    'pst_number' => NULL,
+    'management_notes' => 'management notes',
+    'address' => 'chaklala scheme 3',
+    'client_type_id' => NULL,
+    'govt_department_id' => NULL,
+    'private_institute_name' => NULL,
+    'type' => 'CUSTOMER',
+    'country_id' => 1,
+    'city_id' => 5,
+    'created_by_id' => NULL,
+    'updated_by_id' => NULL,
+    'deleted_at' => NULL,
+    'created_at' => NULL,
+    'updated_at' => '2025-05-08 09:37:18',
+  ],
+  [
+    'id' => 3,
+    'company_id' => 1,
+    'chart_of_account_id' => NULL,
+    'name' => 'Customer C',
+    'email' => 'CustomerC@example.com',
+    'phone_number' => '78766666666',
+    'ntn_number' => '2444444444444',
+    'pst_number' => NULL,
+    'management_notes' => 'management notes',
+    'address' => 'chaklala scheme 3',
+    'client_type_id' => NULL,
+    'govt_department_id' => NULL,
+    'private_institute_name' => NULL,
+    'type' => 'CUSTOMER',
+    'country_id' => 1,
+    'city_id' => 4,
+    'created_by_id' => NULL,
+    'updated_by_id' => NULL,
+    'deleted_at' => NULL,
+    'created_at' => NULL,
+    'updated_at' => NULL,
+  ],
+  [
+    'id' => 4,
+    'company_id' => 1,
+    'chart_of_account_id' => 13,
+    'name' => 'Vendor A',
+    'email' => 'vednorA@example.com',
+    'phone_number' => '78766666666',
+    'ntn_number' => '4444444444444',
+    'pst_number' => NULL,
+    'management_notes' => 'management notes',
+    'address' => 'chaklala scheme 3',
+    'client_type_id' => NULL,
+    'govt_department_id' => NULL,
+    'private_institute_name' => NULL,
+    'type' => 'VENDOR',
+    'country_id' => 2,
+    'city_id' => 6,
+    'created_by_id' => NULL,
+    'updated_by_id' => NULL,
+    'deleted_at' => NULL,
+    'created_at' => NULL,
+    'updated_at' => '2025-05-08 09:37:44',
+  ],
+  [
+    'id' => 5,
+    'company_id' => 1,
+    'chart_of_account_id' => 14,
+    'name' => 'Vendor B',
+    'email' => 'vendorB@example.com',
+    'phone_number' => '78766666666',
+    'ntn_number' => '5443444844444',
+    'pst_number' => NULL,
+    'management_notes' => 'management notes',
+    'address' => 'chaklala scheme 3',
+    'client_type_id' => NULL,
+    'govt_department_id' => NULL,
+    'private_institute_name' => NULL,
+    'type' => 'VENDOR',
+    'country_id' => 2,
+    'city_id' => 7,
+    'created_by_id' => NULL,
+    'updated_by_id' => NULL,
+    'deleted_at' => NULL,
+    'created_at' => NULL,
+    'updated_at' => '2025-05-08 09:37:53',
+  ],
+  [
+    'id' => 6,
+    'company_id' => 1,
+    'chart_of_account_id' => NULL,
+    'name' => 'Vendor C',
+    'email' => 'vendorC@example.com',
+    'phone_number' => '78766666666',
+    'ntn_number' => '2444444444444',
+    'pst_number' => NULL,
+    'management_notes' => 'management notes',
+    'address' => 'chaklala scheme 3',
+    'client_type_id' => NULL,
+    'govt_department_id' => NULL,
+    'private_institute_name' => NULL,
+    'type' => 'VENDOR',
+    'country_id' => 2,
+    'city_id' => 8,
+    'created_by_id' => NULL,
+    'updated_by_id' => NULL,
+    'deleted_at' => NULL,
+    'created_at' => NULL,
+    'updated_at' => NULL,
+  ],
+]
+        );
     }
 }

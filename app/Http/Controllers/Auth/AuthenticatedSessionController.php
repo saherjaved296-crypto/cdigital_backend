@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
+use App\Models\GlobalSetting;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -35,9 +36,17 @@ class AuthenticatedSessionController extends Controller
     }
 
     public function getUser(Request $request){
+        // $user = $request->user()->with('company');
         $user = $request->user();
         $roles = $user->getRoleNames();
         $permissions = $user->getAllPermissions();
+        
+        if($user){
+            $globalSetting = GlobalSetting::where('company_id', $user->company_id)->first();
+            $currentDate = now();
+            $dateBeforeAccountingDays = $currentDate->copy()->subDays($globalSetting->accounting_days);
+        }
+        
         
         // Transform permissions into abilityRules
         // if($roles[0] == 'Super Admin'){
@@ -57,6 +66,8 @@ class AuthenticatedSessionController extends Controller
         //         ];
         //     })->toArray();
         // }
+        $user->globalSetting = $globalSetting;
+        $user->dateBeforeAccountingDays = $dateBeforeAccountingDays;
        
         $abilityRules = [
             [
@@ -68,6 +79,7 @@ class AuthenticatedSessionController extends Controller
         return response()->json([
             'user' => $user,
             'roles' => $roles,
+            'companyData'=>$user->company,
             'abilityRules' => $abilityRules,
         ], 200);
         

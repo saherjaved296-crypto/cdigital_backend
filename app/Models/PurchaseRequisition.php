@@ -15,6 +15,11 @@ class PurchaseRequisition extends Model
         return $this->belongsTo(Projects::class, 'project_id')->select('id', 'name');
     }
 
+    public function vendor()
+    {
+        return $this->belongsTo(CustomerAndVendor::class, 'vendor_id')->select('id', 'name');
+    }
+
     public function site()
     {
         return $this->belongsTo(Site::class, 'project_site_id')->select('id', 'name');
@@ -25,11 +30,20 @@ class PurchaseRequisition extends Model
         return $this->hasMany(PurchaseRequisitionItem::class, 'purchase_requisition_id','id');
     }
 
-    public function purchaseQuotations()
+
+    public function purchaseVoucher()
     {
-        return $this->hasMany(PurchaseQuotation::class, 'purchase_requisition_id','id');
+        return $this->hasOne(PurchaseVoucher::class, 'purchase_requisition_id', 'id');
     }
 
+    public function otherBankPaymentVoucher(){
+        return $this->hasOne(OtherBankPayment::class, 'purchase_requisition_id', 'id');
+    }
+
+    public function purchaseOrder()
+    {
+        return $this->belongsTo(PurchaseOrder::class, 'purchase_order_id','id');
+    }
     public function approvedBy()
     {
         return $this->belongsTo(User::class,'approved_by_id','id');
@@ -37,5 +51,8 @@ class PurchaseRequisition extends Model
     public function createdBy()
     {
         return $this->belongsTo(User::class,'created_by_id','id');
+    }
+    public function attachment(){
+        return $this->morphOne(Image::class,'imageable');
     }
 }

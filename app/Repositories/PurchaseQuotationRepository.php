@@ -3,11 +3,11 @@
 namespace App\Repositories;
 
 use App\Models\PurchaseQuotation;
+use App\Services\Base64FileUploader;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use App\Models\PurchaseQuotationItem;
 use App\Repositories\Interfaces\PurchaseQuotationRepositoryInterface;
-
 class PurchaseQuotationRepository implements PurchaseQuotationRepositoryInterface
 {
     protected $model;
@@ -19,16 +19,22 @@ class PurchaseQuotationRepository implements PurchaseQuotationRepositoryInterfac
 
     public function all($itemsPerPage = 10, $search = '')
     {
+        $status = '';
+        if(request()->has('qoutation_status')){
+            $status = request()->get('qoutation_status');
+        }   
         return $this->model
         ->when($search, function ($query) use ($search) {
             $query->where('payment_terms', 'LIKE', "%{$search}%");
+        })->when($status, function ($query) use ($status) {
+            $query->where('qoutation_status', $status);
         })
-        ->with(['purchase_requisition'])->paginate($itemsPerPage);
+        ->with(['project','vendor'])->paginate($itemsPerPage);
     }
 
     public function find($id)
     {
-        return $this->model->with(['purchaseQuotationItems.purchaseRequisitionItem.item', 'purchaseOrders'])->findOrFail($id);
+        return $this->model->with(['purchaseQuotationItems.ProjectBoqItem.item'])->findOrFail($id);
     }
 
     public function approve($id){
@@ -70,7 +76,7 @@ class PurchaseQuotationRepository implements PurchaseQuotationRepositoryInterfac
             $purchaseQuotation = $this->model->create([
                 'company_id'       => Auth::user()->company_id,
                 'pq_no'            => $code,
-                'purchase_requisition_id'   => $data['requisition_id'],
+                'project_id'   => $data['project_id'],
                 'vendor_id'        => $data['vendor_id'],
                 'quotation_date'   => formatDateYmd($data['quotation_date']),
                 'delivery_date'    => formatDateYmd($data['delivery_date']),
@@ -86,7 +92,7 @@ class PurchaseQuotationRepository implements PurchaseQuotationRepositoryInterfac
                 foreach ($data['purchase_quotation_items'] as $item) {
                     $items[] = [
                         'purchase_quotation_id' => $purchaseQuotation->id,
-                        'purchase_requisition_item_id' => $item['item_id'] ,
+                        'project_boq_item_id' => $item['item_id'] ,
                         'quotation_price'       => $item['quotation_price'],
                         'created_by_id'         => Auth::id(),
                         'updated_by_id'         => Auth::id(),
@@ -96,6 +102,19 @@ class PurchaseQuotationRepository implements PurchaseQuotationRepositoryInterfac
                 }
                 PurchaseQuotationItem::insert($items);
             }
+            
+
+            $uploader = new Base64FileUploader();
+
+            if (!empty(request()->attachment)) {
+                $file = $uploader->upload(request()->attachment, 'purchases/quotations');
+
+               $purchaseQuotation->attachment()->create([
+                    'name' => $file['name'],
+                    'url' => $file['url'],
+                ]);
+            }
+
 
             DB::commit();
             return $purchaseQuotation;
@@ -117,11 +136,11 @@ class PurchaseQuotationRepository implements PurchaseQuotationRepositoryInterfac
             // Update Purchase Quotation
             $model->update([
                 'company_id'       => Auth::user()->company_id,
-                'purchase_requisition_id'   => $data['purchase_requisition_id'] ?? null,
-                'vendor_id'        => $data['vendor_id'] ?? null,
+                'project_id'   => $data['project_id'],
+                'vendor_id'        => $data['vendor_id'],
                 'quotation_date'   => formatDateYmd($data['quotation_date']),
                 'delivery_date'    => formatDateYmd($data['delivery_date']),
-                'payment_terms'    => $data['payment_terms'] ?? null,
+                'payment_terms'    => $data['payment_terms'],
                 'created_by_id'    => Auth::id(),
                 'updated_by_id'    => Auth::id(),
                 'created_at'       => now(),
@@ -139,7 +158,7 @@ class PurchaseQuotationRepository implements PurchaseQuotationRepositoryInterfac
                 foreach ($data['purchase_quotation_items'] as $item) {
                     $items[] = [
                         'purchase_quotation_id' => $id,
-                        'purchase_requisition_item_id' => $item['item_id'] ?? null,
+                        'project_boq_item_id' => $item['item_id'] ?? null,
                         'quotation_price'       => $item['quotation_price'] ?? null,
                         'created_by_id'         => Auth::id(),
                         'updated_by_id'         => Auth::id(),
@@ -153,7 +172,15 @@ class PurchaseQuotationRepository implements PurchaseQuotationRepositoryInterfac
             if (!empty($items)) {
                 PurchaseQuotationItem::insert($items);
             }
+            if (!empty(request()->attachment)) {
+                $uploader = new Base64FileUploader();
+                $file = $uploader->upload(request()->attachment, 'purchases/quotations');
 
+               $model->attachment()->update([
+                    'name' => $file['name'],
+                    'url' => $file['url'],
+                ]);
+            }
             DB::commit();
         } catch (\Exception $e) {
             DB::rollBack();
@@ -172,4 +199,26 @@ class PurchaseQuotationRepository implements PurchaseQuotationRepositoryInterfac
         $model->delete();
         return $model;
     }
+
+    
+    public function getPurchaseQuotation($id)
+    {
+        return $this->model
+        ->whereHas('purchaseQuotationItems', function ($query) {
+            $query->where('item_status', 'PENDING');
+        })
+        ->with(['purchaseQuotationItems' => function ($query) {
+            $query->where('item_status', 'PENDING')
+                ->with(['ProjectBoqItem.item']);
+        }])
+        ->findOrFail($id);
+    }
+
+    public function getPurchaseQuotations()
+    {
+        return $this->model->where('status', 'APPROVED')
+        ->with('vendor')->get();
+    }
+
+
 }

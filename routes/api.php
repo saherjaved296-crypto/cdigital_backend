@@ -1,9 +1,9 @@
 <?php
 
-use App\Http\Controllers\AccountCategoryController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\TaxController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ItemController;
 use App\Http\Controllers\RoleController;
@@ -14,28 +14,35 @@ use App\Http\Controllers\VendorController;
 use App\Http\Controllers\CompanyController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\PettyCashController;
+use App\Http\Controllers\DemographyController;
+use App\Http\Controllers\TaxPaymentController;
+use App\Http\Controllers\BankPaymentController;
+use App\Http\Controllers\SaleInvoiceController;
 use App\Http\Controllers\GlobalSettingController;
+use App\Http\Controllers\PurchaseOrderController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\ChartOfAccountController;
-use App\Http\Controllers\BankReconcilitionController;
-use App\Http\Controllers\PurchaseRequisitionController;
-use App\Http\Controllers\Admin\ChartOfAccountsController;
-use App\Http\Controllers\Auth\AuthenticatedSessionController;
-use App\Http\Controllers\PurchaseOrderController;
-use App\Http\Controllers\DemographyController;
-use App\Http\Controllers\PurchaseQuotationController;
-use App\Http\Controllers\PurchaseVoucherController;
-use App\Http\Controllers\BankPaymentController;
-use App\Http\Controllers\CustomerBankReceiptController;
-use App\Http\Controllers\BankTransferVoucherController;
-use App\Http\Controllers\CustomerAndVendorController;
-use App\Http\Controllers\CustomerCreditNoteController;
 use App\Http\Controllers\JournalVoucherController;
-use App\Http\Controllers\SaleInvoiceController;
-use App\Http\Controllers\VendorBankPaymentController;
-use App\Http\Controllers\TaxPaymentController;
+use App\Http\Controllers\AccountCategoryController;
+use App\Http\Controllers\PurchaseVoucherController;
+use App\Http\Controllers\RequisitionTypeController;
+use App\Http\Controllers\VendorDebitNoteController;
+use App\Http\Controllers\OtherBankPaymentController;
 use App\Http\Controllers\OtherBankReceiptController;
-use App\Http\Controllers\PettyCashController;
+use App\Http\Controllers\BankReconcilitionController;
+use App\Http\Controllers\CustomerAndVendorController;
+use App\Http\Controllers\PurchaseQuotationController;
+use App\Http\Controllers\VendorBankPaymentController;
+use App\Http\Controllers\CustomerCreditNoteController;
+use App\Http\Controllers\BankTransferVoucherController;
+use App\Http\Controllers\CustomerBankReceiptController;
+use App\Http\Controllers\PurchaseRequisitionController;
+use App\Http\Controllers\CustomerRefundVoucherController;
+use App\Http\Controllers\Auth\AuthenticatedSessionController;
+// Reports
+use App\Http\Controllers\ReportGeneralLedgerController;
+
 
 Route::post('v1/login', [AuthController::class, 'login']);
 
@@ -46,15 +53,16 @@ Route::resource('user', UserController::class);
 Route::get('/get-companies', [UserController::class, 'getCompanies']);
 Route::get('/get-roles', [UserController::class, 'getRoles']);
 
-Route::resource('chart-of-account', ChartOfAccountsController::class);
 // Purchase Requisition
 // Route::get('/purchase-requisition', [PurchaseRequisitionController::class, 'index'])->name('purchase-requisition.index');
 // Route::get('/purchase-requisition/{id}', [PurchaseRequisitionController::class, 'show'])->name('purchase-requisition.show');
 // Route::post('/purchase-requisition/store', [PurchaseRequisitionController::class, 'store'])->name('purchase-requisition.store');
 // Route::put('/purchase-requisition/{id}/update', [PurchaseRequisitionController::class, 'update'])->name('purchase-requisition.update');
 // Route::delete('/purchase-requisition/{id}/delete', [PurchaseRequisitionController::class, 'destroy'])->name('purchase-requisition.destroy');
+Route::get('get_child_types/{parent_type_name}', [TypeController::class, 'getChildType']);
+Route::resource('tax', TaxController::class);
+Route::get('get-report-general-ledger', [ReportGeneralLedgerController::class, 'index']);
 Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
-
         // Role and Permission
         Route::get('/role', [RoleController::class, 'index']);
         Route::get('/role/create', [RoleController::class, 'create']);
@@ -81,17 +89,20 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::get('/sub-categories/{categoryId?}', [CategoryController::class, 'subCategories']);
 
         Route::get('/get-vendors', [PurchaseQuotationController::class, 'getVendors']);
-        Route::get('/get-customers', [PurchaseQuotationController::class, 'getCustomers']);
-        Route::get('/get-requisitions', [PurchaseQuotationController::class, 'getRequisitions']);
+        Route::get('/get-requisitions', [PurchaseRequisitionController::class, 'getRequisitions']);
         
         Route::get('/get-categories', [ItemController::class, 'getCategories']);
-        Route::get('/get-account-categories', [ItemController::class, 'getAccountCategories']);
+        // Route::get('/get-account-categories', [ItemController::class, 'getAccountCategories']);
+        Route::get('/get-new-account-categories', [ItemController::class, 'getNewAccountCategories']);
         Route::get('/get-items/{sub_category_id?}', [ItemController::class, 'getItems']);
         Route::get('/get-units', [ItemController::class, 'getUnits'])->name('units.index');
         Route::get('/get-projects', [PurchaseRequisitionController::class, 'getProjects']);
         Route::get('/get-sites/{id}', [PurchaseRequisitionController::class, 'getSites']);
         Route::get('/get-customers', [CustomerController::class, 'getCustomers']);
-        Route::get('/get-customer-projects/{id}', [ProjectController::class, 'getCustomerProjects']);
+        Route::get('/get-customer-vendors/{type?}', [CustomerAndVendorController::class, 'getCustomerVendor']);
+        Route::get('/get-new-vendors', [CustomerController::class, 'getNewVendors']);
+        Route::get('/get-projects', [ProjectController::class, 'getProjects']);
+        Route::get('/get-project-boqs/{id}', [ProjectController::class, 'getProjectBoqs']);
 
         // Company
         Route::get('/company', [CompanyController::class, 'index']);
@@ -108,27 +119,39 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::get('/chart-of-account/{chart_of_account_id}/show', [ChartOfAccountController::class, 'show']); 
         Route::get('/get-parent-chart-of-account', [ChartOfAccountController::class, 'getParent']);
 
+        // Tax
+        Route::get('/get-taxes', [CustomerAndVendorController::class, 'getTaxes']);
+        Route::get('/get-dropdowns-items/{type?}', [TypeController::class, 'dropdownItems']);
         Route::get('/global-settings', [GlobalSettingController::class, 'index']);
 
+        Route::resource('requisition-type', RequisitionTypeController::class);
+
+        Route::resource('tax', TaxController::class);
         Route::resource('project', ProjectController::class);
         Route::resource('item', ItemController::class);
         Route::resource('purchase-requisition', PurchaseRequisitionController::class);
         Route::get('purchase-requisition-approve/{id}',[PurchaseRequisitionController::class,'approve']);
 
         Route::resource('purchase-quotation', PurchaseQuotationController::class);
+        Route::get('get-purchase-quotation/{id}', [PurchaseQuotationController::class,'getPurchaseQuotation']);
         Route::get('purchase-quotation-approve/{id}',[PurchaseQuotationController::class,'approve']);
+        Route::get('get-purchase-quotations', [PurchaseQuotationController::class,'getPurchaseQuotations']);
+
 
         Route::resource('purchase-order', PurchaseOrderController::class);
         Route::get('purchase-order-approve/{id}',[PurchaseOrderController::class,'approve']);
         Route::get('get-purchase-order/{id}', [PurchaseOrderController::class, 'getPurchaseOrder']);
 
+        Route::get('get-purchase-orders', [PurchaseOrderController::class, 'getPurchaseOrders']);
+
         Route::get('get-chart-of-accounts/{account_type?}', [ChartOfAccountController::class, 'getChartOfAccounts']);
         Route::get('get-chart-of-account-amount/{account_type?}', [ChartOfAccountController::class, 'getChartOfAccountAmount']);
 
-        
-        Route::get('get-chart-of-accounts-for-edit/{id}', [ChartOfAccountController::class, 'getChartOfAccountForEdit']);
+        Route::get('get-chart-of-accounts-for-edit/{id}/{type?}', [ChartOfAccountController::class, 'getChartOfAccountForEdit']);
 
         Route::get('get-banks', [ChartOfAccountController::class, 'getBanks']);
+
+        Route::get('get-taxes/{id}', [TaxController::class, 'getTaxes']);
 
         Route::get('get_child_types/{parent_type_name}', [TypeController::class, 'getChildType']);
 
@@ -146,25 +169,28 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
 
         Route::resource('type',TypeController::class);
 
+        Route::get('/get-dropdowns/{type?}', [TypeController::class, 'all']);
+
         Route::resource('category', CategoryController::class);
 
         Route::resource('account-category', AccountCategoryController::class);
+        Route::get('get-account-categories', [AccountCategoryController::class, 'getAccountCategories']);
 
         Route::resource('purchase-voucher', PurchaseVoucherController::class);
         Route::resource('bank-transfer-voucher', BankTransferVoucherController::class);
         Route::post('post-bank-transfer-voucher/{id}', [BankTransferVoucherController::class, 'postBankTransferVoucher']);
 
-        Route::resource('other-bank-payment', BankPaymentController::class);
+        Route::resource('other-bank-payment', OtherBankPaymentController::class);
 
         Route::resource('other-bank-receipt', OtherBankReceiptController::class);
 
-        Route::get('update-other-bank-payment-status/{id}/{status}',[BankPaymentController::class,'updateOtherBankPaymentStatus']);
+        Route::get('update-other-bank-payment-status/{id}/{status}',[OtherBankPaymentController::class,'updateOtherBankPaymentStatus']);
 
         Route::get('update-other-bank-receipt-status/{id}/{status}',[OtherBankReceiptController::class,'updateOtherBankReceiptStatus']);
         
         // vendor-bank-payments
         Route::resource('tax-payment', TaxPaymentController::class);
-        Route::get('get-vendor-bank-payments', [TaxPaymentController::class, 'getVendorBankPayments']);
+        Route::get('get-vbpv-taxes', [TaxPaymentController::class, 'getVbpvTaxes']);
         Route::get('update-tax-payment-status/{id}/{status}',[TaxPaymentController::class,'updateTaxPaymentStatus']);
 
         Route::get('voucher-sub-categories', [PurchaseVoucherController::class, 'voucherSubCategories']);
@@ -176,8 +202,20 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::resource('vendor-bank-payment', VendorBankPaymentController::class);
 
         Route::post('post-vendor-bank-payment/{id}', [VendorBankPaymentController::class, 'postVendorBankPayment']);
+        
+        Route::post('post-customer-bank-receipt/{id}', [CustomerBankReceiptController::class, 'postCustomerBankReceipt']);
 
-        Route::get('get-purchase-vouchers', [VendorBankPaymentController::class, 'getPurchaseVouchers']);
+        Route::get('get-purchase-voucher/{id}', [VendorBankPaymentController::class, 'getPurchaseVoucher']);
+
+        Route::get('get-vendor-purchase-vouchers-dn/{vendor_account_id}', [PurchaseVoucherController::class, 'getVendorPurchaseVouchers']);
+
+        Route::get('get-vendor-purchase-vouchers/{id}', [VendorBankPaymentController::class, 'getVendorPurchaseVouchers']);
+
+        Route::get('get-vendor-bank-payments', [VendorBankPaymentController::class, 'getVendorBankPayments']);
+        
+        Route::get('get-vendor-debit-notes', [VendorDebitNoteController::class, 'getVendorDebitNotes']);
+
+        Route::get('get-vendor-purchase-voucher-taxes/{id}', [PurchaseVoucherController::class, 'getVendorPurchaseVoucherTaxes']);
 
         Route::get('get-sale-invoices', [SaleInvoiceController::class, 'getSaleInvoices']);
         Route::get('/get-customer-sale-invoice/{id}', [SaleInvoiceController::class, 'getCustomerSaleInvoice']);
@@ -188,6 +226,17 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
 
         // Credit Note
         Route::resource('credit-note', CustomerCreditNoteController::class);
+
+        Route::resource('vendor-debit-note', VendorDebitNoteController::class);
+
+        Route::post('post-vendor-debit-note/{id}', [VendorDebitNoteController::class, 'postVendorDebitNote']);
+
+        Route::resource('customer-refund-voucher', CustomerRefundVoucherController::class);
+
+        Route::get('get-customer-bank-receipts/{id}', [CustomerRefundVoucherController::class, 'getCustomerBankReceipts']);
+
+        Route::post('post-customer-refund-voucher/{id}', [CustomerRefundVoucherController::class, 'postCustomerRefundVoucher']);
+
 
         // Journal Voucher
         // Route::resource('journal-voucher', JournalVoucherController::class);
@@ -215,12 +264,16 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::resource('petty-cash', PettyCashController::class);
         Route::post('post-petty-cash/{id}', [PettyCashController::class, 'postPettyCash']);
 
+        // Reports 
+        // get-report-general-ledger
+        Route::get('get-report-general-ledger', [ReportGeneralLedgerController::class, 'index']);
+        
+
 
 
 });
 
 
-Route::resource('chart-of-account',ChartOfAccountsController::class);
 
 // Route::resource('purchase-requisition',PurchaseRequisitionController::class);
 

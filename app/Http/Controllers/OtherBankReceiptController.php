@@ -43,8 +43,11 @@ class OtherBankReceiptController extends Controller
     }
 
     public function updateOtherBankReceiptStatus($id,$status){
-        $this->otherBankReceiptRepository->updateOtherBankReceiptStatus($id,$status);
-        return ResponseHelper::success(null);
+       $response = $this->otherBankReceiptRepository->updateOtherBankReceiptStatus($id,$status);
+       if($response['success'] == true){
+            return ResponseHelper::success($response['otherBankRecepit'],200);
+        }
+        return ResponseHelper::error($response['message'],400);
     }
 
     public function destroy($id)
