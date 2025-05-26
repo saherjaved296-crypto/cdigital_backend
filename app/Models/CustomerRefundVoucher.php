@@ -15,9 +15,9 @@ class CustomerRefundVoucher extends Model
     {
         return $this->belongsTo(Company::class,'company_id','id');
     }
-    public function customerAccount()
+    public function customer()
     {
-        return $this->belongsTo(ChartOfAccount::class,'customer_account_id','id');
+        return $this->belongsTo(CustomerAndVendor::class,'customer_id','id');
     }
 
     public function bankAccount()

@@ -219,9 +219,9 @@ class ChartOfAccountRepository implements ChartOfAccountRepositoryInterface
         ->when(request()->has('nature'), function ($query) {
             $query->where('account_nature', request()->string('nature'));
         })
-        ->when(request()->has('without'), function ($query) {
-            if(request()->boolean('without')){
-                $query->whereNot('account_nature', request()->string('account_nature'));
+        ->when(request()->has('without_account_type'), function ($query) {
+            if(request()->boolean('without_account_type')){
+                $query->whereNot('account_type', request()->string('account_type'));
             }
         })
         ->when(request()->has('with_out_linkage'),function($query) {
@@ -239,37 +239,16 @@ class ChartOfAccountRepository implements ChartOfAccountRepositoryInterface
             $query->whereNot('id', request()->string('with_out_account_id'));
         })
         ->get();
-
-        // $query = $this->model->CompanyFilter()->where('type', 'DETAIL');
-        // $accountType = $account_type;
-        // $without = request()->boolean('without');
-        // $nature = request()->string('nature');
-        // // return $accountType;
-        // // If "without" is true and account_type is provided => exclude it
-        // if ($without && $accountType) {
-        //     $query->where('account_type', '!=', $accountType);
-        // }
-        // // Else if account_type is provided => include only that type
-        // elseif ($accountType && !$without) {
-        //     $query->where('account_type', $accountType);
-        // }
-        // if(request()->has('nature') && !empty($nature)){
-        //     $query->where('account_nature', $nature)->whereDoesntHave('accountCategories', function ($q) {
-        //         $q->where('name', 'Petty Cash');
-        //     });
-        // }
-        // Log::info('Account Type: ' . $nature);
-        // Log::info('Account Type: ' . $query->toSql());
-        // return $query->get();
     }
     
     
     public function getChartOfAccountAmount($account_type=null)
     {
         $category = request()->string('account-category');
-        $account_category = AccountCategory::where('name', 'LIKE', "%$category%")->first();
-        $data = getAccountAmount($account_category->chart_of_account_id);
-        $data['petty_cash_account_id'] = $account_category->chart_of_account_id;
+        $account_category = AccountCategory::where('name', $category)->first();
+        $chartOfAccount = ChartOfAccount::where('account_category_id',$account_category->id)->first();
+        $data = getAccountAmount($chartOfAccount->id);
+        $data['petty_cash_account_id'] = $chartOfAccount->id;
         return $data;
     }
 

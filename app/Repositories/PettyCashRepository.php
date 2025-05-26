@@ -42,10 +42,8 @@ class PettyCashRepository implements PettyCashRepositoryInterface
 
     public function create(array $data)
     {
-        $current_year = date('y');
+        $code_response = generateCode('petty_cashes', 'PC');
 
-        // Generate Voucher Code
-        $code = generateVoucherCode('petty_cashes', 'code', 10, 'PC-', $current_year);
 
 
         // Check if the Petty Cash already exists
@@ -73,7 +71,9 @@ class PettyCashRepository implements PettyCashRepositoryInterface
             // Create Purchase Voucher
             $pettycash = $this->model->create([
                 'company_id' => Auth::user()->company_id,
-                'code' => $code,
+                'date' => formatDateYmd($data['date']),
+                'code' => $code_response['code'],
+                'number' => $code_response['number'],
                 'petty_cash_account_id'=> $data['petty_cash_account_id'],
                 'status' => 'PENDING',
                 'created_by_id'    => Auth::id(),
@@ -98,8 +98,6 @@ class PettyCashRepository implements PettyCashRepositoryInterface
                         'updated_by_id'           => Auth::id(),
                     ];
                 }
-                
-
                 PettyCashItem::insert($items);
             }
 
@@ -116,9 +114,9 @@ class PettyCashRepository implements PettyCashRepositoryInterface
 
     public function update($id,array $data)
     {
-        $model = $this->model->findOrFail($id);   
-        // Check if the Petty Cash already exists
-        $total_debit = number_format(collect($data['sale_items'])->sum('amount'), 2, '.', '');
+        $model = $this->model->findOrFail($id); 
+
+        $total_debit = (float) collect($data['sale_items'])->sum('amount');
         $total_credit = (float) $data['cash_in_hand'];
 
 
@@ -142,6 +140,7 @@ class PettyCashRepository implements PettyCashRepositoryInterface
             // Create Purchase Voucher
             $pettycash = $model->update([
                 'company_id' => Auth::user()->company_id,
+                'date' => formatDateYmd($data['date']),
                 'petty_cash_account_id'=> $data['petty_cash_account_id'],
                 'updated_by_id'    => Auth::id(),
                 'updated_at'       => now(),
@@ -197,27 +196,28 @@ class PettyCashRepository implements PettyCashRepositoryInterface
 
             DB::beginTransaction();
 
-            if ($petty_cash->id == $id && $petty_cash->status == 'APPROVED') {
+            if ($petty_cash->id == $id && $petty_cash->status == 'POSTED') {
                 return [
                     'success' => false,
                     'message' => "Petty Cash already posted"
                 ];
             }
 
-            $total_credit = number_format(collect($petty_cash->pettyCashItems)->sum('amount'), 2, '.', '');
             $account_id = AccountCategory::where('name', 'Like','%petty cash%')->first()->chart_of_account_id;
-            $total_debit = getAccountAmount($account_id);
+            
+            $total_credit = (float) collect($petty_cash->pettyCashItems)->sum('amount');
+            $total_debit = getAccountAmount($petty_cash->petty_cash_account_id);
+            
             // return $total_debit
             if ($total_debit['balance'] < $total_credit) {
                 return [
                     'success' => false,
-
                     'message' => "Debit amount and Credit amount must be equal." .$total_debit['balance'] .'      '. $total_credit
                 ];
             }
 
             $petty_cash->update([
-                'status' => 'APPROVED',
+                'status' => 'POSTED',
                 'approved_by_id' => Auth::id(),
                 'approval_date' => now(),
             ]);
