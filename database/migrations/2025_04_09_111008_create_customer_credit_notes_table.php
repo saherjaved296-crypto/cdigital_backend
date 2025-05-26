@@ -21,6 +21,7 @@ return new class extends Migration
             $table->string('code')->unique()->message('CCN-YY-XXXX');
             $table->decimal('amount',20,2);
             $table->decimal('total_amount',20,2);
+            $table->decimal('paid_amount')->default(0);
             $table->text('description')->nullable();
             $table->integer('number')->default(1);
             $table->boolean('is_adjusted')->default(false);

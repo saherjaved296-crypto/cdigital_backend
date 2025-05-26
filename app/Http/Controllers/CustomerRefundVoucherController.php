@@ -29,8 +29,11 @@ class CustomerRefundVoucherController extends Controller
 
     public function store(Request $request)
     {
-        $customerRefundVoucher = $this->customerRefundVoucherRepository->create($request->all());
-        return ResponseHelper::success($customerRefundVoucher,201);
+        $response = $this->customerRefundVoucherRepository->create($request->all());
+        if ($response['success'] == false) {
+            return ResponseHelper::error($response['message'], 400);
+        }
+        return ResponseHelper::success($response['customerRefundVoucher'],201);
     }
 
     public function update(Request $request, $id)

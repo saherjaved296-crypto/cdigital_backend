@@ -246,4 +246,19 @@ class CustomerCreditNoteRepository implements CustomerCreditNoteRepositoryInterf
         $model->delete();
         return $model;
     }
+
+    public function getCreditNotes($customer_id)
+    {
+        $creditNotes = $this->model->where('customer_id', $customer_id)
+        ->whereColumn('amount','!=','paid_amount')
+        ->when(request('with_credit_note_id'), function ($query) {
+            $query->orWhere('id', request('with_credit_note_id'));
+        })
+            ->with(['creditNoteTaxes'])
+            ->get();
+        return [
+            'success' => true,
+            'creditNotes' => $creditNotes
+        ];
+    }
 }
