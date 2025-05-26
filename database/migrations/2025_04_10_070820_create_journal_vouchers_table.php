@@ -19,9 +19,8 @@ return new class extends Migration
             $table->string('refrence_number')->nullable();
             $table->longText('description');
             $table->enum('type',['JOURNAL_VOUCHER','JOURNAL_VOUCHER_CHIEF']);
-            $table->enum('status',['PENDING','APPROVED','REJECTED'])->default('PENDING');
+            $table->enum('status',['PENDING','POSTED','REJECTED'])->default('PENDING');
             $table->integer('number')->default(1);
-            $table->decimal('total_amount',20,2);
             $table->date('approved_date')->nullable();
             $table->foreignId('approved_by_id')->nullable()->constrained('users','id');
             $table->foreignId('created_by_id')->nullable()->constrained('users','id');
