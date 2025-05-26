@@ -46,6 +46,7 @@ class CustomerRefundVoucherRepository implements CustomerRefundVoucherRepository
 
         if (!$customerCreditNote) {
             return [
+
                 'success' => false,
                 'message' => "Customer Credit Note not found."
             ];
@@ -87,26 +88,33 @@ class CustomerRefundVoucherRepository implements CustomerRefundVoucherRepository
 
     public function update($id, array $data)
     {
-        $model = $this->model->findOrFail($id);
-        $customer = CustomerAndVendor::where('id', $data['customer_id'])->first();
+        $customerRefundVoucher = $this->model->findOrFail($id);
+        $customerCreditNote = CustomerCreditNote::where('id', $data['customer_credit_note_id'])->first();
+         if (!$customerCreditNote) {
+            return [
 
+                'success' => false,
+                'message' => "Customer Credit Note not found."
+            ];
+        }
         try {
             DB::beginTransaction();
 
+            $existing_amount = $customerCreditNote->paid_amount - $customerRefundVoucher->amount ;
+
+            $customerCreditNote->update([
+                'paid_amount' => $data['cheque_amount'] + $existing_amount,
+                'updated_by_id' => Auth::id(),
+                'updated_at' => now(),
+            ]);
             // Update Customer Refund Voucher
-            $customerRefundVoucher = $model->update([
-                'customer_account_id' => $customer->chartOfAccount->id,
+            $customerRefundVoucher->update([
                 'bank_account_id' => $data['bank_account_id'],
-                'customer_bank_receipt_id' => $data['customer_bank_receipt_id'],
                 'date' => formatDateYmd($data['date']),
                 'cheque_number' => $data['cheque_number'],
-                'total_amount' => $data['total_amount'],
-                'adjusted_amount' => $data['adjusted_amount'],
-                'cheque_amount' => $data['cheque_amount'],
+                'amount' => $data['cheque_amount'],
                 'description'          => $data['description'],
-                'created_by_id'    => Auth::id(),
                 'updated_by_id'    => Auth::id(),
-                'created_at'       => now(),
                 'updated_at'       => now(),
             ]);
 
