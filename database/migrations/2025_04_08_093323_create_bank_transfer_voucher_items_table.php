@@ -16,7 +16,7 @@ return new class extends Migration
             $table->foreignId('bank_transfer_voucher_id')->constrained('bank_transfer_vouchers','id')->cascadeOnDelete();
             $table->foreignId('chart_of_account_id')->constrained('chart_of_accounts','id')->cascadeOnDelete();
             $table->decimal('amount', 20, 2)->default(0);
-            $table->enum('type',['TRANSFER_FROM','TRANSFER_TO']);
+            $table->enum('type',['DEBIT','CREDIT']);
             $table->foreignId('created_by_id')->nullable()->constrained('users','id');
             $table->foreignId('updated_by_id')->nullable()->constrained('users','id');
             $table->softDeletes();

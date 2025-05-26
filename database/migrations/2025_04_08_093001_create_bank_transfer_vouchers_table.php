@@ -13,16 +13,15 @@ return new class extends Migration
     {
         Schema::create('bank_transfer_vouchers', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('company_id')->nullable()->constrained('companies','id');
             $table->string('code')->comment('e.g. BTV-25-0001');
             $table->date('date');
             $table->longText('description')->nullable();
-            $table->string('cheque_no');
-            $table->enum('status',['PENDING','APPROVED','REJECTED'])->default('PENDING');
-            $table->timestamp('approved_at')->nullable();
-            $table->timestamp('rejected_at')->nullable();
-            $table->decimal('total_amount', 20, 2)->default(0);
+            $table->string('cheque_number');
+            $table->enum('status',['PENDING','POSTED','REJECTED'])->default('PENDING');
+            $table->decimal('tota_amount', 20, 2)->default(0);
+            $table->integer('number')->default(0);
             $table->date('approved_date')->nullable();
-            $table->foreignId('company_id')->nullable()->constrained('companies','id');
             $table->foreignId('created_by_id')->nullable()->constrained('users','id');
             $table->foreignId('updated_by_id')->nullable()->constrained('users','id');
             $table->foreignId('approved_by_id')->nullable()->constrained('users','id');
