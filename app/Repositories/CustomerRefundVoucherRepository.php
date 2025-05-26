@@ -7,6 +7,7 @@ use App\Models\CustomerAndVendor;
 use App\Models\TransactionDetail;
 use Illuminate\Support\Facades\DB;
 use App\Models\CustomerBankReceipt;
+use App\Models\CustomerCreditNote;
 use Illuminate\Support\Facades\Auth;
 use App\Models\CustomerRefundVoucher;
 use App\Repositories\Interfaces\CustomerRefundVoucherRepositoryInterface;
@@ -31,7 +32,7 @@ class CustomerRefundVoucherRepository implements CustomerRefundVoucherRepository
     public function find($id)
     {
         return $this->model->with([
-            'customerAccount.customerAndVendors',
+            'customer.chartOfAccount',
             'bankAccount',
             'createdBy',
             'approvedBy'
@@ -40,27 +41,38 @@ class CustomerRefundVoucherRepository implements CustomerRefundVoucherRepository
 
     public function create(array $data)
     {
-        $current_year = date('y');
-        $code = generateVoucherCode('customer_refund_vouchers', 'code', 12, 'CRV-', $current_year);
-        $customer = CustomerAndVendor::where('id', $data['customer_id'])->with('chartOfAccount')->first();
+        $response_code = generateCode('customer_refund_vouchers','CRF');
+        $customerCreditNote = CustomerCreditNote::where('id', $data['customer_credit_note_id'])->first();
+
+        if (!$customerCreditNote) {
+            return [
+
+                'success' => false,
+                'message' => "Customer Credit Note not found."
+            ];
+        }
         try {
             DB::beginTransaction();
-
             // Create Customer Refund Voucher
             $customerRefundVoucher = $this->model->create([
                 'company_id' => Auth::user()->company_id,
-                'customer_account_id' => $customer->chartOfAccount->id,
+                'customer_id' => $data['customer_id'],
                 'bank_account_id' => $data['bank_account_id'],
-                'customer_bank_receipt_id' => $data['customer_bank_receipt_id'],
-                'code' => $code,
+                'customer_credit_note_id' => $data['customer_credit_note_id'],
+                'code' => $response_code['code'],
+                'number' => $response_code['number'],
                 'date' => formatDateYmd($data['date']),
                 'cheque_number' => $data['cheque_number'],
-                'total_amount' => $data['total_amount'],
-                'adjusted_amount' => $data['adjusted_amount'],
-                'cheque_amount' => $data['cheque_amount'],
+                'amount' => $data['cheque_amount'],
                 'description'          => $data['description'],
                 'created_by_id'    => Auth::id(),
                 'created_at'       => now(),
+            ]);
+
+            $customerCreditNote->update([
+                'paid_amount' => $data['cheque_amount'] + $customerCreditNote->paid_amount,
+                'updated_by_id' => Auth::id(),
+                'updated_at' => now(),
             ]);
 
             DB::commit();
@@ -76,26 +88,33 @@ class CustomerRefundVoucherRepository implements CustomerRefundVoucherRepository
 
     public function update($id, array $data)
     {
-        $model = $this->model->findOrFail($id);
-        $customer = CustomerAndVendor::where('id', $data['customer_id'])->first();
+        $customerRefundVoucher = $this->model->findOrFail($id);
+        $customerCreditNote = CustomerCreditNote::where('id', $data['customer_credit_note_id'])->first();
+         if (!$customerCreditNote) {
+            return [
 
+                'success' => false,
+                'message' => "Customer Credit Note not found."
+            ];
+        }
         try {
             DB::beginTransaction();
 
+            $existing_amount = $customerCreditNote->paid_amount - $customerRefundVoucher->amount ;
+
+            $customerCreditNote->update([
+                'paid_amount' => $data['cheque_amount'] + $existing_amount,
+                'updated_by_id' => Auth::id(),
+                'updated_at' => now(),
+            ]);
             // Update Customer Refund Voucher
-            $customerRefundVoucher = $model->update([
-                'customer_account_id' => $customer->chartOfAccount->id,
+            $customerRefundVoucher->update([
                 'bank_account_id' => $data['bank_account_id'],
-                'customer_bank_receipt_id' => $data['customer_bank_receipt_id'],
                 'date' => formatDateYmd($data['date']),
                 'cheque_number' => $data['cheque_number'],
-                'total_amount' => $data['total_amount'],
-                'adjusted_amount' => $data['adjusted_amount'],
-                'cheque_amount' => $data['cheque_amount'],
+                'amount' => $data['cheque_amount'],
                 'description'          => $data['description'],
-                'created_by_id'    => Auth::id(),
                 'updated_by_id'    => Auth::id(),
-                'created_at'       => now(),
                 'updated_at'       => now(),
             ]);
 
@@ -124,7 +143,7 @@ class CustomerRefundVoucherRepository implements CustomerRefundVoucherRepository
 
     public function postCustomerRefundVoucher($id)
     {
-        $customerRefundVoucher = $this->model->with('customerAccount')->findOrFail($id);
+        $customerRefundVoucher = $this->model->with('customer')->findOrFail($id);
 
         try {
 
@@ -134,6 +153,7 @@ class CustomerRefundVoucherRepository implements CustomerRefundVoucherRepository
                 'company_id' => Auth::user()->company_id,
                 'transactionable_id' => $customerRefundVoucher->id,
                 'transactionable_type' => CustomerRefundVoucher::class,
+                'date' => $customerRefundVoucher->date,
                 'created_by_id'    => Auth::id(),
                 'updated_by_id'    => Auth::id(),
             ]);
@@ -141,8 +161,8 @@ class CustomerRefundVoucherRepository implements CustomerRefundVoucherRepository
             // customer transaction
             TransactionDetail::create([
                 'transaction_id' => $transaction->id,
-                'chart_of_account_id' => $customerRefundVoucher->customerAccount->id,
-                'amount' => $customerRefundVoucher->cheque_amount,
+                'chart_of_account_id' => $customerRefundVoucher->customer->chart_of_account_id,
+                'amount' => $customerRefundVoucher->amount,
                 'type' => 'DEBIT',
                 'description' => $customerRefundVoucher->description,
                 'reference' => $customerRefundVoucher->code,
@@ -152,14 +172,14 @@ class CustomerRefundVoucherRepository implements CustomerRefundVoucherRepository
             TransactionDetail::create([
                 'transaction_id' => $transaction->id,
                 'chart_of_account_id' => $customerRefundVoucher->bank_account_id,
-                'amount' => $customerRefundVoucher->cheque_amount,
+                'amount' => $customerRefundVoucher->amount,
                 'type' => 'CREDIT',
                 'description' => $customerRefundVoucher->description,
                 'reference' => $customerRefundVoucher->code,
             ]);
             
             $customerRefundVoucher->update([
-                'status' => 'APPROVED',
+                'status' => 'POSTED',
                 'approved_by_id' => Auth::id(),
                 'approved_date' => now(),
             ]);
