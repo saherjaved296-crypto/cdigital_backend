@@ -55,17 +55,10 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
 
     public function create(array $data)
     {
-
-        $current_year = date('y');
-
-            // Generate Voucher Code
-            $code = generateVoucherCode('purchase_vouchers', 'code', 11, 'PV-', $current_year);
-            
-
-            $vendor = CustomerAndVendor::where('id', $data['vendor_id'])->first();
-
-            $vendorAccount = ChartOfAccount::find($vendor->chart_of_account_id);
-            $tax_amount = ($data['total_amount'] * $vendorAccount->rate) / 100;
+        $code_response = generateCode('vendor_bank_payments','VBPV');
+        $vendor = CustomerAndVendor::where('id', $data['vendor_id'])->first();
+        $vendorAccount = ChartOfAccount::find($vendor->chart_of_account_id);
+        $tax_amount = ($data['total_amount'] * $vendorAccount->rate) / 100;
 
             
         
@@ -77,7 +70,8 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
                 'company_id' => Auth::user()->company_id,
                 'purchase_requisition_id' => $data['purchase_requisition_id'],
                 'vendor_account_id' => $vendorAccount->id,
-                'code' => $code,
+                'code' => $code_response['code'],
+                'number' => $code_response['number'],
                 'date' => formatDateYmd($data['date']),
                 'bill_invoice_date' => formatDateYmd($data['bill_invoice_date']),
                 'bill_invoice_number' => $data['bill_invoice_number'],

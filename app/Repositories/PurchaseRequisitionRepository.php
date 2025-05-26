@@ -185,16 +185,9 @@ class PurchaseRequisitionRepository implements PurchaseRequisitionRepositoryInte
 
                     // Subtract quantity 
                     $orderItem = PurchaseOrderItem::find($item['purchase_order_item_id']);
+                    
                     if ($orderItem) {
-
-                        if ($orderItem->remaining_quantity < $item['quantity']) {
-                            return [
-                                'success' => false,
-                                'message' => "Item's Requested quantity exceeds item's remaining quantity"
-                            ];
-                        }
-
-                        $newQty = $orderItem->remaining_quantity - $item['quantity'];
+                        $newQty = $orderItem->remaining_quantity + $orderItem->quantity - $item['quantity'];
                         $orderItem->update([
                             'remaining_quantity' => $newQty
                         ]);

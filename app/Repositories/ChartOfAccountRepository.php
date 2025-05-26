@@ -245,9 +245,10 @@ class ChartOfAccountRepository implements ChartOfAccountRepositoryInterface
     public function getChartOfAccountAmount($account_type=null)
     {
         $category = request()->string('account-category');
-        $account_category = AccountCategory::where('name', 'LIKE', "%$category%")->first();
-        $data = getAccountAmount($account_category->chart_of_account_id);
-        $data['petty_cash_account_id'] = $account_category->chart_of_account_id;
+        $account_category = AccountCategory::where('name', $category)->first();
+        $chartOfAccount = ChartOfAccount::where('account_category_id',$account_category->id)->first();
+        $data = getAccountAmount($chartOfAccount->id);
+        $data['petty_cash_account_id'] = $chartOfAccount->id;
         return $data;
     }
 
