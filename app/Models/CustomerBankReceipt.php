@@ -64,4 +64,7 @@ class CustomerBankReceipt extends Model
     public function bankChartOfAccount(){
         return $this->belongsTo(ChartOfAccount::class,'bank_account_id','id');
     }
+    public function attachment(){
+        return $this->morphOne(Image::class,'imageable');
+    }
 }

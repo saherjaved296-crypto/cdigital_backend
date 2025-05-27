@@ -29,12 +29,12 @@ class PurchaseQuotationRepository implements PurchaseQuotationRepositoryInterfac
         })->when($status, function ($query) use ($status) {
             $query->where('qoutation_status', $status);
         })
-        ->with(['project','vendor'])->paginate($itemsPerPage);
+        ->with(['project','vendor', 'attachment'])->paginate($itemsPerPage);
     }
 
     public function find($id)
     {
-        return $this->model->with(['purchaseQuotationItems.ProjectBoqItem.item'])->findOrFail($id);
+        return $this->model->with(['purchaseQuotationItems.ProjectBoqItem.item', 'attachment'])->findOrFail($id);
     }
 
     public function approve($id){
@@ -217,6 +217,9 @@ class PurchaseQuotationRepository implements PurchaseQuotationRepositoryInterfac
     public function getPurchaseQuotations()
     {
         return $this->model->where('status', 'APPROVED')
+        ->whereHas('purchaseQuotationItems', function ($query) {
+            $query->where('item_status', 'PENDING');
+        })
         ->with('vendor')->get();
     }
 
