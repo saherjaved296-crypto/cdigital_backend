@@ -176,8 +176,6 @@ class JournalVoucherRepository implements JournalVoucherRepositoryInterface
 
             $journalVoucher = $this->model->where('id', $id)->with(['journalVoucherItems'])->first();
 
-            DB::beginTransaction();
-
             $total_debit = (float) collect($journalVoucher->journalVoucherItems)
                 ->where('type', 'DEBIT')
                 ->sum('amount');
@@ -193,6 +191,7 @@ class JournalVoucherRepository implements JournalVoucherRepositoryInterface
                     'message' => "Debit amount and Credit amount must be equal."
                 ];
             }
+            DB::beginTransaction();
 
             $journalVoucher->update([
                 'status' => 'POSTED',
