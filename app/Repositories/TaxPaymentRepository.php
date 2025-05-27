@@ -3,15 +3,16 @@
 namespace App\Repositories;
 
 use App\Models\Tax;
+use App\Models\VbpvTax;
 use App\Models\PvVbpvTax;
 use App\Models\TaxPayment;
+use App\Models\VbpvTpvTax;
 use App\Models\Transaction;
 use App\Models\TaxPaymentItem;
 use App\Models\TransactionDetail;
-use App\Models\VbpvTax;
-use App\Models\VbpvTpvTax;
 use App\Models\VendorBankPayment;
 use Illuminate\Support\Facades\DB;
+use App\Services\Base64FileUploader;
 use Illuminate\Support\Facades\Auth;
 use App\Repositories\Interfaces\TaxPaymentRepositoryInterface;
 
@@ -31,7 +32,7 @@ class TaxPaymentRepository implements TaxPaymentRepositoryInterface
          if ($row < 1 || $row > 100) {
              abort(400, 'The per-page parameter must be an integer between 1 and 100.');
          }
-         $taxPayment =  $this->model::CompanyFilter()->with('vbpvTpvTaxs','company')->filter(request(['search']))->paginate($row)->appends(request()->query());
+         $taxPayment =  $this->model::CompanyFilter()->with('vbpvTpvTaxs','company', 'attachment')->filter(request(['search']))->paginate($row)->appends(request()->query());
  
          return $taxPayment;
     }
@@ -71,13 +72,23 @@ class TaxPaymentRepository implements TaxPaymentRepositoryInterface
                 'bank_account_id' => $data['bank_account_id'],
                 'code' => $code_response['code'],
                 'number' => $code_response['number'],
-                'date' =>  $data['date'],
+                'date' =>  formatDateYmd($data['date']),
                 'cheque_number' => $data['cheque_number'], 
                 'total_amount' => $data['amount'],
                 'description'          => $data['description'],
                 'created_by_id'    => Auth::id(),
                 'updated_by_id'    => Auth::id(),
             ]);
+
+            if (!empty(request()->attachment)) {
+                $uploader = new Base64FileUploader();
+                $file = $uploader->upload(request()->attachment, 'payments/tax-payments');
+
+              $taxPayment->attachment()->create([
+                    'name' => $file['name'],
+                    'url' => $file['url'],
+                ]);
+            }
 
             // Prepare Purchase Voucher Items for Bulk Insert
             $VendorBankPaymentTaxPaymentVouchers = [];
@@ -129,7 +140,7 @@ class TaxPaymentRepository implements TaxPaymentRepositoryInterface
             // Create Purchase Voucher
             $taxPayment->update([
                 'bank_account_id' => $data['bank_account_id'],
-                'date' =>  $data['date'],
+                'date' =>  formatDateYmd($data['date']),
                 'cheque_number' => $data['cheque_number'], 
                 'total_amount' => $data['amount'], 
                 'description'          => $data['description'],
@@ -137,7 +148,16 @@ class TaxPaymentRepository implements TaxPaymentRepositoryInterface
                 'updated_at'       => now(),
             ]);
 
-            // Prepare Purchase Voucher Items for Bulk Insert
+            if (!empty(request()->attachment)) {
+                $uploader = new Base64FileUploader();
+                $file = $uploader->upload(request()->attachment, 'payments/tax-payments');
+
+              $taxPayment->attachment()->update([
+                    'name' => $file['name'],
+                    'url' => $file['url'],
+                ]);
+            }
+
            // Prepare Purchase Voucher Items for Bulk Insert
             $VendorBankPaymentTaxPaymentVouchers = [];
 

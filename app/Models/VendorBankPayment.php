@@ -45,4 +45,7 @@ class VendorBankPayment extends Model
     {
         return $this->morphToMany(Adjustmentable::class, 'adjustmentsable');
     }
+    public function attachment(){
+        return $this->morphOne(Image::class,'imageable');
+    }
 }

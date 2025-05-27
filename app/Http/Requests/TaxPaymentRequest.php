@@ -18,7 +18,7 @@ class TaxPaymentRequest extends FormRequest
     {
         return [
             'bank_account_id' => 'required|integer',
-            'date' => 'required|date|date_format:Y-m-d',
+            'date' => 'required|date',
             'cheque_number' => 'required',
             'amount' => 'required|numeric',
             'description' => 'required|string|max:500',

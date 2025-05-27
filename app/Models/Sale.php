@@ -30,4 +30,8 @@ class Sale extends Model
     public function saleChartOfAccount(){
         return $this->belongsTo(ChartOfAccount::class,'sale_account_id','id');
     }
+
+    public function attachment(){
+        return $this->morphOne(Image::class,'imageable');
+    }
 }
