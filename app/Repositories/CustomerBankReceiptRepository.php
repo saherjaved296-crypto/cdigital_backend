@@ -46,6 +46,7 @@ class CustomerBankReceiptRepository implements CustomerBankReceiptRepositoryInte
             'totalSaleTaxes.tax.companyTaxAccount',
             'bankChartOfAccount',
             'customer.chartOfAccount',
+            'attachment',
             'createdBy',
             'approvedBy'
         ])->findOrFail($id);
@@ -343,5 +344,16 @@ class CustomerBankReceiptRepository implements CustomerBankReceiptRepositoryInte
         $model = $this->model->findOrFail($id);
         $model->delete();
         return $model;
+    }
+
+    public function getCustomerBankReceipts()
+    {
+        return $this->model->when(request()->has('customer_id'), function ($query) {
+                return $query->where('customer_id', request()->input('customer_id'))
+                            ->where('on_account', 1)
+                            ->whereColumn('adjusted_amount', '!=', 'total_amount');
+            })
+            ->with('customer')
+            ->get();
     }
 }

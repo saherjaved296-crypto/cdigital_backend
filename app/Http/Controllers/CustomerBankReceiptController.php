@@ -62,4 +62,9 @@ class CustomerBankReceiptController extends Controller
         $this->customerBankReceiptRepository->delete($id);
         return ResponseHelper::success(null);
     }
+
+    public function getCustomerBankReceipts(){
+        $customerBankReceipts = $this->customerBankReceiptRepository->getCustomerBankReceipts();
+        return ResponseHelper::success($customerBankReceipts);
+    }
 }
