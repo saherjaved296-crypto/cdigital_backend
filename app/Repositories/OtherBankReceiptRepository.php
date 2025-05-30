@@ -2,13 +2,14 @@
 
 namespace App\Repositories;
 
-use App\Models\OtherBankReceipt;
-use App\Models\OtherBankReceiptItem;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
-use App\Repositories\Interfaces\OtherBankReceiptRepositoryInterface;
 use App\Models\Transaction;
+use App\Models\OtherBankReceipt;
 use App\Models\TransactionDetail;
+use Illuminate\Support\Facades\DB;
+use App\Models\OtherBankReceiptItem;
+use App\Services\Base64FileUploader;
+use Illuminate\Support\Facades\Auth;
+use App\Repositories\Interfaces\OtherBankReceiptRepositoryInterface;
 
 class OtherBankReceiptRepository implements OtherBankReceiptRepositoryInterface
 {
@@ -26,14 +27,14 @@ class OtherBankReceiptRepository implements OtherBankReceiptRepositoryInterface
         if ($row < 1 || $row > 100) {
             abort(400, 'The per-page parameter must be an integer between 1 and 100.');
         }
-        $otherBankReceipt =  $this->model::with('otherBankReceiptItems','company')->filter(request(['search']))->paginate($row)->appends(request()->query());
+        $otherBankReceipt =  $this->model::with('otherBankReceiptItems','company', 'attachment')->filter(request(['search']))->paginate($row)->appends(request()->query());
 
         return $otherBankReceipt;
     }
 
     public function find($id)
     {
-        return $this->model->with('otherBankReceiptItems.account','bankAccount','createdBy','approvedBy')->findOrFail($id);
+        return $this->model->with('otherBankReceiptItems.account','bankAccount','createdBy','approvedBy', 'attachment')->findOrFail($id);
     }
 
     public function create(array $data)
@@ -58,6 +59,16 @@ class OtherBankReceiptRepository implements OtherBankReceiptRepositoryInterface
                 'created_at'       => now(),
                 'updated_at'       => now(),
             ]);
+
+            if (!empty(request()->attachment)) {
+                $uploader = new Base64FileUploader();
+                $file = $uploader->upload(request()->attachment, 'sales/other-bank-reciepts');
+
+              $otherBankReceipt->attachment()->create([
+                    'name' => $file['name'],
+                    'url' => $file['url'],
+                ]);
+            }
 
             // Prepare Purchase Voucher Items for Bulk Insert
             $items = [];
@@ -105,6 +116,16 @@ class OtherBankReceiptRepository implements OtherBankReceiptRepositoryInterface
                 'updated_by_id'    => Auth::id(),
                 'updated_at'       => now(),
             ]);
+
+            if (!empty(request()->attachment)) {
+                $uploader = new Base64FileUploader();
+                $file = $uploader->upload(request()->attachment, 'sales/other-bank-reciepts');
+
+              $model->attachment()->update([
+                    'name' => $file['name'],
+                    'url' => $file['url'],
+                ]);
+            }
 
             // Prepare Purchase Voucher Items for Bulk Insert
             $items = [];

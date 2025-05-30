@@ -46,6 +46,7 @@ class CustomerBankReceiptRepository implements CustomerBankReceiptRepositoryInte
             'totalSaleTaxes.tax.companyTaxAccount',
             'bankChartOfAccount',
             'customer.chartOfAccount',
+            'attachment',
             'createdBy',
             'approvedBy'
         ])->findOrFail($id);

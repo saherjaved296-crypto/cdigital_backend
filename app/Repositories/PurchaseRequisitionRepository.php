@@ -37,6 +37,7 @@ class PurchaseRequisitionRepository implements PurchaseRequisitionRepositoryInte
         'purchaseOrder.purchaseOrderItems.purchaseQuotationItem.ProjectBoqItem.item',
         'purchaseOrder.purchaseOrderItems.tax', 
         'vendor', 
+        'attachment', 
         'createdBy', 
         'approvedBy'
         )->findOrFail($id);

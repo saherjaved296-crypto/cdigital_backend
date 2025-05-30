@@ -37,4 +37,7 @@ class CustomerCreditNote extends Model
     {
         return $this->hasMany(CustomerCreditNoteTax::class,'customer_credit_note_id','id');
     }
+    public function attachment(){
+        return $this->morphOne(Image::class,'imageable');
+    }
 }

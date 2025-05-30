@@ -32,7 +32,7 @@ class SaleInvoiceRepository implements SaleInvoiceRepositoryInterface
 
     public function find($id)
     {
-        return $this->model->with(['customer.chartOfAccount', 'saleChartOfAccount', 'creator', 'approved_by','saleTaxes.tax.companyTaxAccount'])->findOrFail($id);
+        return $this->model->with(['customer.chartOfAccount', 'saleChartOfAccount', 'creator', 'approved_by','saleTaxes.tax.companyTaxAccount', 'attachment'])->findOrFail($id);
     }
 
     public function create(array $data)

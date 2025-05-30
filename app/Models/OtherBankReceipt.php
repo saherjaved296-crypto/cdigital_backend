@@ -42,4 +42,7 @@ class OtherBankReceipt extends Model
     {
         return $this->belongsTo(User::class,'updated_by_id','id');
     }
+    public function attachment(){
+        return $this->morphOne(Image::class,'imageable');
+    }
 }

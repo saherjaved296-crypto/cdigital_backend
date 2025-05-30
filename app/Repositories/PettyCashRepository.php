@@ -6,13 +6,14 @@ use App\Models\PettyCash;
 use App\Models\Transaction;
 use App\Models\PettyCashItem;
 use App\Models\ChartOfAccount;
+use App\Models\AccountCategory;
 use App\Models\TransactionDetail;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use App\Services\Base64FileUploader;
 use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\ChartOfAccountController;
-use App\Models\AccountCategory;
 use App\Repositories\Interfaces\PettyCashRepositoryInterface;
-use Illuminate\Support\Facades\Log;
 
 class PettyCashRepository implements PettyCashRepositoryInterface
 {
@@ -29,14 +30,15 @@ class PettyCashRepository implements PettyCashRepositoryInterface
         return $this->model
         ->when($search, function ($query) use ($search) {
             $query->where('code', 'LIKE', "%{$search}%");
-        })->withSum('pettyCashItems', 'amount')->paginate($itemsPerPage);
+        })->withSum('pettyCashItems', 'amount')
+        ->with('attachment')->paginate($itemsPerPage);
     }
 
     public function find($id)
     {
         return $this->model->with(
             [
-                'chartOfAccount','pettyCashItems.chartOfAccount'
+                'chartOfAccount','pettyCashItems.chartOfAccount', 'attachment'
             ])->findOrFail($id);
     }
 
@@ -81,6 +83,16 @@ class PettyCashRepository implements PettyCashRepositoryInterface
                 'created_at'       => now(),
                 'updated_at'       => now(),
             ]);
+
+            if (!empty(request()->attachment)) {
+                $uploader = new Base64FileUploader();
+                $file = $uploader->upload(request()->attachment, 'pc/petty-cash-registers');
+
+              $pettycash->attachment()->create([
+                    'name' => $file['name'],
+                    'url' => $file['url'],
+                ]);
+            }
 
             // Prepare Purchase Voucher Items for Bulk Insert
             $items = [];
@@ -145,6 +157,16 @@ class PettyCashRepository implements PettyCashRepositoryInterface
                 'updated_by_id'    => Auth::id(),
                 'updated_at'       => now(),
             ]);
+
+            if (!empty(request()->attachment)) {
+                $uploader = new Base64FileUploader();
+                $file = $uploader->upload(request()->attachment, 'pc/petty-cash-registers');
+
+              $model->attachment()->update([
+                    'name' => $file['name'],
+                    'url' => $file['url'],
+                ]);
+            }
 
             // Prepare Purchase Voucher Items for Bulk Insert
             $items = [];
