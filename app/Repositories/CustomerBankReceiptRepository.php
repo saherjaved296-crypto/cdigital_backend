@@ -345,4 +345,15 @@ class CustomerBankReceiptRepository implements CustomerBankReceiptRepositoryInte
         $model->delete();
         return $model;
     }
+
+    public function getCustomerBankReceipts()
+    {
+        return $this->model->when(request()->has('customer_id'), function ($query) {
+                return $query->where('customer_id', request()->input('customer_id'))
+                            ->where('on_account', 1)
+                            ->whereColumn('adjusted_amount', '!=', 'total_amount');
+            })
+            ->with('customer')
+            ->get();
+    }
 }

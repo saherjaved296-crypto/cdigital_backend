@@ -213,6 +213,8 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
 
         Route::get('get-vendor-bank-payments', [VendorBankPaymentController::class, 'getVendorBankPayments']);
         
+        Route::get('get-customer-bank-receipts', [CustomerBankReceiptController::class, 'getCustomerBankReceipts']);
+        
         Route::get('get-vendor-debit-notes', [VendorDebitNoteController::class, 'getVendorDebitNotes']);
 
         Route::get('get-vendor-purchase-voucher-taxes/{id}', [PurchaseVoucherController::class, 'getVendorPurchaseVoucherTaxes']);

@@ -103,10 +103,16 @@ class TaxRepository implements TaxRepositoryInterface
 
     public function getTaxes($id)
     {
-        return $this->model->whereHas('purchaseRequisitionItems', function($query) use ($id){
+        return $this->model->whereHas('purchaseRequisitionItems', function ($query) use ($id) {
             $query->where('purchase_requisition_id', $id);
-        })->withSum('purchaseRequisitionItems','tax_amount')->get();
+        })->with(['purchaseRequisitionItems' => function ($query) use ($id) {
+            $query->where('purchase_requisition_id', $id);
+        }])->get()->map(function ($item) {
+            $item->tax_total = $item->purchaseRequisitionItems->sum(function ($item) {
+                return (float) $item->tax_amount;
+            });
+            return $item;
+        });
     }
-
 
 }
