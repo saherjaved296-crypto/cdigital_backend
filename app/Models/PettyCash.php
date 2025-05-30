@@ -22,6 +22,7 @@ class PettyCash extends Model
    {
        return $this->belongsTo(ChartOfAccount::class,'petty_cash_account_id','id');
    }
-
-    //
+    public function attachment(){
+        return $this->morphOne(Image::class,'imageable');
+    }
 }

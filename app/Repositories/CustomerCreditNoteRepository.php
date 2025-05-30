@@ -8,6 +8,7 @@ use App\Models\AccountCategory;
 use App\Models\TransactionDetail;
 use App\Models\CustomerCreditNote;
 use Illuminate\Support\Facades\DB;
+use App\Services\Base64FileUploader;
 use Illuminate\Support\Facades\Auth;
 use App\Models\CustomerCreditNoteTax;
 use App\Models\CustomerCreditNoteItem;
@@ -28,12 +29,12 @@ class CustomerCreditNoteRepository implements CustomerCreditNoteRepositoryInterf
         return $this->model
         ->when($search, function ($query) use ($search) {
             $query->where('code', 'LIKE', "%{$search}%");
-        })->with('sale')->paginate($itemsPerPage);
+        })->with('sale', 'attachment')->paginate($itemsPerPage);
     }
 
     public function find($id)
     {
-        return $this->model->with(['customer.chartOfAccount', 'saleChartOfAccount','creditNoteTaxes.tax.companyTaxAccount','creditNoteTaxes.saleTax','sale'])->findOrFail($id);
+        return $this->model->with(['customer.chartOfAccount', 'saleChartOfAccount','creditNoteTaxes.tax.companyTaxAccount','creditNoteTaxes.saleTax','sale', 'attachment'])->findOrFail($id);
     }
 
     public function create(array $data)
@@ -65,6 +66,16 @@ class CustomerCreditNoteRepository implements CustomerCreditNoteRepositoryInterf
                 'created_by_id'    => Auth::id(),
                 'created_at'       => now(),
             ]);
+
+            if (!empty(request()->attachment)) {
+                $uploader = new Base64FileUploader();
+                $file = $uploader->upload(request()->attachment, 'sales/customer-crdit-notes');
+
+              $customerCreditNote->attachment()->create([
+                    'name' => $file['name'],
+                    'url' => $file['url'],
+                ]);
+            }
 
             // Prepare Sale Invoice Items for Bulk Insert
             $taxes = [];
@@ -187,11 +198,6 @@ class CustomerCreditNoteRepository implements CustomerCreditNoteRepositoryInterf
 
     public function update($id,array $data)
     {
-        
-        // return [
-        //     'success' => false,
-        //     'message' => "Update method not implemented yet."
-        // ];
 
         try {
             $customerCreditNote = $this->model->findOrFail($id);
@@ -208,6 +214,16 @@ class CustomerCreditNoteRepository implements CustomerCreditNoteRepositoryInterf
                 'updated_by_id'    => Auth::id(),
                 'updated_at'       => now(),
             ]);
+
+            if (!empty(request()->attachment)) {
+                $uploader = new Base64FileUploader();
+                $file = $uploader->upload(request()->attachment, 'sales/customer-crdit-notes');
+
+              $customerCreditNote->attachment()->update([
+                    'name' => $file['name'],
+                    'url' => $file['url'],
+                ]);
+            }
 
             // Prepare Sale Invoice Items for Bulk Insert
             $taxes = [];

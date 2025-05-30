@@ -40,7 +40,7 @@ class OtherBankPaymentRepository implements OtherBankPaymentRepositoryInterface
 
     public function find($id)
     {
-        return $this->model->with('other_bank_payment_items.account','bank_account','createdBy','approved_by')->findOrFail($id);
+        return $this->model->with('other_bank_payment_items.account','bank_account','createdBy','approved_by', 'attachment')->findOrFail($id);
     }
 
     public function create(array $data)

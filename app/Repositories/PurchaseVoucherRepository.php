@@ -47,6 +47,7 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
                 'purchaseVoucherTaxes.tax.companyTaxAccount',
                 'vbpvAdjustments',
                 'dnAdjustments',
+                'attachment',
                 'createdBy',
                 'approvedBy',
                 'company'

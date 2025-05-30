@@ -46,6 +46,7 @@ class VendorBankPaymentRepository implements VendorBankPaymentRepositoryInterfac
             'bankChartOfAccount',
             'vbpvTaxes.tax.vendorTaxAccount',
             'lessTaxChartOfAccount',
+            'attachment',
             'creator',
             'approved_by'
             ])->findOrFail($id);

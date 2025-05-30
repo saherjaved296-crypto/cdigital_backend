@@ -20,5 +20,7 @@ class BankTransferVoucher extends Model
         return $this->hasMany(BankTransferVoucherItem::class, 'bank_transfer_voucher_id','id');
     }
 
-    //
+    public function attachment(){
+        return $this->morphOne(Image::class,'imageable');
+    }
 }

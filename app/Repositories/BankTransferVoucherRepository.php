@@ -9,9 +9,10 @@ use App\Models\PurchaseVoucher;
 use App\Models\TransactionDetail;
 use Illuminate\Support\Facades\DB;
 use App\Models\BankTransferVoucher;
-use App\Models\BankTransferVoucherItem;
 use App\Models\PurchaseVoucherItem;
+use App\Services\Base64FileUploader;
 use Illuminate\Support\Facades\Auth;
+use App\Models\BankTransferVoucherItem;
 use App\Repositories\Interfaces\BankTransferVoucherRepositoryInterface;
 
 class BankTransferVoucherRepository implements BankTransferVoucherRepositoryInterface
@@ -29,14 +30,14 @@ class BankTransferVoucherRepository implements BankTransferVoucherRepositoryInte
         return $this->model
         ->when($search, function ($query) use ($search) {
             $query->where('code', 'LIKE', "%{$search}%");
-        })->paginate($itemsPerPage);
+        })->with('attachment')->paginate($itemsPerPage);
     }
 
     public function find($id)
     {
         return $this->model->with(
             [
-                'bankTransferVoucherItems.chartOfAccount'
+                'bankTransferVoucherItems.chartOfAccount', 'attachment'
             ])->findOrFail($id);
     }
 
@@ -61,6 +62,16 @@ class BankTransferVoucherRepository implements BankTransferVoucherRepositoryInte
                 'created_at'       => now(),
                 'updated_at'       => now(),
             ]);
+
+            if (!empty(request()->attachment)) {
+                $uploader = new Base64FileUploader();
+                $file = $uploader->upload(request()->attachment, 'payments/customer-transfer-vouchers');
+
+              $bankTransferVoucher->attachment()->create([
+                    'name' => $file['name'],
+                    'url' => $file['url'],
+                ]);
+            }
 
             // Prepare Purchase Voucher Items for Bulk Insert
             $items = [];
@@ -178,6 +189,16 @@ class BankTransferVoucherRepository implements BankTransferVoucherRepositoryInte
                 'updated_by_id'    => Auth::id(),
                 'updated_at'       => now(),
             ]);
+
+            if (!empty(request()->attachment)) {
+                $uploader = new Base64FileUploader();
+                $file = $uploader->upload(request()->attachment, 'payments/customer-transfer-vouchers');
+
+              $bankTransferVoucher->attachment()->update([
+                    'name' => $file['name'],
+                    'url' => $file['url'],
+                ]);
+            }
 
             // Prepare Purchase Voucher Items for Bulk Insert
 

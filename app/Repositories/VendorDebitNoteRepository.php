@@ -34,6 +34,7 @@ class VendorDebitNoteRepository implements VendorDebitNoteRepositoryInterface
             'vendorDebitNoteItems.account',
             'vendorDebitNoteItems.purchaseVoucherItem',
             'vendorAccount',
+            'attachment',
             'createdBy',
             'approvedBy'
             ])->findOrFail($id);

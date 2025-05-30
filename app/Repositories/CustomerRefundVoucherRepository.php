@@ -5,9 +5,10 @@ namespace App\Repositories;
 use App\Models\Transaction;
 use App\Models\CustomerAndVendor;
 use App\Models\TransactionDetail;
+use App\Models\CustomerCreditNote;
 use Illuminate\Support\Facades\DB;
 use App\Models\CustomerBankReceipt;
-use App\Models\CustomerCreditNote;
+use App\Services\Base64FileUploader;
 use Illuminate\Support\Facades\Auth;
 use App\Models\CustomerRefundVoucher;
 use App\Repositories\Interfaces\CustomerRefundVoucherRepositoryInterface;
@@ -26,7 +27,7 @@ class CustomerRefundVoucherRepository implements CustomerRefundVoucherRepository
         return $this->model
             ->when($search, function ($query) use ($search) {
                 $query->where('code', 'LIKE', "%{$search}%");
-            })->paginate($itemsPerPage);
+            })->with('attachment')->paginate($itemsPerPage);
     }
 
     public function find($id)
@@ -34,6 +35,7 @@ class CustomerRefundVoucherRepository implements CustomerRefundVoucherRepository
         return $this->model->with([
             'customer.chartOfAccount',
             'bankAccount',
+            'attachment',
             'createdBy',
             'approvedBy'
             ])->findOrFail($id);
@@ -68,6 +70,16 @@ class CustomerRefundVoucherRepository implements CustomerRefundVoucherRepository
                 'created_by_id'    => Auth::id(),
                 'created_at'       => now(),
             ]);
+
+            if (!empty(request()->attachment)) {
+                $uploader = new Base64FileUploader();
+                $file = $uploader->upload(request()->attachment, 'sales/customer-refund-vouchers');
+
+              $customerRefundVoucher->attachment()->create([
+                    'name' => $file['name'],
+                    'url' => $file['url'],
+                ]);
+            }
 
             $customerCreditNote->update([
                 'paid_amount' => $data['cheque_amount'] + $customerCreditNote->paid_amount,
@@ -117,6 +129,16 @@ class CustomerRefundVoucherRepository implements CustomerRefundVoucherRepository
                 'updated_by_id'    => Auth::id(),
                 'updated_at'       => now(),
             ]);
+
+            if (!empty(request()->attachment)) {
+                $uploader = new Base64FileUploader();
+                $file = $uploader->upload(request()->attachment, 'sales/customer-refund-vouchers');
+
+              $customerRefundVoucher->attachment()->update([
+                    'name' => $file['name'],
+                    'url' => $file['url'],
+                ]);
+            }
 
             DB::commit();
             return [
