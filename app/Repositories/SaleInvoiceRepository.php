@@ -7,6 +7,8 @@ use App\Models\SaleTax;
 use App\Models\SaleItem;
 use App\Models\Transaction;
 use App\Models\AccountCategory;
+use App\Models\CustomerBankReceipt;
+use App\Models\SaleAdjustment;
 use App\Models\TransactionDetail;
 use Illuminate\Support\Facades\DB;
 use App\Services\Base64FileUploader;
@@ -32,7 +34,7 @@ class SaleInvoiceRepository implements SaleInvoiceRepositoryInterface
 
     public function find($id)
     {
-        return $this->model->with(['customer.chartOfAccount', 'saleChartOfAccount', 'creator', 'approved_by','saleTaxes.tax.companyTaxAccount', 'attachment'])->findOrFail($id);
+        return $this->model->with(['customer.chartOfAccount', 'saleChartOfAccount', 'creator', 'approved_by','saleTaxes.tax.companyTaxAccount', 'saleAdjustments.customerBankReceipt', 'attachment',])->findOrFail($id);
     }
 
     public function create(array $data)
@@ -65,6 +67,7 @@ class SaleInvoiceRepository implements SaleInvoiceRepositoryInterface
                 'amount' => $data['amount'],
                 'total_tax_amount' => $data['total_tax_amount'],
                 'total_amount' => $data['total_amount'],
+                'paid_amount' => $data['adjustment_amount'],
                 'created_by_id'    => Auth::id(),
                 'created_at'       => now(),
             ]);
@@ -77,6 +80,29 @@ class SaleInvoiceRepository implements SaleInvoiceRepositoryInterface
                     'name' => $file['name'],
                     'url' => $file['url'],
                 ]);
+            }
+
+            // Prepare Advance Payment for Bulk Insert
+            $advance_payments = [];
+            if (!empty($data['advance_payments'])) {
+                foreach ($data['advance_payments'] as $advance_payment) {
+                    $advance_payments[] = [
+                        'sale_invoice_id' => $saleInvoice->id,
+                        'customer_bank_receipt_id' => $advance_payment['cbr_id'],
+                        'amount'                => $advance_payment['current_adjusted_amount'],
+                        'created_by_id'           => Auth::id(),
+                        'updated_by_id'           => Auth::id(),
+                    ];
+
+                    $customerBankReceipt = CustomerBankReceipt::find($advance_payment['cbr_id']);
+
+                    $newAdjustedAmount = $customerBankReceipt->adjusted_amount + $advance_payment['current_adjusted_amount'];
+                    $customerBankReceipt->update([
+                        'adjusted_amount' => $newAdjustedAmount
+                    ]);
+                }
+
+                SaleAdjustment::insert($advance_payments);
             }
             
 
@@ -126,6 +152,7 @@ class SaleInvoiceRepository implements SaleInvoiceRepositoryInterface
                 'amount' => $data['amount'],
                 'total_tax_amount' => $data['total_tax_amount'],
                 'total_amount' => $data['total_amount'],
+                'paid_amount' => $data['adjustment_amount'],
                 'updated_by_id'    => Auth::id(),
             ]);
 
@@ -133,10 +160,31 @@ class SaleInvoiceRepository implements SaleInvoiceRepositoryInterface
                 $uploader = new Base64FileUploader();
                 $file = $uploader->upload(request()->attachment, 'sales/sale-invoices');
 
-              $saleInvoice->attachment()->update([
+                $saleInvoice->attachment()->update([
                     'name' => $file['name'],
                     'url' => $file['url'],
                 ]);
+            }
+
+            // Prepare Advance Payment for Bulk Insert
+            if (!empty($data['advance_payments'])) {
+
+                foreach ($data['advance_payments'] as $advance_payment) {
+
+                    $customerBankReceipt = CustomerBankReceipt::find($advance_payment['cbr_id']);
+                    $saleAdjustment = SaleAdjustment::find($advance_payment['sale_adj_id']);
+
+                    $newAdjustedAmount = ($customerBankReceipt->adjusted_amount - $saleAdjustment->amount) + $advance_payment['current_adjusted_amount'];
+                    
+                    $customerBankReceipt->update([
+                        'adjusted_amount' => $newAdjustedAmount
+                    ]);
+
+                    $saleAdjustment->update([
+                        'amount' => $advance_payment['current_adjusted_amount'],
+                        'updated_by_id' => Auth::id(),
+                    ]);
+                }
             }
 
             // Prepare Sale Invoice Items for Bulk Insert

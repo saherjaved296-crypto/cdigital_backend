@@ -54,6 +54,11 @@ class CustomerBankReceiptRepository implements CustomerBankReceiptRepositoryInte
 
     public function create(array $data)
     {
+        // return [
+        //         'success' => true,
+        //         'customerBankReceipt' => $data
+        //     ];
+
         $code_response = generateCode('customer_bank_receipts', 'CBR');
 
         try {
