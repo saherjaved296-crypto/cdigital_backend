@@ -23,6 +23,10 @@ class Sale extends Model
         return $this->hasMany(SaleTax::class,'sale_id','id');
     }
 
+    public function saleAdjustments(){
+        return $this->hasMany(SaleAdjustment::class,'sale_invoice_id','id');
+    }
+
     public function customer(){
         return $this->belongsTo(CustomerAndVendor::class,'customer_id','id');
     }
