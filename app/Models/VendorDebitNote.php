@@ -48,4 +48,7 @@ class VendorDebitNote extends Model
     {
         return $this->morphMany(Adjustmentable::class, 'adjustmentsable');
     }
+    public function attachment(){
+        return $this->morphOne(Image::class,'imageable');
+    }
 }

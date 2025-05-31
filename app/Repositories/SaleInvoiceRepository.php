@@ -3,12 +3,13 @@
 namespace App\Repositories;
 
 use App\Models\Sale;
+use App\Models\SaleTax;
 use App\Models\SaleItem;
 use App\Models\Transaction;
 use App\Models\AccountCategory;
-use App\Models\SaleTax;
 use App\Models\TransactionDetail;
 use Illuminate\Support\Facades\DB;
+use App\Services\Base64FileUploader;
 use Illuminate\Support\Facades\Auth;
 use App\Repositories\Interfaces\SaleInvoiceRepositoryInterface;
 
@@ -26,12 +27,12 @@ class SaleInvoiceRepository implements SaleInvoiceRepositoryInterface
         return $this->model
             ->when($search, function ($query) use ($search) {
                 $query->where('code', 'LIKE', "%{$search}%");
-            })->paginate($itemsPerPage);
+            })->with('attachment')->paginate($itemsPerPage);
     }
 
     public function find($id)
     {
-        return $this->model->with(['customer.chartOfAccount', 'saleChartOfAccount', 'creator', 'approved_by','saleTaxes.tax.companyTaxAccount'])->findOrFail($id);
+        return $this->model->with(['customer.chartOfAccount', 'saleChartOfAccount', 'creator', 'approved_by','saleTaxes.tax.companyTaxAccount', 'attachment'])->findOrFail($id);
     }
 
     public function create(array $data)
@@ -67,6 +68,16 @@ class SaleInvoiceRepository implements SaleInvoiceRepositoryInterface
                 'created_by_id'    => Auth::id(),
                 'created_at'       => now(),
             ]);
+
+            if (!empty(request()->attachment)) {
+                $uploader = new Base64FileUploader();
+                $file = $uploader->upload(request()->attachment, 'sales/sale-invoices');
+
+              $saleInvoice->attachment()->create([
+                    'name' => $file['name'],
+                    'url' => $file['url'],
+                ]);
+            }
             
 
             // Prepare Sale Invoice Items for Bulk Insert
@@ -117,6 +128,16 @@ class SaleInvoiceRepository implements SaleInvoiceRepositoryInterface
                 'total_amount' => $data['total_amount'],
                 'updated_by_id'    => Auth::id(),
             ]);
+
+            if (!empty(request()->attachment)) {
+                $uploader = new Base64FileUploader();
+                $file = $uploader->upload(request()->attachment, 'sales/sale-invoices');
+
+              $saleInvoice->attachment()->update([
+                    'name' => $file['name'],
+                    'url' => $file['url'],
+                ]);
+            }
 
             // Prepare Sale Invoice Items for Bulk Insert
             $taxes = [];

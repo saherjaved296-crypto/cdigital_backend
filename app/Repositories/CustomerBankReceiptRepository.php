@@ -2,20 +2,21 @@
 
 namespace App\Repositories;
 
+use App\Models\Sale;
+use App\Models\SaleTax;
 use App\Models\Transaction;
+use App\Models\TotalSaleTax;
 use App\Models\AccountCategory;
 use App\Models\CustomerAndVendor;
 use App\Models\TransactionDetail;
 use Illuminate\Support\Facades\DB;
 use App\Models\CustomerBankReceipt;
+use App\Services\Base64FileUploader;
 use Illuminate\Support\Facades\Auth;
-use App\Models\CustomerBankReceiptItem;
 use App\Models\CustomerBankReceiptTax;
-use App\Models\Sale;
+use App\Models\CustomerBankReceiptItem;
 use App\Models\SaleCustomerBankReceipt;
 use App\Models\SaleCustomerBankReceiptTax;
-use App\Models\SaleTax;
-use App\Models\TotalSaleTax;
 use App\Repositories\Interfaces\CustomerBankReceiptRepositoryInterface;
 
 class CustomerBankReceiptRepository implements CustomerBankReceiptRepositoryInterface
@@ -32,7 +33,7 @@ class CustomerBankReceiptRepository implements CustomerBankReceiptRepositoryInte
         return $this->model
             ->when($search, function ($query) use ($search) {
                 $query->where('code', 'LIKE', "%{$search}%");
-            })->paginate($itemsPerPage);
+            })->with('attachment')->paginate($itemsPerPage);
     }
 
     public function find($id)
@@ -45,6 +46,7 @@ class CustomerBankReceiptRepository implements CustomerBankReceiptRepositoryInte
             'totalSaleTaxes.tax.companyTaxAccount',
             'bankChartOfAccount',
             'customer.chartOfAccount',
+            'attachment',
             'createdBy',
             'approvedBy'
         ])->findOrFail($id);
@@ -73,6 +75,16 @@ class CustomerBankReceiptRepository implements CustomerBankReceiptRepositoryInte
                 'created_by_id'    => Auth::id(),
                 'created_at'       => now(),
             ]);
+
+            if (!empty(request()->attachment)) {
+                $uploader = new Base64FileUploader();
+                $file = $uploader->upload(request()->attachment, 'sales/customer-bank-reciepts');
+
+              $customerBankReceipt->attachment()->create([
+                    'name' => $file['name'],
+                    'url' => $file['url'],
+                ]);
+            }
 
             $total_sale_taxes = [];
             if (!empty($data['total_sale_taxes'])) {
@@ -166,6 +178,16 @@ class CustomerBankReceiptRepository implements CustomerBankReceiptRepositoryInte
                 'created_at'       => now(),
                 'updated_at'       => now(),
             ]);
+
+            if (!empty(request()->attachment)) {
+                $uploader = new Base64FileUploader();
+                $file = $uploader->upload(request()->attachment, 'sales/customer-bank-reciepts');
+
+              $model->attachment()->update([
+                    'name' => $file['name'],
+                    'url' => $file['url'],
+                ]);
+            }
 
             // update total taxes
             if (!empty($data['total_sale_taxes'])) {
@@ -322,5 +344,16 @@ class CustomerBankReceiptRepository implements CustomerBankReceiptRepositoryInte
         $model = $this->model->findOrFail($id);
         $model->delete();
         return $model;
+    }
+
+    public function getCustomerBankReceipts()
+    {
+        return $this->model->when(request()->has('customer_id'), function ($query) {
+                return $query->where('customer_id', request()->input('customer_id'))
+                            ->where('on_account', 1)
+                            ->whereColumn('adjusted_amount', '!=', 'total_amount');
+            })
+            ->with('customer')
+            ->get();
     }
 }

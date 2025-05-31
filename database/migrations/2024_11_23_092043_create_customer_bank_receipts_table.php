@@ -21,6 +21,7 @@ return new class extends Migration
             $table->string('cheque_number');
             $table->decimal('total_amount',20,2);
             $table->decimal('cheque_amount',20,2);
+            $table->decimal('adjusted_amount',20,2)->default(0);
             $table->text('description');
             $table->boolean('on_account')->default(false);
             $table->integer('number')->default(0);

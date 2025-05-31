@@ -35,7 +35,7 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
         return $this->model->CompanyFilter()
         ->when($search, function ($query) use ($search) {
             $query->where('code', 'LIKE', "%{$search}%");
-        })->paginate($itemsPerPage);
+        })->with('attachment')->paginate($itemsPerPage);
     }
 
     public function find($id)
@@ -47,6 +47,7 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
                 'purchaseVoucherTaxes.tax.companyTaxAccount',
                 'vbpvAdjustments',
                 'dnAdjustments',
+                'attachment',
                 'createdBy',
                 'approvedBy',
                 'company'
@@ -55,7 +56,7 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
 
     public function create(array $data)
     {
-        $code_response = generateCode('vendor_bank_payments','VBPV');
+        $code_response = generateCode('purchase_vouchers','PV');
         $vendor = CustomerAndVendor::where('id', $data['vendor_id'])->first();
         $vendorAccount = ChartOfAccount::find($vendor->chart_of_account_id);
         $tax_amount = ($data['total_amount'] * $vendorAccount->rate) / 100;
@@ -246,6 +247,7 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
 
                 PurchaseVoucherTax::insert($taxes);
             }
+            
             if (!empty(request()->attachment)) {
                 $uploader = new Base64FileUploader();
                 $file = $uploader->upload(request()->attachment, 'purchases/vouchers');

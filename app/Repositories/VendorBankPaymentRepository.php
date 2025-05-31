@@ -3,18 +3,19 @@
 namespace App\Repositories;
 
 use App\Models\Tax;
+use App\Models\PvVbpv;
+use App\Models\VbpvTax;
+use App\Models\PvVbpvTax;
 use App\Models\Transaction;
 use App\Models\ChartOfAccount;
 use App\Models\AccountCategory;
 use App\Models\PurchaseVoucher;
 use App\Models\CustomerAndVendor;
-use App\Models\PurchaseVoucherTax;
-use App\Models\PvVbpv;
-use App\Models\PvVbpvTax;
 use App\Models\TransactionDetail;
-use App\Models\VbpvTax;
 use App\Models\VendorBankPayment;
+use App\Models\PurchaseVoucherTax;
 use Illuminate\Support\Facades\DB;
+use App\Services\Base64FileUploader;
 use Illuminate\Support\Facades\Auth;
 use App\Models\VendorBankPaymentItem;
 use App\Repositories\Interfaces\VendorBankPaymentRepositoryInterface;
@@ -33,7 +34,7 @@ class VendorBankPaymentRepository implements VendorBankPaymentRepositoryInterfac
         return $this->model
             ->when($search, function ($query) use ($search) {
                 $query->where('code', 'LIKE', "%{$search}%");
-            })->paginate($itemsPerPage);
+            })->with('attachment')->paginate($itemsPerPage);
     }
 
     public function find($id)
@@ -45,6 +46,7 @@ class VendorBankPaymentRepository implements VendorBankPaymentRepositoryInterfac
             'bankChartOfAccount',
             'vbpvTaxes.tax.vendorTaxAccount',
             'lessTaxChartOfAccount',
+            'attachment',
             'creator',
             'approved_by'
             ])->findOrFail($id);
@@ -74,6 +76,16 @@ class VendorBankPaymentRepository implements VendorBankPaymentRepositoryInterfac
                 'created_by_id'    => Auth::id(),
                 'created_at'       => now(),
             ]);
+
+            if (!empty(request()->attachment)) {
+                $uploader = new Base64FileUploader();
+                $file = $uploader->upload(request()->attachment, 'payments/vendor-bank-payments');
+
+              $vendorBankPayment->attachment()->create([
+                    'name' => $file['name'],
+                    'url' => $file['url'],
+                ]);
+            }
 
             $vbpv_taxes = [];
             $withHoldingTax = Tax::CompanyFilter()->where('is_withholding',1)->first();
@@ -197,6 +209,16 @@ class VendorBankPaymentRepository implements VendorBankPaymentRepositoryInterfac
                 'created_at'       => now(),
                 'updated_at'       => now(),
             ]);
+
+            if (!empty(request()->attachment)) {
+                $uploader = new Base64FileUploader();
+                $file = $uploader->upload(request()->attachment, 'payments/vendor-bank-payments');
+
+              $vendorBankPayment->attachment()->update([
+                    'name' => $file['name'],
+                    'url' => $file['url'],
+                ]);
+            }
 
             if ($data['total_with_holding_tax_amount'] > 0) {
                 // Update withholding tax amount

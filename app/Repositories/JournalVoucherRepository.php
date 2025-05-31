@@ -8,6 +8,7 @@ use App\Models\TransactionDetail;
 use App\Models\JournalVoucherItem;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use App\Services\Base64FileUploader;
 use Illuminate\Support\Facades\Auth;
 use App\Repositories\Interfaces\JournalVoucherRepositoryInterface;
 
@@ -25,7 +26,7 @@ class JournalVoucherRepository implements JournalVoucherRepositoryInterface
         return $this->model->where('type', $type)
             ->when($search, function ($query) use ($search) {
                 $query->where('code', 'LIKE', "%{$search}%");
-            })->paginate($itemsPerPage);
+            })->with('attachment')->paginate($itemsPerPage);
     }
 
     public function find($type, $id)
@@ -33,6 +34,7 @@ class JournalVoucherRepository implements JournalVoucherRepositoryInterface
         return $this->model->where('type', $type)->with(
             [
                 'journalVoucherItems.chartOfAccount',
+                'attachment',
                 'createdBy',
                 'approvedBy'
             ]
@@ -41,7 +43,7 @@ class JournalVoucherRepository implements JournalVoucherRepositoryInterface
 
     public function create($type, array $data)
     {
-        $code_response = generateCode('vendor_bank_payments', 'JV');
+        $code_response = generateCode('journal_vouchers', 'JV');
 
         try {
             DB::beginTransaction();
@@ -59,6 +61,16 @@ class JournalVoucherRepository implements JournalVoucherRepositoryInterface
                 'created_at'       => now(),
                 'updated_at'       => now(),
             ]);
+
+            if (!empty(request()->attachment)) {
+                $uploader = new Base64FileUploader();
+                $file = $uploader->upload(request()->attachment, 'gl/journal-vouchers');
+
+              $JournalVoucher->attachment()->create([
+                    'name' => $file['name'],
+                    'url' => $file['url'],
+                ]);
+            }
 
 
             // Prepare Journal Voucher Items for Bulk Insert
@@ -118,6 +130,16 @@ class JournalVoucherRepository implements JournalVoucherRepositoryInterface
                 'updated_by_id'    => Auth::id(),
                 'updated_at'       => now(),
             ]);
+
+            if (!empty(request()->attachment)) {
+                $uploader = new Base64FileUploader();
+                $file = $uploader->upload(request()->attachment, 'gl/journal-vouchers');
+
+              $journalVoucher->attachment()->update([
+                    'name' => $file['name'],
+                    'url' => $file['url'],
+                ]);
+            }
 
             // Prepare Journal Voucher Items for Bulk Insert
             $items = [];

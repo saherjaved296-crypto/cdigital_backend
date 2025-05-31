@@ -25,7 +25,7 @@ class PurchaseRequisitionRepository implements PurchaseRequisitionRepositoryInte
             ->when($search, function ($query) use ($search) {
                 $query->where('title', 'LIKE', "%{$search}%");
             })
-            ->with(['project', 'site', 'purchaseRequisitionItems'])->paginate($itemsPerPage);
+            ->with(['project', 'site', 'purchaseRequisitionItems', 'attachment'])->paginate($itemsPerPage);
     }
 
     public function find($id)
@@ -37,6 +37,7 @@ class PurchaseRequisitionRepository implements PurchaseRequisitionRepositoryInte
         'purchaseOrder.purchaseOrderItems.purchaseQuotationItem.ProjectBoqItem.item',
         'purchaseOrder.purchaseOrderItems.tax', 
         'vendor', 
+        'attachment', 
         'createdBy', 
         'approvedBy'
         )->findOrFail($id);

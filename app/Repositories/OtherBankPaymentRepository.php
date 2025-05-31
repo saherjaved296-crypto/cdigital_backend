@@ -2,12 +2,13 @@
 
 namespace App\Repositories;
 
-use App\Models\OtherBankPayment;
-use App\Models\OtherBankPaymentItem;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 use App\Models\Transaction;
+use App\Models\OtherBankPayment;
 use App\Models\TransactionDetail;
+use Illuminate\Support\Facades\DB;
+use App\Models\OtherBankPaymentItem;
+use App\Services\Base64FileUploader;
+use Illuminate\Support\Facades\Auth;
 use App\Repositories\Interfaces\OtherBankPaymentRepositoryInterface;
 
 class OtherBankPaymentRepository implements OtherBankPaymentRepositoryInterface
@@ -28,14 +29,18 @@ class OtherBankPaymentRepository implements OtherBankPaymentRepositoryInterface
         if ($row < 1 || $row > 100) {
             abort(400, 'The per-page parameter must be an integer between 1 and 100.');
         }
-        $otherBankPayment =  $this->model::CompanyFilter()->with('other_bank_payment_items','company')->orderBy('code','desc')->filter(request(['search']))->paginate($row)->appends(request()->query());
+        $otherBankPayment =  $this->model::CompanyFilter()
+        ->with('other_bank_payment_items','company', 'attachment')
+        ->orderBy('code','desc')
+        ->filter(request(['search']))
+        ->paginate($row)->appends(request()->query());
 
         return $otherBankPayment;
     }
 
     public function find($id)
     {
-        return $this->model->with('other_bank_payment_items.account','bank_account','createdBy','approved_by')->findOrFail($id);
+        return $this->model->with('other_bank_payment_items.account','bank_account','createdBy','approved_by', 'attachment')->findOrFail($id);
     }
 
     public function create(array $data)
@@ -60,6 +65,16 @@ class OtherBankPaymentRepository implements OtherBankPaymentRepositoryInterface
                 'created_by_id'    => Auth::id(),
                 'updated_by_id'    => Auth::id(),
             ]);
+
+            if (!empty(request()->attachment)) {
+                $uploader = new Base64FileUploader();
+                $file = $uploader->upload(request()->attachment, 'payments/other-bank-payments');
+
+              $bankPayment->attachment()->create([
+                    'name' => $file['name'],
+                    'url' => $file['url'],
+                ]);
+            }
 
             // Prepare Purchase Voucher Items for Bulk Insert
             $items = [];
@@ -110,6 +125,16 @@ class OtherBankPaymentRepository implements OtherBankPaymentRepositoryInterface
                 'description'          => $data['description'],
                 'updated_by_id'    => Auth::id(),
             ]);
+
+            if (!empty(request()->attachment)) {
+                $uploader = new Base64FileUploader();
+                $file = $uploader->upload(request()->attachment, 'payments/other-bank-payments');
+
+              $model->attachment()->update([
+                    'name' => $file['name'],
+                    'url' => $file['url'],
+                ]);
+            }
 
             // Prepare Purchase Voucher Items for Bulk Insert
             $items = [];

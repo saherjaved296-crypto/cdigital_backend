@@ -26,13 +26,12 @@ class PurchaseOrderRepository implements PurchaseOrderRepositoryInterface
         return $this->model
         ->when($search, function ($query) use ($search) {
             $query->where('po_number', 'LIKE', "%{$search}%");
-        })->with('purchaseQuotation.vendor')->paginate($itemsPerPage);
+        })->with('purchaseQuotation.vendor', 'attachment')->paginate($itemsPerPage);
     }
 
     public function find($id)
     {
-        // dd($id);
-        return $this->model->with('purchaseOrderItems.purchaseQuotationItem.ProjectBoqItem.item','purchaseOrderItems.tax')->findOrFail($id);
+        return $this->model->with('purchaseOrderItems.purchaseQuotationItem.ProjectBoqItem.item','purchaseOrderItems.tax', 'attachment')->findOrFail($id);
     }
 
 

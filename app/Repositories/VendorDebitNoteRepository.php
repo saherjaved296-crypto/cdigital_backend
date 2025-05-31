@@ -7,6 +7,7 @@ use App\Models\VendorDebitNote;
 use App\Models\TransactionDetail;
 use Illuminate\Support\Facades\DB;
 use App\Models\VendorDebitNoteItem;
+use App\Services\Base64FileUploader;
 use Illuminate\Support\Facades\Auth;
 use App\Repositories\Interfaces\VendorDebitNoteRepositoryInterface;
 
@@ -24,7 +25,7 @@ class VendorDebitNoteRepository implements VendorDebitNoteRepositoryInterface
         return $this->model->CompanyFilter()
             ->when($search, function ($query) use ($search) {
                 $query->where('code', 'LIKE', "%{$search}%");
-            })->orderBy('code','desc')->paginate($itemsPerPage);
+            })->orderBy('code','desc')->with('attachment')->paginate($itemsPerPage);
     }
 
     public function find($id)
@@ -33,6 +34,7 @@ class VendorDebitNoteRepository implements VendorDebitNoteRepositoryInterface
             'vendorDebitNoteItems.account',
             'vendorDebitNoteItems.purchaseVoucherItem',
             'vendorAccount',
+            'attachment',
             'createdBy',
             'approvedBy'
             ])->findOrFail($id);
@@ -57,6 +59,16 @@ class VendorDebitNoteRepository implements VendorDebitNoteRepositoryInterface
                 'created_by_id'    => Auth::id(),
                 'created_at'       => now(),
             ]);
+
+            if (!empty(request()->attachment)) {
+                $uploader = new Base64FileUploader();
+                $file = $uploader->upload(request()->attachment, 'payments/vendor-debit-notes');
+
+              $vendorDebitNote->attachment()->create([
+                    'name' => $file['name'],
+                    'url' => $file['url'],
+                ]);
+            }
 
             // Prepare Vendor Debit Note Items for Bulk Insert
             $items = [];
@@ -105,6 +117,16 @@ class VendorDebitNoteRepository implements VendorDebitNoteRepositoryInterface
                 'created_at'       => now(),
                 'updated_at'       => now(),
             ]);
+
+            if (!empty(request()->attachment)) {
+                $uploader = new Base64FileUploader();
+                $file = $uploader->upload(request()->attachment, 'payments/vendor-debit-notes');
+
+              $model->attachment()->update([
+                    'name' => $file['name'],
+                    'url' => $file['url'],
+                ]);
+            }
 
             // Prepare Vendor Debit Note Items for Bulk Insert
             $items = [];
