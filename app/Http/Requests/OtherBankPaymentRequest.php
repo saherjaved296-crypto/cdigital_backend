@@ -19,7 +19,7 @@ class OtherBankPaymentRequest extends FormRequest
         return [
             'purchase_requisition_id' => 'required|integer',
             'bank_account_id' => 'required|integer',
-            'date' => 'required|date|date_format:Y-m-d',
+            'date' => 'required|date',
             'cheque_number' => 'required',
             'amount' => 'required|numeric',
             'description' => 'required|string|max:500',

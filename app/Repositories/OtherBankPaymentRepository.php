@@ -53,7 +53,7 @@ class OtherBankPaymentRepository implements OtherBankPaymentRepositoryInterface
                 'bank_account_id' => $data['bank_account_id'],
                 'code' => $code_response['code'],
                 'number' => $code_response['number'],
-                'date' =>  $data['date'],
+                'date' =>  formatDateYmd($data['date']),
                 'cheque_number' => $data['cheque_number'], 
                 'total_amount' => $data['amount'], 
                 'description'          => $data['description'],
