@@ -14,13 +14,13 @@ return new class extends Migration
         Schema::create('bank_cheques', function (Blueprint $table) {
             $table->id();
             $table->foreignId('company_id')->constrained('companies','id');
-            $table->foreignId('bank_account_id')->constrained('bank_accounts','id');
+            $table->foreignId('bank_account_id')->constrained('chart_of_accounts','id');
             $table->string('cheque_number');
-            $table->date('presenting_date');
-            $table->date('presented_date');
+            $table->date('presenting_date')->nullable();
+            $table->date('presented_date')->nullable();
             $table->enum('status',['PRESNTED','NON_PRESENTED'])->default('NON_PRESENTED');  
-            $table->unsignedBigInteger('model_id');
-            $table->string('model_type');
+            $table->unsignedBigInteger('chequable_id');
+            $table->string('chequable_type');
             $table->unique(['company_id', 'bank_account_id', 'cheque_number'], 'unique_bank_cheques');
             $table->foreignId('created_by_id')->nullable()->constrained('users','id');
             $table->foreignId('updated_by_id')->nullable()->constrained('users','id');

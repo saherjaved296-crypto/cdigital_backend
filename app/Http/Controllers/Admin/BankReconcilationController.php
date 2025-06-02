@@ -8,7 +8,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
 
-class BankReconcilationController extends Controller
+class BankReconciliationController extends Controller
 {
     //
      //

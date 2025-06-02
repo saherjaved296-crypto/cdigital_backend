@@ -34,14 +34,15 @@ use App\Http\Controllers\BankReconcilitionController;
 use App\Http\Controllers\CustomerAndVendorController;
 use App\Http\Controllers\PurchaseQuotationController;
 use App\Http\Controllers\VendorBankPaymentController;
+use App\Http\Controllers\BankReconciliationController;
 use App\Http\Controllers\CustomerCreditNoteController;
 use App\Http\Controllers\BankTransferVoucherController;
 use App\Http\Controllers\CustomerBankReceiptController;
 use App\Http\Controllers\PurchaseRequisitionController;
+use App\Http\Controllers\ReportGeneralLedgerController;
+// Reports
 use App\Http\Controllers\CustomerRefundVoucherController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
-// Reports
-use App\Http\Controllers\ReportGeneralLedgerController;
 
 
 Route::post('v1/login', [AuthController::class, 'login']);
@@ -253,11 +254,13 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
 
 
 
+        Route::get('validate-cheque-number/{bank_account_id}', [BankReconciliationController::class, 'ValidateChequeNumber']);
+
+
         Route::post('post-credit-note/{id}', [CustomerCreditNoteController::class, 'postCustomerCreditNote']);
 
 
         Route::put('/global-setting/{global_setting_id}/update', [GlobalSettingController::class, 'update']);
-        Route::resource('bank-reconcilation',BankReconcilitionController::class);
 
         Route::resource('customer-bank-receipt', CustomerBankReceiptController::class);
 
