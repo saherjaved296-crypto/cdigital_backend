@@ -21,6 +21,9 @@ class TaxPayment extends Model
     public function company(){
         return $this->belongsTo(Company::class, 'company_id', 'id');
     }
+    public function chequable(){
+        return $this->morphOne(BankCheque::class, 'chequable');
+    }
     public function vbpvTpvTaxs(){
         return $this->hasMany(VbpvTpvTax::class,'tax_payment_id','id');
     }
