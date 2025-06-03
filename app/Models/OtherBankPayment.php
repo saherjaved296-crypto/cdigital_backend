@@ -37,6 +37,9 @@ class OtherBankPayment extends Model
     {
         return $this->belongsTo(User::class,'updated_by_id','id');
     }
+    public function chequable(){
+        return $this->morphOne(BankCheque::class,'chequable');
+    }
     public function attachment(){
         return $this->morphOne(Image::class,'imageable');
     }

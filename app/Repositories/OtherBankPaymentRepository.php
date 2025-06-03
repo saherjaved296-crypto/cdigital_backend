@@ -2,6 +2,7 @@
 
 namespace App\Repositories;
 
+use App\Models\BankCheque;
 use App\Models\Transaction;
 use App\Models\OtherBankPayment;
 use App\Models\TransactionDetail;
@@ -40,7 +41,7 @@ class OtherBankPaymentRepository implements OtherBankPaymentRepositoryInterface
 
     public function find($id)
     {
-        return $this->model->with('other_bank_payment_items.account','bank_account','createdBy','approved_by', 'attachment')->findOrFail($id);
+        return $this->model->with('other_bank_payment_items.account','bank_account','createdBy','chequable','approved_by', 'attachment')->findOrFail($id);
     }
 
     public function create(array $data)
@@ -64,6 +65,15 @@ class OtherBankPaymentRepository implements OtherBankPaymentRepositoryInterface
                 'description'          => $data['description'],
                 'created_by_id'    => Auth::id(),
                 'updated_by_id'    => Auth::id(),
+            ]);
+
+            $bankPayment->chequable()->create([
+                'company_id' => Auth::user()->company_id,
+                'bank_account_id' => $data['bank_account_id'],
+                'cheque_number' => $data['cheque_number'],
+                'presenting_date' => formatDateYmd($data['presenting_date']),
+                'created_by_id' => Auth::id(),
+                'updated_by_id' => Auth::id(),
             ]);
 
             if (!empty(request()->attachment)) {
@@ -116,7 +126,7 @@ class OtherBankPaymentRepository implements OtherBankPaymentRepositoryInterface
         }
         try {
             DB::beginTransaction();
-            $bankPayment = $model->update([
+            $model->update([
                 'bank_account_id' => $data['bank_account_id'],
                 'purchase_requisition_id' => $data['purchase_requisition_id'],
                 'cheque_number' => $data['cheque_number'], 
@@ -124,6 +134,13 @@ class OtherBankPaymentRepository implements OtherBankPaymentRepositoryInterface
                 'total_amount' => $data['amount'], 
                 'description'          => $data['description'],
                 'updated_by_id'    => Auth::id(),
+            ]);
+
+            $model->chequable()->update([
+                'bank_account_id' => $data['bank_account_id'],
+                'cheque_number' => $data['cheque_number'],
+                'presenting_date' => formatDateYmd($data['presenting_date']),
+                'updated_by_id' => Auth::id(),
             ]);
 
             if (!empty(request()->attachment)) {
@@ -157,7 +174,7 @@ class OtherBankPaymentRepository implements OtherBankPaymentRepositoryInterface
             DB::commit();
             return [
                 'success' => true,
-                'OtherBankPayment' => $bankPayment
+                'OtherBankPayment' => $model
             ];
         } catch (\Exception $e) {
             DB::rollBack();
