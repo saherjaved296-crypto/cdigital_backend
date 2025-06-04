@@ -24,26 +24,26 @@ class PurchaseOrderRepository implements PurchaseOrderRepositoryInterface
     public function all($itemsPerPage = 10, $search = '')
     {
         return $this->model
-        ->when($search, function ($query) use ($search) {
-            $query->where('po_number', 'LIKE', "%{$search}%");
-        })->with('purchaseQuotation.vendor', 'attachment')->paginate($itemsPerPage);
+            ->when($search, function ($query) use ($search) {
+                $query->where('po_number', 'LIKE', "%{$search}%");
+            })->with('purchaseQuotation.vendor', 'attachment')->paginate($itemsPerPage);
     }
 
     public function find($id)
     {
-        return $this->model->with('purchaseOrderItems.purchaseQuotationItem.ProjectBoqItem.item','purchaseOrderItems.tax', 'attachment')->findOrFail($id);
+        return $this->model->with('purchaseOrderItems.purchaseQuotationItem.ProjectBoqItem.item', 'purchaseOrderItems.tax', 'attachment')->findOrFail($id);
     }
 
 
     public function create(array $data)
     {
-       
+
 
         $current_year = date('y');
         $code = generateVoucherCode('purchase_orders', 'po_number', 11, 'PO-', $current_year);
 
         DB::beginTransaction();
-        
+
         try {
 
             // Create Purchase Order
@@ -67,7 +67,7 @@ class PurchaseOrderRepository implements PurchaseOrderRepositoryInterface
 
             if (!empty($data['purchase_order_items'])) {
                 $grand_total_amount_without_tax = 0;
-                $count_purchase_previous = PurchaseOrder::where('purchase_quotation_id',$data['quotation_id'])->withCount('purchaseOrderItems')->first();
+                $count_purchase_previous = PurchaseOrder::where('purchase_quotation_id', $data['quotation_id'])->withCount('purchaseOrderItems')->first();
                 $count = $count_purchase_previous ? $count_purchase_previous->purchase_order_items_count : 0;
                 foreach ($data['purchase_order_items'] as $item) {
                     $grand_total_amount_without_tax += ($item['negotiated_price'] * $item['quantity']) ?? 0;
@@ -76,20 +76,20 @@ class PurchaseOrderRepository implements PurchaseOrderRepositoryInterface
                         'purchase_quotation_item_id' => $item['id'],
                         'quantity'                => $item['quantity'],
                         'remaining_quantity'                => $item['quantity'],
-                        'tax_id'=> $item['tax_type'],
-                        'negotiated_unit_price'=> $item['negotiated_price'],
-                        'tax_percent'=> $item['tax_price'],
-                        'unit_tax_amount'=> $item['negotiated_unit_price_w_t'] - $item['negotiated_price'],
-                        'negotiated_unit_price_with_tax'=> $item['negotiated_unit_price_w_t'],
-                        'negotiated_total_price_with_tax'=> $item['negotiated_total_price_w_t'],
-                        'negotiated_total_price_with_out_tax'=> ($item['negotiated_price'] * $item['quantity']),
+                        'tax_id' => $item['tax_type'],
+                        'negotiated_unit_price' => $item['negotiated_price'],
+                        'tax_percent' => $item['tax_price'],
+                        'unit_tax_amount' => $item['negotiated_unit_price_w_t'] - $item['negotiated_price'],
+                        'negotiated_unit_price_with_tax' => $item['negotiated_unit_price_w_t'],
+                        'negotiated_total_price_with_tax' => $item['negotiated_total_price_w_t'],
+                        'negotiated_total_price_with_out_tax' => ($item['negotiated_price'] * $item['quantity']),
                         'created_by_id'           => Auth::id(),
                         'updated_by_id'           => Auth::id(),
                         'created_at'              => now(),
                         'updated_at'              => now(),
                     ];
-                    PurchaseQuotationItem::where('id',$item['id'])->update(['item_status'=>'COMPLETED']);
-                    $count += PurchaseQuotationItem::where('id',$item['id'])->count();
+                    PurchaseQuotationItem::where('id', $item['id'])->update(['item_status' => 'COMPLETED']);
+                    $count += PurchaseQuotationItem::where('id', $item['id'])->count();
                 }
             }
 
@@ -98,12 +98,12 @@ class PurchaseOrderRepository implements PurchaseOrderRepositoryInterface
                 PurchaseOrderItem::insert($items);
             }
 
-            
-            $pur = PurchaseQuotationItem::where('purchase_quotation_id',$data['quotation_id'])->count();
+
+            $pur = PurchaseQuotationItem::where('purchase_quotation_id', $data['quotation_id'])->count();
             $pq_item['total_amount_without_tax'] = $grand_total_amount_without_tax;
-            if($count === $pur){
-                PurchaseQuotation::where('id',$data['quotation_id'])->update(
-                    ['qoutation_status'=>'COMPLETED']
+            if ($count === $pur) {
+                PurchaseQuotation::where('id', $data['quotation_id'])->update(
+                    ['qoutation_status' => 'COMPLETED']
                 );
             }
 
@@ -113,7 +113,7 @@ class PurchaseOrderRepository implements PurchaseOrderRepositoryInterface
                 $uploader = new Base64FileUploader();
                 $file = $uploader->upload(request()->attachment, 'purchases/orders');
 
-               $purchaseOrder->attachment()->create([
+                $purchaseOrder->attachment()->create([
                     'name' => $file['name'],
                     'url' => $file['url'],
                 ]);
@@ -129,13 +129,13 @@ class PurchaseOrderRepository implements PurchaseOrderRepositoryInterface
         }
     }
 
-    
+
 
     public function update($id, array $data)
     {
         $model = $this->model->findOrFail($id);
         DB::beginTransaction();
-        
+
         try {
 
             // Update Purchase Order
@@ -147,15 +147,15 @@ class PurchaseOrderRepository implements PurchaseOrderRepositoryInterface
                 'total_amount_with_tax' => $data['total_amount'],
                 'updated_by_id'    => Auth::id(),
                 'updated_at'       => now(),
-                
+
             ]);
 
             if (!empty($data['purchase_order_items'])) {
                 $grand_total_amount_without_tax = 0;
-                $count_purchase_previous = PurchaseOrder::where('id','!=',$id)->where('purchase_quotation_id',$data['quotation_id'])->withCount('purchaseOrderItems')->first();
+                $count_purchase_previous = PurchaseOrder::where('id', '!=', $id)->where('purchase_quotation_id', $data['quotation_id'])->withCount('purchaseOrderItems')->first();
                 $count = $count_purchase_previous ? $count_purchase_previous->purchase_order_items_count : 0;
-                
-                PurchaseOrderItem::where('purchase_order_id',$id)->delete();
+
+                PurchaseOrderItem::where('purchase_order_id', $id)->delete();
                 foreach ($data['purchase_order_items'] as $item) {
                     $grand_total_amount_without_tax += ($item['negotiated_price'] * $item['quantity']) ?? 0;
                     $items[] = [
@@ -163,31 +163,31 @@ class PurchaseOrderRepository implements PurchaseOrderRepositoryInterface
                         'purchase_quotation_item_id' => $item['id'],
                         'quantity'                => $item['quantity'],
                         'remaining_quantity'                => $item['quantity'],
-                        'tax_id'=> $item['tax_type'],
-                        'negotiated_unit_price'=> $item['negotiated_price'],
-                        'tax_percent'=> $item['tax_price'],
-                        'unit_tax_amount'=> $item['negotiated_unit_price_w_t'] - $item['negotiated_price'],
-                        'negotiated_unit_price_with_tax'=> $item['negotiated_unit_price_w_t'],
-                        'negotiated_total_price_with_tax'=> $item['negotiated_total_price_w_t'],
-                        'negotiated_total_price_with_out_tax'=> ($item['negotiated_price'] * $item['quantity']) ?? null,
+                        'tax_id' => $item['tax_type'],
+                        'negotiated_unit_price' => $item['negotiated_price'],
+                        'tax_percent' => $item['tax_price'],
+                        'unit_tax_amount' => $item['negotiated_unit_price_w_t'] - $item['negotiated_price'],
+                        'negotiated_unit_price_with_tax' => $item['negotiated_unit_price_w_t'],
+                        'negotiated_total_price_with_tax' => $item['negotiated_total_price_w_t'],
+                        'negotiated_total_price_with_out_tax' => ($item['negotiated_price'] * $item['quantity']) ?? null,
                         'created_by_id'           => Auth::id(),
                         'updated_by_id'           => Auth::id(),
                         'created_at'              => now(),
                         'updated_at'              => now(),
                     ];
-                    PurchaseQuotationItem::where('id',$item['id'])->update(['item_status'=>'COMPLETED']);
-                    $count += PurchaseQuotationItem::where('id',$item['id'])->count();
+                    PurchaseQuotationItem::where('id', $item['id'])->update(['item_status' => 'COMPLETED']);
+                    $count += PurchaseQuotationItem::where('id', $item['id'])->count();
                 }
             }
 
             if (!empty($items)) {
                 PurchaseOrderItem::insert($items);
             }
-            $pur = PurchaseQuotationItem::where('purchase_quotation_id',$data['quotation_id'])->count();
+            $pur = PurchaseQuotationItem::where('purchase_quotation_id', $data['quotation_id'])->count();
             $pq_item['total_amount_without_tax'] = $grand_total_amount_without_tax;
-            if($count === $pur){
-                PurchaseQuotation::where('id',$data['quotation_id'])->update(
-                    ['qoutation_status'=>'COMPLETED']
+            if ($count === $pur) {
+                PurchaseQuotation::where('id', $data['quotation_id'])->update(
+                    ['qoutation_status' => 'COMPLETED']
                 );
             }
 
@@ -197,7 +197,7 @@ class PurchaseOrderRepository implements PurchaseOrderRepositoryInterface
                 $uploader = new Base64FileUploader();
                 $file = $uploader->upload(request()->attachment, 'purchases/orders');
 
-               $model->attachment()->update([
+                $model->attachment()->update([
                     'name' => $file['name'],
                     'url' => $file['url'],
                 ]);
@@ -213,14 +213,15 @@ class PurchaseOrderRepository implements PurchaseOrderRepositoryInterface
             throw $e;
         }
     }
-    public function getPurchaseOrder($id){
-       return  $this->model->
-            with(['purchaseOrderItems.purchaseQuotationItem.ProjectBoqItem.item',
-                'purchaseQuotation.vendor','purchaseOrderItems.tax'
+    public function getPurchaseOrder($id)
+    {
+        return  $this->model->with([
+                'purchaseOrderItems.purchaseQuotationItem.ProjectBoqItem.item',
+                'purchaseQuotation.vendor',
+                'purchaseOrderItems.tax'
             ])->findOrFail($id);
-            
     }
-    
+
 
     public function delete($id)
     {
@@ -231,13 +232,14 @@ class PurchaseOrderRepository implements PurchaseOrderRepositoryInterface
         return $model;
     }
 
-    public function approve($id){
+    public function approve($id)
+    {
         $model = $this->model->findOrFail($id);
         try {
             DB::beginTransaction();
-           
-            if ($model->status=='PENDING') {
-                
+
+            if ($model->status == 'PENDING') {
+
                 // Update Purchase Order Status
                 $model->update([
                     'status'       => 'APPROVED',
@@ -254,23 +256,22 @@ class PurchaseOrderRepository implements PurchaseOrderRepositoryInterface
             DB::rollBack();
             throw $e;
         }
-
     }
 
     public function getPurchaseOrders()
     {
         return $this->model->where('status', 'APPROVED')
-        ->whereHas('purchaseOrderItems', function($query){
-            $query->where('remaining_quantity', '>', 0);
-        })
-        ->with([
-            'purchaseOrderItems' => function ($query) {
-                $query->where('remaining_quantity', '>', 0)
-                    ->with('purchaseQuotationItem.projectBoqItem.item');
-            },
-            'purchaseQuotation.project',
-        ])->get();
+            ->when(request()->boolean('is_remaining_quantity'), function ($query) {
+                $query->whereHas('purchaseOrderItems', function ($query) {
+                    $query->where('remaining_quantity', '>', 0);
+                });
+            })
+            ->with([
+                'purchaseOrderItems' => function ($query) {
+                    $query->where('remaining_quantity', '>', 0)
+                        ->with('purchaseQuotationItem.projectBoqItem.item');
+                },
+                'purchaseQuotation.project',
+            ])->get();
     }
-
 }
-
