@@ -35,6 +35,7 @@ class CustomerRefundVoucherRepository implements CustomerRefundVoucherRepository
         return $this->model->with([
             'customer.chartOfAccount',
             'bankAccount',
+            'chequable',
             'attachment',
             'createdBy',
             'approvedBy'
@@ -69,6 +70,15 @@ class CustomerRefundVoucherRepository implements CustomerRefundVoucherRepository
                 'description'          => $data['description'],
                 'created_by_id'    => Auth::id(),
                 'created_at'       => now(),
+            ]);
+
+            $customerRefundVoucher->chequable()->create([
+                'company_id' => Auth::user()->company_id,
+                'bank_account_id' => $data['bank_account_id'],
+                'cheque_number' => $data['cheque_number'],
+                'presenting_date' => formatDateYmd($data['presenting_date']),
+                'created_by_id' => Auth::id(),
+                'updated_by_id' => Auth::id(),
             ]);
 
             if (!empty(request()->attachment)) {
@@ -119,6 +129,8 @@ class CustomerRefundVoucherRepository implements CustomerRefundVoucherRepository
                 'updated_by_id' => Auth::id(),
                 'updated_at' => now(),
             ]);
+
+            
             // Update Customer Refund Voucher
             $customerRefundVoucher->update([
                 'bank_account_id' => $data['bank_account_id'],
@@ -128,6 +140,13 @@ class CustomerRefundVoucherRepository implements CustomerRefundVoucherRepository
                 'description'          => $data['description'],
                 'updated_by_id'    => Auth::id(),
                 'updated_at'       => now(),
+            ]);
+
+            $customerRefundVoucher->chequable()->update([
+                'bank_account_id' => $data['bank_account_id'],
+                'cheque_number' => $data['cheque_number'],
+                'presenting_date' => formatDateYmd($data['presenting_date']),
+                'updated_by_id' => Auth::id(),
             ]);
 
             if (!empty(request()->attachment)) {
