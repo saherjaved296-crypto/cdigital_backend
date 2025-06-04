@@ -18,7 +18,7 @@ return new class extends Migration
             $table->string('cheque_number');
             $table->date('presenting_date')->nullable();
             $table->date('presented_date')->nullable();
-            $table->enum('status',['PRESNTED','NON_PRESENTED'])->default('NON_PRESENTED');  
+            $table->enum('status',['PRESENTED','NON_PRESENTED'])->default('NON_PRESENTED');  
             $table->unsignedBigInteger('chequable_id');
             $table->string('chequable_type');
             $table->unique(['company_id', 'bank_account_id', 'cheque_number'], 'unique_bank_cheques');

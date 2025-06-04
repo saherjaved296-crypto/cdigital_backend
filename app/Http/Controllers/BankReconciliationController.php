@@ -15,35 +15,21 @@ class BankReconciliationController extends Controller
         $this->bankReconciliationRepository = $bankReconciliationRepository;
     }
 
-    public function index()
+    public function index(Request $request)
     {
-        $bankReconcilations = $this->bankReconciliationRepository->all();
-        return ResponseHelper::success($bankReconcilations);
+        $itemsPerPage = $request->input('itemsPerPage', 10);
+        $search = $request->input('search', '');
+
+        $bankReconciliations = $this->bankReconciliationRepository->all($itemsPerPage, $search);
+        return ResponseHelper::success($bankReconciliations);
     }
 
-    public function show($id)
+    public function update(Request $request)
     {
-        $bankReconcilation = $this->bankReconciliationRepository->find($id);
-        return ResponseHelper::success($bankReconcilation);
+        $bankReconcilation = $this->bankReconciliationRepository->update($request->all());
+        return ResponseHelper::success($bankReconcilation,200);
     }
 
-    public function store(Request $request)
-    {
-        $bankReconcilation = $this->bankReconciliationRepository->create($request->all());
-        return ResponseHelper::success($bankReconcilation,201);
-    }
-
-    public function update(Request $request, $id)
-    {
-        $bankReconcilation = $this->bankReconciliationRepository->update($id, $request->all());
-        return ResponseHelper::success($bankReconcilation);
-    }
-
-    public function destroy($id)
-    {
-        $this->bankReconciliationRepository->delete($id);
-        return ResponseHelper::success(null);
-    }
     public function ValidateChequeNumber($bank_account_id)
     {
         $response = $this->bankReconciliationRepository->ValidateChequeNumber($bank_account_id);
@@ -51,5 +37,11 @@ class BankReconciliationController extends Controller
             return ResponseHelper::error($response['message'], 400);
         }
         return ResponseHelper::success($response['data'],200);
+    }
+
+    public function getBankCheques()
+    {
+        $bankCheques = $this->bankReconciliationRepository->getBankCheques();
+        return ResponseHelper::success($bankCheques);
     }
 }
