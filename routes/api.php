@@ -30,7 +30,6 @@ use App\Http\Controllers\RequisitionTypeController;
 use App\Http\Controllers\VendorDebitNoteController;
 use App\Http\Controllers\OtherBankPaymentController;
 use App\Http\Controllers\OtherBankReceiptController;
-use App\Http\Controllers\BankReconcilitionController;
 use App\Http\Controllers\CustomerAndVendorController;
 use App\Http\Controllers\PurchaseQuotationController;
 use App\Http\Controllers\VendorBankPaymentController;
@@ -268,6 +267,10 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         // 
         Route::resource('petty-cash', PettyCashController::class);
         Route::post('post-petty-cash/{id}', [PettyCashController::class, 'postPettyCash']);
+
+        Route::post('bank-reconciliation', [BankReconciliationController::class, 'update']);
+        
+        Route::get('get-bank-cheques', [BankReconciliationController::class, 'getBankCheques']);
 
         // Reports 
         // get-report-general-ledger
