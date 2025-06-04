@@ -20,6 +20,10 @@ class CustomerRefundVoucher extends Model
         return $this->belongsTo(CustomerAndVendor::class,'customer_id','id');
     }
 
+    public function chequable(){
+        return $this->morphOne(BankCheque::class, 'chequable');
+    }
+
     public function bankAccount()
     {
         return $this->belongsTo(ChartOfAccount::class,'bank_account_id','id');

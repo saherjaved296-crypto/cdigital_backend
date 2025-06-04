@@ -17,6 +17,11 @@ class CustomerBankReceiptItem extends Model
     {
         return $this->belongsTo(CustomerBankReceipt::class,'customer_bank_receipt_id','id');
     }
+
+    public function chartOfAccount(){
+        return $this->belongsTo(ChartOfAccount::class,'account_id','id');
+    }
+
     public function sale()
     {
         return $this->belongsTo(Sale::class,'sale_id','id');

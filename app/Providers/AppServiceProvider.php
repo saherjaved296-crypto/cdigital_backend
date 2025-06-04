@@ -25,6 +25,7 @@ use App\Repositories\PurchaseOrderRepository;
 use App\Repositories\ChartOfAccountRepository;
 use App\Repositories\JournalVoucherRepository;
 use App\Repositories\AccountCategoryRepository;
+use App\Repositories\BankReconciliationRepository;
 use App\Repositories\PurchaseVoucherRepository;
 use App\Repositories\RequisitionTypeRepository;
 use App\Repositories\VendorDebitNoteRepository;
@@ -53,12 +54,14 @@ use App\Repositories\Interfaces\CustomerRepositoryInterface;
 use App\Repositories\Interfaces\PettyCashRepositoryInterface;
 use App\Repositories\Interfaces\DemographyRepositoryInterface;
 use App\Repositories\Interfaces\TaxPaymentRepositoryInterface;
+
 use App\Repositories\Interfaces\SaleInvoiceRepositoryInterface;
 use App\Repositories\Interfaces\GlobalSettingRepositoryInterface;
 use App\Repositories\Interfaces\PurchaseOrderRepositoryInterface;
 use App\Repositories\Interfaces\ChartOfAccountRepositoryInterface;
 use App\Repositories\Interfaces\JournalVoucherRepositoryInterface;
 use App\Repositories\Interfaces\AccountCategoryRepositoryInterface;
+use App\Repositories\Interfaces\BankReconciliationRepositoryInterface;
 use App\Repositories\Interfaces\PurchaseVoucherRepositoryInterface;
 use App\Repositories\Interfaces\RequisitionTypeRepositoryInterface;
 use App\Repositories\Interfaces\VendorDebitNoteRepositoryInterface;
@@ -97,7 +100,6 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(TypeRepositoryInterface::class, TypeRepository::class);
         $this->app->bind(GlobalSettingRepositoryInterface::class, GlobalSettingRepository::class);
         $this->app->bind(ChartOfAccountRepositoryInterface::class, ChartOfAccountRepository::class);
-        $this->app->bind(BankReconcilitionRepositoryInterface::class, BankReconcilitionRepository::class);
         $this->app->bind(PurchaseRequisitionRepositoryInterface::class, PurchaseRequisitionRepository::class);
         $this->app->bind(PurchaseQuotationRepositoryInterface::class, PurchaseQuotationRepository::class);
         $this->app->bind(PurchaseOrderRepositoryInterface::class, PurchaseOrderRepository::class);
@@ -121,6 +123,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(RequisitionTypeRepositoryInterface::class,RequisitionTypeRepository::class);
         $this->app->bind(TaxRepositoryInterface::class,TaxRepository::class);
         $this->app->bind(ReportGeneralLedgerRepositoryInterface::class, ReportGeneralLedgerRepository::class);
+        $this->app->bind(BankReconciliationRepositoryInterface::class, BankReconciliationRepository::class);
     }
 
     /**

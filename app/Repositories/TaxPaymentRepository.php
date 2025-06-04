@@ -39,7 +39,7 @@ class TaxPaymentRepository implements TaxPaymentRepositoryInterface
 
     public function find($id)
     {
-        return $this->model->with('vbpvTpvTaxs.tax.vendorTaxAccount','bank_account','createdBy','approved_by', 'attachment')->findOrFail($id);
+        return $this->model->with('vbpvTpvTaxs.tax.vendorTaxAccount','chequable','bank_account','createdBy','approved_by', 'attachment')->findOrFail($id);
     }
 
     
@@ -78,6 +78,15 @@ class TaxPaymentRepository implements TaxPaymentRepositoryInterface
                 'description'          => $data['description'],
                 'created_by_id'    => Auth::id(),
                 'updated_by_id'    => Auth::id(),
+            ]);
+
+            $taxPayment->chequable()->create([
+                'company_id' => Auth::user()->company_id,
+                'bank_account_id' => $data['bank_account_id'],
+                'cheque_number' => $data['cheque_number'],
+                'presenting_date' => formatDateYmd($data['presenting_date']),
+                'created_by_id' => Auth::id(),
+                'updated_by_id' => Auth::id(),
             ]);
 
             if (!empty(request()->attachment)) {
@@ -146,6 +155,13 @@ class TaxPaymentRepository implements TaxPaymentRepositoryInterface
                 'description'          => $data['description'],
                 'updated_by_id'    => Auth::id(),
                 'updated_at'       => now(),
+            ]);
+
+            $taxPayment->chequable()->update([
+                'bank_account_id' => $data['bank_account_id'],
+                'cheque_number' => $data['cheque_number'],
+                'presenting_date' => formatDateYmd($data['presenting_date']),
+                'updated_by_id' => Auth::id(),
             ]);
 
             if (!empty(request()->attachment)) {

@@ -217,11 +217,13 @@ class PurchaseQuotationRepository implements PurchaseQuotationRepositoryInterfac
     public function getPurchaseQuotations()
     {
         return $this->model->where('status', 'APPROVED')
-        ->whereHas('purchaseQuotationItems', function ($query) {
-            $query->where('item_status', 'PENDING');
-        })
-        ->with('vendor')->get();
+            ->when(request()->boolean('is_item_pending'), function ($query) {
+                return $query->whereHas('purchaseQuotationItems', function ($subQuery) {
+                    $subQuery->where('item_status', 'PENDING');
+                });
+            })
+            ->with('vendor')
+            ->get();
     }
-
 
 }
