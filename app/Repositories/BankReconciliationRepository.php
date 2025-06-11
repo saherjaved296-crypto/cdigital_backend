@@ -3,13 +3,15 @@
 namespace App\Repositories;
 
 use App\Models\BankCheque;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
 use App\Repositories\Interfaces\BankReconciliationRepositoryInterface;
 
 class BankReconciliationRepository implements BankReconciliationRepositoryInterface
 {
     protected $model;
 
-    public function __construct(BankCheque  $model
+    public function __construct(BankCheque  $model)
     {
         $this->model = $model;
     }
