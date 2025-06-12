@@ -3,11 +3,12 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use App\Traits\CompanyFilterTrait;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Item extends Model
 {
-    use softDeletes;
+    use softDeletes,CompanyFilterTrait;
     protected $guarded=[];
 
     public function unit()

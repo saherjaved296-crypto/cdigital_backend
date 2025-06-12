@@ -3,11 +3,12 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use App\Traits\CompanyFilterTrait;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Projects extends Model
 {
-    use SoftDeletes;
+    use SoftDeletes,CompanyFilterTrait;
     protected $guarded=[];
     public function scopeFilter($query, array $filters)
     {

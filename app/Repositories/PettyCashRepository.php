@@ -28,6 +28,7 @@ class PettyCashRepository implements PettyCashRepositoryInterface
     {
         // return ($search);
         return $this->model
+        ->CompanyFilter()
         ->when($search, function ($query) use ($search) {
             $query->where('code', 'LIKE', "%{$search}%");
         })->withSum('pettyCashItems', 'amount')

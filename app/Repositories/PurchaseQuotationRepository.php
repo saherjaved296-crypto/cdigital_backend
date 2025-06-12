@@ -24,6 +24,7 @@ class PurchaseQuotationRepository implements PurchaseQuotationRepositoryInterfac
             $status = request()->get('qoutation_status');
         }   
         return $this->model
+        ->CompanyFilter()
         ->when($search, function ($query) use ($search) {
             $query->where('payment_terms', 'LIKE', "%{$search}%");
         })->when($status, function ($query) use ($status) {

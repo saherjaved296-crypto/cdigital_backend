@@ -8,10 +8,10 @@ use App\Models\CustomerAndVendor;
 use App\Models\CustomerBankReceiptItem;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
-
+use App\Traits\CompanyFilterTrait;
 class CustomerBankReceipt extends Model
 {
-    use softDeletes;
+    use softDeletes,CompanyFilterTrait;
     protected $guarded=[];
 
     //

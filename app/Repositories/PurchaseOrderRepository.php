@@ -24,6 +24,7 @@ class PurchaseOrderRepository implements PurchaseOrderRepositoryInterface
     public function all($itemsPerPage = 10, $search = '')
     {
         return $this->model
+            ->CompanyFilter()
             ->when($search, function ($query) use ($search) {
                 $query->where('po_number', 'LIKE', "%{$search}%");
             })->with('purchaseQuotation.vendor', 'attachment')->paginate($itemsPerPage);
