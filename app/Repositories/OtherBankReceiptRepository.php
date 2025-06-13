@@ -27,7 +27,7 @@ class OtherBankReceiptRepository implements OtherBankReceiptRepositoryInterface
         if ($row < 1 || $row > 100) {
             abort(400, 'The per-page parameter must be an integer between 1 and 100.');
         }
-        $otherBankReceipt =  $this->model::with('otherBankReceiptItems','company', 'attachment')->filter(request(['search']))->paginate($row)->appends(request()->query());
+        $otherBankReceipt =  $this->model::CompanyFilter()->with('otherBankReceiptItems','company', 'attachment')->filter(request(['search']))->paginate($row)->appends(request()->query());
 
         return $otherBankReceipt;
     }

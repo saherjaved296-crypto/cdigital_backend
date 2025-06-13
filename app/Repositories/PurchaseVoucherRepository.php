@@ -32,10 +32,15 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
 
     public function all($itemsPerPage = 10, $search = '')
     {
+        $status =  request()->get('status', '');
         return $this->model->CompanyFilter()
         ->when($search, function ($query) use ($search) {
             $query->where('code', 'LIKE', "%{$search}%");
-        })->with('attachment')->paginate($itemsPerPage);
+        })
+        ->when($status, function ($query) use ($status) {
+                    $query->where('status', $status);
+        })
+        ->with('attachment')->paginate($itemsPerPage);
     }
 
     public function find($id)

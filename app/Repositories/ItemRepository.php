@@ -18,6 +18,7 @@ class ItemRepository implements ItemRepositoryInterface
     public function all($itemsPerPage = 10, $search = '')
     {
         return $this->model
+        // ->CompanyFilter()
         ->when($search, function ($query) use ($search) {
             $query->where('name', 'LIKE', "%{$search}%");
         })
