@@ -21,10 +21,14 @@ class PurchaseRequisitionRepository implements PurchaseRequisitionRepositoryInte
 
     public function all($itemsPerPage = 10, $search = '')
     {
+        $status =  request()->get('status', '');
         return $this->model
             ->CompanyFilter()
             ->when($search, function ($query) use ($search) {
                 $query->where('title', 'LIKE', "%{$search}%");
+            })
+             ->when($status, function ($query) use ($status) {
+                    $query->where('status', $status);
             })
             ->with(['project', 'site', 'purchaseRequisitionItems', 'attachment'])->paginate($itemsPerPage);
     }

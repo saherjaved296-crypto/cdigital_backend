@@ -17,20 +17,24 @@ class PurchaseQuotationRepository implements PurchaseQuotationRepositoryInterfac
         $this->model = $model;
     }
 
-    public function all($itemsPerPage = 10, $search = '')
+    public function all($itemsPerPage='10', $search = '')
     {
-        $status = '';
-        if(request()->has('qoutation_status')){
-            $status = request()->get('qoutation_status');
-        }   
-        return $this->model
-        ->CompanyFilter()
-        ->when($search, function ($query) use ($search) {
-            $query->where('payment_terms', 'LIKE', "%{$search}%");
-        })->when($status, function ($query) use ($status) {
-            $query->where('qoutation_status', $status);
-        })
-        ->with(['project','vendor', 'attachment'])->paginate($itemsPerPage);
+            $qoutation_status = request()->get('qoutation_status', '');
+            $status =  request()->get('status', '');
+
+            return $this->model
+                ->CompanyFilter()
+                ->when($search, function ($query) use ($search) {
+                    $query->where('payment_terms', 'LIKE', "%{$search}%");
+                })
+                ->when($qoutation_status, function ($query) use ($qoutation_status) {
+                    $query->where('qoutation_status', $qoutation_status);
+                })
+                 ->when($status, function ($query) use ($status) {
+                    $query->where('status', $status);
+                })
+                ->with(['project', 'vendor', 'attachment'])
+                ->paginate($itemsPerPage);
     }
 
     public function find($id)
