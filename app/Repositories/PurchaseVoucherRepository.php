@@ -30,7 +30,7 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
         $this->model = $model;
     }
 
-    public function all($itemsPerPage = 1, $search = '')
+    public function all($itemsPerPage = 10, $search = '')
     {
         $status =  request()->get('status', '');
         return $this->model->CompanyFilter()
