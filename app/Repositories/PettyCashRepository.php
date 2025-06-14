@@ -27,11 +27,16 @@ class PettyCashRepository implements PettyCashRepositoryInterface
     public function all($itemsPerPage = 10, $search = '')
     {
         // return ($search);
+        $status =  request()->get('status', '');
         return $this->model
         ->CompanyFilter()
         ->when($search, function ($query) use ($search) {
             $query->where('code', 'LIKE', "%{$search}%");
-        })->withSum('pettyCashItems', 'amount')
+        })
+        ->when($status, function ($query) use ($status) {
+            $query->where('status', $status);
+        })
+        ->withSum('pettyCashItems', 'amount')
         ->with('attachment', 'reason')->latest()->paginate($itemsPerPage);
     }
 

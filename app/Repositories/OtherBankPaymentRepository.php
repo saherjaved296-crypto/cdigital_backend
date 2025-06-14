@@ -24,7 +24,7 @@ class OtherBankPaymentRepository implements OtherBankPaymentRepositoryInterface
     public function all()
     {
         // return $this->model->all();
-
+        $status =  request()->get('status', '');
         $row = (int) request('row', 10);
 
         if ($row < 1 || $row > 100) {
@@ -34,6 +34,9 @@ class OtherBankPaymentRepository implements OtherBankPaymentRepositoryInterface
         ->with('other_bank_payment_items','company', 'attachment', 'reason')
         ->latest()
         ->filter(request(['search']))
+        ->when($status, function ($query) use ($status) {
+            $query->where('status', $status);
+        })
         ->latest()->paginate($row)->appends(request()->query());
 
         return $otherBankPayment;

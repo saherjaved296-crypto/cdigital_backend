@@ -25,9 +25,13 @@ class CustomerCreditNoteRepository implements CustomerCreditNoteRepositoryInterf
 
     public function all($itemsPerPage = 10, $search = '')
     {
+        $status =  request()->get('status', '');
         // return ($search);
         return $this->model
         ->CompanyFilter()
+         ->when($status, function ($query) use ($status) {
+            $query->where('status', $status);
+         })
         ->when($search, function ($query) use ($search) {
             $query->where('code', 'LIKE', "%{$search}%");
         })->with('sale', 'attachment', 'reason')->latest()->paginate($itemsPerPage);

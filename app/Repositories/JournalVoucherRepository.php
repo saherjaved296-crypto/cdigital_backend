@@ -23,12 +23,17 @@ class JournalVoucherRepository implements JournalVoucherRepositoryInterface
 
     public function all($type, $itemsPerPage, $search)
     {
+        $status =  request()->get('status', '');
         return $this->model
             ->CompanyFilter()
             ->where('type', $type)
             ->when($search, function ($query) use ($search) {
                 $query->where('code', 'LIKE', "%{$search}%");
-            })->with('attachment', 'reason')->latest()->paginate($itemsPerPage);
+            })
+            ->when($status, function ($query) use ($status) {
+                    $query->where('status', $status);
+            })
+            ->with('attachment', 'reason')->latest()->paginate($itemsPerPage);
     }
 
     public function find($type, $id)

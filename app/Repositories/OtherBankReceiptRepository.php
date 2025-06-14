@@ -22,13 +22,17 @@ class OtherBankReceiptRepository implements OtherBankReceiptRepositoryInterface
 
     public function all()
     {
+        $status =  request()->get('status', '');
         $row = (int) request('row', 10);
 
         if ($row < 1 || $row > 100) {
             abort(400, 'The per-page parameter must be an integer between 1 and 100.');
         }
-        $otherBankReceipt =  $this->model::CompanyFilter()->with('otherBankReceiptItems','company', 'attachment','reason')->filter(request(['search']))->latest()->paginate($row)->appends(request()->query());
-
+        $otherBankReceipt =  $this->model::CompanyFilter()->with('otherBankReceiptItems','company', 'attachment','reason')->filter(request(['search']))
+         ->when($status, function ($query) use ($status) {
+            $query->where('status', $status);
+         })
+        ->latest()->paginate($row)->appends(request()->query());
 
         return $otherBankReceipt;
     }
