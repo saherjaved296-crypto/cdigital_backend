@@ -30,7 +30,7 @@ class BankTransferVoucherRepository implements BankTransferVoucherRepositoryInte
         ->CompanyFilter()
         ->when($search, function ($query) use ($search) {
             $query->where('code', 'LIKE', "%{$search}%");
-        })->with('attachment')->paginate($itemsPerPage);
+        })->with('attachment', 'reason')->latest()->paginate($itemsPerPage);
     }
 
     public function find($id)
@@ -194,10 +194,20 @@ class BankTransferVoucherRepository implements BankTransferVoucherRepositoryInte
                 $uploader = new Base64FileUploader();
                 $file = $uploader->upload(request()->attachment, 'payments/customer-transfer-vouchers');
 
-              $bankTransferVoucher->attachment()->update([
-                    'name' => $file['name'],
-                    'url' => $file['url'],
-                ]);
+              // Check if attachment exists
+                if ($bankTransferVoucher->attachment) {
+                    // update existing attachment
+                    $bankTransferVoucher->attachment()->update([
+                        'name' => $file['name'],
+                        'url' => $file['url'],
+                    ]);
+                } else {
+                    // create new attachment
+                    $bankTransferVoucher->attachment()->create([
+                        'name' => $file['name'],
+                        'url' => $file['url'],
+                    ]);
+                }
             }
 
             // Prepare Purchase Voucher Items for Bulk Insert

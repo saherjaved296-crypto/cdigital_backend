@@ -30,7 +30,7 @@ class CustomerCreditNoteRepository implements CustomerCreditNoteRepositoryInterf
         ->CompanyFilter()
         ->when($search, function ($query) use ($search) {
             $query->where('code', 'LIKE', "%{$search}%");
-        })->with('sale', 'attachment')->paginate($itemsPerPage);
+        })->with('sale', 'attachment', 'reason')->latest()->paginate($itemsPerPage);
     }
 
     public function find($id)
@@ -220,10 +220,20 @@ class CustomerCreditNoteRepository implements CustomerCreditNoteRepositoryInterf
                 $uploader = new Base64FileUploader();
                 $file = $uploader->upload(request()->attachment, 'sales/customer-crdit-notes');
 
-              $customerCreditNote->attachment()->update([
-                    'name' => $file['name'],
-                    'url' => $file['url'],
-                ]);
+              // Check if attachment exists
+                if ($customerCreditNote->attachment) {
+                    // update existing attachment
+                    $customerCreditNote->attachment()->update([
+                        'name' => $file['name'],
+                        'url' => $file['url'],
+                    ]);
+                } else {
+                    // create new attachment
+                    $customerCreditNote->attachment()->create([
+                        'name' => $file['name'],
+                        'url' => $file['url'],
+                    ]);
+                }
             }
 
             // Prepare Sale Invoice Items for Bulk Insert

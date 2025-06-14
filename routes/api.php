@@ -272,6 +272,8 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         
         Route::get('get-bank-cheques', [BankReconciliationController::class, 'getBankCheques']);
 
+        Route::post('reject', [GlobalSettingController::class, 'reject']);
+
         // Reports 
         // get-report-general-ledger
         Route::get('get-report-general-ledger', [ReportGeneralLedgerController::class, 'index']);

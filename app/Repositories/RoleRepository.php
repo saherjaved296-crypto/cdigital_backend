@@ -19,7 +19,7 @@ class RoleRepository implements RoleRepositoryInterface
 
     public function all()
     {
-        return $this->model->paginate(10);
+        return $this->model->latest()->paginate(10);
     }
 
     public function find($id)

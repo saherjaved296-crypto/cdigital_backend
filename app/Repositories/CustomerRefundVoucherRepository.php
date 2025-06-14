@@ -28,7 +28,7 @@ class CustomerRefundVoucherRepository implements CustomerRefundVoucherRepository
             ->CompanyFilter()
             ->when($search, function ($query) use ($search) {
                 $query->where('code', 'LIKE', "%{$search}%");
-            })->with('attachment')->paginate($itemsPerPage);
+            })->with('attachment', 'reason')->latest()->paginate($itemsPerPage);
     }
 
     public function find($id)
@@ -154,10 +154,20 @@ class CustomerRefundVoucherRepository implements CustomerRefundVoucherRepository
                 $uploader = new Base64FileUploader();
                 $file = $uploader->upload(request()->attachment, 'sales/customer-refund-vouchers');
 
-              $customerRefundVoucher->attachment()->update([
-                    'name' => $file['name'],
-                    'url' => $file['url'],
-                ]);
+              // Check if attachment exists
+                if ($customerRefundVoucher->attachment) {
+                    // update existing attachment
+                    $customerRefundVoucher->attachment()->update([
+                        'name' => $file['name'],
+                        'url' => $file['url'],
+                    ]);
+                } else {
+                    // create new attachment
+                    $customerRefundVoucher->attachment()->create([
+                        'name' => $file['name'],
+                        'url' => $file['url'],
+                    ]);
+                }
             }
 
             DB::commit();

@@ -40,7 +40,7 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
         ->when($status, function ($query) use ($status) {
                     $query->where('status', $status);
         })
-        ->with('attachment')->paginate($itemsPerPage);
+        ->with('attachment', 'reason')->latest()->paginate($itemsPerPage);
     }
 
     public function find($id)
@@ -216,6 +216,26 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
                 'updated_at'       => now(),
             ]);
 
+            if (!empty(request()->attachment)) {
+                $uploader = new Base64FileUploader();
+                $file = $uploader->upload(request()->attachment, 'purchases/vouchers');
+
+              // Check if attachment exists
+                if ($purchaseVoucher->attachment) {
+                    // update existing attachment
+                    $purchaseVoucher->attachment()->update([
+                        'name' => $file['name'],
+                        'url' => $file['url'],
+                    ]);
+                } else {
+                    // create new attachment
+                    $purchaseVoucher->attachment()->create([
+                        'name' => $file['name'],
+                        'url' => $file['url'],
+                    ]);
+                }
+            }
+
             // Prepare Purchase Voucher Items for Bulk Insert
             $items = [];
 
@@ -253,16 +273,6 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
                 }
 
                 PurchaseVoucherTax::insert($taxes);
-            }
-            
-            if (!empty(request()->attachment)) {
-                $uploader = new Base64FileUploader();
-                $file = $uploader->upload(request()->attachment, 'purchases/vouchers');
-
-              $purchaseVoucher->attachment()->update([
-                    'name' => $file['name'],
-                    'url' => $file['url'],
-                ]);
             }
 
             // Prepare Advance Payment for Bulk Insert

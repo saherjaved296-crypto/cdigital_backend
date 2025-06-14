@@ -28,11 +28,10 @@ class PurchaseOrderRepository implements PurchaseOrderRepositoryInterface
             ->CompanyFilter()
             ->when($search, function ($query) use ($search) {
                 $query->where('po_number', 'LIKE', "%{$search}%");
-            })
             ->when($status, function ($query) use ($status) {
                     $query->where('status', $status);
             })
-            ->with('purchaseQuotation.vendor', 'attachment')->paginate($itemsPerPage);
+            ->with('purchaseQuotation.vendor', 'attachment', 'reason')->latest()->paginate($itemsPerPage);
     }
 
     public function find($id)
@@ -203,10 +202,20 @@ class PurchaseOrderRepository implements PurchaseOrderRepositoryInterface
                 $uploader = new Base64FileUploader();
                 $file = $uploader->upload(request()->attachment, 'purchases/orders');
 
-                $model->attachment()->update([
-                    'name' => $file['name'],
-                    'url' => $file['url'],
-                ]);
+                // Check if attachment exists
+                if ($model->attachment) {
+                    // update existing attachment
+                    $model->attachment()->update([
+                        'name' => $file['name'],
+                        'url' => $file['url'],
+                    ]);
+                } else {
+                    // create new attachment
+                    $model->attachment()->create([
+                        'name' => $file['name'],
+                        'url' => $file['url'],
+                    ]);
+                }
             }
 
             DB::commit();

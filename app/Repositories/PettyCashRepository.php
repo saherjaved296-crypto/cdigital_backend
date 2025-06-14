@@ -32,7 +32,7 @@ class PettyCashRepository implements PettyCashRepositoryInterface
         ->when($search, function ($query) use ($search) {
             $query->where('code', 'LIKE', "%{$search}%");
         })->withSum('pettyCashItems', 'amount')
-        ->with('attachment')->paginate($itemsPerPage);
+        ->with('attachment', 'reason')->latest()->paginate($itemsPerPage);
     }
 
     public function find($id)
@@ -163,10 +163,20 @@ class PettyCashRepository implements PettyCashRepositoryInterface
                 $uploader = new Base64FileUploader();
                 $file = $uploader->upload(request()->attachment, 'pc/petty-cash-registers');
 
-              $model->attachment()->update([
-                    'name' => $file['name'],
-                    'url' => $file['url'],
-                ]);
+              // Check if attachment exists
+                if ($model->attachment) {
+                    // update existing attachment
+                    $model->attachment()->update([
+                        'name' => $file['name'],
+                        'url' => $file['url'],
+                    ]);
+                } else {
+                    // create new attachment
+                    $model->attachment()->create([
+                        'name' => $file['name'],
+                        'url' => $file['url'],
+                    ]);
+                }
             }
 
             // Prepare Purchase Voucher Items for Bulk Insert
