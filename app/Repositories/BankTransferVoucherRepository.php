@@ -26,8 +26,12 @@ class BankTransferVoucherRepository implements BankTransferVoucherRepositoryInte
 
     public function all($itemsPerPage = 10, $search = '')
     {
+        $status =  request()->get('status', '');
         return $this->model
         ->CompanyFilter()
+        ->when($status, function ($query) use ($status) {
+            $query->where('status', $status);
+        })
         ->when($search, function ($query) use ($search) {
             $query->where('code', 'LIKE', "%{$search}%");
         })->with('attachment', 'reason')->latest()->paginate($itemsPerPage);
