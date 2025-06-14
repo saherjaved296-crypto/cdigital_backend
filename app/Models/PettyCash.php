@@ -6,10 +6,10 @@ use App\Traits\Approver;
 use App\Traits\Creator;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
-
+use App\Traits\CompanyFilterTrait;
 class PettyCash extends Model
 {
-    use softDeletes,Creator,Approver;
+    use softDeletes,CompanyFilterTrait,Creator,Approver;
     protected $guarded=[];
     protected $with = ['creator','approver'];
 

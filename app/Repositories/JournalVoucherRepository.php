@@ -23,7 +23,9 @@ class JournalVoucherRepository implements JournalVoucherRepositoryInterface
 
     public function all($type, $itemsPerPage, $search)
     {
-        return $this->model->where('type', $type)
+        return $this->model
+            ->CompanyFilter()
+            ->where('type', $type)
             ->when($search, function ($query) use ($search) {
                 $query->where('code', 'LIKE', "%{$search}%");
             })->with('attachment', 'reason')->latest()->paginate($itemsPerPage);

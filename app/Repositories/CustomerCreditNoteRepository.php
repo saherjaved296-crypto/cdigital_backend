@@ -27,6 +27,7 @@ class CustomerCreditNoteRepository implements CustomerCreditNoteRepositoryInterf
     {
         // return ($search);
         return $this->model
+        ->CompanyFilter()
         ->when($search, function ($query) use ($search) {
             $query->where('code', 'LIKE', "%{$search}%");
         })->with('sale', 'attachment', 'reason')->latest()->paginate($itemsPerPage);

@@ -6,11 +6,11 @@ use App\Traits\Approver;
 use App\Traits\Creator;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
-
+use App\Traits\CompanyFilterTrait;
 class JournalVoucher extends Model
 {
     //
-    use SoftDeletes,Creator,Approver;
+    use SoftDeletes,CompanyFilterTrait,Creator,Approver;
     protected $guarded=[];
 
     public function company(){

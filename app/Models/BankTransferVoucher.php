@@ -7,10 +7,11 @@ use App\Traits\Creator;
 use App\Traits\Updator;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use App\Traits\CompanyFilterTrait;
 
 class BankTransferVoucher extends Model
 {
-    use softDeletes,Creator,Updator,Approver;
+    use softDeletes,CompanyFilterTrait,Creator,Updator,Approver;
     protected $with = ['creator','approver'];
 
     protected $guarded=[];

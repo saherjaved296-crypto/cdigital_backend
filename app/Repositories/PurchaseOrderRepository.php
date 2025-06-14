@@ -23,10 +23,15 @@ class PurchaseOrderRepository implements PurchaseOrderRepositoryInterface
 
     public function all($itemsPerPage = 10, $search = '')
     {
+        $status =  request()->get('status', '');
         return $this->model
+            ->CompanyFilter()
             ->when($search, function ($query) use ($search) {
                 $query->where('po_number', 'LIKE', "%{$search}%");
-            })->with('purchaseQuotation.vendor', 'attachment', 'reason')->latest()->paginate($itemsPerPage);
+            ->when($status, function ($query) use ($status) {
+                    $query->where('status', $status);
+            })
+            ->with('purchaseQuotation.vendor', 'attachment', 'reason')->latest()->paginate($itemsPerPage);
     }
 
     public function find($id)
