@@ -26,7 +26,7 @@ class VendorRepository implements VendorRepositoryInterface
         }
        
 
-        $vendors =  $this->model::with('country','city')->where('type','VENDOR')->filter(request(['search']))->paginate($row)->appends(request()->query());
+        $vendors =  $this->model::with('country','city')->where('type','VENDOR')->filter(request(['search']))->latest()->paginate($row)->appends(request()->query());
        
         return $vendors;
     }

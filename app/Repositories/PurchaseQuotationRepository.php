@@ -29,7 +29,7 @@ class PurchaseQuotationRepository implements PurchaseQuotationRepositoryInterfac
         })->when($status, function ($query) use ($status) {
             $query->where('qoutation_status', $status);
         })
-        ->with(['project','vendor', 'attachment'])->paginate($itemsPerPage);
+        ->with(['project','vendor', 'attachment', 'reason'])->latest()->paginate($itemsPerPage);
     }
 
     public function find($id)
@@ -104,9 +104,9 @@ class PurchaseQuotationRepository implements PurchaseQuotationRepositoryInterfac
             }
             
 
-            $uploader = new Base64FileUploader();
-
+            
             if (!empty(request()->attachment)) {
+                $uploader = new Base64FileUploader();
                 $file = $uploader->upload(request()->attachment, 'purchases/quotations');
 
                $purchaseQuotation->attachment()->create([
@@ -128,6 +128,7 @@ class PurchaseQuotationRepository implements PurchaseQuotationRepositoryInterfac
 
     public function update($id, array $data)
     {
+
         $model = $this->model->findOrFail($id);
         DB::beginTransaction();
         
@@ -146,6 +147,26 @@ class PurchaseQuotationRepository implements PurchaseQuotationRepositoryInterfac
                 'created_at'       => now(),
                 'updated_at'       => now(),
             ]);
+
+            if (!empty(request()->attachment)) {
+                $uploader = new Base64FileUploader();
+                $file = $uploader->upload(request()->attachment, 'purchases/quotations');
+
+                // Check if attachment exists
+                if ($model->attachment) {
+                    // update existing attachment
+                    $model->attachment()->update([
+                        'name' => $file['name'],
+                        'url' => $file['url'],
+                    ]);
+                } else {
+                    // create new attachment
+                    $model->attachment()->create([
+                        'name' => $file['name'],
+                        'url' => $file['url'],
+                    ]);
+                }
+            }
 
             // Prepare Purchase Quotation Items for Bulk Insert
             $items = [];
@@ -176,10 +197,20 @@ class PurchaseQuotationRepository implements PurchaseQuotationRepositoryInterfac
                 $uploader = new Base64FileUploader();
                 $file = $uploader->upload(request()->attachment, 'purchases/quotations');
 
-               $model->attachment()->update([
-                    'name' => $file['name'],
-                    'url' => $file['url'],
-                ]);
+               // Check if attachment exists
+                if ($model->attachment) {
+                    // update existing attachment
+                    $model->attachment()->update([
+                        'name' => $file['name'],
+                        'url' => $file['url'],
+                    ]);
+                } else {
+                    // create new attachment
+                    $model->attachment()->create([
+                        'name' => $file['name'],
+                        'url' => $file['url'],
+                    ]);
+                }
             }
             DB::commit();
         } catch (\Exception $e) {

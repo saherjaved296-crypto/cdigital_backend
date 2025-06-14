@@ -25,4 +25,8 @@ class PettyCash extends Model
     public function attachment(){
         return $this->morphOne(Image::class,'imageable');
     }
+    public function reason()
+    {
+        return $this->morphOne(Reason::class, 'reasonable');
+    }
 }

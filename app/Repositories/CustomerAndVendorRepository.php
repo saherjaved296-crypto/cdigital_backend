@@ -28,7 +28,7 @@ class CustomerAndVendorRepository implements CustomerAndVendorRepositoryInterfac
             abort(400, 'The per-page parameter must be an integer between 1 and 100.');
         }
 
-        $customerVendors =  $this->model::CompanyFilter()->with('country','city','chartOfAccount')->where('type',$type)->filter(request(['search']))->paginate($row)->appends(request()->query());
+        $customerVendors =  $this->model::CompanyFilter()->with('country','city','chartOfAccount')->where('type',$type)->filter(request(['search']))->latest()->paginate($row)->appends(request()->query());
        
         return $customerVendors;
     }

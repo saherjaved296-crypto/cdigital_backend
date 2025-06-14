@@ -31,10 +31,10 @@ class OtherBankPaymentRepository implements OtherBankPaymentRepositoryInterface
             abort(400, 'The per-page parameter must be an integer between 1 and 100.');
         }
         $otherBankPayment =  $this->model::CompanyFilter()
-        ->with('other_bank_payment_items','company', 'attachment')
-        ->orderBy('code','desc')
+        ->with('other_bank_payment_items','company', 'attachment', 'reason')
+        ->latest()
         ->filter(request(['search']))
-        ->paginate($row)->appends(request()->query());
+        ->latest()->paginate($row)->appends(request()->query());
 
         return $otherBankPayment;
     }
@@ -147,10 +147,20 @@ class OtherBankPaymentRepository implements OtherBankPaymentRepositoryInterface
                 $uploader = new Base64FileUploader();
                 $file = $uploader->upload(request()->attachment, 'payments/other-bank-payments');
 
-              $model->attachment()->update([
-                    'name' => $file['name'],
-                    'url' => $file['url'],
-                ]);
+              // Check if attachment exists
+                if ($model->attachment) {
+                    // update existing attachment
+                    $model->attachment()->update([
+                        'name' => $file['name'],
+                        'url' => $file['url'],
+                    ]);
+                } else {
+                    // create new attachment
+                    $model->attachment()->create([
+                        'name' => $file['name'],
+                        'url' => $file['url'],
+                    ]);
+                }
             }
 
             // Prepare Purchase Voucher Items for Bulk Insert

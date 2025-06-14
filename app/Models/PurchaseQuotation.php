@@ -37,4 +37,10 @@ class PurchaseQuotation extends Model
         return $this->morphOne(Image::class,'imageable');
     }
 
+    public function reason()
+    {
+        return $this->morphOne(Reason::class, 'reasonable');
+    }
+
+
 }

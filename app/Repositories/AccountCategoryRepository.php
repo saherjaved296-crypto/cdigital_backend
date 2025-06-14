@@ -21,7 +21,7 @@ class AccountCategoryRepository implements AccountCategoryRepositoryInterface
             ->when($search, function ($query) use ($search) {
                 $query->where('name', 'LIKE', "%{$search}%");
             })
-            ->paginate($itemsPerPage);
+            ->latest()->paginate($itemsPerPage);
     }
 
     public function find($id)

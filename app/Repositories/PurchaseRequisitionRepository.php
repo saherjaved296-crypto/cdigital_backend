@@ -25,21 +25,21 @@ class PurchaseRequisitionRepository implements PurchaseRequisitionRepositoryInte
             ->when($search, function ($query) use ($search) {
                 $query->where('title', 'LIKE', "%{$search}%");
             })
-            ->with(['project', 'site', 'purchaseRequisitionItems', 'attachment'])->paginate($itemsPerPage);
+            ->with(['project', 'site', 'purchaseRequisitionItems', 'attachment', 'reason'])->latest()->paginate($itemsPerPage);
     }
 
     public function find($id)
     {
         return $this->model->with(
-        'purchaseRequisitionItems.purchaseOrderItem.purchaseQuotationItem.ProjectBoqItem.item',
-        'project',
-        'purchaseRequisitionItems.tax',
-        'purchaseOrder.purchaseOrderItems.purchaseQuotationItem.ProjectBoqItem.item',
-        'purchaseOrder.purchaseOrderItems.tax', 
-        'vendor', 
-        'attachment', 
-        'createdBy', 
-        'approvedBy'
+            'purchaseRequisitionItems.purchaseOrderItem.purchaseQuotationItem.ProjectBoqItem.item',
+            'project',
+            'purchaseRequisitionItems.tax',
+            'purchaseOrder.purchaseOrderItems.purchaseQuotationItem.ProjectBoqItem.item',
+            'purchaseOrder.purchaseOrderItems.tax',
+            'vendor',
+            'attachment',
+            'createdBy',
+            'approvedBy'
         )->findOrFail($id);
     }
 
@@ -105,12 +105,12 @@ class PurchaseRequisitionRepository implements PurchaseRequisitionRepositoryInte
                 PurchaseRequisitionItem::insert($items);
             }
 
-            
+
             if (!empty(request()->attachment)) {
                 $uploader = new Base64FileUploader();
                 $file = $uploader->upload(request()->attachment, 'purchases/requisitions');
 
-               $purchaseRequisition->attachment()->create([
+                $purchaseRequisition->attachment()->create([
                     'name' => $file['name'],
                     'url' => $file['url'],
                 ]);
@@ -175,6 +175,28 @@ class PurchaseRequisitionRepository implements PurchaseRequisitionRepositoryInte
                 'updated_at'       => now(),
             ]);
 
+            if (!empty(request()->attachment)) {
+                $uploader = new Base64FileUploader();
+                $file = $uploader->upload(request()->attachment, 'purchases/requisitions');
+
+                // Check if attachment exists
+                if ($purchaseRequisition->attachment) {
+                    // update existing attachment
+                    $purchaseRequisition->attachment()->update([
+                        'name' => $file['name'],
+                        'url' => $file['url'],
+                    ]);
+                } else {
+                    // create new attachment
+                    $purchaseRequisition->attachment()->create([
+                        'name' => $file['name'],
+                        'url' => $file['url'],
+                    ]);
+                }
+            }
+
+
+
             // Prepare Purchase Requisition Items for Bulk Insert
             $items = [];
 
@@ -186,7 +208,7 @@ class PurchaseRequisitionRepository implements PurchaseRequisitionRepositoryInte
 
                     // Subtract quantity 
                     $orderItem = PurchaseOrderItem::find($item['purchase_order_item_id']);
-                    
+
                     if ($orderItem) {
                         $newQty = $orderItem->remaining_quantity + $orderItem->quantity - $item['quantity'];
                         $orderItem->update([
@@ -212,7 +234,7 @@ class PurchaseRequisitionRepository implements PurchaseRequisitionRepositoryInte
                 $uploader = new Base64FileUploader();
                 $file = $uploader->upload(request()->attachment, 'purchases/requisitions');
 
-               $purchaseRequisition->attachment()->update([
+                $purchaseRequisition->attachment()->update([
                     'name' => $file['name'],
                     'url' => $file['url'],
                 ]);
@@ -246,11 +268,11 @@ class PurchaseRequisitionRepository implements PurchaseRequisitionRepositoryInte
                 $query->whereDoesntHave('purchaseVoucher');
             })
             ->when(request()->has('dont_have_obpv'), function ($query) {
-                if(request()->has('dont_have_obpv'))
+                if (request()->has('dont_have_obpv'))
                     $query->whereDoesntHave('otherBankPaymentVoucher')->whereNull('vendor_id');
             })
             ->when(request()->has('requisition_id'), function ($query) {
-                    $query->orWhere('id', request()->string('requisition_id'));
+                $query->orWhere('id', request()->string('requisition_id'));
             })
             ->where('status', 'APPROVED')
             ->get();

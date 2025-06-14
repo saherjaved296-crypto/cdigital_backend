@@ -32,7 +32,7 @@ class TaxPaymentRepository implements TaxPaymentRepositoryInterface
          if ($row < 1 || $row > 100) {
              abort(400, 'The per-page parameter must be an integer between 1 and 100.');
          }
-         $taxPayment =  $this->model::CompanyFilter()->with('vbpvTpvTaxs','company', 'attachment')->filter(request(['search']))->paginate($row)->appends(request()->query());
+         $taxPayment =  $this->model::CompanyFilter()->with('vbpvTpvTaxs','company', 'attachment', 'reason')->filter(request(['search']))->latest()->paginate($row)->appends(request()->query());
  
          return $taxPayment;
     }
@@ -157,22 +157,32 @@ class TaxPaymentRepository implements TaxPaymentRepositoryInterface
                 'updated_at'       => now(),
             ]);
 
+            if (!empty(request()->attachment)) {
+                $uploader = new Base64FileUploader();
+                $file = $uploader->upload(request()->attachment, 'payments/tax-payments');
+
+              // Check if attachment exists
+                if ($taxPayment->attachment) {
+                    // update existing attachment
+                    $taxPayment->attachment()->update([
+                        'name' => $file['name'],
+                        'url' => $file['url'],
+                    ]);
+                } else {
+                    // create new attachment
+                    $taxPayment->attachment()->create([
+                        'name' => $file['name'],
+                        'url' => $file['url'],
+                    ]);
+                }
+            }
+
             $taxPayment->chequable()->update([
                 'bank_account_id' => $data['bank_account_id'],
                 'cheque_number' => $data['cheque_number'],
                 'presenting_date' => formatDateYmd($data['presenting_date']),
                 'updated_by_id' => Auth::id(),
             ]);
-
-            if (!empty(request()->attachment)) {
-                $uploader = new Base64FileUploader();
-                $file = $uploader->upload(request()->attachment, 'payments/tax-payments');
-
-              $taxPayment->attachment()->update([
-                    'name' => $file['name'],
-                    'url' => $file['url'],
-                ]);
-            }
 
            // Prepare Purchase Voucher Items for Bulk Insert
             $VendorBankPaymentTaxPaymentVouchers = [];

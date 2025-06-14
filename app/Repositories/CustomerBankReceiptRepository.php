@@ -34,7 +34,7 @@ class CustomerBankReceiptRepository implements CustomerBankReceiptRepositoryInte
         return $this->model
             ->when($search, function ($query) use ($search) {
                 $query->where('code', 'LIKE', "%{$search}%");
-            })->with('attachment')->paginate($itemsPerPage);
+            })->with('attachment', 'reason')->latest()->paginate($itemsPerPage);
     }
 
     public function find($id)
@@ -230,10 +230,20 @@ class CustomerBankReceiptRepository implements CustomerBankReceiptRepositoryInte
                 $uploader = new Base64FileUploader();
                 $file = $uploader->upload(request()->attachment, 'sales/customer-bank-reciepts');
 
-                $model->attachment()->update([
-                    'name' => $file['name'],
-                    'url' => $file['url'],
-                ]);
+                // Check if attachment exists
+                if ($model->attachment) {
+                    // update existing attachment
+                    $model->attachment()->update([
+                        'name' => $file['name'],
+                        'url' => $file['url'],
+                    ]);
+                } else {
+                    // create new attachment
+                    $model->attachment()->create([
+                        'name' => $file['name'],
+                        'url' => $file['url'],
+                    ]);
+                }
             }
 
             if ($data['total_with_holding_tax_amount'] > 0) {

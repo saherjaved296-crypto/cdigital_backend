@@ -27,7 +27,7 @@ class OtherBankReceiptRepository implements OtherBankReceiptRepositoryInterface
         if ($row < 1 || $row > 100) {
             abort(400, 'The per-page parameter must be an integer between 1 and 100.');
         }
-        $otherBankReceipt =  $this->model::with('otherBankReceiptItems','company', 'attachment')->filter(request(['search']))->paginate($row)->appends(request()->query());
+        $otherBankReceipt =  $this->model::with('otherBankReceiptItems','company', 'attachment', 'reason')->filter(request(['search']))->latest()->paginate($row)->appends(request()->query());
 
         return $otherBankReceipt;
     }
@@ -121,10 +121,20 @@ class OtherBankReceiptRepository implements OtherBankReceiptRepositoryInterface
                 $uploader = new Base64FileUploader();
                 $file = $uploader->upload(request()->attachment, 'sales/other-bank-reciepts');
 
-              $model->attachment()->update([
-                    'name' => $file['name'],
-                    'url' => $file['url'],
-                ]);
+              // Check if attachment exists
+                if ($model->attachment) {
+                    // update existing attachment
+                    $model->attachment()->update([
+                        'name' => $file['name'],
+                        'url' => $file['url'],
+                    ]);
+                } else {
+                    // create new attachment
+                    $model->attachment()->create([
+                        'name' => $file['name'],
+                        'url' => $file['url'],
+                    ]);
+                }
             }
 
             // Prepare Purchase Voucher Items for Bulk Insert

@@ -26,7 +26,7 @@ class JournalVoucherRepository implements JournalVoucherRepositoryInterface
         return $this->model->where('type', $type)
             ->when($search, function ($query) use ($search) {
                 $query->where('code', 'LIKE', "%{$search}%");
-            })->with('attachment')->paginate($itemsPerPage);
+            })->with('attachment', 'reason')->latest()->paginate($itemsPerPage);
     }
 
     public function find($type, $id)
@@ -135,10 +135,20 @@ class JournalVoucherRepository implements JournalVoucherRepositoryInterface
                 $uploader = new Base64FileUploader();
                 $file = $uploader->upload(request()->attachment, 'gl/journal-vouchers');
 
-              $journalVoucher->attachment()->update([
-                    'name' => $file['name'],
-                    'url' => $file['url'],
-                ]);
+              // Check if attachment exists
+                if ($journalVoucher->attachment) {
+                    // update existing attachment
+                    $journalVoucher->attachment()->update([
+                        'name' => $file['name'],
+                        'url' => $file['url'],
+                    ]);
+                } else {
+                    // create new attachment
+                    $journalVoucher->attachment()->create([
+                        'name' => $file['name'],
+                        'url' => $file['url'],
+                    ]);
+                }
             }
 
             // Prepare Journal Voucher Items for Bulk Insert
