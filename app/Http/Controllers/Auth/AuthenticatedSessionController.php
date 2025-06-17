@@ -41,7 +41,7 @@ class AuthenticatedSessionController extends Controller
         $roles = $user->getRoleNames();
         $permissions = $user->getAllPermissions();
         
-        if($user){
+        if($user && $user->company_id){
             $globalSetting = GlobalSetting::where('company_id', $user->company_id)->first();
             $currentDate = now();
             $dateBeforeAccountingDays = $currentDate->copy()->subDays($globalSetting->accounting_days);
@@ -49,7 +49,7 @@ class AuthenticatedSessionController extends Controller
         
         
         // Transform permissions into abilityRules
-        // if($roles[0] == 'Super Admin'){
+        // if($user->hasRole('Super Admin')){
         //     $abilityRules = [
         //         [
         //             'action' => 'manage',
