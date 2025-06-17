@@ -449,10 +449,14 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
         return  $this->model->whereHas('purchaseVoucherTaxes')->get();
     }
 
-    public function getVendorPurchaseVouchers($vendor_account_id){
-        return  $this->model->where('vendor_account_id',$vendor_account_id)->where('status','POSTED')
-        ->with(['purchaseVoucherItems.account','purchaseVoucherTaxes.tax'])
-        ->withSum('debitNotes as total_debit_note_amount','total_amount')
+    public function getPurchaseVouchers(){
+        return  $this->model
+        ->when(request()->has('vendor_id'), function ($query){
+            $query->where('vendor_account_id', request()->string('vendor_id'))
+            ->withSum('debitNotes as total_debit_note_amount','total_amount')
+            ->with(['purchaseVoucherItems.account','purchaseVoucherTaxes.tax']);
+        })
+        ->where('status','POSTED')
         ->get();
     }
 }

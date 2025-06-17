@@ -12,5 +12,5 @@ interface PurchaseVoucherRepositoryInterface
     public function voucherSubCategories();
     public function postPurchaseVoucher($id);
     public function getVendorPurchaseVoucherTaxes($id);
-    public function getVendorPurchaseVouchers($vendor_account_id);
+    public function getPurchaseVouchers();
 }
