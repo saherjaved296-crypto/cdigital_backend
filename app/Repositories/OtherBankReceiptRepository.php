@@ -44,7 +44,7 @@ class OtherBankReceiptRepository implements OtherBankReceiptRepositoryInterface
 
     public function create(array $data)
     {
-        $code_response = generateCode('other_bank_receipts', 'OBR');
+        $code_response = generateCode('other_bank_receipts', 'OBRV');
         try {
             DB::beginTransaction();
             // Create Purchase Voucher
@@ -95,7 +95,7 @@ class OtherBankReceiptRepository implements OtherBankReceiptRepositoryInterface
             DB::commit();
             return [
                 'success' => true,
-                'OtherBankReceipt' => $otherBankReceipt
+                'data' => $otherBankReceipt
             ];
         } catch (\Exception $e) {
             DB::rollBack();
