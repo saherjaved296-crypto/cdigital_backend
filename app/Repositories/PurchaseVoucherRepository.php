@@ -43,9 +43,26 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
         ->with('attachment', 'reason')->latest()->paginate($itemsPerPage);
     }
 
+    // public function find($id)
+    // {
+    //     return $this->model->with(
+    //         [
+    //             'vendor.customerAndVendors',
+    //             'purchaseVoucherItems.account',
+    //             'purchaseVoucherTaxes.tax.companyTaxAccount',
+    //             'vbpvAdjustments',
+    //             'dnAdjustments',
+    //             'attachment',
+    //             'createdBy',
+    //             'approvedBy',
+    //             'company'
+    //         ])->findOrFail($id);
+    // }
+
     public function find($id)
     {
-        return $this->model->with(
+        $searchCode = request('code');
+        $purchaseVoucher = $this->model->with(
             [
                 'vendor.customerAndVendors',
                 'purchaseVoucherItems.account',
@@ -56,7 +73,26 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
                 'createdBy',
                 'approvedBy',
                 'company'
-            ])->findOrFail($id);
+            ])
+        ->when(is_numeric($id), function ($query) use ($id) {
+            $query->where('id', $id);
+        })
+        ->when($searchCode, function ($query) use ($searchCode) {
+            $query->orWhere('code', $searchCode);
+        })
+        ->first();
+
+        if(!$purchaseVoucher){
+            return [
+            'success' => false,
+            'message' => 'Purchase Voucher not found.'
+            ];
+        }
+        return [
+                'success' => true,
+                'data' => $purchaseVoucher
+        ];
+        
     }
 
     public function create(array $data)

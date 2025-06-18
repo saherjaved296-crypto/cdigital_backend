@@ -33,7 +33,11 @@ class PurchaseRequisitionController extends Controller
     public function show($id)
     {
         $purchaseRequisition = $this->purchaseRequisitionRepository->find($id);
-        return ResponseHelper::success($purchaseRequisition);
+        
+        if($purchaseRequisition['success'] == true){
+            return ResponseHelper::success($purchaseRequisition);
+        }
+        return ResponseHelper::error($purchaseRequisition['message'],400);
     }
 
     public function store(Request $request)

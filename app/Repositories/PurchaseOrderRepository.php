@@ -39,11 +39,34 @@ class PurchaseOrderRepository implements PurchaseOrderRepositoryInterface
     }
 
 
+    // public function find($id)
+    // {
+    //     return $this->model->with('purchaseOrderItems.purchaseQuotationItem.ProjectBoqItem.item', 'purchaseOrderItems.tax', 'attachment')->findOrFail($id);
+    // }
     public function find($id)
     {
-        return $this->model->with('purchaseOrderItems.purchaseQuotationItem.ProjectBoqItem.item', 'purchaseOrderItems.tax', 'attachment')->findOrFail($id);
-    }
+        $searchCode = request('po_number');
+        $purchaseOrder = $this->model->with('purchaseOrderItems.purchaseQuotationItem.ProjectBoqItem.item', 'purchaseOrderItems.tax', 'attachment')
+        ->when(is_numeric($id), function ($query) use ($id) {
+            $query->where('id', $id);
+        })
+        ->when($searchCode, function ($query) use ($searchCode) {
+            $query->orWhere('po_number', $searchCode);
+        })
+        ->first();
 
+        if(!$purchaseOrder){
+            return [
+            'success' => false,
+            'message' => 'Purchase Order not found.'
+            ];
+        }
+        return [
+                'success' => true,
+                'data' => $purchaseOrder
+        ];
+        
+    }
 
     public function create(array $data)
     {
