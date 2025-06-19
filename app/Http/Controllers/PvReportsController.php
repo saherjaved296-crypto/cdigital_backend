@@ -31,28 +31,11 @@ class PvReportsController extends Controller
         $pvReports = $this->pvReportsRepository->accountPayableAgingDetail($request->all());
         return ResponseHelper::success($pvReports);
     }
-
-    public function show($id)
+    public function accountPayableOverCreditLimit(Request $request)
     {
-        $pvReports = $this->pvReportsRepository->find($id);
+        $pvReports = $this->pvReportsRepository->accountPayableOverCreditLimit($request->all());
         return ResponseHelper::success($pvReports);
     }
 
-    public function store(Request $request)
-    {
-        $pvReports = $this->pvReportsRepository->create($request->all());
-        return ResponseHelper::success($pvReports,201);
-    }
-
-    public function update(Request $request, $id)
-    {
-        $pvReports = $this->pvReportsRepository->update($id, $request->all());
-        return ResponseHelper::success($pvReports);
-    }
-
-    public function destroy($id)
-    {
-        $this->pvReportsRepository->delete($id);
-        return ResponseHelper::success(null);
-    }
+   
 }

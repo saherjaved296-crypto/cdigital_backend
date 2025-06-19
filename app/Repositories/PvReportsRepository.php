@@ -76,31 +76,7 @@ class PvReportsRepository implements PvReportsRepositoryInterface
 
         $currentDate = Carbon::now();
 
-        $purchaseVoucherFilter = function ($query) use ($data) {
-            return $query->when($data['type'] ?? null, function ($query, $type) use ($data) {
-                if ($type === 'DAY') {
-                    $query->whereDate('date', today());
-                } elseif ($type === 'WEEK') {
-                    $query->whereBetween('date', [
-                        today()->subDays(6)->format('Y-m-d'),
-                        today()->format('Y-m-d')
-                    ]);
-                } elseif ($type === 'MONTH') {
-                    $query->whereBetween('date', [
-                        today()->subDays(29)->format('Y-m-d'),
-                        today()->format('Y-m-d')
-                    ]);
-                } elseif ($type === 'RANGE') {
-                    if (!empty($data['from_date']) && !empty($data['to_date'])) {
-                        $fromDate = formatDateYmd($data['from_date']);
-                        $toDate = formatDateYmd($data['to_date']);
-                        $query->whereBetween('date', [$fromDate, $toDate]);
-                    }
-                }
-            })
-                ->whereColumn('total_amount', '!=', 'paid_amount')
-                ->where('status', 'POSTED');
-        };
+        $purchaseVoucherFilter = $this->getPurchaseVoucherFilter($data);
 
         $records = ChartOfAccount::CompanyFilter()
             ->where('account_type', 'PAYABLE_ACCOUNT')
@@ -213,6 +189,61 @@ class PvReportsRepository implements PvReportsRepositoryInterface
         return $records;
 
 
+    }
+
+    public function accountPayableOverCreditLimit(array $data)
+    {
+        $purchaseVoucherFilter = $this->getPurchaseVoucherFilter($data);
+
+        $records = ChartOfAccount::CompanyFilter()
+            ->where('account_type', 'PAYABLE_ACCOUNT')
+            ->when(!empty($data['vendor_account_id']), function ($query) use ($data) {
+                $query->where('id', $data['vendor_account_id']);
+            })
+            ->whereHas('purchaseVoucher', $purchaseVoucherFilter)
+            ->withSum([
+                'purchaseVoucher as total_outstanding' => function($query) use ($purchaseVoucherFilter) {
+                    $purchaseVoucherFilter($query);
+                }
+            ], DB::raw('(total_amount - paid_amount)'))
+            ->havingRaw('credit_limit < total_outstanding')
+            ->get()
+            ->map(function($account) {
+                $account->over_limit = $account->total_outstanding - $account->credit_limit;
+                return $account;
+            });
+
+        return $records;
+
+    }
+
+    protected function getPurchaseVoucherFilter($data)
+    {
+        return function ($query) use ($data) {
+            return $query->when($data['type'] ?? null, function ($query, $type) use ($data) {
+                if ($type === 'DAY') {
+                    $query->whereDate('date', today());
+                } elseif ($type === 'WEEK') {
+                    $query->whereBetween('date', [
+                        today()->subDays(6)->format('Y-m-d'),
+                        today()->format('Y-m-d')
+                    ]);
+                } elseif ($type === 'MONTH') {
+                    $query->whereBetween('date', [
+                        today()->subDays(29)->format('Y-m-d'),
+                        today()->format('Y-m-d')
+                    ]);
+                } elseif ($type === 'RANGE') {
+                    if (!empty($data['from_date']) && !empty($data['to_date'])) {
+                        $fromDate = formatDateYmd($data['from_date']);
+                        $toDate = formatDateYmd($data['to_date']);
+                        $query->whereBetween('date', [$fromDate, $toDate]);
+                    }
+                }
+            })
+                ->whereColumn('total_amount', '!=', 'paid_amount')
+                ->where('status', 'POSTED');
+        };
     }
 
 }
