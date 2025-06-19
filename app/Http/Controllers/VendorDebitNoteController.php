@@ -27,7 +27,12 @@ class VendorDebitNoteController extends Controller
     public function show($id)
     {
         $vendorDebitNote = $this->vendorDebitNoteRepository->find($id);
-        return ResponseHelper::success($vendorDebitNote);
+       
+        
+        if($vendorDebitNote['success'] == true){
+             return ResponseHelper::success($vendorDebitNote);
+        }
+        return ResponseHelper::error($vendorDebitNote['message'],400);
     }
 
     public function store(Request $request)

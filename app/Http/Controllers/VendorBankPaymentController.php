@@ -27,7 +27,12 @@ class VendorBankPaymentController extends Controller
     public function show($id)
     {
         $vendorBankPayment = $this->vendorBankPaymentRepository->find($id);
-        return ResponseHelper::success($vendorBankPayment);
+        
+        
+        if($vendorBankPayment['success'] == true){
+            return ResponseHelper::success($vendorBankPayment);
+        }
+        return ResponseHelper::error($vendorBankPayment['message'],400);
     }
 
     public function store(Request $request)

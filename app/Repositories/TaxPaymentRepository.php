@@ -41,11 +41,34 @@ class TaxPaymentRepository implements TaxPaymentRepositoryInterface
          return $taxPayment;
     }
 
+    // public function find($id)
+    // {
+    //     return $this->model->with('vbpvTpvTaxs.tax.vendorTaxAccount','chequable','bank_account','createdBy','approved_by', 'attachment')->findOrFail($id);
+    // }
     public function find($id)
     {
-        return $this->model->with('vbpvTpvTaxs.tax.vendorTaxAccount','chequable','bank_account','createdBy','approved_by', 'attachment')->findOrFail($id);
-    }
+        $searchCode = request('code');
+        $taxPayment = $this->model->with('vbpvTpvTaxs.tax.vendorTaxAccount','chequable','bank_account','createdBy','approved_by', 'attachment')
+        ->when(is_numeric($id), function ($query) use ($id) {
+            $query->where('id', $id);
+        })
+        ->when($searchCode, function ($query) use ($searchCode) {
+            $query->orWhere('code', $searchCode);
+        })
+        ->first();
 
+        if(!$taxPayment){
+            return [
+            'success' => false,
+            'message' => 'Tax Payment not found.'
+            ];
+        }
+        return [
+                'success' => true,
+                'data' => $taxPayment
+        ];
+        
+    }
     
     public function getVbpvTaxes(){
         $data['vendorBankPaymentVouchers'] = VendorBankPayment::CompanyFilter()->where('status','POSTED')

@@ -42,9 +42,34 @@ class OtherBankPaymentRepository implements OtherBankPaymentRepositoryInterface
         return $otherBankPayment;
     }
 
+    // public function find($id)
+    // {
+    //     return $this->model->with('other_bank_payment_items.account','bank_account','createdBy','chequable','approved_by', 'attachment')->findOrFail($id);
+    // }
+
     public function find($id)
     {
-        return $this->model->with('other_bank_payment_items.account','bank_account','createdBy','chequable','approved_by', 'attachment')->findOrFail($id);
+        $searchCode = request('code');
+        $otherBankPayment = $this->model->with('other_bank_payment_items.account','bank_account','createdBy','chequable','approved_by', 'attachment')
+        ->when(is_numeric($id), function ($query) use ($id) {
+            $query->where('id', $id);
+        })
+        ->when($searchCode, function ($query) use ($searchCode) {
+            $query->orWhere('code', $searchCode);
+        })
+        ->first();
+
+        if(!$otherBankPayment){
+            return [
+            'success' => false,
+            'message' => 'Other Bank Payment not found.'
+            ];
+        }
+        return [
+                'success' => true,
+                'data' => $otherBankPayment
+        ];
+        
     }
 
     public function create(array $data)

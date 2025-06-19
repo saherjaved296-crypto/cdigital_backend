@@ -25,7 +25,11 @@ class TaxPaymentController extends Controller
     public function show($id)
     {
         $taxPayment = $this->taxPaymentRepository->find($id);
-        return ResponseHelper::success($taxPayment);
+        
+        if($taxPayment['success'] == true){
+            return ResponseHelper::success($taxPayment);
+        }
+        return ResponseHelper::error($taxPayment['message'],400);
     }
     public function updateTaxPaymentStatus($id,$status){
         
