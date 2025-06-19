@@ -8,5 +8,6 @@ interface PvReportsRepositoryInterface
     public function accountPayableAgingSummery(array $data);
     public function accountPayableAgingDetail(array $data);
     public function accountPayableOverCreditLimit(array $data);
+    public function accountPayableOverDueInvoices(array $data);
    
 }

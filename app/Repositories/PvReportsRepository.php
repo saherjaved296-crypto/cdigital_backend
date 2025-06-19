@@ -216,6 +216,63 @@ class PvReportsRepository implements PvReportsRepositoryInterface
         return $records;
 
     }
+    public function accountPayableOverDueInvoices(array $data): mixed
+{
+    // Define the common filter for overdue vouchers
+    $overdueFilter = function($query) {
+        $query->where('status', 'POSTED')
+            ->whereColumn('total_amount', '!=', 'paid_amount')
+            ->where(function($q) {
+                $q->where(function($subQuery) {
+                    $subQuery->whereHas('vendor', function($vendorQuery) {
+                            $vendorQuery->where('credit_days', '>', 0);
+                        })
+                        ->whereRaw('DATE_ADD(purchase_vouchers.date, INTERVAL (SELECT credit_days FROM chart_of_accounts WHERE id = purchase_vouchers.vendor_account_id) DAY) < CURDATE()');
+                })->orWhere(function($subQuery) {
+                    $subQuery->whereHas('vendor', function($vendorQuery) {
+                            $vendorQuery->where('credit_days', '<=', 0)
+                                       ->orWhereNull('credit_days');
+                        })
+                        ->whereDate('date', '<', now()->format('Y-m-d'));
+                });
+            });
+    };
+
+    $records = ChartOfAccount::CompanyFilter()
+        ->where('account_type', 'PAYABLE_ACCOUNT')
+        ->when(!empty($data['vendor_account_id']), function ($query) use ($data) {
+            $query->where('id', $data['vendor_account_id']);
+        })
+        ->whereHas('purchaseVoucher', $overdueFilter)
+        // Correct withSum syntax without aliasing in the column parameter
+        ->withSum(['purchaseVoucher' => $overdueFilter], 'total_amount')
+        ->withSum(['purchaseVoucher' => $overdueFilter], 'paid_amount')
+        ->with(['purchaseVoucher' => function($query) use ($overdueFilter) {
+            $overdueFilter($query);
+            $query->select('*')
+                ->selectRaw('
+                    CASE 
+                        WHEN (SELECT credit_days FROM chart_of_accounts WHERE id = purchase_vouchers.vendor_account_id) > 0 
+                        THEN DATE_ADD(purchase_vouchers.date, INTERVAL (SELECT credit_days FROM chart_of_accounts WHERE id = purchase_vouchers.vendor_account_id) DAY)
+                        ELSE purchase_vouchers.date
+                    END AS due_date
+                ');
+        }])
+        ->get();
+
+    // Rename the sum columns and calculate outstanding amount
+    $records->each(function ($record) {
+        $record->total_pvs_amount = $record->purchase_voucher_sum_total_amount;
+        $record->total_pvs_paid_amount = $record->purchase_voucher_sum_paid_amount;
+        $record->total_pvs_outstanding_amount = $record->total_pvs_amount - $record->total_pvs_paid_amount;
+        
+        // Remove the auto-generated sum columns if desired
+        unset($record->purchase_voucher_sum_total_amount);
+        unset($record->purchase_voucher_sum_paid_amount);
+    });
+
+    return $records;
+}
 
     protected function getPurchaseVoucherFilter($data)
     {

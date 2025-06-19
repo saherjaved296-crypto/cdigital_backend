@@ -281,6 +281,7 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::get('account-payable-aging-summery', [PvReportsController::class, 'accountPayableAgingSummery']);
         Route::get('account-payable-aging-detail', [PvReportsController::class, 'accountPayableAgingDetail']);
         Route::get('account-payable-over-credit-limit', [PvReportsController::class, 'accountPayableOverCreditLimit']);
+        Route::get('account-payable-over-due-invoices', [PvReportsController::class, 'accountPayableOverDueInvoices']);
         
 
 

@@ -36,6 +36,11 @@ class PvReportsController extends Controller
         $pvReports = $this->pvReportsRepository->accountPayableOverCreditLimit($request->all());
         return ResponseHelper::success($pvReports);
     }
+    public function accountPayableOverDueInvoices(Request $request)
+    {
+        $pvReports = $this->pvReportsRepository->accountPayableOverDueInvoices($request->all());
+        return ResponseHelper::success($pvReports);
+    }
 
    
 }
