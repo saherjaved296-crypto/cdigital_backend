@@ -51,4 +51,9 @@ class ChartOfAccount extends Model
         return $this->hasOne(Tax::class,'vendor_tax_account_id','id');
     }
 
+    public function purchaseVoucher()
+    {
+        return $this->hasMany(PurchaseVoucher::class, 'vendor_account_id', 'id');
+    }
+
 }

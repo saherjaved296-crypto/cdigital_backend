@@ -26,6 +26,11 @@ class PvReportsController extends Controller
         $pvReports = $this->pvReportsRepository->accountPayableAgingSummery($request->all());
         return ResponseHelper::success($pvReports);
     }
+    public function accountPayableAgingDetail(Request $request)
+    {
+        $pvReports = $this->pvReportsRepository->accountPayableAgingDetail($request->all());
+        return ResponseHelper::success($pvReports);
+    }
 
     public function show($id)
     {

@@ -2,7 +2,10 @@
 
 namespace App\Repositories;
 
+use App\Models\ChartOfAccount;
+use Illuminate\Support\Carbon;
 use App\Models\PurchaseVoucher;
+use Illuminate\Support\Facades\DB;
 use App\Repositories\Interfaces\PvReportsRepositoryInterface;
 
 class PvReportsRepository implements PvReportsRepositoryInterface
@@ -67,31 +70,149 @@ class PvReportsRepository implements PvReportsRepositoryInterface
 
         return $query->get();
     }
-
-
-
-
-    public function find($id)
+    public function accountPayableAgingDetail(array $data)
     {
-        return $this->model->findOrFail($id);
+
+
+        $currentDate = Carbon::now();
+
+        $purchaseVoucherFilter = function ($query) use ($data) {
+            return $query->when($data['type'] ?? null, function ($query, $type) use ($data) {
+                if ($type === 'DAY') {
+                    $query->whereDate('date', today());
+                } elseif ($type === 'WEEK') {
+                    $query->whereBetween('date', [
+                        today()->subDays(6)->format('Y-m-d'),
+                        today()->format('Y-m-d')
+                    ]);
+                } elseif ($type === 'MONTH') {
+                    $query->whereBetween('date', [
+                        today()->subDays(29)->format('Y-m-d'),
+                        today()->format('Y-m-d')
+                    ]);
+                } elseif ($type === 'RANGE') {
+                    if (!empty($data['from_date']) && !empty($data['to_date'])) {
+                        $fromDate = formatDateYmd($data['from_date']);
+                        $toDate = formatDateYmd($data['to_date']);
+                        $query->whereBetween('date', [$fromDate, $toDate]);
+                    }
+                }
+            })
+                ->whereColumn('total_amount', '!=', 'paid_amount')
+                ->where('status', 'POSTED');
+        };
+
+        $records = ChartOfAccount::CompanyFilter()
+            ->where('account_type', 'PAYABLE_ACCOUNT')
+            ->when(!empty($data['vendor_account_id']), function ($query) use ($data) {
+                $query->where('id', $data['vendor_account_id']);
+            })
+            ->whereHas('purchaseVoucher', $purchaseVoucherFilter)
+            ->with([
+                'purchaseVoucher' => function ($query) use ($purchaseVoucherFilter, $currentDate) {
+                    $purchaseVoucherFilter($query);
+                    $query->with([
+                        'pvVbpvs' => function ($q) {
+                            $q->whereHas('vendorBankPayment', function ($query) {
+                                $query->where('status', 'POSTED');
+                            })->with([
+                                        'vendorBankPayment' => function ($query) {
+                                            $query->where('status', 'POSTED');
+                                        }
+                                    ]);
+                        }
+                    ])
+                        ->join('chart_of_accounts', 'purchase_vouchers.vendor_account_id', '=', 'chart_of_accounts.id')
+                        ->selectRaw('purchase_vouchers.*,
+                (purchase_vouchers.total_amount - purchase_vouchers.paid_amount) as balance_amount,
+                CASE
+                    WHEN DATEDIFF(?, purchase_vouchers.date) <= chart_of_accounts.credit_days 
+                         AND (purchase_vouchers.total_amount - purchase_vouchers.paid_amount) <= chart_of_accounts.credit_limit 
+                    THEN (purchase_vouchers.total_amount - purchase_vouchers.paid_amount)
+                    ELSE 0
+                END as current_amount,
+                CASE
+                    WHEN DATEDIFF(?, purchase_vouchers.date) BETWEEN 1 AND 30 
+                         AND (DATEDIFF(?, purchase_vouchers.date) > chart_of_accounts.credit_days OR 
+                         (purchase_vouchers.total_amount - purchase_vouchers.paid_amount) > chart_of_accounts.credit_limit)
+                    THEN (purchase_vouchers.total_amount - purchase_vouchers.paid_amount)
+                    ELSE 0
+                END as amount_1_30,
+                CASE
+                    WHEN DATEDIFF(?, purchase_vouchers.date) BETWEEN 31 AND 45 
+                    THEN (purchase_vouchers.total_amount - purchase_vouchers.paid_amount)
+                    ELSE 0
+                END as amount_31_45,
+                CASE
+                    WHEN DATEDIFF(?, purchase_vouchers.date) BETWEEN 46 AND 60 
+                    THEN (purchase_vouchers.total_amount - purchase_vouchers.paid_amount)
+                    ELSE 0
+                END as amount_46_60,
+                CASE
+                    WHEN DATEDIFF(?, purchase_vouchers.date) > 60 
+                    THEN (purchase_vouchers.total_amount - purchase_vouchers.paid_amount)
+                    ELSE 0
+                END as over_60_amount',
+                            array_fill(0, 6, $currentDate->format('Y-m-d'))
+                        );
+                }
+            ])
+            ->withSum([
+                'purchaseVoucher as total_pvs_amount' => function ($query) use ($purchaseVoucherFilter) {
+                    $purchaseVoucherFilter($query);
+                }
+            ], 'total_amount')
+            ->withSum([
+                'purchaseVoucher as total_pvs_paid_amount' => function ($query) use ($purchaseVoucherFilter) {
+                    $purchaseVoucherFilter($query);
+                }
+            ], 'paid_amount')
+            ->withSum([
+                'purchaseVoucher as current_sum' => function ($query) use ($currentDate, $purchaseVoucherFilter) {
+                    $purchaseVoucherFilter($query);
+                    $query->join('chart_of_accounts', 'purchase_vouchers.vendor_account_id', '=', 'chart_of_accounts.id')
+                        ->whereRaw('DATEDIFF(?, purchase_vouchers.date) <= chart_of_accounts.credit_days 
+                      AND (purchase_vouchers.total_amount - purchase_vouchers.paid_amount) <= chart_of_accounts.credit_limit',
+                            [$currentDate->format('Y-m-d')]
+                        );
+                }
+            ], DB::raw('(total_amount - paid_amount)'))
+            ->withSum([
+                'purchaseVoucher as sum_1_30' => function ($query) use ($currentDate, $purchaseVoucherFilter) {
+                    $purchaseVoucherFilter($query);
+                    $query->join('chart_of_accounts', 'purchase_vouchers.vendor_account_id', '=', 'chart_of_accounts.id')
+                        ->where(function ($q) use ($currentDate) {
+                            $q->whereRaw('DATEDIFF(?, purchase_vouchers.date) BETWEEN 1 AND 30', [$currentDate->format('Y-m-d')])
+                                ->where(function ($q2) use ($currentDate) {
+                                    $q2->whereRaw('DATEDIFF(?, purchase_vouchers.date) > chart_of_accounts.credit_days', [$currentDate->format('Y-m-d')])
+                                        ->orWhereRaw('(purchase_vouchers.total_amount - purchase_vouchers.paid_amount) > chart_of_accounts.credit_limit');
+                                });
+                        });
+                }
+            ], DB::raw('(total_amount - paid_amount)'))
+            ->withSum([
+                'purchaseVoucher as sum_31_45' => function ($query) use ($currentDate, $purchaseVoucherFilter) {
+                    $purchaseVoucherFilter($query);
+                    $query->whereRaw('DATEDIFF(?, date) BETWEEN 31 AND 45', [$currentDate->format('Y-m-d')]);
+                }
+            ], DB::raw('(total_amount - paid_amount)'))
+            ->withSum([
+                'purchaseVoucher as sum_46_60' => function ($query) use ($currentDate, $purchaseVoucherFilter) {
+                    $purchaseVoucherFilter($query);
+                    $query->whereRaw('DATEDIFF(?, date) BETWEEN 46 AND 60', [$currentDate->format('Y-m-d')]);
+                }
+            ], DB::raw('(total_amount - paid_amount)'))
+            ->withSum([
+                'purchaseVoucher as over_60_sum' => function ($query) use ($currentDate, $purchaseVoucherFilter) {
+                    $purchaseVoucherFilter($query);
+                    $query->whereRaw('DATEDIFF(?, date) > 60', [$currentDate->format('Y-m-d')]);
+                }
+            ], DB::raw('(total_amount - paid_amount)'))
+            ->get();
+
+        return $records;
+
+
     }
 
-    public function create(array $data)
-    {
-        return $this->model->create($data);
-    }
-
-    public function update($id, array $data)
-    {
-        $model = $this->model->findOrFail($id);
-        $model->update($data);
-        return $model;
-    }
-
-    public function delete($id)
-    {
-        $model = $this->model->findOrFail($id);
-        $model->delete();
-        return $model;
-    }
 }

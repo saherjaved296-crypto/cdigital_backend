@@ -279,6 +279,7 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::get('get-report-general-ledger', [ReportGeneralLedgerController::class, 'index']);
         Route::get('pv-batch-printing', [PvReportsController::class, 'pvBatchPrinting']);
         Route::get('account-payable-aging-summery', [PvReportsController::class, 'accountPayableAgingSummery']);
+        Route::get('account-payable-aging-detail', [PvReportsController::class, 'accountPayableAgingDetail']);
         
 
 
