@@ -31,18 +31,6 @@ class CustomerRefundVoucherRepository implements CustomerRefundVoucherRepository
             })->with('attachment', 'reason')->latest()->paginate($itemsPerPage);
     }
 
-    // public function find($id)
-    // {
-    //     return $this->model->with([
-    //         'customer.chartOfAccount',
-    //         'bankAccount',
-    //         'chequable',
-    //         'attachment',
-    //         'createdBy',
-    //         'approvedBy'
-    //         ])->findOrFail($id);
-    // }
-
     public function find($id)
     {
         $searchCode = request('code');

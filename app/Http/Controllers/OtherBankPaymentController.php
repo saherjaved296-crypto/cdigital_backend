@@ -25,9 +25,8 @@ class OtherBankPaymentController extends Controller
     public function show($id)
     {
         $bankPayment = $this->otherBankPaymentRepository->find($id);
-        
         if($bankPayment['success'] == true){
-            return ResponseHelper::success($bankPayment);
+            return ResponseHelper::success($bankPayment['data'],200);
         }
         return ResponseHelper::error($bankPayment['message'],400);
     }

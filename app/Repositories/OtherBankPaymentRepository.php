@@ -42,11 +42,6 @@ class OtherBankPaymentRepository implements OtherBankPaymentRepositoryInterface
         return $otherBankPayment;
     }
 
-    // public function find($id)
-    // {
-    //     return $this->model->with('other_bank_payment_items.account','bank_account','createdBy','chequable','approved_by', 'attachment')->findOrFail($id);
-    // }
-
     public function find($id)
     {
         $searchCode = request('code');

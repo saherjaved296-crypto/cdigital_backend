@@ -28,9 +28,8 @@ class PurchaseVoucherController extends Controller
     public function show($id)
     {
         $purchaseVoucher = $this->purchaseVoucherRepository->find($id);
-       
         if($purchaseVoucher['success'] == true){
-            return ResponseHelper::success($purchaseVoucher);
+            return ResponseHelper::success($purchaseVoucher['data'],200);
         }
         return ResponseHelper::error($purchaseVoucher['message'],400);
     }

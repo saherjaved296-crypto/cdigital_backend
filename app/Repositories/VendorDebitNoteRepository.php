@@ -32,17 +32,6 @@ class VendorDebitNoteRepository implements VendorDebitNoteRepositoryInterface
             })->with('attachment', 'reason')->latest()->paginate($itemsPerPage);
     }
 
-    // public function find($id)
-    // {
-    //     return $this->model->with([
-    //         'vendorDebitNoteItems.account',
-    //         'vendorDebitNoteItems.purchaseVoucherItem',
-    //         'vendorAccount',
-    //         'attachment',
-    //         'createdBy',
-    //         'approvedBy'
-    //         ])->findOrFail($id);
-    // }
     public function find($id)
     {
         $searchCode = request('code');

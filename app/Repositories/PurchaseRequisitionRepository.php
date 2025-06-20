@@ -33,21 +33,6 @@ class PurchaseRequisitionRepository implements PurchaseRequisitionRepositoryInte
             ->with(['project', 'site', 'purchaseRequisitionItems', 'attachment', 'reason'])->latest()->paginate($itemsPerPage);
     }
 
-    // public function find($id)
-    // {
-    //     return $this->model->with(
-    //         'purchaseRequisitionItems.purchaseOrderItem.purchaseQuotationItem.ProjectBoqItem.item',
-    //         'project',
-    //         'purchaseRequisitionItems.tax',
-    //         'purchaseOrder.purchaseOrderItems.purchaseQuotationItem.ProjectBoqItem.item',
-    //         'purchaseOrder.purchaseOrderItems.tax',
-    //         'vendor',
-    //         'attachment',
-    //         'createdBy',
-    //         'approvedBy'
-    //     )->findOrFail($id);
-    // }
-
     public function find($id)
     {
         $searchCode = request('pr_no');

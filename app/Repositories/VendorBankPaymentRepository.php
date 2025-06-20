@@ -42,22 +42,6 @@ class VendorBankPaymentRepository implements VendorBankPaymentRepositoryInterfac
             })->with('attachment', 'reason')->latest()->paginate($itemsPerPage);
     }
 
-    // public function find($id)
-    // {
-    //     return $this->model->with([
-    //         'pvVbpvs.pvVbpvTaxs.tax',
-    //         'chequable',
-    //         'pvVbpvs.purchaseVoucher.purchaseVoucherTaxes.tax',
-    //         'chartOfAccount.customerAndVendors',
-    //         'bankChartOfAccount',
-    //         'vbpvTaxes.tax.vendorTaxAccount',
-    //         'lessTaxChartOfAccount',
-    //         'attachment',
-    //         'creator',
-    //         'approved_by'
-    //     ])->findOrFail($id);
-    // }
-
     public function find($id)
     {
         $searchCode = request('code');

@@ -36,7 +36,7 @@ class PurchaseQuotationController extends Controller
     {
         $purchaseQuotation = $this->purchaseQuotationRepository->create($request->all());
         if($purchaseQuotation['success'] == true){
-            return ResponseHelper::success($purchaseQuotation,201);
+            return ResponseHelper::success($purchaseQuotation['data'],200);
         }
         return ResponseHelper::error($purchaseQuotation['message'],400);
     }

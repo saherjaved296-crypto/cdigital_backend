@@ -43,22 +43,6 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
         ->with('attachment', 'reason')->latest()->paginate($itemsPerPage);
     }
 
-    // public function find($id)
-    // {
-    //     return $this->model->with(
-    //         [
-    //             'vendor.customerAndVendors',
-    //             'purchaseVoucherItems.account',
-    //             'purchaseVoucherTaxes.tax.companyTaxAccount',
-    //             'vbpvAdjustments',
-    //             'dnAdjustments',
-    //             'attachment',
-    //             'createdBy',
-    //             'approvedBy',
-    //             'company'
-    //         ])->findOrFail($id);
-    // }
-
     public function find($id)
     {
         $searchCode = request('code');

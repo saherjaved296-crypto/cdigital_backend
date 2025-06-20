@@ -38,11 +38,6 @@ class PurchaseOrderRepository implements PurchaseOrderRepositoryInterface
             ->paginate($itemsPerPage);
     }
 
-
-    // public function find($id)
-    // {
-    //     return $this->model->with('purchaseOrderItems.purchaseQuotationItem.ProjectBoqItem.item', 'purchaseOrderItems.tax', 'attachment')->findOrFail($id);
-    // }
     public function find($id)
     {
         $searchCode = request('po_number');

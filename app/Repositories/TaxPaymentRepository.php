@@ -41,10 +41,6 @@ class TaxPaymentRepository implements TaxPaymentRepositoryInterface
          return $taxPayment;
     }
 
-    // public function find($id)
-    // {
-    //     return $this->model->with('vbpvTpvTaxs.tax.vendorTaxAccount','chequable','bank_account','createdBy','approved_by', 'attachment')->findOrFail($id);
-    // }
     public function find($id)
     {
         $searchCode = request('code');

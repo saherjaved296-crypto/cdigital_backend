@@ -35,7 +35,7 @@ class PurchaseRequisitionController extends Controller
         $purchaseRequisition = $this->purchaseRequisitionRepository->find($id);
         
         if($purchaseRequisition['success'] == true){
-            return ResponseHelper::success($purchaseRequisition);
+            return ResponseHelper::success($purchaseRequisition['data'],200);
         }
         return ResponseHelper::error($purchaseRequisition['message'],400);
     }
