@@ -39,13 +39,32 @@ class PettyCashRepository implements PettyCashRepositoryInterface
         ->withSum('pettyCashItems', 'amount')
         ->with('attachment', 'reason')->latest()->paginate($itemsPerPage);
     }
-
     public function find($id)
     {
-        return $this->model->with(
+        $searchCode = request('code');
+        $pettycash = $this->model->with(
             [
                 'chartOfAccount','pettyCashItems.chartOfAccount', 'attachment'
-            ])->findOrFail($id);
+            ])
+        ->when(is_numeric($id), function ($query) use ($id) {
+            $query->where('id', $id);
+        })
+        ->when($searchCode, function ($query) use ($searchCode) {
+            $query->orWhere('code', $searchCode);
+        })
+        ->first();
+
+        if(!$pettycash){
+            return [
+            'success' => false,
+            'message' => 'Petty Cash not found.'
+            ];
+        }
+        return [
+                'success' => true,
+                'data' => $pettycash
+        ];
+        
     }
 
     public function create(array $data)

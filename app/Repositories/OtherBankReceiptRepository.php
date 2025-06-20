@@ -37,11 +37,30 @@ class OtherBankReceiptRepository implements OtherBankReceiptRepositoryInterface
         return $otherBankReceipt;
     }
 
-    public function find($id)
+     public function find($id)
     {
-        return $this->model->with('otherBankReceiptItems.account','bankAccount','createdBy','approvedBy', 'attachment')->findOrFail($id);
-    }
+        $searchCode = request('code');
+        $otherBankReceipt = $this->model->with('otherBankReceiptItems.account','bankAccount','createdBy','approvedBy', 'attachment')
+        ->when(is_numeric($id), function ($query) use ($id) {
+            $query->where('id', $id);
+        })
+        ->when($searchCode, function ($query) use ($searchCode) {
+            $query->orWhere('code', $searchCode);
+        })
+        ->first();
 
+        if(!$otherBankReceipt){
+            return [
+            'success' => false,
+            'message' => 'Other Bank Receipt not found.'
+            ];
+        }
+        return [
+                'success' => true,
+                'data' => $otherBankReceipt
+        ];
+        
+    }
     public function create(array $data)
     {
         $code_response = generateCode('other_bank_receipts', 'OBRV');

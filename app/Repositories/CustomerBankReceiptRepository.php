@@ -45,7 +45,8 @@ class CustomerBankReceiptRepository implements CustomerBankReceiptRepositoryInte
 
     public function find($id)
     {
-        return $this->model->with([
+        $searchCode = request('code');
+        $customerBankReceipt = $this->model->with([
             'customerBankReceiptItems.sale',
             'customerBankReceiptItems.chartOfAccount',
             'customerBankReceiptTaxes.taxAccount.accountCategories',
@@ -57,7 +58,26 @@ class CustomerBankReceiptRepository implements CustomerBankReceiptRepositoryInte
             'attachment',
             'createdBy',
             'approvedBy'
-        ])->findOrFail($id);
+        ])
+        ->when(is_numeric($id), function ($query) use ($id) {
+            $query->where('id', $id);
+        })
+        ->when($searchCode, function ($query) use ($searchCode) {
+            $query->orWhere('code', $searchCode);
+        })
+        ->first();
+
+        if(!$customerBankReceipt){
+            return [
+            'success' => false,
+            'message' => 'Cusomer Bank Receipt not found.'
+            ];
+        }
+        return [
+                'success' => true,
+                'data' => $customerBankReceipt
+        ];
+        
     }
 
     public function create(array $data)
