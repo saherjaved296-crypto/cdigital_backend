@@ -33,14 +33,34 @@ class CustomerRefundVoucherRepository implements CustomerRefundVoucherRepository
 
     public function find($id)
     {
-        return $this->model->with([
+        $searchCode = request('code');
+        $customerRefundVoucher = $this->model->with([
             'customer.chartOfAccount',
             'bankAccount',
             'chequable',
             'attachment',
             'createdBy',
             'approvedBy'
-            ])->findOrFail($id);
+            ])
+        ->when(is_numeric($id), function ($query) use ($id) {
+            $query->where('id', $id);
+        })
+        ->when($searchCode, function ($query) use ($searchCode) {
+            $query->orWhere('code', $searchCode);
+        })
+        ->first();
+
+        if(!$customerRefundVoucher){
+            return [
+            'success' => false,
+            'message' => 'Customer Refund Voucher not found.'
+            ];
+        }
+        return [
+                'success' => true,
+                'data' => $customerRefundVoucher
+        ];
+        
     }
 
     public function create(array $data)

@@ -40,7 +40,28 @@ class PurchaseQuotationRepository implements PurchaseQuotationRepositoryInterfac
 
     public function find($id)
     {
-        return $this->model->with(['purchaseQuotationItems.ProjectBoqItem.item', 'attachment'])->findOrFail($id);
+        $searchPqNo = request('search_pq_no');
+        $purchaseQuotation = $this->model
+        ->with(['purchaseQuotationItems.ProjectBoqItem.item', 'attachment'])
+        ->when(is_numeric($id), function ($query) use ($id) {
+            $query->where('id', $id);
+        })
+        ->when($searchPqNo, function ($query) use ($searchPqNo) {
+            $query->orWhere('pq_no', $searchPqNo);
+        })
+        ->first();
+
+        if(!$purchaseQuotation){
+            return [
+            'success' => false,
+            'message' => 'Purchase Qoutation not found.'
+            ];
+        }
+        return [
+                'success' => true,
+                'data' => $purchaseQuotation
+        ];
+        
     }
 
     public function approve($id){
@@ -122,8 +143,20 @@ class PurchaseQuotationRepository implements PurchaseQuotationRepositoryInterfac
             }
 
 
+           
             DB::commit();
-            return $purchaseQuotation;
+
+            if(!$purchaseQuotation){
+                return [
+                'success' => false,
+                'message' => 'Purchase Qoutation creation error.'
+                ];
+            }
+            return [
+                    'success' => true,
+                    'data' => $purchaseQuotation
+            ];
+            // return $purchaseQuotation;
         } catch (\Exception $e) {
             DB::rollBack();
             throw $e;

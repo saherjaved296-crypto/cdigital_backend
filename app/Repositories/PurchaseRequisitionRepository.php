@@ -35,7 +35,8 @@ class PurchaseRequisitionRepository implements PurchaseRequisitionRepositoryInte
 
     public function find($id)
     {
-        return $this->model->with(
+        $searchCode = request('pr_no');
+        $purchaseRequisition = $this->model->with(
             'purchaseRequisitionItems.purchaseOrderItem.purchaseQuotationItem.ProjectBoqItem.item',
             'project',
             'purchaseRequisitionItems.tax',
@@ -45,7 +46,26 @@ class PurchaseRequisitionRepository implements PurchaseRequisitionRepositoryInte
             'attachment',
             'createdBy',
             'approvedBy'
-        )->findOrFail($id);
+        )
+        ->when(is_numeric($id), function ($query) use ($id) {
+            $query->where('id', $id);
+        })
+        ->when($searchCode, function ($query) use ($searchCode) {
+            $query->orWhere('pr_no', $searchCode);
+        })
+        ->first();
+
+        if(!$purchaseRequisition){
+            return [
+            'success' => false,
+            'message' => 'Purchase Requisition not found.'
+            ];
+        }
+        return [
+                'success' => true,
+                'data' => $purchaseRequisition
+        ];
+        
     }
 
 

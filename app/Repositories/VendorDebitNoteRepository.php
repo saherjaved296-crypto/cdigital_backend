@@ -34,14 +34,34 @@ class VendorDebitNoteRepository implements VendorDebitNoteRepositoryInterface
 
     public function find($id)
     {
-        return $this->model->with([
+        $searchCode = request('code');
+        $vendorDebitNote = $this->model->with([
             'vendorDebitNoteItems.account',
             'vendorDebitNoteItems.purchaseVoucherItem',
             'vendorAccount',
             'attachment',
             'createdBy',
             'approvedBy'
-            ])->findOrFail($id);
+            ])
+        ->when(is_numeric($id), function ($query) use ($id) {
+            $query->where('id', $id);
+        })
+        ->when($searchCode, function ($query) use ($searchCode) {
+            $query->orWhere('code', $searchCode);
+        })
+        ->first();
+
+        if(!$vendorDebitNote){
+            return [
+            'success' => false,
+            'message' => 'Vendor Debit Note not found.'
+            ];
+        }
+        return [
+                'success' => true,
+                'data' => $vendorDebitNote
+        ];
+        
     }
 
     public function create(array $data)

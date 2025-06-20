@@ -44,7 +44,8 @@ class VendorBankPaymentRepository implements VendorBankPaymentRepositoryInterfac
 
     public function find($id)
     {
-        return $this->model->with([
+        $searchCode = request('code');
+        $vendorBankPayment = $this->model->with([
             'pvVbpvs.pvVbpvTaxs.tax',
             'chequable',
             'pvVbpvs.purchaseVoucher.purchaseVoucherTaxes.tax',
@@ -55,9 +56,27 @@ class VendorBankPaymentRepository implements VendorBankPaymentRepositoryInterfac
             'attachment',
             'creator',
             'approved_by'
-        ])->findOrFail($id);
-    }
+        ])
+        ->when(is_numeric($id), function ($query) use ($id) {
+            $query->where('id', $id);
+        })
+        ->when($searchCode, function ($query) use ($searchCode) {
+            $query->orWhere('code', $searchCode);
+        })
+        ->first();
 
+        if(!$vendorBankPayment){
+            return [
+            'success' => false,
+            'message' => 'Vendor Bank Payment not found.'
+            ];
+        }
+        return [
+                'success' => true,
+                'data' => $vendorBankPayment
+        ];
+        
+    }
     public function create(array $data)
     {
         $code_response = generateCode('vendor_bank_payments', 'VBPV');
