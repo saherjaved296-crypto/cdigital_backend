@@ -57,4 +57,9 @@ class PurchaseVoucher extends Model
     {
         return $this->morphOne(Reason::class, 'reasonable');
     }
+
+    public function pvVbpvs()
+    {
+        return $this->hasMany(PvVbpv::class, 'purchase_voucher_id', 'id');
+    }
 }

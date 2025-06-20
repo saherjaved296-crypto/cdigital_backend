@@ -6,8 +6,8 @@ interface PvReportsRepositoryInterface
 {
     public function pvBatchPrinting(array $data);
     public function accountPayableAgingSummery(array $data);
-    public function find($id);
-    public function create(array $data);
-    public function update($id, array $data);
-    public function delete($id);
+    public function accountPayableAgingDetail(array $data);
+    public function accountPayableOverCreditLimit(array $data);
+    public function accountPayableOverDueInvoices(array $data);
+   
 }
