@@ -26,7 +26,7 @@ class CustomerRefundVoucherController extends Controller
         $customerRefundVoucher = $this->customerRefundVoucherRepository->find($id);
        
         if($customerRefundVoucher['success'] == true){
-              return ResponseHelper::success($customerRefundVoucher);
+            return ResponseHelper::success($customerRefundVoucher['data'],200);
         }
         return ResponseHelper::error($customerRefundVoucher['message'],400);
     }
