@@ -49,33 +49,35 @@ class AuthenticatedSessionController extends Controller
         
         
         // Transform permissions into abilityRules
-        // if($user->hasRole('Super Admin')){
-        //     $abilityRules = [
-        //         [
-        //             'action' => 'manage',
-        //             'subject' => 'all',
-        //         ],
+        if($user->hasRole('Super Admin') || $user->hasRole('Admin') || $user->hasRole('Company Admin')){
+            $abilityRules = [
+                [
+                    'action' => 'manage',
+                    'subject' => 'all',
+                ],
                 
-        //     ];
-        // }else{
-        //     $abilityRules = collect($permissions)->map(function ($permission) {
-        //         $parts = explode('-', $permission->name, 2);
-        //         return [
-        //             'action' => $parts[0] ?? '',
-        //             'subject' => ucfirst($parts[1] ?? ''),
-        //         ];
-        //     })->toArray();
-        // }
+            ];
+        }else{
+            $abilityRules = collect($permissions)->map(function ($permission) {
+                $parts = explode('-', $permission->name, 2);
+                return [
+                    'action' => $parts[0] ?? '',
+                    'subject' => ucfirst($parts[1] ?? ''),
+                ];
+            })->toArray();
+        }
         $user->globalSetting = $globalSetting;
         $user->dateBeforeAccountingDays = $dateBeforeAccountingDays;
        
-        $abilityRules = [
-            [
-                'action' => 'manage',
-                'subject' => 'all',
-            ],
+        // $abilityRules = [
+        //     [
+        //         'action' => 'manage',
+        //         'subject' => 'all',
+        //     ],
             
-        ];
+        // ];
+
+        
         return response()->json([
             'user' => $user,
             'roles' => $roles,
