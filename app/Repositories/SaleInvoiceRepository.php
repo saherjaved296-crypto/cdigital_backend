@@ -40,7 +40,27 @@ class SaleInvoiceRepository implements SaleInvoiceRepositoryInterface
 
     public function find($id)
     {
-        return $this->model->with(['customer.chartOfAccount', 'saleChartOfAccount', 'creator', 'approved_by','saleTaxes.tax.companyTaxAccount', 'saleAdjustments.customerBankReceipt', 'attachment',])->findOrFail($id);
+            $searchCode = request('code');
+            $saleInvoice = $this->model->with(['customer.chartOfAccount', 'saleChartOfAccount', 'creator', 'approved_by','saleTaxes.tax.companyTaxAccount', 'saleAdjustments.customerBankReceipt', 'attachment',])
+            ->when(is_numeric($id), function ($query) use ($id) {
+                $query->where('id', $id);
+            })
+            ->when($searchCode, function ($query) use ($searchCode) {
+                $query->orWhere('code', $searchCode);
+            })
+            ->first();
+
+            if(!$saleInvoice){
+                return [
+                'success' => false,
+                'message' => 'Sale Invoice not found.'
+                ];
+            }
+            return [
+                    'success' => true,
+                    'data' => $saleInvoice
+            ];
+            
     }
 
     public function create(array $data)

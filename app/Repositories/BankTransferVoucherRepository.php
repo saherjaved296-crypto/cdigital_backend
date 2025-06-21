@@ -36,13 +36,32 @@ class BankTransferVoucherRepository implements BankTransferVoucherRepositoryInte
             $query->where('code', 'LIKE', "%{$search}%");
         })->with('attachment', 'reason')->latest()->paginate($itemsPerPage);
     }
-
     public function find($id)
     {
-        return $this->model->with(
-            [
-                'bankTransferVoucherItems.chartOfAccount', 'attachment'
-            ])->findOrFail($id);
+            $searchCode = request('code');
+            $banktranservoucher = $this->model->with(
+                [
+                    'bankTransferVoucherItems.chartOfAccount', 'attachment'
+                ])
+            ->when(is_numeric($id), function ($query) use ($id) {
+                $query->where('id', $id);
+            })
+            ->when($searchCode, function ($query) use ($searchCode) {
+                $query->orWhere('code', $searchCode);
+            })
+            ->first();
+
+            if(!$banktranservoucher){
+                return [
+                'success' => false,
+                'message' => 'Bank Transfer voucher not found.'
+                ];
+            }
+            return [
+                    'success' => true,
+                    'data' => $banktranservoucher
+            ];
+            
     }
 
     public function create(array $data)
