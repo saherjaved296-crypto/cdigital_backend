@@ -51,10 +51,10 @@ class JournalVoucherRepository implements JournalVoucherRepositoryInterface
             $query->where('id', $id);
         })
         ->when($searchCode, function ($query) use ($searchCode) {
-            $query->orWhere('code', $searchCode);
+            $query->where('code', $searchCode);
         })
         ->first();
-
+        
         if(!$journalVoucher){
             return [
             'success' => false,
