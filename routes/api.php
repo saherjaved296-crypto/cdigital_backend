@@ -43,6 +43,7 @@ use App\Http\Controllers\ReportGeneralLedgerController;
 use App\Http\Controllers\CustomerRefundVoucherController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\PvReportsController;
+use App\Http\Controllers\PaymentReportsController;
 
 Route::post('v1/login', [AuthController::class, 'login']);
 
@@ -282,6 +283,9 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::get('account-payable-aging-detail', [PvReportsController::class, 'accountPayableAgingDetail']);
         Route::get('account-payable-over-credit-limit', [PvReportsController::class, 'accountPayableOverCreditLimit']);
         Route::get('account-payable-over-due-invoices', [PvReportsController::class, 'accountPayableOverDueInvoices']);
+
+        // Payment Reports
+         Route::get('payment-detail-bank-wise', [PaymentReportsController::class, 'payment_report_bank_wise'])->name('payment_detail_bank_wise');
         
 
 

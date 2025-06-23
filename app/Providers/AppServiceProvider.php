@@ -80,6 +80,8 @@ use App\Repositories\Interfaces\PvReportsRepositoryInterface;
 use App\Repositories\ReportGeneralLedgerRepository;
 use App\Repositories\Interfaces\ReportGeneralLedgerRepositoryInterface;
 use App\Repositories\PvReportsRepository;
+use App\Repositories\Interfaces\PaymentReportsRepositoryInterface;
+use App\Repositories\PaymentReportsRepository;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -124,6 +126,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(ReportGeneralLedgerRepositoryInterface::class, ReportGeneralLedgerRepository::class);
         $this->app->bind(BankReconciliationRepositoryInterface::class, BankReconciliationRepository::class);
         $this->app->bind(PvReportsRepositoryInterface::class, PvReportsRepository::class);
+        $this->app->bind(PaymentReportsRepositoryInterface::class, PaymentReportsRepository::class);
     }
 
     /**
