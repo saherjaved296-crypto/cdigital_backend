@@ -13,18 +13,19 @@ return new class extends Migration
     {
         Schema::create('employees', function (Blueprint $table) {
             $table->id();
-            $table->string('first_name');
-            $table->string('last_name');
-            $table->string('user_name');
+            $table->foreignId('company_id')->constrained('companies','id')->onDelete('cascade');    
+            $table->foreignId('user_id')->nullable()->constrained('users','id')->onDelete('cascade');
+            $table->string('cnic')->unique();
+            $table->string('name');
             $table->string('email');
-            $table->text('phone_no');
+            $table->string('phone_number')->nullable();
             $table->foreignId('created_by_id')->nullable()->constrained('users','id');
             $table->foreignId('updated_by_id')->nullable()->constrained('users','id');
             $table->softDeletes();
             $table->timestamps();
         });
-    }
 
+    }
     /**
      * Reverse the migrations.
      */

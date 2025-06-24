@@ -25,6 +25,7 @@ use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\ChartOfAccountController;
 use App\Http\Controllers\JournalVoucherController;
 use App\Http\Controllers\AccountCategoryController;
+use App\Http\Controllers\AssetController;
 use App\Http\Controllers\PurchaseVoucherController;
 use App\Http\Controllers\RequisitionTypeController;
 use App\Http\Controllers\VendorDebitNoteController;
@@ -42,6 +43,7 @@ use App\Http\Controllers\ReportGeneralLedgerController;
 // Reports
 use App\Http\Controllers\CustomerRefundVoucherController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\PvReportsController;
 
 Route::post('v1/login', [AuthController::class, 'login']);
@@ -228,17 +230,20 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
 
         // Credit Note
         Route::resource('credit-note', CustomerCreditNoteController::class);
-
+        
         Route::resource('vendor-debit-note', VendorDebitNoteController::class);
-
+        
         Route::post('post-vendor-debit-note/{id}', [VendorDebitNoteController::class, 'postVendorDebitNote']);
-
+        
         Route::resource('customer-refund-voucher', CustomerRefundVoucherController::class);
-
+        
         Route::get('get-credit-note/{id}', [CustomerCreditNoteController::class, 'getCreditNotes']);
-
+        
         Route::post('post-customer-refund-voucher/{id}', [CustomerRefundVoucherController::class, 'postCustomerRefundVoucher']);
-
+        
+        Route::resource('asset', AssetController::class);
+        Route::resource('employee', EmployeeController::class);
+        Route::get('get-employees', [EmployeeController::class, 'getEmployees']);
 
         // Journal Voucher
         // Route::resource('journal-voucher', JournalVoucherController::class);
