@@ -6,6 +6,7 @@ use App\Helpers\ResponseHelper;
 use App\Repositories\Interfaces\PaymentReportsRepositoryInterface;
 use Illuminate\Http\Request;
 use App\Http\Requests\PaymentReportsRequest;
+use App\Http\Requests\PaymentReportSupplierWise;
 
 class PaymentReportsController extends Controller
 {
@@ -24,6 +25,16 @@ class PaymentReportsController extends Controller
         }
         return ResponseHelper::error($paymentReportss['message'],400);
     }
+
+    public function payment_report_supplier_wise(PaymentReportSupplierWise $request)
+    {
+        $paymentReportSupplierWise = $this->paymentReportsRepository->payment_report_supplier_wise($request->all());
+        if($paymentReportSupplierWise['success'] == true){
+            return ResponseHelper::success($paymentReportSupplierWise['data'],200);
+        }
+        return ResponseHelper::error($paymentReportSupplierWise['message'],400);
+    }
+
 
  
    

@@ -286,6 +286,8 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
 
         // Payment Reports
          Route::get('payment-detail-bank-wise', [PaymentReportsController::class, 'payment_report_bank_wise'])->name('payment_detail_bank_wise');
+
+         Route::get('payment-detail-supplier-wise', [PaymentReportsController::class, 'payment_report_supplier_wise'])->name('payment_detail_supplier_wise');
         
 
 
