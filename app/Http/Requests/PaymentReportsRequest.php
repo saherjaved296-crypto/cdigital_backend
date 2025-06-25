@@ -16,7 +16,7 @@ class PaymentReportsRequest extends FormRequest
         return [
             'type'=>'required',
             'from_date'=>'nullable',
-            'from_date'=>'nullable',
+            'to_date'=>'nullable',
             'bank_account_id'=>'required|numeric',
         ];
     }

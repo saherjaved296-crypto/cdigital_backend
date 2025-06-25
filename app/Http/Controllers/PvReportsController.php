@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Helpers\ResponseHelper;
 use App\Repositories\Interfaces\PvReportsRepositoryInterface;
 use Illuminate\Http\Request;
+use App\Http\Requests\PurchaseVoucherJournalRequest;
 
 class PvReportsController extends Controller
 {
@@ -19,6 +20,14 @@ class PvReportsController extends Controller
     {
         $pvReports = $this->pvReportsRepository->pvBatchPrinting($request->all());
         return ResponseHelper::success($pvReports);
+    }
+    
+    public function purchaseVoucherJournal(PurchaseVoucherJournalRequest $request){
+        $purchaseVoucherJOurnal = $this->pvReportsRepository->purchase_voucher_journal($request->all());
+        if($purchaseVoucherJOurnal['success'] == true){
+            return ResponseHelper::success($purchaseVoucherJOurnal['data'],200);
+        }
+        return ResponseHelper::error($purchaseVoucherJOurnal['message'],400);
     }
 
     public function accountPayableAgingSummery(Request $request)

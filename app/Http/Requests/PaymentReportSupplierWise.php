@@ -24,7 +24,7 @@ class PaymentReportSupplierWise extends FormRequest
         return [
             'type'=>'required',
             'from_date'=>'nullable',
-            'from_date'=>'nullable',
+            'to_date'=>'nullable',
             'vendor_account_id'=>'required|numeric',
         ];
     }
