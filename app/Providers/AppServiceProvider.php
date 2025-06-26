@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Models\Asset;
+use App\Models\AssetDesposal;
 use App\Models\CustomerAndVendor;
 use App\Repositories\TaxRepository;
 use App\Repositories\ItemRepository;
@@ -28,6 +30,7 @@ use App\Repositories\PurchaseOrderRepository;
 use App\Repositories\ChartOfAccountRepository;
 use App\Repositories\JournalVoucherRepository;
 use App\Repositories\AccountCategoryRepository;
+use App\Repositories\AssetDesposalRepository;
 use App\Repositories\PurchaseVoucherRepository;
 use App\Repositories\RequisitionTypeRepository;
 use App\Repositories\VendorDebitNoteRepository;
@@ -63,6 +66,7 @@ use App\Repositories\Interfaces\PvReportsRepositoryInterface;
 use App\Repositories\Interfaces\DemographyRepositoryInterface;
 use App\Repositories\Interfaces\TaxPaymentRepositoryInterface;
 use App\Repositories\Interfaces\SaleInvoiceRepositoryInterface;
+use App\Repositories\Interfaces\AssetDesposalRepositoryInterface;
 use App\Repositories\Interfaces\GlobalSettingRepositoryInterface;
 use App\Repositories\Interfaces\PurchaseOrderRepositoryInterface;
 use App\Repositories\Interfaces\ChartOfAccountRepositoryInterface;
@@ -130,6 +134,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(PvReportsRepositoryInterface::class, PvReportsRepository::class);
         $this->app->bind(EmployeeRepositoryInterface::class, EmployeeRepository::class);
         $this->app->bind(AssetRepositoryInterface::class, AssetRepository::class);  
+        $this->app->bind(AssetDesposalRepositoryInterface::class, AssetDesposalRepository::class);
     }
 
     /**

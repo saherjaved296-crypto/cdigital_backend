@@ -167,4 +167,23 @@ class AssetRepository implements AssetRepositoryInterface
         $model->delete();
         return $model;
     }
+    public function getAssets()
+    {
+        $assets = $this->model->CompanyFilter()
+            ->when(request('dont_have_desposal'), function($query) {
+                if (request()->has('dont_have_desposal') == 'true') {
+                    $query->doesntHave('desposal');
+                }
+                return $query;
+            })
+            ->when(request()->has('with_asset_id'), function($query) {
+                if (request('with_asset_id')) {
+                    $query->orWhere('id', request('with_asset_id'));
+                }
+                return $query;
+            })
+            ->get();
+
+        return $assets;
+    }
 }

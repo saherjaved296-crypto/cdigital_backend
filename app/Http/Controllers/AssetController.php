@@ -44,4 +44,10 @@ class AssetController extends Controller
         $this->assetRepository->delete($id);
         return ResponseHelper::success(null);
     }
+
+    public function getAssets()
+    {
+        $assets = $this->assetRepository->getAssets();
+        return ResponseHelper::success($assets);
+    }
 }

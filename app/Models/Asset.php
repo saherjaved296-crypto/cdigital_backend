@@ -29,4 +29,23 @@ class Asset extends Model
     {
         return $this->morphOne(Reason::class, 'reasonable');
     }
+
+    public function assetAccount()
+    {
+        return $this->belongsTo(ChartOfAccount::class, 'asset_account_id', 'id')->where('type', 'DETAIL');
+    }
+
+    public function assetExpenseAccount()
+    {
+        return $this->belongsTo(ChartOfAccount::class, 'expense_account_id', 'id')->where('type', 'DETAIL');
+    }
+
+    public function asseetAccumulatedDepreciationAccount()
+    {
+        return $this->belongsTo(ChartOfAccount::class, 'depreciation_account_id', 'id')->where('type', 'DETAIL');
+    }
+
+    public function desposal(){
+        return $this->hasOne(AssetDesposal::class, 'asset_id', 'id');
+    }
 }
