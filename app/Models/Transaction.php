@@ -16,6 +16,10 @@ class Transaction extends Model
         return $this->morphTo();
     }
 
+    public function transaction_detail(){
+        return $this->hasMany(TransactionDetail::class);
+    }
+
     public function company()
     {
         return $this->belongsTo(Company::class,'company_id','id');

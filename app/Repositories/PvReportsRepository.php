@@ -61,7 +61,11 @@ class PvReportsRepository implements PvReportsRepositoryInterface
                     }
                 }
             })
-        ->with('transaction.transactionable','vendor')
+        ->whereHas('transaction', function ($query) {
+            // Ensures that the record has at least one related transaction
+            $query->whereNotNull('id');
+        })
+        ->with('transaction.transaction_detail.chartOfAccount','vendor')
         ->get();
 
         if(!$purchase_voucher_journal){
