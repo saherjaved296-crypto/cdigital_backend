@@ -31,15 +31,21 @@ class VendorBankPaymentRepository implements VendorBankPaymentRepositoryInterfac
 
     public function all($itemsPerPage = 10, $search = '')
     {
+        $status =  request()->get('status', '');
         return $this->model
+            ->CompanyFilter()
+             ->when($status, function ($query) use ($status) {
+                    $query->where('status', $status);
+             })
             ->when($search, function ($query) use ($search) {
                 $query->where('code', 'LIKE', "%{$search}%");
-            })->with('attachment')->paginate($itemsPerPage);
+            })->with('attachment', 'reason')->latest()->paginate($itemsPerPage);
     }
 
     public function find($id)
     {
-        return $this->model->with([
+        $searchCode = request('code');
+        $vendorBankPayment = $this->model->with([
             'pvVbpvs.pvVbpvTaxs.tax',
             'chequable',
             'pvVbpvs.purchaseVoucher.purchaseVoucherTaxes.tax',
@@ -50,9 +56,27 @@ class VendorBankPaymentRepository implements VendorBankPaymentRepositoryInterfac
             'attachment',
             'creator',
             'approved_by'
-        ])->findOrFail($id);
-    }
+        ])
+        ->when(is_numeric($id), function ($query) use ($id) {
+            $query->where('id', $id);
+        })
+        ->when($searchCode, function ($query) use ($searchCode) {
+            $query->orWhere('code', $searchCode);
+        })
+        ->first();
 
+        if(!$vendorBankPayment){
+            return [
+            'success' => false,
+            'message' => 'Vendor Bank Payment not found.'
+            ];
+        }
+        return [
+                'success' => true,
+                'data' => $vendorBankPayment
+        ];
+        
+    }
     public function create(array $data)
     {
         $code_response = generateCode('vendor_bank_payments', 'VBPV');
@@ -230,10 +254,20 @@ class VendorBankPaymentRepository implements VendorBankPaymentRepositoryInterfac
                 $uploader = new Base64FileUploader();
                 $file = $uploader->upload(request()->attachment, 'payments/vendor-bank-payments');
 
-                $vendorBankPayment->attachment()->update([
-                    'name' => $file['name'],
-                    'url' => $file['url'],
-                ]);
+                // Check if attachment exists
+                if ($vendorBankPayment->attachment) {
+                    // update existing attachment
+                    $vendorBankPayment->attachment()->update([
+                        'name' => $file['name'],
+                        'url' => $file['url'],
+                    ]);
+                } else {
+                    // create new attachment
+                    $vendorBankPayment->attachment()->create([
+                        'name' => $file['name'],
+                        'url' => $file['url'],
+                    ]);
+                }
             }
 
             if ($data['total_with_holding_tax_amount'] > 0) {

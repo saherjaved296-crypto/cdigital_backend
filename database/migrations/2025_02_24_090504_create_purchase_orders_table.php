@@ -18,7 +18,7 @@ return new class extends Migration
             $table->string('po_number')->nullable();
             $table->date('purchase_order_date')->nullable();
             $table->date('purchase_delivery_date')->nullable();
-            $table->enum('status',['PENDING','APPROVED','COMPLETED'])->nullable()->default('PENDING');
+            $table->enum('status',['PENDING','APPROVED','REJECTED'])->nullable()->default('PENDING');
             $table->text('description')->nullable();
             $table->date('approved_date')->nullable();
             $table->decimal('total_amount_with_tax',20,2)->nullable();

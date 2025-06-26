@@ -76,11 +76,10 @@ use App\Repositories\Interfaces\BankTransferVoucherRepositoryInterface;
 use App\Repositories\Interfaces\CustomerBankReceiptRepositoryInterface;
 use App\Repositories\Interfaces\PurchaseRequisitionRepositoryInterface;
 use App\Repositories\Interfaces\CustomerRefundVoucherRepositoryInterface;
+use App\Repositories\Interfaces\PvReportsRepositoryInterface;
 use App\Repositories\ReportGeneralLedgerRepository;
 use App\Repositories\Interfaces\ReportGeneralLedgerRepositoryInterface;
-
-
-
+use App\Repositories\PvReportsRepository;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -124,6 +123,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(TaxRepositoryInterface::class,TaxRepository::class);
         $this->app->bind(ReportGeneralLedgerRepositoryInterface::class, ReportGeneralLedgerRepository::class);
         $this->app->bind(BankReconciliationRepositoryInterface::class, BankReconciliationRepository::class);
+        $this->app->bind(PvReportsRepositoryInterface::class, PvReportsRepository::class);
     }
 
     /**

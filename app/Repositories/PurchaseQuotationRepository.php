@@ -17,24 +17,51 @@ class PurchaseQuotationRepository implements PurchaseQuotationRepositoryInterfac
         $this->model = $model;
     }
 
-    public function all($itemsPerPage = 10, $search = '')
+    public function all($itemsPerPage='10', $search = '')
     {
-        $status = '';
-        if(request()->has('qoutation_status')){
-            $status = request()->get('qoutation_status');
-        }   
-        return $this->model
-        ->when($search, function ($query) use ($search) {
-            $query->where('payment_terms', 'LIKE', "%{$search}%");
-        })->when($status, function ($query) use ($status) {
-            $query->where('qoutation_status', $status);
-        })
-        ->with(['project','vendor', 'attachment'])->paginate($itemsPerPage);
+            $qoutation_status = request()->get('qoutation_status', '');
+            $status =  request()->get('status', '');
+
+            return $this->model
+                ->CompanyFilter()
+                ->when($search, function ($query) use ($search) {
+                    $query->where('payment_terms', 'LIKE', "%{$search}%");
+                })
+                ->when($qoutation_status, function ($query) use ($qoutation_status) {
+                    $query->where('qoutation_status', $qoutation_status);
+                })
+                 ->when($status, function ($query) use ($status) {
+                    $query->where('status', $status);
+                })
+                ->with(['project', 'vendor', 'attachment', 'reason'])
+              ->latest()
+                ->paginate($itemsPerPage);
     }
 
     public function find($id)
     {
-        return $this->model->with(['purchaseQuotationItems.ProjectBoqItem.item', 'attachment'])->findOrFail($id);
+        $searchPqNo = request('search_pq_no');
+        $purchaseQuotation = $this->model
+        ->with(['purchaseQuotationItems.ProjectBoqItem.item', 'attachment'])
+        ->when(is_numeric($id), function ($query) use ($id) {
+            $query->where('id', $id);
+        })
+        ->when($searchPqNo, function ($query) use ($searchPqNo) {
+            $query->orWhere('pq_no', $searchPqNo);
+        })
+        ->first();
+
+        if(!$purchaseQuotation){
+            return [
+            'success' => false,
+            'message' => 'Purchase Qoutation not found.'
+            ];
+        }
+        return [
+                'success' => true,
+                'data' => $purchaseQuotation
+        ];
+        
     }
 
     public function approve($id){
@@ -104,9 +131,9 @@ class PurchaseQuotationRepository implements PurchaseQuotationRepositoryInterfac
             }
             
 
-            $uploader = new Base64FileUploader();
-
+            
             if (!empty(request()->attachment)) {
+                $uploader = new Base64FileUploader();
                 $file = $uploader->upload(request()->attachment, 'purchases/quotations');
 
                $purchaseQuotation->attachment()->create([
@@ -116,8 +143,20 @@ class PurchaseQuotationRepository implements PurchaseQuotationRepositoryInterfac
             }
 
 
+           
             DB::commit();
-            return $purchaseQuotation;
+
+            if(!$purchaseQuotation){
+                return [
+                'success' => false,
+                'message' => 'Purchase Qoutation creation error.'
+                ];
+            }
+            return [
+                    'success' => true,
+                    'data' => $purchaseQuotation
+            ];
+            // return $purchaseQuotation;
         } catch (\Exception $e) {
             DB::rollBack();
             throw $e;
@@ -128,6 +167,7 @@ class PurchaseQuotationRepository implements PurchaseQuotationRepositoryInterfac
 
     public function update($id, array $data)
     {
+
         $model = $this->model->findOrFail($id);
         DB::beginTransaction();
         
@@ -146,6 +186,26 @@ class PurchaseQuotationRepository implements PurchaseQuotationRepositoryInterfac
                 'created_at'       => now(),
                 'updated_at'       => now(),
             ]);
+
+            if (!empty(request()->attachment)) {
+                $uploader = new Base64FileUploader();
+                $file = $uploader->upload(request()->attachment, 'purchases/quotations');
+
+                // Check if attachment exists
+                if ($model->attachment) {
+                    // update existing attachment
+                    $model->attachment()->update([
+                        'name' => $file['name'],
+                        'url' => $file['url'],
+                    ]);
+                } else {
+                    // create new attachment
+                    $model->attachment()->create([
+                        'name' => $file['name'],
+                        'url' => $file['url'],
+                    ]);
+                }
+            }
 
             // Prepare Purchase Quotation Items for Bulk Insert
             $items = [];
@@ -176,10 +236,20 @@ class PurchaseQuotationRepository implements PurchaseQuotationRepositoryInterfac
                 $uploader = new Base64FileUploader();
                 $file = $uploader->upload(request()->attachment, 'purchases/quotations');
 
-               $model->attachment()->update([
-                    'name' => $file['name'],
-                    'url' => $file['url'],
-                ]);
+               // Check if attachment exists
+                if ($model->attachment) {
+                    // update existing attachment
+                    $model->attachment()->update([
+                        'name' => $file['name'],
+                        'url' => $file['url'],
+                    ]);
+                } else {
+                    // create new attachment
+                    $model->attachment()->create([
+                        'name' => $file['name'],
+                        'url' => $file['url'],
+                    ]);
+                }
             }
             DB::commit();
         } catch (\Exception $e) {

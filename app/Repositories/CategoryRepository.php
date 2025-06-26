@@ -18,6 +18,7 @@ class CategoryRepository implements CategoryRepositoryInterface
     public function all($itemsPerPage = 10, $search = '',$type=null)
     {
         return $this->model
+        // ->CompanyFilter()
             ->when($search, function ($query) use ($search) {
                 $query->where('name', 'LIKE', "%{$search}%");
             })

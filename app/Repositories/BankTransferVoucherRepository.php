@@ -26,19 +26,42 @@ class BankTransferVoucherRepository implements BankTransferVoucherRepositoryInte
 
     public function all($itemsPerPage = 10, $search = '')
     {
-        // return ($search);
+        $status =  request()->get('status', '');
         return $this->model
+        ->CompanyFilter()
+        ->when($status, function ($query) use ($status) {
+            $query->where('status', $status);
+        })
         ->when($search, function ($query) use ($search) {
             $query->where('code', 'LIKE', "%{$search}%");
-        })->with('attachment')->paginate($itemsPerPage);
+        })->with('attachment', 'reason')->latest()->paginate($itemsPerPage);
     }
-
     public function find($id)
     {
-        return $this->model->with(
-            [
-                'bankTransferVoucherItems.chartOfAccount', 'attachment'
-            ])->findOrFail($id);
+            $searchCode = request('code');
+            $banktranservoucher = $this->model->with(
+                [
+                    'bankTransferVoucherItems.chartOfAccount', 'attachment'
+                ])
+            ->when(is_numeric($id), function ($query) use ($id) {
+                $query->where('id', $id);
+            })
+            ->when($searchCode, function ($query) use ($searchCode) {
+                $query->orWhere('code', $searchCode);
+            })
+            ->first();
+
+            if(!$banktranservoucher){
+                return [
+                'success' => false,
+                'message' => 'Bank Transfer voucher not found.'
+                ];
+            }
+            return [
+                    'success' => true,
+                    'data' => $banktranservoucher
+            ];
+            
     }
 
     public function create(array $data)
@@ -194,10 +217,20 @@ class BankTransferVoucherRepository implements BankTransferVoucherRepositoryInte
                 $uploader = new Base64FileUploader();
                 $file = $uploader->upload(request()->attachment, 'payments/customer-transfer-vouchers');
 
-              $bankTransferVoucher->attachment()->update([
-                    'name' => $file['name'],
-                    'url' => $file['url'],
-                ]);
+              // Check if attachment exists
+                if ($bankTransferVoucher->attachment) {
+                    // update existing attachment
+                    $bankTransferVoucher->attachment()->update([
+                        'name' => $file['name'],
+                        'url' => $file['url'],
+                    ]);
+                } else {
+                    // create new attachment
+                    $bankTransferVoucher->attachment()->create([
+                        'name' => $file['name'],
+                        'url' => $file['url'],
+                    ]);
+                }
             }
 
             // Prepare Purchase Voucher Items for Bulk Insert

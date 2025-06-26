@@ -26,7 +26,11 @@ class BankTransferVoucherController extends Controller
     public function show($id)
     {
         $bankTransferVoucher = $this->bankTransferVoucherRepository->find($id);
-        return ResponseHelper::success($bankTransferVoucher);
+        if($bankTransferVoucher['success'] == true){
+            return ResponseHelper::success($bankTransferVoucher['data'],200);
+        }
+
+        return ResponseHelper::error($bankTransferVoucher['message'],400);
     }
 
     public function store(Request $request)

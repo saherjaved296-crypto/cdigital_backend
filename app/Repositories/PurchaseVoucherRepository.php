@@ -32,15 +32,21 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
 
     public function all($itemsPerPage = 10, $search = '')
     {
+        $status =  request()->get('status', '');
         return $this->model->CompanyFilter()
         ->when($search, function ($query) use ($search) {
             $query->where('code', 'LIKE', "%{$search}%");
-        })->with('attachment')->paginate($itemsPerPage);
+        })
+        ->when($status, function ($query) use ($status) {
+                    $query->where('status', $status);
+        })
+        ->with('attachment', 'reason')->latest()->paginate($itemsPerPage);
     }
 
     public function find($id)
     {
-        return $this->model->with(
+        $searchCode = request('code');
+        $purchaseVoucher = $this->model->with(
             [
                 'vendor.customerAndVendors',
                 'purchaseVoucherItems.account',
@@ -51,7 +57,26 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
                 'createdBy',
                 'approvedBy',
                 'company'
-            ])->findOrFail($id);
+            ])
+        ->when(is_numeric($id), function ($query) use ($id) {
+            $query->where('id', $id);
+        })
+        ->when($searchCode, function ($query) use ($searchCode) {
+            $query->orWhere('code', $searchCode);
+        })
+        ->first();
+
+        if(!$purchaseVoucher){
+            return [
+            'success' => false,
+            'message' => 'Purchase Voucher not found.'
+            ];
+        }
+        return [
+                'success' => true,
+                'data' => $purchaseVoucher
+        ];
+        
     }
 
     public function create(array $data)
@@ -211,6 +236,26 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
                 'updated_at'       => now(),
             ]);
 
+            if (!empty(request()->attachment)) {
+                $uploader = new Base64FileUploader();
+                $file = $uploader->upload(request()->attachment, 'purchases/vouchers');
+
+              // Check if attachment exists
+                if ($purchaseVoucher->attachment) {
+                    // update existing attachment
+                    $purchaseVoucher->attachment()->update([
+                        'name' => $file['name'],
+                        'url' => $file['url'],
+                    ]);
+                } else {
+                    // create new attachment
+                    $purchaseVoucher->attachment()->create([
+                        'name' => $file['name'],
+                        'url' => $file['url'],
+                    ]);
+                }
+            }
+
             // Prepare Purchase Voucher Items for Bulk Insert
             $items = [];
 
@@ -248,16 +293,6 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
                 }
 
                 PurchaseVoucherTax::insert($taxes);
-            }
-            
-            if (!empty(request()->attachment)) {
-                $uploader = new Base64FileUploader();
-                $file = $uploader->upload(request()->attachment, 'purchases/vouchers');
-
-              $purchaseVoucher->attachment()->update([
-                    'name' => $file['name'],
-                    'url' => $file['url'],
-                ]);
             }
 
             // Prepare Advance Payment for Bulk Insert
@@ -434,10 +469,14 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
         return  $this->model->whereHas('purchaseVoucherTaxes')->get();
     }
 
-    public function getVendorPurchaseVouchers($vendor_account_id){
-        return  $this->model->where('vendor_account_id',$vendor_account_id)->where('status','POSTED')
-        ->with(['purchaseVoucherItems.account','purchaseVoucherTaxes.tax'])
-        ->withSum('debitNotes as total_debit_note_amount','total_amount')
+    public function getPurchaseVouchers(){
+        return  $this->model
+        ->when(request()->has('vendor_id'), function ($query){
+            $query->where('vendor_account_id', request()->string('vendor_id'))
+            ->withSum('debitNotes as total_debit_note_amount','total_amount')
+            ->with(['purchaseVoucherItems.account','purchaseVoucherTaxes.tax']);
+        })
+        ->where('status','POSTED')
         ->get();
     }
 }

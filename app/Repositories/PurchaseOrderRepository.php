@@ -23,17 +23,45 @@ class PurchaseOrderRepository implements PurchaseOrderRepositoryInterface
 
     public function all($itemsPerPage = 10, $search = '')
     {
+        $status = request()->get('status', '');
+        
         return $this->model
+            ->CompanyFilter()
             ->when($search, function ($query) use ($search) {
                 $query->where('po_number', 'LIKE', "%{$search}%");
-            })->with('purchaseQuotation.vendor', 'attachment')->paginate($itemsPerPage);
+            })
+            ->when($status, function ($query) use ($status) {
+                $query->where('status', $status);
+            })
+            ->with('purchaseQuotation.vendor', 'attachment', 'reason')
+            ->latest()
+            ->paginate($itemsPerPage);
     }
 
     public function find($id)
     {
-        return $this->model->with('purchaseOrderItems.purchaseQuotationItem.ProjectBoqItem.item', 'purchaseOrderItems.tax', 'attachment')->findOrFail($id);
-    }
+        $searchCode = request('po_number');
+        $purchaseOrder = $this->model->with('purchaseOrderItems.purchaseQuotationItem.ProjectBoqItem.item', 'purchaseOrderItems.tax', 'attachment')
+        ->when(is_numeric($id), function ($query) use ($id) {
+            $query->where('id', $id);
+        })
+        ->when($searchCode, function ($query) use ($searchCode) {
+            $query->orWhere('po_number', $searchCode);
+        })
+        ->first();
 
+        if(!$purchaseOrder){
+            return [
+            'success' => false,
+            'message' => 'Purchase Order not found.'
+            ];
+        }
+        return [
+                'success' => true,
+                'data' => $purchaseOrder
+        ];
+        
+    }
 
     public function create(array $data)
     {
@@ -197,10 +225,20 @@ class PurchaseOrderRepository implements PurchaseOrderRepositoryInterface
                 $uploader = new Base64FileUploader();
                 $file = $uploader->upload(request()->attachment, 'purchases/orders');
 
-                $model->attachment()->update([
-                    'name' => $file['name'],
-                    'url' => $file['url'],
-                ]);
+                // Check if attachment exists
+                if ($model->attachment) {
+                    // update existing attachment
+                    $model->attachment()->update([
+                        'name' => $file['name'],
+                        'url' => $file['url'],
+                    ]);
+                } else {
+                    // create new attachment
+                    $model->attachment()->create([
+                        'name' => $file['name'],
+                        'url' => $file['url'],
+                    ]);
+                }
             }
 
             DB::commit();

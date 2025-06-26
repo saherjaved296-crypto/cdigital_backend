@@ -24,24 +24,47 @@ class OtherBankPaymentRepository implements OtherBankPaymentRepositoryInterface
     public function all()
     {
         // return $this->model->all();
-
+        $status =  request()->get('status', '');
         $row = (int) request('row', 10);
 
         if ($row < 1 || $row > 100) {
             abort(400, 'The per-page parameter must be an integer between 1 and 100.');
         }
         $otherBankPayment =  $this->model::CompanyFilter()
-        ->with('other_bank_payment_items','company', 'attachment')
-        ->orderBy('code','desc')
+        ->with('other_bank_payment_items','company', 'attachment', 'reason')
+        ->latest()
         ->filter(request(['search']))
-        ->paginate($row)->appends(request()->query());
+        ->when($status, function ($query) use ($status) {
+            $query->where('status', $status);
+        })
+        ->latest()->paginate($row)->appends(request()->query());
 
         return $otherBankPayment;
     }
 
     public function find($id)
     {
-        return $this->model->with('other_bank_payment_items.account','bank_account','createdBy','chequable','approved_by', 'attachment')->findOrFail($id);
+        $searchCode = request('code');
+        $otherBankPayment = $this->model->with('other_bank_payment_items.account','bank_account','createdBy','chequable','approved_by', 'attachment')
+        ->when(is_numeric($id), function ($query) use ($id) {
+            $query->where('id', $id);
+        })
+        ->when($searchCode, function ($query) use ($searchCode) {
+            $query->orWhere('code', $searchCode);
+        })
+        ->first();
+
+        if(!$otherBankPayment){
+            return [
+            'success' => false,
+            'message' => 'Other Bank Payment not found.'
+            ];
+        }
+        return [
+                'success' => true,
+                'data' => $otherBankPayment
+        ];
+        
     }
 
     public function create(array $data)
@@ -147,10 +170,20 @@ class OtherBankPaymentRepository implements OtherBankPaymentRepositoryInterface
                 $uploader = new Base64FileUploader();
                 $file = $uploader->upload(request()->attachment, 'payments/other-bank-payments');
 
-              $model->attachment()->update([
-                    'name' => $file['name'],
-                    'url' => $file['url'],
-                ]);
+              // Check if attachment exists
+                if ($model->attachment) {
+                    // update existing attachment
+                    $model->attachment()->update([
+                        'name' => $file['name'],
+                        'url' => $file['url'],
+                    ]);
+                } else {
+                    // create new attachment
+                    $model->attachment()->create([
+                        'name' => $file['name'],
+                        'url' => $file['url'],
+                    ]);
+                }
             }
 
             // Prepare Purchase Voucher Items for Bulk Insert

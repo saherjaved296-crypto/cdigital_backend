@@ -27,19 +27,44 @@ class PettyCashRepository implements PettyCashRepositoryInterface
     public function all($itemsPerPage = 10, $search = '')
     {
         // return ($search);
+        $status =  request()->get('status', '');
         return $this->model
+        ->CompanyFilter()
         ->when($search, function ($query) use ($search) {
             $query->where('code', 'LIKE', "%{$search}%");
-        })->withSum('pettyCashItems', 'amount')
-        ->with('attachment')->paginate($itemsPerPage);
+        })
+        ->when($status, function ($query) use ($status) {
+            $query->where('status', $status);
+        })
+        ->withSum('pettyCashItems', 'amount')
+        ->with('attachment', 'reason')->latest()->paginate($itemsPerPage);
     }
-
     public function find($id)
     {
-        return $this->model->with(
+        $searchCode = request('code');
+        $pettycash = $this->model->with(
             [
                 'chartOfAccount','pettyCashItems.chartOfAccount', 'attachment'
-            ])->findOrFail($id);
+            ])
+        ->when(is_numeric($id), function ($query) use ($id) {
+            $query->where('id', $id);
+        })
+        ->when($searchCode, function ($query) use ($searchCode) {
+            $query->orWhere('code', $searchCode);
+        })
+        ->first();
+
+        if(!$pettycash){
+            return [
+            'success' => false,
+            'message' => 'Petty Cash not found.'
+            ];
+        }
+        return [
+                'success' => true,
+                'data' => $pettycash
+        ];
+        
     }
 
     public function create(array $data)
@@ -162,10 +187,20 @@ class PettyCashRepository implements PettyCashRepositoryInterface
                 $uploader = new Base64FileUploader();
                 $file = $uploader->upload(request()->attachment, 'pc/petty-cash-registers');
 
-              $model->attachment()->update([
-                    'name' => $file['name'],
-                    'url' => $file['url'],
-                ]);
+              // Check if attachment exists
+                if ($model->attachment) {
+                    // update existing attachment
+                    $model->attachment()->update([
+                        'name' => $file['name'],
+                        'url' => $file['url'],
+                    ]);
+                } else {
+                    // create new attachment
+                    $model->attachment()->create([
+                        'name' => $file['name'],
+                        'url' => $file['url'],
+                    ]);
+                }
             }
 
             // Prepare Purchase Voucher Items for Bulk Insert

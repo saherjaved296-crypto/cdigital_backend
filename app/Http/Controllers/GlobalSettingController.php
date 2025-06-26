@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Helpers\ResponseHelper;
+use App\Models\Reason;
 use App\Repositories\Interfaces\GlobalSettingRepositoryInterface;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -32,7 +33,7 @@ class GlobalSettingController extends Controller
     public function store(Request $request)
     {
         $globalSetting = $this->globalSettingRepository->create($request->all());
-        return ResponseHelper::success($globalSetting,201);
+        return ResponseHelper::success($globalSetting, 201);
     }
 
     public function update(Request $request, $id)
@@ -46,4 +47,31 @@ class GlobalSettingController extends Controller
         $this->globalSettingRepository->delete($id);
         return ResponseHelper::success(null);
     }
+
+    public function reject(Request $request)
+    {
+        $modelClass = "App\\Models\\{$request->model_name}";
+
+        if (!class_exists($modelClass)) {
+            return response()->json(['error' => 'Model not found'], 404);
+        }
+
+        $modelInstance = $modelClass::find($request->record_id);
+
+        if (!$modelInstance) {
+            return response()->json(['error' => 'Record not found'], 404);
+        }
+
+        $modelInstance->update([
+            'status' => 'REJECTED',
+            'updated_by_id' => Auth::id(),
+        ]);
+
+        $modelInstance->reason()->create([
+            'reason' => $request->description,
+        ]);
+
+        return response()->json(['success' => true]);
+    }
+
 }

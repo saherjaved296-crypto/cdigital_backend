@@ -26,15 +26,41 @@ class SaleInvoiceRepository implements SaleInvoiceRepositoryInterface
 
     public function all($itemsPerPage = 10, $search = '')
     {
+        $status =  request()->get('status', '');
         return $this->model
+            ->CompanyFilter()
             ->when($search, function ($query) use ($search) {
                 $query->where('code', 'LIKE', "%{$search}%");
-            })->with('attachment')->paginate($itemsPerPage);
+            })
+            ->when($status, function ($query) use ($status) {
+                $query->where('status', $status);
+            })
+            ->with('attachment', 'reason')->latest()->paginate($itemsPerPage);
     }
 
     public function find($id)
     {
-        return $this->model->with(['customer.chartOfAccount', 'saleChartOfAccount', 'creator', 'approved_by','saleTaxes.tax.companyTaxAccount', 'saleAdjustments.customerBankReceipt', 'attachment',])->findOrFail($id);
+            $searchCode = request('code');
+            $saleInvoice = $this->model->with(['customer.chartOfAccount', 'saleChartOfAccount', 'creator', 'approved_by','saleTaxes.tax.companyTaxAccount', 'saleAdjustments.customerBankReceipt', 'attachment',])
+            ->when(is_numeric($id), function ($query) use ($id) {
+                $query->where('id', $id);
+            })
+            ->when($searchCode, function ($query) use ($searchCode) {
+                $query->orWhere('code', $searchCode);
+            })
+            ->first();
+
+            if(!$saleInvoice){
+                return [
+                'success' => false,
+                'message' => 'Sale Invoice not found.'
+                ];
+            }
+            return [
+                    'success' => true,
+                    'data' => $saleInvoice
+            ];
+            
     }
 
     public function create(array $data)
@@ -160,10 +186,20 @@ class SaleInvoiceRepository implements SaleInvoiceRepositoryInterface
                 $uploader = new Base64FileUploader();
                 $file = $uploader->upload(request()->attachment, 'sales/sale-invoices');
 
-                $saleInvoice->attachment()->update([
-                    'name' => $file['name'],
-                    'url' => $file['url'],
-                ]);
+                // Check if attachment exists
+                if ($saleInvoice->attachment) {
+                    // update existing attachment
+                    $saleInvoice->attachment()->update([
+                        'name' => $file['name'],
+                        'url' => $file['url'],
+                    ]);
+                } else {
+                    // create new attachment
+                    $saleInvoice->attachment()->create([
+                        'name' => $file['name'],
+                        'url' => $file['url'],
+                    ]);
+                }
             }
 
             // Prepare Advance Payment for Bulk Insert

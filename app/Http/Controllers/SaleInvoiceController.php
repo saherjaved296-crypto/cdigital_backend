@@ -27,7 +27,10 @@ class SaleInvoiceController extends Controller
     public function show($id)
     {
         $saleInvoice = $this->saleInvoiceRepository->find($id);
-        return ResponseHelper::success($saleInvoice);
+        if($saleInvoice['success'] == true){
+            return ResponseHelper::success($saleInvoice['data'],200);
+        }
+        return ResponseHelper::error($saleInvoice['message'],400);
     }
 
     public function store(Request $request)

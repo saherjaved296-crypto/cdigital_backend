@@ -42,7 +42,7 @@ use App\Http\Controllers\ReportGeneralLedgerController;
 // Reports
 use App\Http\Controllers\CustomerRefundVoucherController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
-
+use App\Http\Controllers\PvReportsController;
 
 Route::post('v1/login', [AuthController::class, 'login']);
 
@@ -207,7 +207,7 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
 
         Route::get('get-purchase-voucher/{id}', [VendorBankPaymentController::class, 'getPurchaseVoucher']);
 
-        Route::get('get-vendor-purchase-vouchers-dn/{vendor_account_id}', [PurchaseVoucherController::class, 'getVendorPurchaseVouchers']);
+        Route::get('get-purchase-vouchers', [PurchaseVoucherController::class, 'getPurchaseVouchers']);
 
         Route::get('get-vendor-purchase-vouchers/{id}', [VendorBankPaymentController::class, 'getVendorPurchaseVouchers']);
 
@@ -272,9 +272,16 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         
         Route::get('get-bank-cheques', [BankReconciliationController::class, 'getBankCheques']);
 
+        Route::post('reject', [GlobalSettingController::class, 'reject']);
+
         // Reports 
         // get-report-general-ledger
         Route::get('get-report-general-ledger', [ReportGeneralLedgerController::class, 'index']);
+        Route::get('pv-batch-printing', [PvReportsController::class, 'pvBatchPrinting']);
+        Route::get('account-payable-aging-summery', [PvReportsController::class, 'accountPayableAgingSummery']);
+        Route::get('account-payable-aging-detail', [PvReportsController::class, 'accountPayableAgingDetail']);
+        Route::get('account-payable-over-credit-limit', [PvReportsController::class, 'accountPayableOverCreditLimit']);
+        Route::get('account-payable-over-due-invoices', [PvReportsController::class, 'accountPayableOverDueInvoices']);
         
 
 

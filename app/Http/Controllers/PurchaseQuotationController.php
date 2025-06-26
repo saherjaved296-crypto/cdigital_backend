@@ -25,14 +25,20 @@ class PurchaseQuotationController extends Controller
 
     public function show($id)
     {
-        $purchaseQuotation = $this->purchaseQuotationRepository->find($id);
-        return ResponseHelper::success($purchaseQuotation);
+        $response = $this->purchaseQuotationRepository->find($id);
+        if($response['success'] == true){
+            return ResponseHelper::success($response['data'],200);
+        }
+        return ResponseHelper::error($response['message'],400);
     }
 
     public function store(Request $request)
     {
         $purchaseQuotation = $this->purchaseQuotationRepository->create($request->all());
-        return ResponseHelper::success($purchaseQuotation,201);
+        if($purchaseQuotation['success'] == true){
+            return ResponseHelper::success($purchaseQuotation['data'],200);
+        }
+        return ResponseHelper::error($purchaseQuotation['message'],400);
     }
 
     public function update(Request $request, $id)

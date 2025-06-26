@@ -25,7 +25,8 @@ class TaxRepository implements TaxRepositoryInterface
         if ($row < 1 || $row > 100) {
             abort(400, 'The per-page parameter must be an integer between 1 and 100.');
         }
-        $taxes =  $this->model::filter(request(['search']))->paginate($row)->appends(request()->query());
+
+        $taxes =  $this->model::CompanyFilter()->filter(request(['search']))->latest()->paginate($row)->appends(request()->query());
 
         return $taxes;
     }

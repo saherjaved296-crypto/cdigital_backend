@@ -25,16 +25,40 @@ class CustomerCreditNoteRepository implements CustomerCreditNoteRepositoryInterf
 
     public function all($itemsPerPage = 10, $search = '')
     {
+        $status =  request()->get('status', '');
         // return ($search);
         return $this->model
+        ->CompanyFilter()
+         ->when($status, function ($query) use ($status) {
+            $query->where('status', $status);
+         })
         ->when($search, function ($query) use ($search) {
             $query->where('code', 'LIKE', "%{$search}%");
-        })->with('sale', 'attachment')->paginate($itemsPerPage);
+        })->with('sale', 'attachment', 'reason')->latest()->paginate($itemsPerPage);
     }
-
     public function find($id)
     {
-        return $this->model->with(['customer.chartOfAccount', 'saleChartOfAccount','creditNoteTaxes.tax.companyTaxAccount','creditNoteTaxes.saleTax','sale', 'attachment'])->findOrFail($id);
+            $searchCode = request('code');
+            $customercreditnot = $this->model->with(['customer.chartOfAccount', 'saleChartOfAccount','creditNoteTaxes.tax.companyTaxAccount','creditNoteTaxes.saleTax','sale', 'attachment'])
+            ->when(is_numeric($id), function ($query) use ($id) {
+                $query->where('id', $id);
+            })
+            ->when($searchCode, function ($query) use ($searchCode) {
+                $query->orWhere('code', $searchCode);
+            })
+            ->first();
+
+            if(!$customercreditnot){
+                return [
+                'success' => false,
+                'message' => 'Customer credit note not found.'
+                ];
+            }
+            return [
+                    'success' => true,
+                    'data' => $customercreditnot
+            ];
+            
     }
 
     public function create(array $data)
@@ -219,10 +243,20 @@ class CustomerCreditNoteRepository implements CustomerCreditNoteRepositoryInterf
                 $uploader = new Base64FileUploader();
                 $file = $uploader->upload(request()->attachment, 'sales/customer-crdit-notes');
 
-              $customerCreditNote->attachment()->update([
-                    'name' => $file['name'],
-                    'url' => $file['url'],
-                ]);
+              // Check if attachment exists
+                if ($customerCreditNote->attachment) {
+                    // update existing attachment
+                    $customerCreditNote->attachment()->update([
+                        'name' => $file['name'],
+                        'url' => $file['url'],
+                    ]);
+                } else {
+                    // create new attachment
+                    $customerCreditNote->attachment()->create([
+                        'name' => $file['name'],
+                        'url' => $file['url'],
+                    ]);
+                }
             }
 
             // Prepare Sale Invoice Items for Bulk Insert

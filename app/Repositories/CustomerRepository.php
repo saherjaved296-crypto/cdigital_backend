@@ -27,7 +27,7 @@ class CustomerRepository implements CustomerRepositoryInterface
             abort(400, 'The per-page parameter must be an integer between 1 and 100.');
         }
 
-        $customers =  $this->model::where('type','CUSTOMER')->select('id','name','ntn_no','email','telephone_no')->filter(request(['search']))->paginate($row)->appends(request()->query());
+        $customers =  $this->model::where('type','CUSTOMER')->select('id','name','ntn_no','email','telephone_no')->filter(request(['search']))->latest()->paginate($row)->appends(request()->query());
        
         
         return $customers;

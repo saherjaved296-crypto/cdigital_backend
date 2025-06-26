@@ -27,13 +27,19 @@ class OtherBankReceiptController extends Controller
     public function show($id)
     {
         $otherBankReceipt = $this->otherBankReceiptRepository->find($id);
-        return ResponseHelper::success($otherBankReceipt);
+        if($otherBankReceipt['success'] == true){
+            return ResponseHelper::success($otherBankReceipt['data'],200);
+        }
+        return ResponseHelper::error($otherBankReceipt['message'],400);
     }
 
     public function store(OtherBankReceiptRequest $request)
     {
-        $otherBankReceipt = $this->otherBankReceiptRepository->create($request->all());
-        return ResponseHelper::success($otherBankReceipt,201);
+        $response = $this->otherBankReceiptRepository->create($request->all());
+        if($response['success'] == false){
+            return ResponseHelper::error($response['message'],400);
+        }
+        return ResponseHelper::success($response['data'],201);
     }
 
     public function update(OtherBankReceiptRequest $request, $id)

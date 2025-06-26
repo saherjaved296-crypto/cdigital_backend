@@ -20,7 +20,7 @@ class UserRepository implements UserRepositoryInterface
         return $this->model
         ->when($search, function ($query) use ($search) {
             $query->where('name', 'LIKE', "%{$search}%");
-        })->with('roles','company')->paginate($itemsPerPage);
+        })->with('roles','company')->latest()->paginate($itemsPerPage);
     }
 
     public function find($id)

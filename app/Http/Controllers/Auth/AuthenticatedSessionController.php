@@ -41,7 +41,7 @@ class AuthenticatedSessionController extends Controller
         $roles = $user->getRoleNames();
         $permissions = $user->getAllPermissions();
         
-        if($user){
+        if($user && $user->company_id){
             $globalSetting = GlobalSetting::where('company_id', $user->company_id)->first();
             $currentDate = now();
             $dateBeforeAccountingDays = $currentDate->copy()->subDays($globalSetting->accounting_days);
@@ -49,33 +49,35 @@ class AuthenticatedSessionController extends Controller
         
         
         // Transform permissions into abilityRules
-        // if($roles[0] == 'Super Admin'){
-        //     $abilityRules = [
-        //         [
-        //             'action' => 'manage',
-        //             'subject' => 'all',
-        //         ],
+        if($user->hasRole('Super Admin') || $user->hasRole('Admin') || $user->hasRole('Company Admin')){
+            $abilityRules = [
+                [
+                    'action' => 'manage',
+                    'subject' => 'all',
+                ],
                 
-        //     ];
-        // }else{
-        //     $abilityRules = collect($permissions)->map(function ($permission) {
-        //         $parts = explode('-', $permission->name, 2);
-        //         return [
-        //             'action' => $parts[0] ?? '',
-        //             'subject' => ucfirst($parts[1] ?? ''),
-        //         ];
-        //     })->toArray();
-        // }
+            ];
+        }else{
+            $abilityRules = collect($permissions)->map(function ($permission) {
+                $parts = explode('-', $permission->name, 2);
+                return [
+                    'action' => $parts[0] ?? '',
+                    'subject' => ucfirst($parts[1] ?? ''),
+                ];
+            })->toArray();
+        }
         $user->globalSetting = $globalSetting;
         $user->dateBeforeAccountingDays = $dateBeforeAccountingDays;
        
-        $abilityRules = [
-            [
-                'action' => 'manage',
-                'subject' => 'all',
-            ],
+        // $abilityRules = [
+        //     [
+        //         'action' => 'manage',
+        //         'subject' => 'all',
+        //     ],
             
-        ];
+        // ];
+
+        
         return response()->json([
             'user' => $user,
             'roles' => $roles,

@@ -23,22 +23,49 @@ class JournalVoucherRepository implements JournalVoucherRepositoryInterface
 
     public function all($type, $itemsPerPage, $search)
     {
-        return $this->model->where('type', $type)
+        $status =  request()->get('status', '');
+        return $this->model
+            ->CompanyFilter()
+            ->where('type', $type)
             ->when($search, function ($query) use ($search) {
                 $query->where('code', 'LIKE', "%{$search}%");
-            })->with('attachment')->paginate($itemsPerPage);
+            })
+            ->when($status, function ($query) use ($status) {
+                    $query->where('status', $status);
+            })
+            ->with('attachment', 'reason')->latest()->paginate($itemsPerPage);
     }
 
     public function find($type, $id)
     {
-        return $this->model->where('type', $type)->with(
+        $searchCode = request('code');
+        $journalVoucher = $this->model->where('type', $type)->with(
             [
                 'journalVoucherItems.chartOfAccount',
                 'attachment',
                 'createdBy',
                 'approvedBy'
             ]
-        )->findOrFail($id);
+        )
+        ->when(is_numeric($id), function ($query) use ($id) {
+            $query->where('id', $id);
+        })
+        ->when($searchCode, function ($query) use ($searchCode) {
+            $query->where('code', $searchCode);
+        })
+        ->first();
+        
+        if(!$journalVoucher){
+            return [
+            'success' => false,
+            'message' => 'Journal Voucher not found.'
+            ];
+        }
+        return [
+                'success' => true,
+                'data' => $journalVoucher
+        ];
+        
     }
 
     public function create($type, array $data)
@@ -135,10 +162,20 @@ class JournalVoucherRepository implements JournalVoucherRepositoryInterface
                 $uploader = new Base64FileUploader();
                 $file = $uploader->upload(request()->attachment, 'gl/journal-vouchers');
 
-              $journalVoucher->attachment()->update([
-                    'name' => $file['name'],
-                    'url' => $file['url'],
-                ]);
+              // Check if attachment exists
+                if ($journalVoucher->attachment) {
+                    // update existing attachment
+                    $journalVoucher->attachment()->update([
+                        'name' => $file['name'],
+                        'url' => $file['url'],
+                    ]);
+                } else {
+                    // create new attachment
+                    $journalVoucher->attachment()->create([
+                        'name' => $file['name'],
+                        'url' => $file['url'],
+                    ]);
+                }
             }
 
             // Prepare Journal Voucher Items for Bulk Insert

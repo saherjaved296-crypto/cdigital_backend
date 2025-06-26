@@ -27,21 +27,44 @@ class TaxPaymentRepository implements TaxPaymentRepositoryInterface
 
     public function all()
     {
+         $status =  request()->get('status', '');
          $row = (int) request('row', 10);
-
          if ($row < 1 || $row > 100) {
              abort(400, 'The per-page parameter must be an integer between 1 and 100.');
          }
-         $taxPayment =  $this->model::CompanyFilter()->with('vbpvTpvTaxs','company', 'attachment')->filter(request(['search']))->paginate($row)->appends(request()->query());
+         $taxPayment =  $this->model::CompanyFilter()->with('vbpvTpvTaxs','company', 'attachment', 'reason')->filter(request(['search']))
+        ->when($status, function ($query) use ($status) {
+            $query->where('status', $status);
+         })
+         ->latest()->paginate($row)->appends(request()->query());
  
          return $taxPayment;
     }
 
     public function find($id)
     {
-        return $this->model->with('vbpvTpvTaxs.tax.vendorTaxAccount','chequable','bank_account','createdBy','approved_by', 'attachment')->findOrFail($id);
-    }
+        $searchCode = request('code');
+        $taxPayment = $this->model->with('vbpvTpvTaxs.tax.vendorTaxAccount','chequable','bank_account','createdBy','approved_by', 'attachment')
+        ->when(is_numeric($id), function ($query) use ($id) {
+            $query->where('id', $id);
+        })
+        ->when($searchCode, function ($query) use ($searchCode) {
+            $query->orWhere('code', $searchCode);
+        })
+        ->first();
 
+        if(!$taxPayment){
+            return [
+            'success' => false,
+            'message' => 'Tax Payment not found.'
+            ];
+        }
+        return [
+                'success' => true,
+                'data' => $taxPayment
+        ];
+        
+    }
     
     public function getVbpvTaxes(){
         $data['vendorBankPaymentVouchers'] = VendorBankPayment::CompanyFilter()->where('status','POSTED')
@@ -157,22 +180,32 @@ class TaxPaymentRepository implements TaxPaymentRepositoryInterface
                 'updated_at'       => now(),
             ]);
 
+            if (!empty(request()->attachment)) {
+                $uploader = new Base64FileUploader();
+                $file = $uploader->upload(request()->attachment, 'payments/tax-payments');
+
+              // Check if attachment exists
+                if ($taxPayment->attachment) {
+                    // update existing attachment
+                    $taxPayment->attachment()->update([
+                        'name' => $file['name'],
+                        'url' => $file['url'],
+                    ]);
+                } else {
+                    // create new attachment
+                    $taxPayment->attachment()->create([
+                        'name' => $file['name'],
+                        'url' => $file['url'],
+                    ]);
+                }
+            }
+
             $taxPayment->chequable()->update([
                 'bank_account_id' => $data['bank_account_id'],
                 'cheque_number' => $data['cheque_number'],
                 'presenting_date' => formatDateYmd($data['presenting_date']),
                 'updated_by_id' => Auth::id(),
             ]);
-
-            if (!empty(request()->attachment)) {
-                $uploader = new Base64FileUploader();
-                $file = $uploader->upload(request()->attachment, 'payments/tax-payments');
-
-              $taxPayment->attachment()->update([
-                    'name' => $file['name'],
-                    'url' => $file['url'],
-                ]);
-            }
 
            // Prepare Purchase Voucher Items for Bulk Insert
             $VendorBankPaymentTaxPaymentVouchers = [];
