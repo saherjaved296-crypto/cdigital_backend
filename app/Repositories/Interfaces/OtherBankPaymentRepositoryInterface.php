@@ -10,4 +10,5 @@ interface OtherBankPaymentRepositoryInterface
     public function update($id, array $data);
     public function updateOtherBankPaymentStatus($id,$status);
     public function delete($id);
+    public function getOtherBankPayments();
 }

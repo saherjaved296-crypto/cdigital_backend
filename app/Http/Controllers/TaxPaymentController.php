@@ -57,4 +57,12 @@ class TaxPaymentController extends Controller
         $this->taxPaymentRepository->delete($id);
         return ResponseHelper::success(null);
     }
+
+    public function getTaxPayments(){
+        $taxPayments = $this->taxPaymentRepository->getTaxPayments();
+        if($taxPayments['success'] == true){
+            return ResponseHelper::success($taxPayments['data'],200);
+        }
+        return ResponseHelper::error($taxPayments['message'],400);
+    }
 }

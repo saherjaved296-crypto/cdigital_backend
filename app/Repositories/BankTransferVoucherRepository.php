@@ -282,4 +282,18 @@ class BankTransferVoucherRepository implements BankTransferVoucherRepositoryInte
         $model->delete();
         return $model;
     }
+
+    public function getBankTransferVouchers(){
+        $bankTransferVouchers = $this->model->CompanyFilter()->where('status','POSTED')->get();
+        if(!$bankTransferVouchers){
+            return [
+            'success' => false,
+            'message' => 'Bank Transfer Vouchers not found.'
+            ];
+        }
+        return [
+            'success' => true,
+            'data' => $bankTransferVouchers,
+        ];
+    }
 }

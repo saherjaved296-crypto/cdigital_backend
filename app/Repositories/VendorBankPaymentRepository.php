@@ -487,4 +487,17 @@ class VendorBankPaymentRepository implements VendorBankPaymentRepositoryInterfac
             ->with('chartOfAccount.customerAndVendors')
             ->get();
     }
+     public function getPostedVendorBankPayments(){
+        $vendorBankPayments = $this->model->CompanyFilter()->where('status','POSTED')->get();
+        if(!$vendorBankPayments){
+            return [
+            'success' => false,
+            'message' => 'Vendor Bank Payments not found.'
+            ];
+        }
+        return [
+            'success' => true,
+            'data' => $vendorBankPayments,
+        ];
+    }
 }

@@ -33,7 +33,9 @@ class CustomerRefundVoucher extends Model
     {
         return $this->belongsTo(CustomerBankReceipt::class,'customer_bank_receipt_id','id');
     }
-
+    public function transaction(){
+        return $this->morphOne(Transaction::class,'transactionable');
+    }
     public function approvedBy()
     {
         return $this->belongsTo(User::class,'approved_by_id','id');

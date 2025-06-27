@@ -179,9 +179,12 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
 
         Route::resource('purchase-voucher', PurchaseVoucherController::class);
         Route::resource('bank-transfer-voucher', BankTransferVoucherController::class);
+        Route::get('get-bank-transfer-vouchers', [BankTransferVoucherController::class,'getBankTransferVouchers'])->name('getBankTransferVouchers');
+
         Route::post('post-bank-transfer-voucher/{id}', [BankTransferVoucherController::class, 'postBankTransferVoucher']);
 
         Route::resource('other-bank-payment', OtherBankPaymentController::class);
+        Route::get('get-other-bank-payments',[OtherBankPaymentController::class,'getOtherBankPayments'])->name('getOtherBankPayments');
 
         Route::resource('other-bank-receipt', OtherBankReceiptController::class);
 
@@ -191,6 +194,8 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         
         // vendor-bank-payments
         Route::resource('tax-payment', TaxPaymentController::class);
+        Route::get('get-tax-payments', [TaxPaymentController::class,'getTaxPayments'])->name('getTaxPayments');
+
         Route::get('get-vbpv-taxes', [TaxPaymentController::class, 'getVbpvTaxes']);
         Route::get('update-tax-payment-status/{id}/{status}',[TaxPaymentController::class,'updateTaxPaymentStatus']);
 
@@ -213,6 +218,8 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::get('get-vendor-purchase-vouchers/{id}', [VendorBankPaymentController::class, 'getVendorPurchaseVouchers']);
 
         Route::get('get-vendor-bank-payments', [VendorBankPaymentController::class, 'getVendorBankPayments']);
+
+        Route::get('get-posted-vendor-bank-payments', [VendorBankPaymentController::class, 'getPostedVendorBankPayments']);
         
         Route::get('get-customer-bank-receipts', [CustomerBankReceiptController::class, 'getCustomerBankReceipts']);
         
@@ -235,6 +242,8 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::post('post-vendor-debit-note/{id}', [VendorDebitNoteController::class, 'postVendorDebitNote']);
 
         Route::resource('customer-refund-voucher', CustomerRefundVoucherController::class);
+
+        Route::get('get-customer-refund-vouchers', [CustomerRefundVoucherController::class, 'getCustomerRefundVouchers']);
 
         Route::get('get-credit-note/{id}', [CustomerCreditNoteController::class, 'getCreditNotes']);
 
@@ -283,12 +292,13 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::get('account-payable-aging-detail', [PvReportsController::class, 'accountPayableAgingDetail']);
         Route::get('account-payable-over-credit-limit', [PvReportsController::class, 'accountPayableOverCreditLimit']);
         Route::get('account-payable-over-due-invoices', [PvReportsController::class, 'accountPayableOverDueInvoices']);
-
         Route::get('purchase-voucher-journal-report', [PvReportsController::class, 'purchaseVoucherJournal'])->name('purchase_voucher_journal_report');
-        // Payment Reports
-         Route::get('payment-detail-bank-wise', [PaymentReportsController::class, 'payment_report_bank_wise'])->name('payment_detail_bank_wise');
 
-         Route::get('payment-detail-supplier-wise', [PaymentReportsController::class, 'payment_report_supplier_wise'])->name('payment_detail_supplier_wise');
+        // Payment Reports
+        Route::get('payment-detail-bank-wise', [PaymentReportsController::class, 'payment_report_bank_wise'])->name('payment_detail_bank_wise');
+        Route::get('payment-detail-supplier-wise', [PaymentReportsController::class, 'payment_report_supplier_wise'])->name('payment_detail_supplier_wise');
+         // payment reports using dynamic models
+        Route::get('payment-report/{modelType}', [PaymentReportsController::class, 'payment_reports'])->name('payment_reports');
         
 
 

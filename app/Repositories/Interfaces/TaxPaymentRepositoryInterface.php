@@ -11,4 +11,5 @@ interface TaxPaymentRepositoryInterface
     public function delete($id);
     public function getVbpvTaxes();
     public function updateTaxPaymentStatus($id,$status);
+    public function getTaxPayments();
 }

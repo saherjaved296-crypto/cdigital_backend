@@ -7,6 +7,7 @@ use App\Repositories\Interfaces\PaymentReportsRepositoryInterface;
 use Illuminate\Http\Request;
 use App\Http\Requests\PaymentReportsRequest;
 use App\Http\Requests\PaymentReportSupplierWise;
+use App\Http\Requests\AllPaymentReportsRequest;
 
 class PaymentReportsController extends Controller
 {
@@ -33,6 +34,17 @@ class PaymentReportsController extends Controller
             return ResponseHelper::success($paymentReportSupplierWise['data'],200);
         }
         return ResponseHelper::error($paymentReportSupplierWise['message'],400);
+    }
+
+    // Payment Reports
+
+    public function payment_reports($modelType,AllPaymentReportsRequest $request)
+    {
+        $paymentReports = $this->paymentReportsRepository->payment_reports($modelType,$request->all());
+        if($paymentReports['success'] == true){
+            return ResponseHelper::success($paymentReports['data'],200);
+        }
+        return ResponseHelper::error($paymentReports['message'],400);
     }
 
 

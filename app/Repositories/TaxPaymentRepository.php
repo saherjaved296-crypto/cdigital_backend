@@ -335,4 +335,17 @@ class TaxPaymentRepository implements TaxPaymentRepositoryInterface
         $model->delete();
         return $model;
     }
+     public function getTaxPayments(){
+        $taxPayments = $this->model->CompanyFilter()->where('status','POSTED')->get();
+        if(!$taxPayments){
+            return [
+            'success' => false,
+            'message' => 'Tax Payments not found.'
+            ];
+        }
+        return [
+            'success' => true,
+            'data' => $taxPayments,
+        ];
+    }
 }
