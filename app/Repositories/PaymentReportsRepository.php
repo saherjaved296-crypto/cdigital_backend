@@ -127,7 +127,7 @@ class PaymentReportsRepository implements PaymentReportsRepositoryInterface
         ];
     }
 
-    public function payment_reports($modelType,array $data){
+    public function paymentJournals($modelType,array $data){
         $type = request('type');
         $payment_id = request('payment_model_id');
         if (!array_key_exists($modelType, $this->modelMap)) {

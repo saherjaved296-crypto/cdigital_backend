@@ -38,9 +38,9 @@ class PaymentReportsController extends Controller
 
     // Payment Reports
 
-    public function payment_reports($modelType,AllPaymentReportsRequest $request)
+    public function paymentJournals($modelType,AllPaymentReportsRequest $request)
     {
-        $paymentReports = $this->paymentReportsRepository->payment_reports($modelType,$request->all());
+        $paymentReports = $this->paymentReportsRepository->paymentJournals($modelType,$request->all());
         if($paymentReports['success'] == true){
             return ResponseHelper::success($paymentReports['data'],200);
         }

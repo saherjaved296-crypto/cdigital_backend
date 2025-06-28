@@ -8,5 +8,5 @@ interface PaymentReportsRepositoryInterface
 
     public function payment_report_supplier_wise(array $data);
 
-    public function payment_reports($modelType,array $data);
+    public function paymentJournals($modelType,array $data);
 }
