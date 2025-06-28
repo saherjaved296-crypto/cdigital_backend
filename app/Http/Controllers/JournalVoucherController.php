@@ -69,4 +69,11 @@ class JournalVoucherController extends Controller
 
         return ResponseHelper::error($journalVoucher['message'],400);
     }
+    public function getJournalVouchers(){
+        $journalVouchers = $this->journalVoucherRepository->getJournalVouchers();
+        if($journalVouchers['success'] == true){
+            return ResponseHelper::success($journalVouchers['data'],200);
+        }
+        return ResponseHelper::error($journalVouchers['message'],400);
+    }
 }

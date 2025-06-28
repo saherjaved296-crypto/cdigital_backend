@@ -10,4 +10,5 @@ interface PettyCashRepositoryInterface
     public function update($id, array $data);
     public function delete($id);
     public function postPettyCash($id, array $data);
+    public function getPettyCahes();
 }

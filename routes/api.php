@@ -261,6 +261,9 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::delete('journal-voucher/{type}/{id}', [JournalVoucherController::class, 'destroy']);
         Route::post('post-journal-voucher/{type}/{id}', [JournalVoucherController::class, 'postJournalVoucher']);
 
+        Route::get('get-journal-vouchers', [JournalVoucherController::class, 'getJournalVouchers'])->name('getJournalVouchers');
+
+
 
 
 
@@ -277,6 +280,8 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
 
         // 
         Route::resource('petty-cash', PettyCashController::class);
+        Route::get('get-petty-cashes', [PettyCashController::class,'getPettyCahes'])->name('getPettyCahes');
+
         Route::post('post-petty-cash/{id}', [PettyCashController::class, 'postPettyCash']);
 
         Route::post('bank-reconciliation', [BankReconciliationController::class, 'update']);
@@ -304,6 +309,8 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::get('sales-journals-reports/{modelType}', [SalesReportsController::class, 'salesJournalsReports'])->name('salesJournalsReports');
 
         Route::get('receipts-journals-reports/{modelType}', [ReceiptsReportsController::class, 'receiptsJournals'])->name('receiptsJournals');
+
+        Route::get('gl-reports/{modelType}', [ReceiptsReportsController::class, 'GLJournals'])->name('GLJournals');
 
 });
 

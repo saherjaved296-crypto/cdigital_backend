@@ -13,6 +13,9 @@ class PettyCash extends Model
     protected $guarded=[];
     protected $with = ['creator','approver'];
 
+    public function transaction(){
+        return $this->morphOne(Transaction::class,'transactionable');
+    }
     public function pettyCashItems()
     {
         return $this->hasMany(PettyCashItem::class, 'petty_cash_id','id');
