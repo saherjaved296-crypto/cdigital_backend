@@ -56,4 +56,8 @@ class ChartOfAccount extends Model
         return $this->hasMany(PurchaseVoucher::class, 'vendor_account_id', 'id');
     }
 
+    public function asset(){
+        return $this->hasMany(Asset::class,'asset_account_id','id');
+    }
+
 }
