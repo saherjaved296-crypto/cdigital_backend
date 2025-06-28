@@ -61,4 +61,12 @@ class OtherBankReceiptController extends Controller
         $this->otherBankReceiptRepository->delete($id);
         return ResponseHelper::success(null);
     }
+
+    public function getOtherBankReceipts(){
+        $otherBankReceipts = $this->otherBankReceiptRepository->getOtherBankReceipts();
+        if($otherBankReceipts['success'] == true){
+            return ResponseHelper::success($otherBankReceipts['data'],200);
+        }
+        return ResponseHelper::error($otherBankReceipts['message'],400);
+    }
 }

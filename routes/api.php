@@ -45,7 +45,7 @@ use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\PvReportsController;
 use App\Http\Controllers\PaymentReportsController;
 use App\Http\Controllers\SalesReportsController;
-
+use App\Http\Controllers\ReceiptsReportsController;
 Route::post('v1/login', [AuthController::class, 'login']);
 
 Route::middleware('auth:sanctum')->group(function () {
@@ -189,6 +189,8 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
 
         Route::resource('other-bank-receipt', OtherBankReceiptController::class);
 
+        Route::get('get-other-bank-receipts', [OtherBankReceiptController::class,'getOtherBankReceipts'])->name('getOtherBankReceipts');
+
         Route::get('update-other-bank-payment-status/{id}/{status}',[OtherBankPaymentController::class,'updateOtherBankPaymentStatus']);
 
         Route::get('update-other-bank-receipt-status/{id}/{status}',[OtherBankReceiptController::class,'updateOtherBankReceiptStatus']);
@@ -300,9 +302,8 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::get('payment-journals-reports/{modelType}', [PaymentReportsController::class, 'paymentJournals'])->name('payment_reports');
 
         Route::get('sales-journals-reports/{modelType}', [SalesReportsController::class, 'salesJournalsReports'])->name('salesJournalsReports');
-        
 
-
+        Route::get('receipts-journals-reports/{modelType}', [ReceiptsReportsController::class, 'receiptsJournals'])->name('receiptsJournals');
 
 });
 

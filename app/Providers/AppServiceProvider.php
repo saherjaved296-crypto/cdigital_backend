@@ -84,6 +84,8 @@ use App\Repositories\Interfaces\PaymentReportsRepositoryInterface;
 use App\Repositories\PaymentReportsRepository;
 use App\Repositories\Interfaces\SalesReportsRepositoryInterface;
 use App\Repositories\SalesReportsRepository;
+use App\Repositories\Interfaces\ReceiptsReportsRepositoryInterface;
+use App\Repositories\ReceiptsReportsRepository;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -130,7 +132,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(PvReportsRepositoryInterface::class, PvReportsRepository::class);
         $this->app->bind(PaymentReportsRepositoryInterface::class, PaymentReportsRepository::class);
         $this->app->bind(SalesReportsRepositoryInterface::class, SalesReportsRepository::class);
-
+        $this->app->bind(ReceiptsReportsRepositoryInterface::class, ReceiptsReportsRepository::class);
     }
 
     /**
