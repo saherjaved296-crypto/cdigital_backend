@@ -50,4 +50,5 @@ class AssetController extends Controller
         $assets = $this->assetRepository->getAssets();
         return ResponseHelper::success($assets);
     }
+    
 }

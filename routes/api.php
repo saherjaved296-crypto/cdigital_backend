@@ -29,6 +29,7 @@ use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\ChartOfAccountController;
 use App\Http\Controllers\JournalVoucherController;
 use App\Http\Controllers\AccountCategoryController;
+use App\Http\Controllers\AssetDepreciationController;
 use App\Http\Controllers\PurchaseVoucherController;
 use App\Http\Controllers\RequisitionTypeController;
 use App\Http\Controllers\VendorDebitNoteController;
@@ -244,6 +245,10 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         
         Route::resource('asset', AssetController::class);
         Route::get('get-assets', [AssetController::class, 'getAssets']);
+
+        Route::resource('asset-accumulated-depreciation', AssetDepreciationController::class);
+        
+        Route::get('calculate-assets-accumulated-depreciation', [AssetDepreciationController::class, 'calculateDepreciation']);
         
         Route::resource('employee', EmployeeController::class);
         Route::get('get-employees', [EmployeeController::class, 'getEmployees']);

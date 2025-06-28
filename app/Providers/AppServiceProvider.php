@@ -25,12 +25,12 @@ use App\Repositories\PvReportsRepository;
 use App\Repositories\DemographyRepository;
 use App\Repositories\TaxPaymentRepository;
 use App\Repositories\SaleInvoiceRepository;
+use App\Repositories\AssetDesposalRepository;
 use App\Repositories\GlobalSettingRepository;
 use App\Repositories\PurchaseOrderRepository;
 use App\Repositories\ChartOfAccountRepository;
 use App\Repositories\JournalVoucherRepository;
 use App\Repositories\AccountCategoryRepository;
-use App\Repositories\AssetDesposalRepository;
 use App\Repositories\PurchaseVoucherRepository;
 use App\Repositories\RequisitionTypeRepository;
 use App\Repositories\VendorDebitNoteRepository;
@@ -58,6 +58,7 @@ use App\Repositories\Interfaces\VendorRepositoryInterface;
 use App\Repositories\Interfaces\CompanyRepositoryInterface;
 use App\Repositories\Interfaces\ProjectRepositoryInterface;
 
+use App\Repositories\AssetDepreciationRepository;
 use App\Repositories\Interfaces\CategoryRepositoryInterface;
 use App\Repositories\Interfaces\CustomerRepositoryInterface;
 use App\Repositories\Interfaces\EmployeeRepositoryInterface;
@@ -88,6 +89,7 @@ use App\Repositories\Interfaces\CustomerBankReceiptRepositoryInterface;
 use App\Repositories\Interfaces\PurchaseRequisitionRepositoryInterface;
 use App\Repositories\Interfaces\ReportGeneralLedgerRepositoryInterface;
 use App\Repositories\Interfaces\CustomerRefundVoucherRepositoryInterface;
+use App\Repositories\Interfaces\AssetDepreciationRepositoryInterface;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -135,6 +137,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(EmployeeRepositoryInterface::class, EmployeeRepository::class);
         $this->app->bind(AssetRepositoryInterface::class, AssetRepository::class);  
         $this->app->bind(AssetDesposalRepositoryInterface::class, AssetDesposalRepository::class);
+        $this->app->bind(AssetDepreciationRepositoryInterface::class, AssetDepreciationRepository::class);
     }
 
     /**

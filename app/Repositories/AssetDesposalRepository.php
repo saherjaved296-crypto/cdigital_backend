@@ -69,7 +69,7 @@ class AssetDesposalRepository implements AssetDesposalRepositoryInterface
     public function create(array $data)
     {
         // return $data;
-        $code_response = generateCode('asset_desposals','ADPV');
+        $code_response = generateCode('asset_desposals','ADV');
 
         // return $code_response;
         try {
