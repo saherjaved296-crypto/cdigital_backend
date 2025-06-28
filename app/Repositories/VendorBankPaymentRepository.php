@@ -479,16 +479,19 @@ class VendorBankPaymentRepository implements VendorBankPaymentRepositoryInterfac
 
     public function getVendorBankPayments()
     {
-        return $this->model->when(request()->has('vendor_account_id'), function ($query) {
+        $vendorBankPayments = $this->model
+        ->CompanyFilter()
+        ->when(request()->has('vendor_account_id'), function ($query) {
             return $query->where('vendor_account_id', request()->input('vendor_account_id'))
                 ->where('on_account', 1)
                 ->whereColumn('adjusted_amount', '!=', 'total_amount');
         })
-            ->with('chartOfAccount.customerAndVendors')
-            ->get();
-    }
-     public function getPostedVendorBankPayments(){
-        $vendorBankPayments = $this->model->CompanyFilter()->where('status','POSTED')->get();
+         ->when(request()->boolean('is_report'), function ($query) {
+                $query->where('status','POSTED');
+         })
+        ->with('chartOfAccount.customerAndVendors')
+        ->get();
+
         if(!$vendorBankPayments){
             return [
             'success' => false,
