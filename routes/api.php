@@ -44,6 +44,7 @@ use App\Http\Controllers\CustomerRefundVoucherController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\PvReportsController;
 use App\Http\Controllers\PaymentReportsController;
+use App\Http\Controllers\SalesReportsController;
 
 Route::post('v1/login', [AuthController::class, 'login']);
 
@@ -243,7 +244,7 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
 
         Route::get('get-customer-refund-vouchers', [CustomerRefundVoucherController::class, 'getCustomerRefundVouchers']);
 
-        Route::get('get-credit-note/{id}', [CustomerCreditNoteController::class, 'getCreditNotes']);
+        Route::get('get-credit-note/{id?}', [CustomerCreditNoteController::class, 'getCreditNotes']);
 
         Route::post('post-customer-refund-voucher/{id}', [CustomerRefundVoucherController::class, 'postCustomerRefundVoucher']);
 
@@ -297,6 +298,8 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::get('payment-detail-supplier-wise', [PaymentReportsController::class, 'payment_report_supplier_wise'])->name('payment_detail_supplier_wise');
          // payment reports using dynamic models
         Route::get('payment-journals-reports/{modelType}', [PaymentReportsController::class, 'paymentJournals'])->name('payment_reports');
+
+        Route::get('sales-journals-reports/{modelType}', [SalesReportsController::class, 'salesJournalsReports'])->name('salesJournalsReports');
         
 
 
