@@ -10,6 +10,9 @@ class Sale extends Model
     use softDeletes,CompanyFilterTrait;
     protected $guarded=[];
 
+    public function transaction(){
+        return $this->morphOne(Transaction::class,'transactionable');
+    }
     public function creator()
     {
         return $this->belongsTo(User::class, 'created_by_id', 'id');

@@ -266,4 +266,18 @@ class CustomerRefundVoucherRepository implements CustomerRefundVoucherRepository
             throw $e;
         }
     }
+
+    public function getCustomerRefundVouchers(){
+        $customerRefundVouchers = $this->model->CompanyFilter()->where('status','POSTED')->get();
+        if(!$customerRefundVouchers){
+            return [
+            'success' => false,
+            'message' => 'Customer Refund Voucher not found.'
+            ];
+        }
+        return [
+            'success' => true,
+            'data' => $customerRefundVouchers,
+        ];
+    }
 }

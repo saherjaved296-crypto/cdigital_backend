@@ -297,18 +297,32 @@ class CustomerCreditNoteRepository implements CustomerCreditNoteRepositoryInterf
         return $model;
     }
 
-    public function getCreditNotes($customer_id)
+    public function getCreditNotes($customer_id = null)
     {
-        $creditNotes = $this->model->where('customer_id', $customer_id)
-        ->whereColumn('amount','!=','paid_amount')
-        ->when(request('with_credit_note_id'), function ($query) {
-            $query->orWhere('id', request('with_credit_note_id'));
-        })
+            $creditNotes = $this->model
+            ->CompanyFilter()
+            ->when($customer_id, function ($query, $customer_id) {
+                $query->where('customer_id', $customer_id);
+            })
+            // ->whereColumn('amount', '!=', 'paid_amount')
+            ->when(request('with_credit_note_id'), function ($query) {
+                $query->orWhere('id', request('with_credit_note_id'));
+            })
             ->with(['creditNoteTaxes'])
+            ->when(request()->boolean('is_posted'), function ($query) {
+                $query->where('status','POSTED');
+            })
             ->get();
-        return [
-            'success' => true,
-            'creditNotes' => $creditNotes
-        ];
+
+            if(!$creditNotes){
+            return [
+                'success' => false,
+                'message' => 'Customer Credit Note not found.'
+                ];
+            }
+            return [
+                'success' => true,
+                'creditNotes' => $creditNotes,
+            ];
     }
 }

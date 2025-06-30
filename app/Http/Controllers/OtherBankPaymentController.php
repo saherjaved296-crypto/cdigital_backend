@@ -50,4 +50,11 @@ class OtherBankPaymentController extends Controller
         $this->otherBankPaymentRepository->delete($id);
         return ResponseHelper::success(null);
     }
+    public function getOtherBankPayments(){
+        $bankPayments = $this->otherBankPaymentRepository->getOtherBankPayments();
+        if($bankPayments['success'] == true){
+            return ResponseHelper::success($bankPayments['data'],200);
+        }
+        return ResponseHelper::error($bankPayments['message'],400);
+    }
 }

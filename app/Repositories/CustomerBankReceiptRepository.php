@@ -453,14 +453,30 @@ class CustomerBankReceiptRepository implements CustomerBankReceiptRepositoryInte
         return $model;
     }
 
-    public function getCustomerBankReceipts()
-    {
-        return $this->model->when(request()->has('customer_id'), function ($query) {
+   
+
+    public function getCustomerBankReceipts(){
+        $customerBankPaymentsReceipts = $this->model
+        ->CompanyFilter()
+        ->when(request()->has('customer_id'), function ($query) {
             return $query->where('customer_id', request()->input('customer_id'))
                 ->where('on_account', 1)
                 ->whereColumn('adjusted_amount', '!=', 'total_amount');
         })
-            ->with('customer')
-            ->get();
+        ->with('customer')
+        ->when(request()->boolean('is_posted'), function ($query) {
+                $query->where('status','POSTED');
+        })
+        ->get();
+        if(!$customerBankPaymentsReceipts){
+            return [
+            'success' => false,
+            'message' => 'Customer Bank Payments Receipts not found.'
+            ];
+        }
+        return [
+            'success' => true,
+            'data' => $customerBankPaymentsReceipts,
+        ];
     }
 }

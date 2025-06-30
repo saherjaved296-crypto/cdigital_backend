@@ -31,7 +31,54 @@ class PvReportsRepository implements PvReportsRepositoryInterface
             ])
             ->get();
     }
+    public function purchase_voucher_journal(array $data){
+        $type = request('type');
+        $purchase_voucher_id = request('purchase_voucher_id');
+        $purchase_voucher_journal = 
+        $this->model
+        ->when(request('purchase_voucher_id'), function ($query, $purchase_voucher_id) {
+                return $query->where('id', $purchase_voucher_id);
+        })
+        ->where('status','POSTED')
+        ->when($type ?? null, function ($query, $type) use ($data) {
+                if ($type === 'DAY') {
+                    $query->whereDate('date', today());
+                } elseif ($type === 'WEEK') {
+                    $query->whereBetween('date', [
+                        today()->subDays(6)->format('Y-m-d'),
+                        today()->format('Y-m-d')
+                    ]);
+                } elseif ($type === 'MONTH') {
+                    $query->whereBetween('date', [
+                        today()->subDays(29)->format('Y-m-d'),
+                        today()->format('Y-m-d')
+                    ]);
+                } elseif ($type === 'RANGE') {
+                    if (!empty($data['from_date']) && !empty($data['to_date'])) {
+                        $fromDate = formatDateYmd($data['from_date']);
+                        $toDate = formatDateYmd($data['to_date']);
+                        $query->whereBetween('date', [$fromDate, $toDate]);
+                    }
+                }
+            })
+        ->whereHas('transaction', function ($query) {
+            // Ensures that the record has at least one related transaction
+            $query->whereNotNull('id');
+        })
+        ->with('transaction.transaction_detail.chartOfAccount','vendor')
+        ->get();
 
+        if(!$purchase_voucher_journal){
+            return [
+            'success' => false,
+            'message' => 'Purchase voucher JOurnal Record not found.'
+            ];
+        }
+        return [
+                'success' => true,
+                'data' => $purchase_voucher_journal
+        ];
+       }
     public function accountPayableAgingSummery(array $data)
     {
         $query = $this->model

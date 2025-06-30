@@ -66,5 +66,12 @@ class CustomerRefundVoucherController extends Controller
         }
         return ResponseHelper::error($response['message'],400);
     }
+    public function getCustomerRefundVouchers(){
+        $customerRefundVouchers = $this->customerRefundVoucherRepository->getCustomerRefundVouchers();
+        if($customerRefundVouchers['success'] == true){
+            return ResponseHelper::success($customerRefundVouchers['data'],200);
+        }
+        return ResponseHelper::error($customerRefundVouchers['message'],400);
+    }
 
 }

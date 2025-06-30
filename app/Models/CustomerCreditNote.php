@@ -14,8 +14,9 @@ class CustomerCreditNote extends Model
     protected $guarded=[];
     protected $with = ['creator','approver'];
 
-    //
-
+    public function transaction(){
+        return $this->morphOne(Transaction::class,'transactionable');
+    }
     public function customer()
     {
         return $this->belongsTo(CustomerAndVendor::class,'customer_id','id');

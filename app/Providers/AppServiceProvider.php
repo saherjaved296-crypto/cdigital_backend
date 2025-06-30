@@ -88,9 +88,17 @@ use App\Repositories\Interfaces\BankTransferVoucherRepositoryInterface;
 use App\Repositories\Interfaces\CustomerBankReceiptRepositoryInterface;
 use App\Repositories\Interfaces\PurchaseRequisitionRepositoryInterface;
 use App\Repositories\Interfaces\ReportGeneralLedgerRepositoryInterface;
+
+use App\Repositories\Interfaces\PaymentReportsRepositoryInterface;
+use App\Repositories\PaymentReportsRepository;
+use App\Repositories\Interfaces\SalesReportsRepositoryInterface;
+use App\Repositories\SalesReportsRepository;
+use App\Repositories\Interfaces\ReceiptsReportsRepositoryInterface;
+use App\Repositories\ReceiptsReportsRepository;
+use App\Repositories\Interfaces\GLReportsRepositoryInterface;
+use App\Repositories\GLReportsRepository;
 use App\Repositories\Interfaces\CustomerRefundVoucherRepositoryInterface;
 use App\Repositories\Interfaces\AssetDepreciationRepositoryInterface;
-
 class AppServiceProvider extends ServiceProvider
 {
     /**
@@ -134,6 +142,10 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(ReportGeneralLedgerRepositoryInterface::class, ReportGeneralLedgerRepository::class);
         $this->app->bind(BankReconciliationRepositoryInterface::class, BankReconciliationRepository::class);
         $this->app->bind(PvReportsRepositoryInterface::class, PvReportsRepository::class);
+        $this->app->bind(PaymentReportsRepositoryInterface::class, PaymentReportsRepository::class);
+        $this->app->bind(SalesReportsRepositoryInterface::class, SalesReportsRepository::class);
+        $this->app->bind(ReceiptsReportsRepositoryInterface::class, ReceiptsReportsRepository::class);
+        $this->app->bind(GLReportsRepositoryInterface::class, GLReportsRepository::class);
         $this->app->bind(EmployeeRepositoryInterface::class, EmployeeRepository::class);
         $this->app->bind(AssetRepositoryInterface::class, AssetRepository::class);  
         $this->app->bind(AssetDesposalRepositoryInterface::class, AssetDesposalRepository::class);
