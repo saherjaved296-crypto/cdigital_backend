@@ -9,22 +9,27 @@ use App\Http\Controllers\ItemController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\TypeController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\AssetController;
 use App\Http\Controllers\ModuleController;
 use App\Http\Controllers\VendorController;
 use App\Http\Controllers\CompanyController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\PettyCashController;
+use App\Http\Controllers\PvReportsController;
 use App\Http\Controllers\DemographyController;
 use App\Http\Controllers\TaxPaymentController;
 use App\Http\Controllers\BankPaymentController;
 use App\Http\Controllers\SaleInvoiceController;
+use App\Http\Controllers\AssetDesposalController;
 use App\Http\Controllers\GlobalSettingController;
 use App\Http\Controllers\PurchaseOrderController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\ChartOfAccountController;
 use App\Http\Controllers\JournalVoucherController;
 use App\Http\Controllers\AccountCategoryController;
+use App\Http\Controllers\AssetDepreciationController;
 use App\Http\Controllers\PurchaseVoucherController;
 use App\Http\Controllers\RequisitionTypeController;
 use App\Http\Controllers\VendorDebitNoteController;
@@ -36,16 +41,16 @@ use App\Http\Controllers\VendorBankPaymentController;
 use App\Http\Controllers\BankReconciliationController;
 use App\Http\Controllers\CustomerCreditNoteController;
 use App\Http\Controllers\BankTransferVoucherController;
+// Reports
 use App\Http\Controllers\CustomerBankReceiptController;
 use App\Http\Controllers\PurchaseRequisitionController;
 use App\Http\Controllers\ReportGeneralLedgerController;
-// Reports
 use App\Http\Controllers\CustomerRefundVoucherController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
-use App\Http\Controllers\PvReportsController;
 use App\Http\Controllers\PaymentReportsController;
 use App\Http\Controllers\SalesReportsController;
 use App\Http\Controllers\ReceiptsReportsController;
+
 Route::post('v1/login', [AuthController::class, 'login']);
 
 Route::middleware('auth:sanctum')->group(function () {
@@ -237,11 +242,11 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
 
         // Credit Note
         Route::resource('credit-note', CustomerCreditNoteController::class);
-
+        
         Route::resource('vendor-debit-note', VendorDebitNoteController::class);
-
+        
         Route::post('post-vendor-debit-note/{id}', [VendorDebitNoteController::class, 'postVendorDebitNote']);
-
+        
         Route::resource('customer-refund-voucher', CustomerRefundVoucherController::class);
 
         Route::get('get-customer-refund-vouchers', [CustomerRefundVoucherController::class, 'getCustomerRefundVouchers']);
@@ -249,7 +254,18 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::get('get-credit-note/{id?}', [CustomerCreditNoteController::class, 'getCreditNotes']);
 
         Route::post('post-customer-refund-voucher/{id}', [CustomerRefundVoucherController::class, 'postCustomerRefundVoucher']);
+        
+        Route::resource('asset', AssetController::class);
+        Route::get('get-assets', [AssetController::class, 'getAssets']);
 
+        Route::resource('asset-accumulated-depreciation', AssetDepreciationController::class);
+        
+        Route::get('calculate-assets-accumulated-depreciation', [AssetDepreciationController::class, 'calculateDepreciation']);
+        
+        Route::resource('employee', EmployeeController::class);
+        Route::get('get-employees', [EmployeeController::class, 'getEmployees']);
+
+        Route::resource('asset-desposal', AssetDesposalController::class);
 
         // Journal Voucher
         // Route::resource('journal-voucher', JournalVoucherController::class);
