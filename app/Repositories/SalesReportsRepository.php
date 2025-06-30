@@ -21,7 +21,7 @@ class SalesReportsRepository implements SalesReportsRepositoryInterface
          ];
     }
 
-    public function salesJournalsReports($modelType,array $data){
+    public function salesJournals($modelType,array $data){
         $type = request('type');
         $sale_id = request('sale_id');
         if (!array_key_exists($modelType, $this->modelMap)) {

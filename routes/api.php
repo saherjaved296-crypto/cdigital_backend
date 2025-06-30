@@ -306,7 +306,7 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
          // payment reports using dynamic models
         Route::get('payment-journals-reports/{modelType}', [PaymentReportsController::class, 'paymentJournals'])->name('payment_reports');
 
-        Route::get('sales-journals-reports/{modelType}', [SalesReportsController::class, 'salesJournalsReports'])->name('salesJournalsReports');
+        Route::get('sales-journals-reports/{modelType}', [SalesReportsController::class, 'salesJournals'])->name('salesJournals');
 
         Route::get('receipts-journals-reports/{modelType}', [ReceiptsReportsController::class, 'receiptsJournals'])->name('receiptsJournals');
 

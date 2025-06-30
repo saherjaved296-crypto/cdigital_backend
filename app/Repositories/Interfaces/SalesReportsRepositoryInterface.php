@@ -4,5 +4,5 @@ namespace App\Repositories\Interfaces;
 
 interface SalesReportsRepositoryInterface
 {
-    public function salesJournalsReports($modelType,array $data);
+    public function salesJournals($modelType,array $data);
 }

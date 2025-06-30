@@ -16,9 +16,9 @@ class SalesReportsController extends Controller
         $this->salesReportsRepository = $salesReportsRepository;
     }
 
-    public function salesJournalsReports($modelType,SalesReportsRequest $request)
+    public function salesJournals($modelType,SalesReportsRequest $request)
     {
-        $salesReports = $this->salesReportsRepository->salesJournalsReports($modelType,$request->all());
+        $salesReports = $this->salesReportsRepository->salesJournals($modelType,$request->all());
         if($salesReports['success'] == true){
             return ResponseHelper::success($salesReports['data'],200);
         }
