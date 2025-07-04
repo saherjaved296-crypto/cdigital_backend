@@ -81,4 +81,56 @@ class AccountService
             ['value' => '2025-26', 'type' => 'financial_years'],
         ];
     }
+    public static function getAssetClass()
+    {
+        return [
+            ['value' => 'Furniture Asset', 'type' => 'asset_class'],
+            ['value' => 'Computer Asset', 'type' => 'asset_class'],
+        ];
+    }
+    public static function getAssetLocation()
+    {
+        return [
+            ['value' => 'Rawalpindi', 'type' => 'asset_location'],
+            ['value' => 'Lahore', 'type' => 'asset_location'],
+        ];
+    }
+    public static function getAssetDepartments()
+    {
+        return [
+            ['value' => 'ICT', 'type' => 'departments'],
+            ['value' => 'Bio-Tech', 'type' => 'departments'],
+        ];
+    }
+    public static function getVehicleModel()
+    {
+        return [
+            ['value' => '2020', 'type' => 'vehicle_model'],
+            ['value' => '2021', 'type' => 'vehicle_model'],
+            ['value' => '2022', 'type' => 'vehicle_model'],
+            ['value' => '2023', 'type' => 'vehicle_model'],
+        ];
+    }
+    public static function getVehicleType()
+    {
+        return [
+            ['value' => 'Honda', 'type' => 'vehicle_type'],
+            ['value' => 'Toyota', 'type' => 'vehicle_type'],
+            ['value' => 'Suzuki', 'type' => 'vehicle_type'],
+            ['value' => 'Daihatsu', 'type' => 'vehicle_type'],
+            ['value' => 'Hyundai', 'type' => 'vehicle_type'],
+        ];
+    }
+    public static function getVehicleMake()
+    {
+        return [
+            ['value' => 'Honda', 'type' => 'vehicle_make'],
+            ['value' => 'Toyota', 'type' => 'vehicle_make'],
+            ['value' => 'Suzuki', 'type' => 'vehicle_make'],
+            ['value' => 'Daihatsu', 'type' => 'vehicle_make'],
+            ['value' => 'Hyundai', 'type' => 'vehicle_make'],
+        ];
+    }
+
+    
 }

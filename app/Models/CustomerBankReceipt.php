@@ -16,6 +16,9 @@ class CustomerBankReceipt extends Model
 
     //
 
+    public function transaction(){
+        return $this->morphOne(Transaction::class,'transactionable');
+    }
     public function company()
     {
         return $this->belongsTo(Company::class,'company_id','id');

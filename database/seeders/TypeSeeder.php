@@ -27,6 +27,12 @@ class TypeSeeder extends Seeder
             'client_type',
             'tax_types',
             'payment_terms',
+            'asset_class',
+            'asset_location',
+            'departments',
+            'vehicle_model',
+            'vehicle_type',
+            'vehicle_make',
         ];
 
         $mapped_types = array_map(function ($type) {

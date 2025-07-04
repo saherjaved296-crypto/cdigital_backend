@@ -37,6 +37,10 @@ class VendorBankPayment extends Model
         return $this->morphOne(BankCheque::class, 'chequable');
     }
 
+    public function transaction(){
+        return $this->morphOne(Transaction::class,'transactionable');
+    }
+
     public function lessTaxChartOfAccount(){
         return $this->belongsTo(ChartOfAccount::class,'less_tax_account_id','id');
     }

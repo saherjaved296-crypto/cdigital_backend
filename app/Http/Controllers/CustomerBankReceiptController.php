@@ -68,6 +68,9 @@ class CustomerBankReceiptController extends Controller
 
     public function getCustomerBankReceipts(){
         $customerBankReceipts = $this->customerBankReceiptRepository->getCustomerBankReceipts();
-        return ResponseHelper::success($customerBankReceipts);
+        if($customerBankReceipts['success'] == true){
+            return ResponseHelper::success($customerBankReceipts['data'],200);
+        }
+        return ResponseHelper::error($customerBankReceipts['message'],400);
     }
 }

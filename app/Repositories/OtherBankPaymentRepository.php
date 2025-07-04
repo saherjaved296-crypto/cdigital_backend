@@ -290,4 +290,18 @@ class OtherBankPaymentRepository implements OtherBankPaymentRepositoryInterface
         $model->delete();
         return $model;
     }
+
+    public function getOtherBankPayments(){
+        $otherPayments = $this->model->CompanyFilter()->where('status','POSTED')->get();
+        if(!$otherPayments){
+            return [
+            'success' => false,
+            'message' => 'Other Payments not found.'
+            ];
+        }
+        return [
+            'success' => true,
+            'data' => $otherPayments,
+        ];
+    }
 }

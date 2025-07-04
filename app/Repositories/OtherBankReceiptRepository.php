@@ -276,4 +276,23 @@ class OtherBankReceiptRepository implements OtherBankReceiptRepositoryInterface
         $model->delete();
         return $model;
     }
+
+    public function getOtherBankReceipts(){
+        $otherBankPaymentsReceipts = $this->model
+        ->CompanyFilter()
+         ->when(request()->boolean('is_posted'), function ($query) {
+                $query->where('status','POSTED');
+        })
+        ->get();
+        if(!$otherBankPaymentsReceipts){
+            return [
+            'success' => false,
+            'message' => 'Other Bank Payments Receipts not found.'
+            ];
+        }
+        return [
+            'success' => true,
+            'data' => $otherBankPaymentsReceipts,
+        ];
+    }
 }

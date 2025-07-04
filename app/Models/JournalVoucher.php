@@ -13,6 +13,9 @@ class JournalVoucher extends Model
     use SoftDeletes,CompanyFilterTrait,Creator,Approver;
     protected $guarded=[];
 
+    public function transaction(){
+        return $this->morphOne(Transaction::class,'transactionable');
+    }
     public function company(){
         return $this->belongsTo(Company::class,'company_id','id');
     }

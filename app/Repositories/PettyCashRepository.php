@@ -324,4 +324,18 @@ class PettyCashRepository implements PettyCashRepositoryInterface
             throw $e;
         }
     }
+
+    public function getPettyCahes(){
+        $pettyCashes = $this->model->CompanyFilter()->where('status','POSTED')->get();
+        if(!$pettyCashes){
+            return [
+            'success' => false,
+            'message' => 'Petty Cashes not found.'
+            ];
+        }
+        return [
+            'success' => true,
+            'data' => $pettyCashes,
+        ];
+    }
 }

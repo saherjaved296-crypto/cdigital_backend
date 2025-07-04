@@ -291,4 +291,18 @@ class JournalVoucherRepository implements JournalVoucherRepositoryInterface
             throw $e;
         }
     }
+
+    public function getJournalVouchers(){
+        $journalVouchers = $this->model->CompanyFilter()->where('status','POSTED')->get();
+        if(!$journalVouchers){
+            return [
+            'success' => false,
+            'message' => 'Journal Vouchers not found.'
+            ];
+        }
+        return [
+            'success' => true,
+            'data' => $journalVouchers,
+        ];
+    }
 }

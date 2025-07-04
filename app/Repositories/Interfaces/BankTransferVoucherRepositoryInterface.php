@@ -10,4 +10,5 @@ interface BankTransferVoucherRepositoryInterface
     public function update($id, array $data);
     public function delete($id);
     public function postBankTransferVoucher($id);
+    public function getBankTransferVouchers();
 }

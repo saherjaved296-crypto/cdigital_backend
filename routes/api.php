@@ -9,22 +9,27 @@ use App\Http\Controllers\ItemController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\TypeController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\AssetController;
 use App\Http\Controllers\ModuleController;
 use App\Http\Controllers\VendorController;
 use App\Http\Controllers\CompanyController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\PettyCashController;
+use App\Http\Controllers\PvReportsController;
 use App\Http\Controllers\DemographyController;
 use App\Http\Controllers\TaxPaymentController;
 use App\Http\Controllers\BankPaymentController;
 use App\Http\Controllers\SaleInvoiceController;
+use App\Http\Controllers\AssetDesposalController;
 use App\Http\Controllers\GlobalSettingController;
 use App\Http\Controllers\PurchaseOrderController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\ChartOfAccountController;
 use App\Http\Controllers\JournalVoucherController;
 use App\Http\Controllers\AccountCategoryController;
+use App\Http\Controllers\AssetDepreciationController;
 use App\Http\Controllers\PurchaseVoucherController;
 use App\Http\Controllers\RequisitionTypeController;
 use App\Http\Controllers\VendorDebitNoteController;
@@ -36,13 +41,15 @@ use App\Http\Controllers\VendorBankPaymentController;
 use App\Http\Controllers\BankReconciliationController;
 use App\Http\Controllers\CustomerCreditNoteController;
 use App\Http\Controllers\BankTransferVoucherController;
+// Reports
 use App\Http\Controllers\CustomerBankReceiptController;
 use App\Http\Controllers\PurchaseRequisitionController;
 use App\Http\Controllers\ReportGeneralLedgerController;
-// Reports
 use App\Http\Controllers\CustomerRefundVoucherController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
-use App\Http\Controllers\PvReportsController;
+use App\Http\Controllers\PaymentReportsController;
+use App\Http\Controllers\SalesReportsController;
+use App\Http\Controllers\ReceiptsReportsController;
 
 Route::post('v1/login', [AuthController::class, 'login']);
 
@@ -178,11 +185,16 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
 
         Route::resource('purchase-voucher', PurchaseVoucherController::class);
         Route::resource('bank-transfer-voucher', BankTransferVoucherController::class);
+        Route::get('get-bank-transfer-vouchers', [BankTransferVoucherController::class,'getBankTransferVouchers'])->name('getBankTransferVouchers');
+
         Route::post('post-bank-transfer-voucher/{id}', [BankTransferVoucherController::class, 'postBankTransferVoucher']);
 
         Route::resource('other-bank-payment', OtherBankPaymentController::class);
+        Route::get('get-other-bank-payments',[OtherBankPaymentController::class,'getOtherBankPayments'])->name('getOtherBankPayments');
 
         Route::resource('other-bank-receipt', OtherBankReceiptController::class);
+
+        Route::get('get-other-bank-receipts', [OtherBankReceiptController::class,'getOtherBankReceipts'])->name('getOtherBankReceipts');
 
         Route::get('update-other-bank-payment-status/{id}/{status}',[OtherBankPaymentController::class,'updateOtherBankPaymentStatus']);
 
@@ -190,6 +202,8 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         
         // vendor-bank-payments
         Route::resource('tax-payment', TaxPaymentController::class);
+        Route::get('get-tax-payments', [TaxPaymentController::class,'getTaxPayments'])->name('getTaxPayments');
+
         Route::get('get-vbpv-taxes', [TaxPaymentController::class, 'getVbpvTaxes']);
         Route::get('update-tax-payment-status/{id}/{status}',[TaxPaymentController::class,'updateTaxPaymentStatus']);
 
@@ -228,17 +242,30 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
 
         // Credit Note
         Route::resource('credit-note', CustomerCreditNoteController::class);
-
+        
         Route::resource('vendor-debit-note', VendorDebitNoteController::class);
-
+        
         Route::post('post-vendor-debit-note/{id}', [VendorDebitNoteController::class, 'postVendorDebitNote']);
-
+        
         Route::resource('customer-refund-voucher', CustomerRefundVoucherController::class);
 
-        Route::get('get-credit-note/{id}', [CustomerCreditNoteController::class, 'getCreditNotes']);
+        Route::get('get-customer-refund-vouchers', [CustomerRefundVoucherController::class, 'getCustomerRefundVouchers']);
+
+        Route::get('get-credit-note/{id?}', [CustomerCreditNoteController::class, 'getCreditNotes']);
 
         Route::post('post-customer-refund-voucher/{id}', [CustomerRefundVoucherController::class, 'postCustomerRefundVoucher']);
+        
+        Route::resource('asset', AssetController::class);
+        Route::get('get-assets', [AssetController::class, 'getAssets']);
 
+        Route::resource('asset-accumulated-depreciation', AssetDepreciationController::class);
+        
+        Route::get('calculate-assets-accumulated-depreciation', [AssetDepreciationController::class, 'calculateDepreciation']);
+        
+        Route::resource('employee', EmployeeController::class);
+        Route::get('get-employees', [EmployeeController::class, 'getEmployees']);
+
+        Route::resource('asset-desposal', AssetDesposalController::class);
 
         // Journal Voucher
         // Route::resource('journal-voucher', JournalVoucherController::class);
@@ -249,6 +276,9 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::put('journal-voucher/{type}/{id}', [JournalVoucherController::class, 'update']);
         Route::delete('journal-voucher/{type}/{id}', [JournalVoucherController::class, 'destroy']);
         Route::post('post-journal-voucher/{type}/{id}', [JournalVoucherController::class, 'postJournalVoucher']);
+
+        Route::get('get-journal-vouchers', [JournalVoucherController::class, 'getJournalVouchers'])->name('getJournalVouchers');
+
 
 
 
@@ -266,6 +296,8 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
 
         // 
         Route::resource('petty-cash', PettyCashController::class);
+        Route::get('get-petty-cashes', [PettyCashController::class,'getPettyCahes'])->name('getPettyCahes');
+
         Route::post('post-petty-cash/{id}', [PettyCashController::class, 'postPettyCash']);
 
         Route::post('bank-reconciliation', [BankReconciliationController::class, 'update']);
@@ -282,9 +314,19 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::get('account-payable-aging-detail', [PvReportsController::class, 'accountPayableAgingDetail']);
         Route::get('account-payable-over-credit-limit', [PvReportsController::class, 'accountPayableOverCreditLimit']);
         Route::get('account-payable-over-due-invoices', [PvReportsController::class, 'accountPayableOverDueInvoices']);
-        
+        Route::get('purchase-voucher-journal-report', [PvReportsController::class, 'purchaseVoucherJournal'])->name('purchase_voucher_journal_report');
 
+        // Payment Reports
+        Route::get('payment-detail-bank-wise', [PaymentReportsController::class, 'payment_report_bank_wise'])->name('payment_detail_bank_wise');
+        Route::get('payment-detail-supplier-wise', [PaymentReportsController::class, 'payment_report_supplier_wise'])->name('payment_detail_supplier_wise');
+         // payment reports using dynamic models
+        Route::get('payment-journals-reports/{modelType}', [PaymentReportsController::class, 'paymentJournals'])->name('payment_reports');
 
+        Route::get('sales-journals-reports/{modelType}', [SalesReportsController::class, 'salesJournals'])->name('salesJournals');
+
+        Route::get('receipts-journals-reports/{modelType}', [ReceiptsReportsController::class, 'receiptsJournals'])->name('receiptsJournals');
+
+        Route::get('gl-reports/{modelType}', [ReceiptsReportsController::class, 'GLJournals'])->name('GLJournals');
 
 });
 

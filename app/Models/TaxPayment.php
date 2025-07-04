@@ -21,6 +21,9 @@ class TaxPayment extends Model
     public function company(){
         return $this->belongsTo(Company::class, 'company_id', 'id');
     }
+    public function transaction(){
+        return $this->morphOne(Transaction::class,'transactionable');
+    }
     public function chequable(){
         return $this->morphOne(BankCheque::class, 'chequable');
     }

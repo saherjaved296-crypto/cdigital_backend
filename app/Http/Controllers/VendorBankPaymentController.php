@@ -80,6 +80,9 @@ class VendorBankPaymentController extends Controller
 
     public function getVendorBankPayments(){
         $vendorBankPayments = $this->vendorBankPaymentRepository->getVendorBankPayments();
-        return ResponseHelper::success($vendorBankPayments);
+        if($vendorBankPayments['success'] == true){
+            return ResponseHelper::success($vendorBankPayments['data'],200);
+        }
+        return ResponseHelper::error($vendorBankPayments['message'],400);
     }
 }

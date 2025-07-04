@@ -365,10 +365,27 @@ class SaleInvoiceRepository implements SaleInvoiceRepositoryInterface
 
     public function getSaleInvoices()
     {
-        return $this->model->when(request()->has('customer_id'), function ($query) {
+        $saleInvoices = $this->model
+        ->CompanyFilter()
+        ->when(request()->has('customer_id'), function ($query) {
                 return $query->where('customer_id', request()->input('customer_id'));
-            })
-        ->whereColumn('paid_amount', '<', 'total_amount')->with('saleTaxes.tax')->get();
+        })
+        ->whereColumn('paid_amount', '<', 'total_amount')->with('saleTaxes.tax')
+        ->when(request()->boolean('is_posted'), function ($query) {
+                $query->where('status','POSTED');
+        })
+        ->get();
+
+        if(!$saleInvoices){
+            return [
+            'success' => false,
+            'message' => 'Sale Invoices not found.'
+            ];
+        }
+        return [
+            'success' => true,
+            'data' => $saleInvoices,
+        ];
     }
 
     public function getCustomerSaleInvoice($customer_id)

@@ -10,4 +10,5 @@ interface JournalVoucherRepositoryInterface
     public function update($type,$id, array $data);
     public function delete($type,$id);
     public function postjournalVoucher($type,$id,array $data);
+    public function getJournalVouchers();
 }
