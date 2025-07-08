@@ -83,6 +83,7 @@ class JournalVoucherRepository implements JournalVoucherRepositoryInterface
                 'refrence_number' => $data['refrence_number'],
                 'type' => $data['type'],
                 'description'          => $data['description'],
+                'project_id'          => $data['project_id'],
                 'created_by_id'    => Auth::id(),
                 'updated_by_id'    => Auth::id(),
                 'created_at'       => now(),
@@ -154,6 +155,7 @@ class JournalVoucherRepository implements JournalVoucherRepositoryInterface
                 'refrence_number' => $data['refrence_number'],
                 'type' => $data['type'],
                 'description'          => $data['description'],
+                'project_id'          => $data['project_id'],
                 'updated_by_id'    => Auth::id(),
                 'updated_at'       => now(),
             ]);
