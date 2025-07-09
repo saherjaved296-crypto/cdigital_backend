@@ -48,4 +48,9 @@ class Asset extends Model
     public function desposal(){
         return $this->hasOne(AssetDesposal::class, 'asset_id', 'id');
     }
+
+    public function assetDepreciationItems()
+    {
+        return $this->hasMany(AssetDepreciationItem::class, 'asset_id', 'id');
+    }
 }
