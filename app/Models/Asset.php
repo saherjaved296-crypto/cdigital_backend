@@ -9,8 +9,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Asset extends Model
 {
-    use softDeletes,CompanyFilterTrait;
-    protected $guarded=[];
+    use softDeletes, CompanyFilterTrait;
+    protected $guarded = [];
 
     //
 
@@ -18,12 +18,13 @@ class Asset extends Model
     {
         $query->when($filters['search'] ?? false, function ($query, $search) {
             return $query->where('description', 'like', '%' . $search . '%')
-            ->orWhere('code', 'like', '%' . $search . '%');
+                ->orWhere('code', 'like', '%' . $search . '%');
         });
     }
 
-    public function attachment(){
-        return $this->morphOne(Image::class,'imageable');
+    public function attachment()
+    {
+        return $this->morphOne(Image::class, 'imageable');
     }
     public function reason()
     {
@@ -45,7 +46,53 @@ class Asset extends Model
         return $this->belongsTo(ChartOfAccount::class, 'depreciation_account_id', 'id')->where('type', 'DETAIL');
     }
 
-    public function desposal(){
+    public function desposal()
+    {
         return $this->hasOne(AssetDesposal::class, 'asset_id', 'id');
     }
+
+    public function assetClass()
+    {
+        return $this->belongsTo(Type::class, 'class_id', 'id');
+    }
+
+    public function employee()
+    {
+        return $this->belongsTo(Employee::class, 'employee_id', 'id');
+    }
+
+    public function custodian()
+    {
+        return $this->belongsTo(Employee::class, 'custodian_id', 'id');
+    }
+
+    public function department()
+    {
+        return $this->belongsTo(Type::class, 'department_id', 'id');
+    }
+
+    public function location()
+    {
+        return $this->belongsTo(Type::class, 'location_id', 'id');
+    }
+
+    public function purchaseVoucher()
+    {
+        return $this->belongsTo(PurchaseVoucher::class, 'purchase_voucher_id', 'id');
+    }
+
+    public function vehicleMake()
+    {
+        return $this->belongsTo(Type::class, 'vehicle_make_id', 'id');
+    }
+    public function vehicleModel()
+    {
+        return $this->belongsTo(Type::class, 'vehicle_model_id', 'id');
+    }
+    public function vehicleType()
+    {
+        return $this->belongsTo(Type::class, 'vehicle_type_id', 'id');
+    }
+
+    
 }

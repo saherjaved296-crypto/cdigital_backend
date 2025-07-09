@@ -40,7 +40,24 @@ class AssetRepository implements AssetRepositoryInterface
 
     public function find($id)
     {
-        return $this->model->with('attachment', 'reason')
+        return $this->model->with([
+            'attachment', 
+            'reason', 
+            'assetClass',
+            'custodian',
+            'employee',
+            'department',
+            'location',
+            'purchaseVoucher',
+            'desposal',
+            'vehicleMake',
+            'vehicleModel',
+            'vehicleType',
+            'assetAccount',
+            'asseetAccumulatedDepreciationAccount',
+            'assetExpenseAccount',
+            
+        ])
             ->findOrFail($id);
     }
 
