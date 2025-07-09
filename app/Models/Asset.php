@@ -94,5 +94,8 @@ class Asset extends Model
         return $this->belongsTo(Type::class, 'vehicle_type_id', 'id');
     }
 
-    
+    public function assetDepreciationItems()
+    {
+        return $this->hasMany(AssetDepreciationItem::class, 'asset_id', 'id');
+    }
 }

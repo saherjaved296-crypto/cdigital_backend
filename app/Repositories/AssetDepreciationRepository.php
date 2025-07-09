@@ -4,6 +4,8 @@ namespace App\Repositories;
 
 use App\Models\Asset;
 use App\Models\AssetDepreciation;
+use App\Models\AssetDepreciationItem;
+use Illuminate\Support\Facades\DB;
 use App\Repositories\Interfaces\AssetDepreciationRepositoryInterface;
 
 class AssetDepreciationRepository implements AssetDepreciationRepositoryInterface
@@ -27,7 +29,53 @@ class AssetDepreciationRepository implements AssetDepreciationRepositoryInterfac
 
     public function create(array $data)
     {
-        return $this->model->create($data);
+        $code_response = generateCode('asset_depreciations', 'AD');
+        try {
+            DB::beginTransaction();
+
+            $assetDepreciation = $this->model->create([
+                'company_id' => auth()->user()->company_id,
+                'code' => $code_response['code'],
+                'number' => $code_response['number'],
+                'asset_account_id' => $data['asset_account_id'] ?? null,
+                'from_date' =>  formatDateYmd($data['from_date']),
+                'to_date' =>  formatDateYmd($data['to_date']),
+                'asset_type' => $data['asset_type'],
+                'created_by_id' => auth()->id(),
+            ]);
+
+            $assetItems = [];
+
+            foreach ($data['deprecation_assets'] as $item) {
+                $assetItems[] = [
+                    'asset_depreciation_id' => $assetDepreciation->id,
+                    'asset_id' => $item['id'],
+                    'written_down_value' => $item['written_down_value'],
+                    'accumulated_depreciation' => $item['accumulated_depreciation'],
+                    'current_depreciation' => $item['current_depreciation'],
+                    'depreciation_rate' => $item['depreciation_rate'],
+                    'created_by_id' => auth()->id(),
+                    'updated_by_id' => auth()->id(),
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ];
+            }
+
+            AssetDepreciationItem::insert($assetItems);
+
+            DB::commit();
+
+            return [
+                'success' => true,
+                'data' => $assetDepreciation
+            ];
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return [
+                'success' => false,
+                'message' => $e->getMessage() ?: 'Asset not found.'
+            ];
+        }
     }
 
     public function update($id, array $data)
@@ -43,12 +91,54 @@ class AssetDepreciationRepository implements AssetDepreciationRepositoryInterfac
         $model->delete();
         return $model;
     }
-    public function calculateDepreciation(){
-        // return [];
-        $assets = Asset::CompanyFilter()->doesntHave('desposal')
-                ->where('asset_type',request('asset_type'))
-                ->get();
+    public function calculateDepreciation()
+    {
 
-            return $assets;
+        $assets = Asset::CompanyFilter()
+            ->doesntHave('desposal')
+            ->where('asset_type', request('asset_type'))
+            ->when(request()->has('asset_account_id'), function ($query) {
+                return $query->where('asset_account_id', request('asset_account_id'));
+            })
+            ->whereDoesntHave('assetDepreciationItems', function ($query) {
+                $query->whereHas('assetDepreciation', function ($query) {
+                    $query->where('from_date', formatDateYmd(request('from_date')))
+                        ->where('to_date', formatDateYmd(request('to_date')));
+                });
+            })
+            ->get()
+            ->map(function ($asset) {
+                $fromDate = date_create(formatDateYmd(request('from_date')));
+                $toDate = date_create(formatDateYmd(request('to_date')));
+                $inServiceDate = date_create($asset->in_service_date);
+
+                if ($inServiceDate > $toDate) {
+                    $months = 0;
+                } elseif ($inServiceDate <= $fromDate) {
+                    $months = 12;
+                } else {
+                    $diff = date_diff($inServiceDate, $toDate);
+                    $months = ($diff->y * 12) + $diff->m;
+
+                    if ($diff->d > 0 || $months == 0) {
+                        $months += 1;
+                    }
+                }
+                $writtenDownValue = $asset->cost - $asset->accumulated_depreciation;
+                return [
+                    'asset' => $asset,
+                    'id' => $asset->id,
+                    'code' => $asset->code,
+                    'description' => $asset->description,
+                    'serial_number' => $asset->serial_number,
+                    'cost' => $asset->cost,
+                    'written_down_value' => $writtenDownValue,
+                    'current_depreciation' => (($writtenDownValue * $asset->depreciation_rate / 100) * $months / 12),
+                    'accumulated_depreciation' => $asset->accumulated_depreciation,
+                    'depreciation_rate' => $asset->depreciation_rate,
+                ];
+            })
+            ->all();
+        return $assets;
     }
 }

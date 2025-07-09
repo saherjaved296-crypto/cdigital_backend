@@ -29,8 +29,12 @@ class AssetDepreciationController extends Controller
 
     public function store(Request $request)
     {
-        $assetAccumulatedDepreciation = $this->assetAccumulatedDepreciationRepository->create($request->all());
-        return ResponseHelper::success($assetAccumulatedDepreciation,201);
+        $response = $this->assetAccumulatedDepreciationRepository->create($request->all());
+        if(!$response['success']) {
+            return ResponseHelper::error($response['message'], 400);
+        }
+
+        return ResponseHelper::success($response['data'],201);
     }
 
     public function update(Request $request, $id)
