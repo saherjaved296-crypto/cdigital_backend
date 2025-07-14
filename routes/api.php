@@ -99,7 +99,6 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::get('/get-requisitions', [PurchaseRequisitionController::class, 'getRequisitions']);
         
         Route::get('/get-categories', [ItemController::class, 'getCategories']);
-        // Route::get('/get-account-categories', [ItemController::class, 'getAccountCategories']);
         Route::get('/get-new-account-categories', [ItemController::class, 'getNewAccountCategories']);
         Route::get('/get-items/{sub_category_id?}', [ItemController::class, 'getItems']);
         Route::get('/get-units', [ItemController::class, 'getUnits'])->name('units.index');
@@ -125,6 +124,8 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::put('/chart-of-account/{chart_of_account_idd}', [ChartOfAccountController::class, 'update']);
         Route::get('/chart-of-account/{chart_of_account_id}/show', [ChartOfAccountController::class, 'show']); 
         Route::get('/get-parent-chart-of-account', [ChartOfAccountController::class, 'getParent']);
+
+        Route::get('get-single-account', [ChartOfAccountController::class, 'getSingleAccount']);
 
         // Tax
         Route::get('/get-taxes', [CustomerAndVendorController::class, 'getTaxes']);
@@ -256,6 +257,9 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::post('post-customer-refund-voucher/{id}', [CustomerRefundVoucherController::class, 'postCustomerRefundVoucher']);
         
         Route::resource('asset', AssetController::class);
+
+        Route::post('approve-asset/{id}', [AssetController::class, 'approveAsset']);
+
         Route::get('get-assets', [AssetController::class, 'getAssets']);
 
         Route::resource('asset-depreciation', AssetDepreciationController::class);
@@ -266,6 +270,8 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::get('get-employees', [EmployeeController::class, 'getEmployees']);
 
         Route::resource('asset-desposal', AssetDesposalController::class);
+
+        Route::post('post-asset-desposal/{assetDesposalId}/{categoryAccountId}', [AssetDesposalController::class, 'postAssetDesposal']);
 
         // Journal Voucher
         // Route::resource('journal-voucher', JournalVoucherController::class);

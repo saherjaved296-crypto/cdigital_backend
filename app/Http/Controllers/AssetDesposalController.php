@@ -53,4 +53,14 @@ class AssetDesposalController extends Controller
         $this->assetDesposalRepository->delete($id);
         return ResponseHelper::success(null);
     }
+
+    public function postAssetDesposal($assetDesposalId, $categoryAccountId)
+    {
+        $reponse = $this->assetDesposalRepository->postAssetDesposal($assetDesposalId, $categoryAccountId);
+        if($reponse['success'] == true){
+            return ResponseHelper::success($reponse['assetDesposal'],200);
+        }
+
+        return ResponseHelper::error($reponse['message'],400);
+    }
 }

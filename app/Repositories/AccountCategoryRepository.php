@@ -56,13 +56,13 @@ class AccountCategoryRepository implements AccountCategoryRepositoryInterface
 
     public function getAccountCategories()
     {
-        return $this->model->when(request()->has('with_out_linkage'),function($query){
-            if(request()->boolean('with_out_linkage')){
+        return $this->model->when(request()->has('with_out_linkage'), function ($query) {
+            if (request()->boolean('with_out_linkage')) {
                 $query->whereDoesntHave('chartOfAccount');
             }
-        })->when(request()->has('with_account_id'),function($query) {
-            $query->orWhereHas('chartOfAccount',function($Query){
-                $Query->where('id',request()->input('with_account_id'));
+        })->when(request()->has('with_account_id'), function ($query) {
+            $query->orWhereHas('chartOfAccount', function ($Query) {
+                $Query->where('id', request()->input('with_account_id'));
             });
         })->get();
     }

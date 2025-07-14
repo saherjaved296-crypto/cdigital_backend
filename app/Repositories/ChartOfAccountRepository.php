@@ -297,6 +297,15 @@ class ChartOfAccountRepository implements ChartOfAccountRepositoryInterface
     public function getBanks()
     {
         return $this->model->where('account_type', 'BANK_ACCOUNT')->get();
-    }    
+    }  
+    
+    public function getSingleAccount()
+    {
+        return $this->model->when(request()->has('category_name'), function ($query) {
+            $query->whereHas('accountCategory',function($query){
+              return  $query->where('name', request()->input('category_name'));
+            });
+        })->first();
+    }
 
 }
