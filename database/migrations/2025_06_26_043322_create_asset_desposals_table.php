@@ -24,6 +24,7 @@ return new class extends Migration
             $table->string('cheque_number')->nullable();
             $table->integer('number')->default(0);
             $table->enum('status',['PENDING','POSTED','REJECTED'])->default('PENDING');
+            $table->date('approved_date')->nullable();
             $table->foreignId('approved_by_id')->nullable()->constrained('users','id');
             $table->foreignId('created_by_id')->nullable()->constrained('users','id');
             $table->foreignId('updated_by_id')->nullable()->constrained('users','id');

@@ -56,6 +56,7 @@ class AssetRepository implements AssetRepositoryInterface
             'assetAccount',
             'asseetAccumulatedDepreciationAccount',
             'assetExpenseAccount',
+            'assetDepreciationItems.assetDepreciation',
             
         ])
             ->findOrFail($id);
@@ -187,7 +188,7 @@ class AssetRepository implements AssetRepositoryInterface
     public function getAssets()
     {
         if(!request()->has('asset_accounts') && !request('asset_accounts')){
-            $assets = $this->model->CompanyFilter()
+            $assets = $this->model->CompanyFilter()->where('status', 'APPROVED')
                 ->when(request('dont_have_desposal'), function($query) {
                     if (request()->has('dont_have_desposal') == 'true') {
                         $query->doesntHave('desposal');
@@ -209,6 +210,32 @@ class AssetRepository implements AssetRepositoryInterface
 
         return $asset_accounts;
         
+    }
+
+    public function approveAsset($id)
+    {
+
+        try {
+
+            $asset = $this->model->where('id', $id)->first();
+
+            DB::beginTransaction();
+
+            $asset->update([
+                'status' => 'APPROVED',
+                'approved_by_id' => Auth::id(),
+                'approved_date' => now(),
+            ]);
+
+            DB::commit();
+            return [
+                'success' => true,
+                'asset' => $asset
+            ];
+        } catch (\Exception $e) {
+            DB::rollBack();
+            throw $e;
+        }
     }
 
     

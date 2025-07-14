@@ -14,5 +14,5 @@ interface ChartOfAccountRepositoryInterface
     public function getChartOfAccountAmount($accont_type=null);
     public function getChartOfAccountForEdit($id,$accont_type=null);
     public function getBanks();
-
+    public function getSingleAccount();
 }
