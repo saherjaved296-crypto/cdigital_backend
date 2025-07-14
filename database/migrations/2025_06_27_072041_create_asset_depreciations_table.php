@@ -15,11 +15,13 @@ return new class extends Migration
             $table->id();
             $table->foreignId('company_id')->constrained('companies','id')->cascadeOnDelete();
             $table->foreignId('asset_account_id')->nullable()->constrained('chart_of_accounts','id')->cascadeOnDelete();
+            $table->date('date');
             $table->date('from_date');
-            $table->string('code');
             $table->date('to_date');
+            $table->string('code');
             $table->enum('asset_type',['VEHICLE','OTHER']);
             $table->enum('status',['PENDING','POSTED','REJECTED'])->default('PENDING');
+            $table->text('description')->nullable();
             $table->integer('number')->default(0);
             $table->date('approvel_date')->nullable();
             $table->foreignId('approved_by_id')->nullable()->constrained('users','id');
