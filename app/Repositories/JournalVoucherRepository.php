@@ -2,6 +2,7 @@
 
 namespace App\Repositories;
 
+use App\Models\JvItemProject;
 use App\Models\Transaction;
 use App\Models\JournalVoucher;
 use App\Models\TransactionDetail;
@@ -42,6 +43,7 @@ class JournalVoucherRepository implements JournalVoucherRepositoryInterface
         $journalVoucher = $this->model->where('type', $type)->with(
             [
                 'journalVoucherItems.chartOfAccount',
+                'journalVoucherItems.jvItemProjects',
                 'attachment',
                 'createdBy',
                 'approvedBy'
@@ -83,8 +85,7 @@ class JournalVoucherRepository implements JournalVoucherRepositoryInterface
                 'refrence_number' => $data['refrence_number'],
                 'type' => $data['type'],
                 'description'          => $data['description'],
-                'project_id'          => $data['project_id'],
-                'created_by_id'    => Auth::id(),
+               'created_by_id'    => Auth::id(),
                 'updated_by_id'    => Auth::id(),
                 'created_at'       => now(),
                 'updated_at'       => now(),
@@ -100,34 +101,57 @@ class JournalVoucherRepository implements JournalVoucherRepositoryInterface
                 ]);
             }
 
-
-            // Prepare Journal Voucher Items for Bulk Insert
-            $items = [];
-
             if (!empty($data['accounts'])) {
-                foreach ($data['accounts'] as $item) {
-                    if (!empty($item['debit_amount'])) {
-                        $items[] = [
+                foreach ($data['accounts'] as $account) {
+                    if (!empty($account['debit_amount'])) {
+                        $jvItem = JournalVoucherItem::create([
                             'journal_voucher_id' => $JournalVoucher->id,
-                            'account_id'         => $item['account_id'],
-                            'amount'             => $item['debit_amount'],
+                            'account_id'         => $account['account_id'],
+                            'amount'             => $account['debit_amount'],
                             'type'               => 'DEBIT',
                             'created_by_id'      => Auth::id(),
                             'updated_by_id'      => Auth::id(),
-                        ];
-                    } elseif (!empty($item['credit_amount'])) {
-                        $items[] = [
+                        ]);
+                        if (!empty($account['projects'])) {
+                            foreach ($account['projects'] as $key => $project) {
+                                if (!empty($project['debit_amount'])) {
+                                    JvItemProject::create([
+                                        'jv_item_id' => $jvItem->id,
+                                        'project_id' => $project['project_id'],
+                                        'amount'     => $project['debit_amount'],
+                                        'type'       => 'DEBIT',
+                                        'created_by_id'      => Auth::id(),
+                                        'updated_by_id'      => Auth::id(),
+                                    ]);
+                                }
+                            }
+                        }
+                    } elseif (!empty($account['credit_amount'])) {
+                        $jvItem = JournalVoucherItem::create([
                             'journal_voucher_id' => $JournalVoucher->id,
-                            'account_id'         => $item['account_id'],
-                            'amount'             => $item['credit_amount'],
+                            'account_id'         => $account['account_id'],
+                            'amount'             => $account['credit_amount'],
                             'type'               => 'CREDIT',
                             'created_by_id'      => Auth::id(),
                             'updated_by_id'      => Auth::id(),
-                        ];
+                        ]);
+                        if (!empty($account['projects'])) {
+                            foreach ($account['projects'] as $key => $project) {
+                                if (!empty($project['credit_amount'])) {
+                                    JvItemProject::create([
+                                        'jv_item_id' => $jvItem->id,
+                                        'project_id' => $project['project_id'],
+                                        'amount'     => $project['credit_amount'],
+                                        'type'       => 'CREDIT',
+                                        'created_by_id'      => Auth::id(),
+                                        'updated_by_id'      => Auth::id(),
+                                    ]);
+                                }
+                            }
+                        }
                     }
                 }
 
-                JournalVoucherItem::insert($items);
             }
 
 
@@ -155,7 +179,6 @@ class JournalVoucherRepository implements JournalVoucherRepositoryInterface
                 'refrence_number' => $data['refrence_number'],
                 'type' => $data['type'],
                 'description'          => $data['description'],
-                'project_id'          => $data['project_id'],
                 'updated_by_id'    => Auth::id(),
                 'updated_at'       => now(),
             ]);
@@ -183,33 +206,58 @@ class JournalVoucherRepository implements JournalVoucherRepositoryInterface
             // Prepare Journal Voucher Items for Bulk Insert
             $items = [];
 
+            JournalVoucherItem::where('journal_voucher_id', $journalVoucher->id)->delete();
             if (!empty($data['accounts'])) {
-
-                JournalVoucherItem::where('journal_voucher_id', $journalVoucher->id)->delete();
-
-                foreach ($data['accounts'] as $item) {
-                    if (!empty($item['debit_amount'])) {
-                        $items[] = [
+                foreach ($data['accounts'] as $account) {
+                    if (!empty($account['debit_amount'])) {
+                        $jvItem = JournalVoucherItem::create([
                             'journal_voucher_id' => $journalVoucher->id,
-                            'account_id'         => $item['account_id'],
-                            'amount'             => $item['debit_amount'],
+                            'account_id'         => $account['account_id'],
+                            'amount'             => $account['debit_amount'],
                             'type'               => 'DEBIT',
                             'created_by_id'      => Auth::id(),
                             'updated_by_id'      => Auth::id(),
-                        ];
-                    } elseif (!empty($item['credit_amount'])) {
-                        $items[] = [
+                        ]);
+                        if (!empty($account['projects'])) {
+                            foreach ($account['projects'] as $key => $project) {
+                                if (!empty($project['debit_amount'])) {
+                                    JvItemProject::create([
+                                        'jv_item_id' => $jvItem->id,
+                                        'project_id' => $project['project_id'],
+                                        'amount'     => $project['debit_amount'],
+                                        'type'       => 'DEBIT',
+                                        'created_by_id'      => Auth::id(),
+                                        'updated_by_id'      => Auth::id(),
+                                    ]);
+                                }
+                            }
+                        }
+                    } elseif (!empty($account['credit_amount'])) {
+                        $jvItem = JournalVoucherItem::create([
                             'journal_voucher_id' => $journalVoucher->id,
-                            'account_id'         => $item['account_id'],
-                            'amount'             => $item['credit_amount'],
+                            'account_id'         => $account['account_id'],
+                            'amount'             => $account['credit_amount'],
                             'type'               => 'CREDIT',
                             'created_by_id'      => Auth::id(),
                             'updated_by_id'      => Auth::id(),
-                        ];
+                        ]);
+                        if (!empty($account['projects'])) {
+                            foreach ($account['projects'] as $key => $project) {
+                                if (!empty($project['credit_amount'])) {
+                                    JvItemProject::create([
+                                        'jv_item_id' => $jvItem->id,
+                                        'project_id' => $project['project_id'],
+                                        'amount'     => $project['credit_amount'],
+                                        'type'       => 'CREDIT',
+                                        'created_by_id'      => Auth::id(),
+                                        'updated_by_id'      => Auth::id(),
+                                    ]);
+                                }
+                            }
+                        }
                     }
                 }
 
-                JournalVoucherItem::insert($items);
             }
 
             DB::commit();
