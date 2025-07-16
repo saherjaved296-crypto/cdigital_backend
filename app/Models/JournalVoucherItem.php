@@ -18,4 +18,8 @@ class JournalVoucherItem extends Model
     public function journalVoucher(){
         return $this->belongsTo(JournalVoucher::class,'journal_voucher_id','id');
     }
+
+    public function jvItemProjects(){
+        return $this->hasMany(JvItemProject::class,'jv_item_id','id');
+    }
 }
