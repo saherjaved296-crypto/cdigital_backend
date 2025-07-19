@@ -50,5 +50,17 @@ class AssetController extends Controller
         $assets = $this->assetRepository->getAssets();
         return ResponseHelper::success($assets);
     }
+
+    public function approveAsset($id)
+    {
+        $reponse = $this->assetRepository->approveAsset($id);
+        if($reponse['success'] == true){
+            return ResponseHelper::success($reponse['asset'],200);
+        }
+
+        return ResponseHelper::error($reponse['message'],400);
+    }
+
+
     
 }

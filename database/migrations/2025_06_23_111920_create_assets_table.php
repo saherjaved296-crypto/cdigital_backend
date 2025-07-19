@@ -42,8 +42,10 @@ return new class extends Migration
             $table->enum('condition',['NEW','USED','DAMAGED'])->default('NEW');
             $table->enum('status',['PENDING','APPROVED','REJECTED'])->default('PENDING');
             $table->string('agreement_number')->nullable();
+            $table->date('approved_date')->nullable();
             $table->foreignId('created_by_id')->nullable()->constrained('users','id');
             $table->foreignId('updated_by_id')->nullable()->constrained('users','id');
+            $table->foreignId('approved_by_id')->nullable()->constrained('users','id');
             $table->softDeletes();
             $table->timestamps();
         });

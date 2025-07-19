@@ -8,28 +8,45 @@ use Illuminate\Http\Request;
 
 class AssetDepreciationController extends Controller
 {
-    protected $assetAccumulatedDepreciationRepository;
+    protected $assetDepreciationRepository;
 
-    public function __construct(AssetDepreciationRepositoryInterface $assetAccumulatedDepreciationRepository)
+    public function __construct(AssetDepreciationRepositoryInterface $assetDepreciationRepository)
     {
-        $this->assetAccumulatedDepreciationRepository = $assetAccumulatedDepreciationRepository;
+        $this->assetDepreciationRepository = $assetDepreciationRepository;
     }
 
     public function index()
     {
-        $assetAccumulatedDepreciations = $this->assetAccumulatedDepreciationRepository->all();
+        $assetAccumulatedDepreciations = $this->assetDepreciationRepository->all();
         return ResponseHelper::success($assetAccumulatedDepreciations);
     }
 
     public function show($id)
     {
-        $assetAccumulatedDepreciation = $this->assetAccumulatedDepreciationRepository->find($id);
+        $assetAccumulatedDepreciation = $this->assetDepreciationRepository->find($id);
         return ResponseHelper::success($assetAccumulatedDepreciation);
     }
 
     public function store(Request $request)
     {
-        $response = $this->assetAccumulatedDepreciationRepository->create($request->all());
+        $response = $this->assetDepreciationRepository->create($request->all());
+        if(!$response['success']) {
+            return ResponseHelper::error($response['message'], 400);
+        }
+
+        return ResponseHelper::success($response['data'],201);
+    }
+    
+
+    public function update(Request $request, $id)
+    {
+        $assetAccumulatedDepreciation = $this->assetDepreciationRepository->update($id, $request->all());
+        return ResponseHelper::success($assetAccumulatedDepreciation);
+    }
+
+    public function postAssetDepreciation($id)
+    {
+        $response = $this->assetDepreciationRepository->postAssetDepreciation($id);
         if(!$response['success']) {
             return ResponseHelper::error($response['message'], 400);
         }
@@ -37,21 +54,15 @@ class AssetDepreciationController extends Controller
         return ResponseHelper::success($response['data'],201);
     }
 
-    public function update(Request $request, $id)
-    {
-        $assetAccumulatedDepreciation = $this->assetAccumulatedDepreciationRepository->update($id, $request->all());
-        return ResponseHelper::success($assetAccumulatedDepreciation);
-    }
-
     public function destroy($id)
     {
-        $this->assetAccumulatedDepreciationRepository->delete($id);
+        $this->assetDepreciationRepository->delete($id);
         return ResponseHelper::success(null);
     }
 
     public function calculateDepreciation()
     {
-        $assets = $this->assetAccumulatedDepreciationRepository->calculateDepreciation();
+        $assets = $this->assetDepreciationRepository->calculateDepreciation();
         return ResponseHelper::success($assets);
     }
 }

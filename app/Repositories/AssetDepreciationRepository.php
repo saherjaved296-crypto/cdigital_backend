@@ -3,9 +3,12 @@
 namespace App\Repositories;
 
 use App\Models\Asset;
+use App\Models\Transaction;
 use App\Models\AssetDepreciation;
-use App\Models\AssetDepreciationItem;
+use App\Models\TransactionDetail;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
+use App\Models\AssetDepreciationItem;
 use App\Repositories\Interfaces\AssetDepreciationRepositoryInterface;
 
 class AssetDepreciationRepository implements AssetDepreciationRepositoryInterface
@@ -19,17 +22,32 @@ class AssetDepreciationRepository implements AssetDepreciationRepositoryInterfac
 
     public function all()
     {
-        return $this->model->all();
+        $status =  request()->get('status', '');
+        $row = (int) request('row', 10);
+
+        if ($row < 1 || $row > 100) {
+            abort(400, 'The per-page parameter must be an integer between 1 and 100.');
+        }
+        $AssetDepreciations =  $this->model::CompanyFilter()
+        ->filter(request(['search']))
+        ->when($status, function ($query) use ($status) {
+            $query->where('status', $status);
+        })
+        ->with('assetDepreciationItems.asset',)
+        ->latest()
+        ->paginate($row)->appends(request()->query());
+
+        return $AssetDepreciations;
     }
 
     public function find($id)
     {
-        return $this->model->findOrFail($id);
+        return $this->model->with('assetDepreciationItems.asset.assetExpenseAccount','assetDepreciationItems.asset.asseetAccumulatedDepreciationAccount')->findOrFail($id);
     }
 
     public function create(array $data)
     {
-        $code_response = generateCode('asset_depreciations', 'AD');
+        $code_response = generateCode('asset_depreciations', 'ADV');
         try {
             DB::beginTransaction();
 
@@ -38,6 +56,8 @@ class AssetDepreciationRepository implements AssetDepreciationRepositoryInterfac
                 'code' => $code_response['code'],
                 'number' => $code_response['number'],
                 'asset_account_id' => $data['asset_account_id'] ?? null,
+                'description' => $data['description'],
+                'date' =>  formatDateYmd($data['date']),
                 'from_date' =>  formatDateYmd($data['from_date']),
                 'to_date' =>  formatDateYmd($data['to_date']),
                 'asset_type' => $data['asset_type'],
@@ -80,9 +100,124 @@ class AssetDepreciationRepository implements AssetDepreciationRepositoryInterfac
 
     public function update($id, array $data)
     {
-        $model = $this->model->findOrFail($id);
-        $model->update($data);
-        return $model;
+
+        try {
+            DB::beginTransaction();
+            $this->model->where('id',$id)->update([
+                'asset_account_id' => $data['asset_account_id'] ?? null,
+                'description' => $data['description'],
+                'date' =>  formatDateYmd($data['date']),
+                'from_date' =>  formatDateYmd($data['from_date']),
+                'to_date' =>  formatDateYmd($data['to_date']),
+                'asset_type' => $data['asset_type'],
+                'created_by_id' => auth()->id(),
+            ]);
+
+            AssetDepreciationItem::where('asset_depreciation_id', $id)->delete();
+
+            $assetItems = [];
+
+            foreach ($data['deprecation_assets'] as $item) {
+                $assetItems[] = [
+                    'asset_depreciation_id' => $id,
+                    'asset_id' => $item['asset_id'],
+                    'written_down_value' => $item['written_down_value'],
+                    'accumulated_depreciation' => $item['accumulated_depreciation'],
+                    'current_depreciation' => $item['current_depreciation'],
+                    'depreciation_rate' => $item['depreciation_rate'],
+                    'created_by_id' => auth()->id(),
+                    'updated_by_id' => auth()->id(),
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ];
+            }
+
+            AssetDepreciationItem::insert($assetItems);
+
+            DB::commit();
+            return [
+                'success' => true,
+                'data' => $this->model->findOrFail($id)
+            ];
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            return [
+                'success' => false,
+                'message' => $th->getMessage() ?: 'Asset not found.'
+            ];
+        }
+    }
+
+    public function postAssetDepreciation($id){
+        try {
+            $assetDepreciation = $this->find($id);
+           if ($assetDepreciation->id == $id && $assetDepreciation->status == 'POSTED') {
+                return [
+                    'success' => false,
+                    'message' => "Asset Depreciation already posted."
+                ];
+           }
+
+            DB::beginTransaction();
+           
+                $assetDepreciation->update([
+                    'status'       => 'POSTED',
+                    'approvel_date'       => now(),
+                    'approved_by_id' => Auth::id(),
+                    'updated_by_id'    => Auth::id(),
+                    'updated_at'       => now(),
+                ]);
+
+                $transaction = Transaction::create([
+                    'company_id' => Auth::user()->company_id,
+                    'transactionable_id' => $assetDepreciation->id,
+                    'transactionable_type' => AssetDepreciation::class,
+                    'date' => $assetDepreciation->date,
+                    'created_by_id'    => Auth::id(),
+                    'updated_by_id'    => Auth::id(),
+                ]);
+    
+                // category transaction
+                foreach ($assetDepreciation->assetDepreciationItems as $assetDepreciationItem) {
+                    TransactionDetail::create([
+                        'transaction_id' => $transaction->id,
+                        'chart_of_account_id' => $assetDepreciationItem->asset->expense_account_id,
+                        'amount' => $assetDepreciationItem->current_depreciation,
+                        'type' => 'DEBIT',
+                        'description' => $assetDepreciation->description,
+                        'reference' => $assetDepreciation->code,
+                    ]);
+                    TransactionDetail::create([
+                        'transaction_id' => $transaction->id,
+                        'chart_of_account_id' => $assetDepreciationItem->asset->depreciation_account_id,
+                        'amount' => $assetDepreciationItem->current_depreciation,
+                        'type' => 'CREDIT',
+                        'description' => $assetDepreciation->description,
+                        'reference' => $assetDepreciation->code,
+                    ]);
+
+                    $asset = $assetDepreciationItem->asset;
+                    $asset->update([
+                        'accumulated_depreciation' => $asset->accumulated_depreciation + $assetDepreciationItem->current_depreciation,
+                    ]);
+                }
+
+            DB::commit();
+
+            return [
+                'success' => true,
+                'message' => 'Asset Depreciation posted successfully.',
+                'data' => $assetDepreciation
+            ];
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return [
+                'success' => false,
+                'message' => $e->getMessage() ?: 'Error posting asset depreciation.'
+            ];
+        }
+
+        return $assetDepreciation;
     }
 
     public function delete($id)
@@ -96,6 +231,7 @@ class AssetDepreciationRepository implements AssetDepreciationRepositoryInterfac
 
         $assets = Asset::CompanyFilter()
             ->doesntHave('desposal')
+            ->where('status', 'APPROVED')
             ->where('asset_type', request('asset_type'))
             ->when(request()->has('asset_account_id'), function ($query) {
                 return $query->where('asset_account_id', request('asset_account_id'));
@@ -133,7 +269,7 @@ class AssetDepreciationRepository implements AssetDepreciationRepositoryInterfac
                     'serial_number' => $asset->serial_number,
                     'cost' => $asset->cost,
                     'written_down_value' => $writtenDownValue,
-                    'current_depreciation' => (($writtenDownValue * $asset->depreciation_rate / 100) * $months / 12),
+                    'current_depreciation' => (($writtenDownValue * ($asset->depreciation_rate / 100)) * $months / 12),
                     'accumulated_depreciation' => $asset->accumulated_depreciation,
                     'depreciation_rate' => $asset->depreciation_rate,
                 ];

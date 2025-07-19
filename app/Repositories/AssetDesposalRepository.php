@@ -2,9 +2,11 @@
 
 namespace App\Repositories;
 
+use App\Models\Asset;
 use App\Models\BankCheque;
 use App\Models\Transaction;
 use App\Models\AssetDesposal;
+use App\Models\ChartOfAccount;
 use App\Models\TransactionDetail;
 use Illuminate\Support\Facades\DB;
 use App\Services\Base64FileUploader;
@@ -30,13 +32,13 @@ class AssetDesposalRepository implements AssetDesposalRepositoryInterface
             abort(400, 'The per-page parameter must be an integer between 1 and 100.');
         }
         $AssetDesposals =  $this->model::CompanyFilter()
-        ->with('asset','bankAccount','company', 'attachment', 'reason')
-        ->latest()
-        ->filter(request(['search']))
-        ->when($status, function ($query) use ($status) {
-            $query->where('status', $status);
-        })
-        ->latest()->paginate($row)->appends(request()->query());
+            ->with('asset', 'bankAccount', 'company', 'attachment', 'reason')
+            ->latest()
+            ->filter(request(['search']))
+            ->when($status, function ($query) use ($status) {
+                $query->where('status', $status);
+            })
+            ->latest()->paginate($row)->appends(request()->query());
 
         return $AssetDesposals;
     }
@@ -44,32 +46,31 @@ class AssetDesposalRepository implements AssetDesposalRepositoryInterface
     public function find($id)
     {
         $searchCode = request('code');
-        $AssetDesposal = $this->model->with('bankAccount','asset.assetAccount','asset.assetAccount','asset.assetExpenseAccount','asset.asseetAccumulatedDepreciationAccount','createdBy','chequable','approved_by', 'attachment')
-        ->when(is_numeric($id), function ($query) use ($id) {
-            $query->where('id', $id);
-        })
-        ->when($searchCode, function ($query) use ($searchCode) {
-            $query->orWhere('code', $searchCode);
-        })
-        ->first();
+        $AssetDesposal = $this->model->with('bankAccount', 'asset.assetAccount', 'asset.assetExpenseAccount', 'asset.asseetAccumulatedDepreciationAccount', 'createdBy', 'chequable', 'approved_by', 'attachment')
+            ->when(is_numeric($id), function ($query) use ($id) {
+                $query->where('id', $id);
+            })
+            ->when($searchCode, function ($query) use ($searchCode) {
+                $query->orWhere('code', $searchCode);
+            })
+            ->first();
 
-        if(!$AssetDesposal){
+        if (!$AssetDesposal) {
             return [
-            'success' => false,
-            'message' => 'Asset not found.'
+                'success' => false,
+                'message' => 'Asset not found.'
             ];
         }
         return [
-                'success' => true,
-                'data' => $AssetDesposal
+            'success' => true,
+            'data' => $AssetDesposal
         ];
-        
     }
 
     public function create(array $data)
     {
         // return $data;
-        $code_response = generateCode('asset_desposals','ADV');
+        $code_response = generateCode('asset_desposals', 'ADV');
 
         // return $code_response;
         try {
@@ -82,9 +83,9 @@ class AssetDesposalRepository implements AssetDesposalRepositoryInterface
                 'code' => $code_response['code'],
                 'number' => $code_response['number'],
                 'date' =>  formatDateYmd($data['date']),
-                'cheque_number' => $data['cheque_number'], 
-                'cheque_amount' => $data['cheque_amount'], 
-                'cost_of_sale' => $data['cost_of_sale'], 
+                'cheque_number' => $data['cheque_number'],
+                'cheque_amount' => $data['cheque_amount'],
+                'cost_of_sale' => $data['cost_of_sale'],
                 'description'          => $data['description'],
                 'created_by_id'    => Auth::id(),
                 'updated_by_id'    => Auth::id(),
@@ -103,7 +104,7 @@ class AssetDesposalRepository implements AssetDesposalRepositoryInterface
                 $uploader = new Base64FileUploader();
                 $file = $uploader->upload(request()->attachment, 'Assest/Assets-Desposals');
 
-              $assetDesposal->attachment()->create([
+                $assetDesposal->attachment()->create([
                     'name' => $file['name'],
                     'url' => $file['url'],
                 ]);
@@ -123,8 +124,8 @@ class AssetDesposalRepository implements AssetDesposalRepositoryInterface
     public function update($id, array $data)
     {
         $model = $this->model->findOrFail($id);
-        
-        if(!$model){
+
+        if (!$model) {
             return [
                 'success' => false,
                 'message' => "Assest Desposal not found"
@@ -135,10 +136,10 @@ class AssetDesposalRepository implements AssetDesposalRepositoryInterface
             $model->update([
                 'bank_account_id' => $data['bank_account_id'],
                 'asset_id' => $data['asset_id'],
-                'cheque_number' => $data['cheque_number'], 
+                'cheque_number' => $data['cheque_number'],
                 'date' =>  formatDateYmd($data['date']),
-                'cheque_amount' => $data['cheque_amount'], 
-                'cost_of_sale' => $data['cost_of_sale'], 
+                'cheque_amount' => $data['cheque_amount'],
+                'cost_of_sale' => $data['cost_of_sale'],
                 'description'          => $data['description'],
                 'updated_by_id'    => Auth::id(),
             ]);
@@ -154,7 +155,7 @@ class AssetDesposalRepository implements AssetDesposalRepositoryInterface
                 $uploader = new Base64FileUploader();
                 $file = $uploader->upload(request()->attachment, 'Asset/Assets-Desposals');
 
-              // Check if attachment exists
+                // Check if attachment exists
                 if ($model->attachment) {
                     // update existing attachment
                     $model->attachment()->update([
@@ -180,76 +181,94 @@ class AssetDesposalRepository implements AssetDesposalRepositoryInterface
             throw $e;
         }
     }
-    public function updateAssetDesposalStatus($id,$status){
+
+
+    public function postAssetDesposal($assetDesposalId, $categoryAccountId)
+    {
+
         try {
-            $assetDesposal = $this->model->where('id', $id)
-            ->with(['bank_account','other_bank_payment_items'])
-            ->first();
-           if ($assetDesposal->id == $id && $assetDesposal->status == 'APPROVED') {
-                return [
-                    'success' => false,
-                    'message' => "Other Bank Payment already approved"
-                ];
-           }
+            $assetDesposal = $this->model->where('id', $assetDesposalId)->first();
 
-            $total_debit = collect($assetDesposal->other_bank_payment_items)->sum('amount');
-            $total_credit = $assetDesposal->total_amount;
+            $asset = Asset::where('id', $assetDesposal->asset_id)->first();
 
-           
-            if ($total_debit != $total_credit) {
-                return [
-                    'success' => false,
-                    'message' => "Debit amount and Credit amount must be equal."
-                ];
-            }
+            // $total_debit = collect($assetDesposal->other_bank_payment_items)->sum('amount');
+            // $total_credit = $assetDesposal->total_amount;
+
+
+            // if ($total_debit != $total_credit) {
+            //     return [
+            //         'success' => false,
+            //         'message' => "Debit amount and Credit amount must be equal."
+            //     ];
+            // }
 
             DB::beginTransaction();
-           
-                $assetDesposal->update([
-                    'status'       => 'POSTED',
-                    'approved_by_id' => Auth::id(),
-                    'updated_by_id'    => Auth::id(),
-                    'updated_at'       => now(),
-                ]);
 
-                $transaction = Transaction::create([
-                    'company_id' => Auth::user()->company_id,
-                    'transactionable_id' => $assetDesposal->id,
-                    'transactionable_type' => AssetDesposal::class,
-                    'date' => $assetDesposal->date,
-                    'created_by_id'    => Auth::id(),
-                    'updated_by_id'    => Auth::id(),
-                ]);
-    
-                 // vendor transaction
-                 TransactionDetail::create([
+            $assetDesposal->update([
+                'status'       => 'POSTED',
+                'approved_by_id' => Auth::id(),
+                'updated_by_id'    => Auth::id(),
+                'approved_date' => now(),
+            ]);
+
+            $transaction = Transaction::create([
+                'company_id' => Auth::user()->company_id,
+                'transactionable_id' => $assetDesposal->id,
+                'transactionable_type' => AssetDesposal::class,
+                'date' => $assetDesposal->date,
+                'created_by_id'    => Auth::id(),
+                'updated_by_id'    => Auth::id(),
+            ]);
+
+            // asset transaction
+            TransactionDetail::create([
+                'transaction_id' => $transaction->id,
+                'chart_of_account_id' => $asset->asset_account_id,
+                'amount' => $assetDesposal->cost_of_sale,
+                'type' => 'CREDIT',
+                'description' => $assetDesposal->description,
+                'reference' => $assetDesposal->code,
+            ]);
+
+            // bank transaction
+            TransactionDetail::create([
+                'transaction_id' => $transaction->id,
+                'chart_of_account_id' => $assetDesposal->bank_account_id,
+                'amount' => $assetDesposal->cheque_amount,
+                'type' => 'DEBIT',
+                'description' => $assetDesposal->description,
+                'reference' => $assetDesposal->code,
+            ]);
+
+            // Profit Loss Account
+            if ($assetDesposal->cheque_amount != $assetDesposal->cost_of_sale) {
+                $difference = abs($assetDesposal->cheque_amount - $assetDesposal->cost_of_sale);
+                $type = $assetDesposal->cheque_amount > $assetDesposal->cost_of_sale ? 'CREDIT' : 'DEBIT';
+
+                TransactionDetail::create([
                     'transaction_id' => $transaction->id,
-                    'chart_of_account_id' => $assetDesposal->bank_account->id,
-                    'amount' => $assetDesposal->total_amount,
-                    'type' => 'CREDIT',
+                    'chart_of_account_id' => $categoryAccountId,
+                    'amount' => $difference,
+                    'type' => $type,
                     'description' => $assetDesposal->description,
                     'reference' => $assetDesposal->code,
                 ]);
-                // category transaction
-                foreach ($assetDesposal->other_bank_payment_items as $AssetDesposalItem) {
-                    TransactionDetail::create([
-                        'transaction_id' => $transaction->id,
-                        'chart_of_account_id' => $AssetDesposalItem->account->id,
-                        'amount' => $AssetDesposalItem->amount,
-                        'type' => 'DEBIT',
-                        'description' => $assetDesposal->description,
-                        'reference' => $assetDesposal->code,
-                    ]);
-                }
+            }
 
             DB::commit();
+
+            return [
+                'success' => true,
+                'assetDesposal' => $assetDesposal
+            ];
+
         } catch (\Exception $e) {
             DB::rollBack();
             throw $e;
         }
-
-        return $assetDesposal;
     }
+
+
     public function delete($id)
     {
         $model = $this->model->findOrFail($id);
