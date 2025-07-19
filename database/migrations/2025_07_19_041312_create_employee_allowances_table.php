@@ -13,8 +13,8 @@ return new class extends Migration
     {
         Schema::create('employee_allowances', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('employee_id')->constrained('employees', 'id');
-            $table->foreignId('allowance_id')->constrained('allowances', 'id');
+            $table->foreignId('employee_id')->constrained('employees', 'id')->cascadeOnDelete();
+            $table->foreignId('allowance_id')->constrained('allowances', 'id')->cascadeOnDelete();
             $table->foreignId('created_by_id')->nullable()->constrained('users','id');
             $table->foreignId('updated_by_id')->nullable()->constrained('users','id');
             $table->softDeletes();
