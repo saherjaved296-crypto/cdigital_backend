@@ -15,10 +15,16 @@ class EmployeeController extends Controller
         $this->employeeRepository = $employeeRepository;
     }
 
-    public function index()
+    public function index(Request $request)
     {
-        $employees = $this->employeeRepository->all();
-        return ResponseHelper::success($employees);
+        $itemsPerPage = $request->input('itemsPerPage', 10);
+        $search = $request->input('search', '');
+        $employees = $this->employeeRepository->all($itemsPerPage, $search);
+
+        return response()->json([
+            'success' => true,
+            'data' => $employees, 
+        ]);
     }
 
     public function show($id)
@@ -30,7 +36,10 @@ class EmployeeController extends Controller
     public function store(Request $request)
     {
         $employee = $this->employeeRepository->create($request->all());
-        return ResponseHelper::success($employee,201);
+        if($employee['success'] == true){
+            return ResponseHelper::success($employee['data'],200);
+        }
+        return ResponseHelper::error($employee['message'],400);
     }
 
     public function update(Request $request, $id)

@@ -59,6 +59,8 @@ use App\Repositories\Interfaces\CompanyRepositoryInterface;
 use App\Repositories\Interfaces\ProjectRepositoryInterface;
 
 use App\Repositories\AssetDepreciationRepository;
+use App\Repositories\EmployeeDetailRepository;
+use App\Repositories\EmployeeEducationRepository;
 use App\Repositories\Interfaces\CategoryRepositoryInterface;
 use App\Repositories\Interfaces\CustomerRepositoryInterface;
 use App\Repositories\Interfaces\EmployeeRepositoryInterface;
@@ -99,6 +101,11 @@ use App\Repositories\Interfaces\GLReportsRepositoryInterface;
 use App\Repositories\GLReportsRepository;
 use App\Repositories\Interfaces\CustomerRefundVoucherRepositoryInterface;
 use App\Repositories\Interfaces\AssetDepreciationRepositoryInterface;
+use App\Repositories\Interfaces\EmployeeDetailRepositoryInterface;
+use App\Repositories\Interfaces\EmployeeEducationRepositoryInterface;
+use App\Repositories\Interfaces\OvertimerateRepositoryInterface;
+use App\Repositories\OvertimerateRepository;
+
 class AppServiceProvider extends ServiceProvider
 {
     /**
@@ -150,6 +157,9 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(AssetRepositoryInterface::class, AssetRepository::class);  
         $this->app->bind(AssetDesposalRepositoryInterface::class, AssetDesposalRepository::class);
         $this->app->bind(AssetDepreciationRepositoryInterface::class, AssetDepreciationRepository::class);
+        $this->app->bind(EmployeeDetailRepositoryInterface::class, EmployeeDetailRepository::class);
+        $this->app->bind(EmployeeEducationRepositoryInterface::class, EmployeeEducationRepository::class);
+        $this->app->bind(OvertimerateRepositoryInterface::class, OvertimerateRepository::class);
     }
 
     /**
