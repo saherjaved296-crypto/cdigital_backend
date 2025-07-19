@@ -22,34 +22,37 @@ use App\Http\Controllers\DemographyController;
 use App\Http\Controllers\TaxPaymentController;
 use App\Http\Controllers\BankPaymentController;
 use App\Http\Controllers\SaleInvoiceController;
+use App\Http\Controllers\SalesReportsController;
 use App\Http\Controllers\AssetDesposalController;
 use App\Http\Controllers\GlobalSettingController;
 use App\Http\Controllers\PurchaseOrderController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\ChartOfAccountController;
+use App\Http\Controllers\EmployeeDetailController;
 use App\Http\Controllers\JournalVoucherController;
+use App\Http\Controllers\PaymentReportsController;
 use App\Http\Controllers\AccountCategoryController;
-use App\Http\Controllers\AssetDepreciationController;
 use App\Http\Controllers\PurchaseVoucherController;
+use App\Http\Controllers\ReceiptsReportsController;
 use App\Http\Controllers\RequisitionTypeController;
 use App\Http\Controllers\VendorDebitNoteController;
 use App\Http\Controllers\OtherBankPaymentController;
 use App\Http\Controllers\OtherBankReceiptController;
+use App\Http\Controllers\AssetDepreciationController;
 use App\Http\Controllers\CustomerAndVendorController;
+use App\Http\Controllers\EmployeeEducationController;
+// Reports
 use App\Http\Controllers\PurchaseQuotationController;
 use App\Http\Controllers\VendorBankPaymentController;
 use App\Http\Controllers\BankReconciliationController;
 use App\Http\Controllers\CustomerCreditNoteController;
 use App\Http\Controllers\BankTransferVoucherController;
-// Reports
 use App\Http\Controllers\CustomerBankReceiptController;
 use App\Http\Controllers\PurchaseRequisitionController;
 use App\Http\Controllers\ReportGeneralLedgerController;
 use App\Http\Controllers\CustomerRefundVoucherController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
-use App\Http\Controllers\PaymentReportsController;
-use App\Http\Controllers\SalesReportsController;
-use App\Http\Controllers\ReceiptsReportsController;
+use App\Http\Controllers\OvertimerateController;
 
 Route::post('v1/login', [AuthController::class, 'login']);
 
@@ -269,8 +272,24 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::resource('employee', EmployeeController::class);
         Route::get('get-employees', [EmployeeController::class, 'getEmployees']);
 
-        Route::resource('asset-desposal', AssetDesposalController::class);
+        // Employee Detail
+        Route::get('employee-detail/{employee_id}', [EmployeeDetailController::class, 'index']);
+        Route::post('store-employee-detail', [EmployeeDetailController::class, 'store']);
+        Route::get('show-employee-detail/{id}', [EmployeeDetailController::class, 'show']);
+        Route::put('update-employee-detail/{id}', [EmployeeDetailController::class, 'update']);
+        Route::delete('delete-employee-detail/{id}', [EmployeeDetailController::class, 'destroy']);
+        
+        // Employee Education
+        Route::get('employee-education/{employee_id}', [EmployeeEducationController::class, 'index']);
+        Route::post('store-employee-education', [EmployeeEducationController::class, 'store']);
+        Route::get('show-employee-education/{id}', [EmployeeEducationController::class, 'show']);
+        Route::put('update-employee-education/{id}', [EmployeeEducationController::class, 'update']);
+        Route::delete('delete-employee-education/{id}', [EmployeeEducationController::class, 'destroy']);
 
+        Route::resource('overtime-rate', OvertimerateController::class);
+
+    
+        Route::resource('asset-desposal', AssetDesposalController::class);
         Route::post('post-asset-desposal/{assetDesposalId}/{categoryAccountId}', [AssetDesposalController::class, 'postAssetDesposal']);
 
         // Journal Voucher
