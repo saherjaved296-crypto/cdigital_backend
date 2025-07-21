@@ -53,6 +53,7 @@ use App\Http\Controllers\ReportGeneralLedgerController;
 use App\Http\Controllers\CustomerRefundVoucherController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\OvertimerateController;
+use App\Http\Controllers\TaxruleController;
 
 Route::post('v1/login', [AuthController::class, 'login']);
 
@@ -287,6 +288,8 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::delete('delete-employee-education/{id}', [EmployeeEducationController::class, 'destroy']);
 
         Route::resource('overtime-rate', OvertimerateController::class);
+
+        Route::resource('tax-rule', TaxruleController::class);
 
     
         Route::resource('asset-desposal', AssetDesposalController::class);
