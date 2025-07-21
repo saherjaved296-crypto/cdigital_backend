@@ -32,6 +32,7 @@ use App\Http\Controllers\EmployeeDetailController;
 use App\Http\Controllers\JournalVoucherController;
 use App\Http\Controllers\PaymentReportsController;
 use App\Http\Controllers\AccountCategoryController;
+use App\Http\Controllers\AllowanceController;
 use App\Http\Controllers\PurchaseVoucherController;
 use App\Http\Controllers\ReceiptsReportsController;
 use App\Http\Controllers\RequisitionTypeController;
@@ -260,6 +261,8 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::post('post-customer-refund-voucher/{id}', [CustomerRefundVoucherController::class, 'postCustomerRefundVoucher']);
         
         Route::resource('asset', AssetController::class);
+
+        Route::resource('allowance', AllowanceController::class);
 
         Route::post('approve-asset/{id}', [AssetController::class, 'approveAsset']);
 
