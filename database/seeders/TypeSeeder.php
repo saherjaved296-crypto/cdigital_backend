@@ -39,6 +39,7 @@ class TypeSeeder extends Seeder
             'illness',
             'job_title',
             'education_level',
+            'frequancy',
         ];
 
         $mapped_types = array_map(function ($type) {

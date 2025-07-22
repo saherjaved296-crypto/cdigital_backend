@@ -37,6 +37,7 @@ class TypeItemSeeder extends Seeder
             AccountService::getIllness(),
             AccountService::getJobTitles(),
             AccountService::getEducationLevels(),
+            AccountService::getFrequancies(),
         );
 
         try {

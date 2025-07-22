@@ -206,4 +206,13 @@ class AccountService
             ['value' => 'Professional Certification', 'type' => 'education_level'],
         ];
     }
+    public static function getFrequancies()
+    {
+        return [
+            ['value' => 'Monthly', 'type' => 'frequancy'],
+            ['value' => 'Quarterly', 'type' => 'frequancy'],
+            ['value' => 'Bi Annually', 'type' => 'frequancy'],
+            ['value' => 'Annually', 'type' => 'frequancy'],
+        ];
+    }
 }
