@@ -107,6 +107,14 @@ use App\Repositories\Interfaces\CustomerBankReceiptRepositoryInterface;
 use App\Repositories\Interfaces\PurchaseRequisitionRepositoryInterface;
 use App\Repositories\Interfaces\ReportGeneralLedgerRepositoryInterface;
 use App\Repositories\Interfaces\CustomerRefundVoucherRepositoryInterface;
+use App\Repositories\Interfaces\AssetDepreciationRepositoryInterface;
+use App\Repositories\Interfaces\EmployeeDetailRepositoryInterface;
+use App\Repositories\Interfaces\EmployeeEducationRepositoryInterface;
+use App\Repositories\Interfaces\OvertimerateRepositoryInterface;
+use App\Repositories\Interfaces\TaxruleRepositoryInterface;
+use App\Repositories\OvertimerateRepository;
+use App\Repositories\TaxruleRepository;
+
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -163,6 +171,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(EmployeeEducationRepositoryInterface::class, EmployeeEducationRepository::class);
         $this->app->bind(OvertimerateRepositoryInterface::class, OvertimerateRepository::class);
         $this->app->bind(AllowanceRepositoryInterface::class, AllowanceRepository::class);
+        $this->app->bind(TaxruleRepositoryInterface::class, TaxruleRepository::class);
     }
 
     /**
