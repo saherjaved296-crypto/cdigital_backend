@@ -16,6 +16,7 @@ use App\Repositories\ModuleRepository;
 use App\Repositories\VendorRepository;
 use App\Repositories\CompanyRepository;
 use App\Repositories\ProjectRepository;
+use App\Repositories\TaxruleRepository;
 use Illuminate\Support\ServiceProvider;
 use App\Repositories\CategoryRepository;
 use App\Repositories\CustomerRepository;
@@ -57,7 +58,6 @@ use App\Repositories\PurchaseRequisitionRepository;
 use App\Repositories\ReportGeneralLedgerRepository;
 use App\Repositories\CustomerRefundVoucherRepository;
 use App\Repositories\Interfaces\TaxRepositoryInterface;
-
 use App\Repositories\Interfaces\ItemRepositoryInterface;
 use App\Repositories\Interfaces\RoleRepositoryInterface;
 use App\Repositories\Interfaces\TypeRepositoryInterface;
@@ -67,6 +67,7 @@ use App\Repositories\Interfaces\ModuleRepositoryInterface;
 use App\Repositories\Interfaces\VendorRepositoryInterface;
 use App\Repositories\Interfaces\CompanyRepositoryInterface;
 use App\Repositories\Interfaces\ProjectRepositoryInterface;
+use App\Repositories\Interfaces\TaxruleRepositoryInterface;
 use App\Repositories\Interfaces\CategoryRepositoryInterface;
 use App\Repositories\Interfaces\CustomerRepositoryInterface;
 use App\Repositories\Interfaces\EmployeeRepositoryInterface;
@@ -90,11 +91,9 @@ use App\Repositories\Interfaces\AccountCategoryRepositoryInterface;
 use App\Repositories\Interfaces\PurchaseVoucherRepositoryInterface;
 use App\Repositories\Interfaces\ReceiptsReportsRepositoryInterface;
 use App\Repositories\Interfaces\RequisitionTypeRepositoryInterface;
-
 use App\Repositories\Interfaces\VendorDebitNoteRepositoryInterface;
 use App\Repositories\Interfaces\OtherBankPaymentRepositoryInterface;
 use App\Repositories\Interfaces\OtherBankReceiptRepositoryInterface;
-use App\Repositories\Interfaces\AssetDepreciationRepositoryInterface;
 use App\Repositories\Interfaces\BankReconcilitionRepositoryInterface;
 use App\Repositories\Interfaces\CustomerAndVendorRepositoryInterface;
 use App\Repositories\Interfaces\EmployeeEducationRepositoryInterface;
@@ -107,13 +106,6 @@ use App\Repositories\Interfaces\CustomerBankReceiptRepositoryInterface;
 use App\Repositories\Interfaces\PurchaseRequisitionRepositoryInterface;
 use App\Repositories\Interfaces\ReportGeneralLedgerRepositoryInterface;
 use App\Repositories\Interfaces\CustomerRefundVoucherRepositoryInterface;
-use App\Repositories\Interfaces\AssetDepreciationRepositoryInterface;
-use App\Repositories\Interfaces\EmployeeDetailRepositoryInterface;
-use App\Repositories\Interfaces\EmployeeEducationRepositoryInterface;
-use App\Repositories\Interfaces\OvertimerateRepositoryInterface;
-use App\Repositories\Interfaces\TaxruleRepositoryInterface;
-use App\Repositories\OvertimerateRepository;
-use App\Repositories\TaxruleRepository;
 
 
 class AppServiceProvider extends ServiceProvider
