@@ -53,4 +53,13 @@ class AllowanceController extends Controller
         $this->allowanceRepository->delete($id);
         return ResponseHelper::success(null);
     }
+
+    public function getAllowances()
+    {
+        $response = $this->allowanceRepository->getAllowances();
+        if($response['success'] == false) {
+            return ResponseHelper::error($response['message'], 400);
+        } 
+        return ResponseHelper::success($response['data'],200);
+    }s
 }

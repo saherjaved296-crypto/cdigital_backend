@@ -94,6 +94,7 @@ use App\Repositories\Interfaces\RequisitionTypeRepositoryInterface;
 use App\Repositories\Interfaces\VendorDebitNoteRepositoryInterface;
 use App\Repositories\Interfaces\OtherBankPaymentRepositoryInterface;
 use App\Repositories\Interfaces\OtherBankReceiptRepositoryInterface;
+use App\Repositories\Interfaces\AssetDepreciationRepositoryInterface;
 use App\Repositories\Interfaces\BankReconcilitionRepositoryInterface;
 use App\Repositories\Interfaces\CustomerAndVendorRepositoryInterface;
 use App\Repositories\Interfaces\EmployeeEducationRepositoryInterface;
