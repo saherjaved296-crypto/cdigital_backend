@@ -46,4 +46,10 @@ class OvertimerateController extends Controller
         $this->overtimerateRepository->delete($id);
         return ResponseHelper::success(null);
     }
+
+    public function getOvertimeRates()
+    {
+        $overtimerate = $this->overtimerateRepository->getOvertimeRates();
+        return ResponseHelper::success($overtimerate);
+    }
 }

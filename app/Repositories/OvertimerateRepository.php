@@ -133,4 +133,9 @@ class OvertimerateRepository implements OvertimerateRepositoryInterface
         $model->delete();
         return $model;
     }
+
+    public function getOvertimeRates()
+    {
+        return $this->model->first();
+    }
 }

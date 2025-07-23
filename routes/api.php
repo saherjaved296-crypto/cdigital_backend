@@ -292,6 +292,8 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
 
         Route::resource('overtime-rate', OvertimerateController::class);
 
+        Route::get('get-overtime-rates', [OvertimerateController::class, 'getOvertimeRates']);
+
         Route::resource('tax-rule', TaxruleController::class);
 
     
