@@ -61,5 +61,5 @@ class AllowanceController extends Controller
             return ResponseHelper::error($response['message'], 400);
         } 
         return ResponseHelper::success($response['data'],200);
-    }s
+    }
 }
