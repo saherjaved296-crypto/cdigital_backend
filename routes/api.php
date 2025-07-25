@@ -279,8 +279,8 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         // Employee Detail
         Route::get('employee-detail/{employee_id}', [EmployeeDetailController::class, 'index']);
         Route::post('store-employee-detail', [EmployeeDetailController::class, 'store']);
-        Route::get('show-employee-detail/{id}', [EmployeeDetailController::class, 'show']);
-        Route::put('update-employee-detail/{id}', [EmployeeDetailController::class, 'update']);
+        Route::get('show-employee-detail/{employee_id}', [EmployeeDetailController::class, 'show']);
+        Route::put('update-employee-detail/{employee_id}', [EmployeeDetailController::class, 'update']);
         Route::delete('delete-employee-detail/{id}', [EmployeeDetailController::class, 'destroy']);
         
         // Employee Education

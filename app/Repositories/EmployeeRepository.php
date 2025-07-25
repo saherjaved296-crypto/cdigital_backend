@@ -225,7 +225,7 @@ class EmployeeRepository implements EmployeeRepositoryInterface
         ->when(request()->has('department_id'), function ($query) {
             $query->whereHas('employeeDetail', function ($subQuery){
                 $subQuery->where('department_id', request('department_id'));
-            })->with('employeeDetail.jobTitle');
+            })->with('employeeDetail.jobTitle', 'employeeDetail.department');
         })
         ->get();
     }

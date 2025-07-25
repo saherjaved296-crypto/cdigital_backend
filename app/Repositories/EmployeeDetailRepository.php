@@ -30,9 +30,9 @@ class EmployeeDetailRepository implements EmployeeDetailRepositoryInterface
             ->latest()->paginate($itemsPerPage);
     }
 
-    public function find($id)
+    public function find($employee_id)
     {
-        return $this->model->findOrFail($id);
+        return $this->model->where('employee_id', $employee_id)->first();
     }
 
     public function create(array $data)
@@ -73,30 +73,32 @@ class EmployeeDetailRepository implements EmployeeDetailRepositoryInterface
     }
 
 
-    public function update($id, array $data)
+    public function update($employee_id, array $data)
     {
-        $employee = $this->model->findOrFail($id);
-
         DB::beginTransaction();
 
         try {
-            $employee->update([
-                'job_title_id'       => $data['job_title_id'],
-                'department_id'      => $data['department_id'],
-                'basic_pay'          => $data['basic_pay'],
-                'gross_pay'          => $data['gross_pay'],
-                'joining_date'       => formatDateYmd($data['joining_date']),
-                'account_code'       => $data['account_code'],
-                'bank_account_code'  => $data['bank_account_code'],
-                'bank_account_title' => $data['bank_account_title'],
-                'check_in_time'      => $data['check_in_time'],
-                'working_hours'      => $data['working_hours'],
-                'impresed_account'   => $data['impresed_account'],
-                'adv_account'        => $data['adv_account'],
-                'eobi_number'        => $data['eobi_number'],
-                'ss_number'          => $data['ss_number'],
-                'updated_by_id'      => Auth::id(),
-            ]);
+            $employee = $this->model->updateOrCreate(
+                ['employee_id' => $employee_id],
+                [
+                    'job_title_id'       => $data['job_title_id'],
+                    'department_id'      => $data['department_id'],
+                    'basic_pay'          => $data['basic_pay'],
+                    'gross_pay'          => $data['gross_pay'],
+                    'joining_date'       => formatDateYmd($data['joining_date']),
+                    'account_code'       => $data['account_code'],
+                    'bank_account_code'  => $data['bank_account_code'],
+                    'bank_account_title' => $data['bank_account_title'],
+                    'check_in_time'      => $data['check_in_time'],
+                    'working_hours'      => $data['working_hours'],
+                    'impresed_account'   => $data['impresed_account'],
+                    'adv_account'        => $data['adv_account'],
+                    'eobi_number'        => $data['eobi_number'],
+                    'ss_number'          => $data['ss_number'],
+                    'created_by_id'      => Auth::id(),
+                    'updated_by_id'      => Auth::id(),
+                ]
+            );
 
             DB::commit();
             return $employee;
@@ -105,6 +107,7 @@ class EmployeeDetailRepository implements EmployeeDetailRepositoryInterface
             throw $e;
         }
     }
+
 
 
     public function delete($id)
