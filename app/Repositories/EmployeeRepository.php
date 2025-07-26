@@ -221,6 +221,12 @@ class EmployeeRepository implements EmployeeRepositoryInterface
 
     public function getEmployees()
     {
-        return $this->model->all();
+        return $this->model->CompanyFilter()
+        ->when(request()->has('department_id'), function ($query) {
+            $query->whereHas('employeeDetail', function ($subQuery){
+                $subQuery->where('department_id', request('department_id'));
+            })->with('employeeDetail.jobTitle', 'employeeDetail.department');
+        })
+        ->get();
     }
 }

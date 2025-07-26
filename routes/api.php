@@ -283,8 +283,8 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         // Employee Detail
         Route::get('employee-detail/{employee_id}', [EmployeeDetailController::class, 'index']);
         Route::post('store-employee-detail', [EmployeeDetailController::class, 'store']);
-        Route::get('show-employee-detail/{id}', [EmployeeDetailController::class, 'show']);
-        Route::put('update-employee-detail/{id}', [EmployeeDetailController::class, 'update']);
+        Route::get('show-employee-detail/{employee_id}', [EmployeeDetailController::class, 'show']);
+        Route::put('update-employee-detail/{employee_id}', [EmployeeDetailController::class, 'update']);
         Route::delete('delete-employee-detail/{id}', [EmployeeDetailController::class, 'destroy']);
         
         // Employee Education
@@ -295,6 +295,8 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::delete('delete-employee-education/{id}', [EmployeeEducationController::class, 'destroy']);
 
         Route::resource('overtime-rate', OvertimerateController::class);
+
+        Route::get('get-overtime-rates', [OvertimerateController::class, 'getOvertimeRates']);
 
         Route::resource('tax-rule', TaxruleController::class);
 

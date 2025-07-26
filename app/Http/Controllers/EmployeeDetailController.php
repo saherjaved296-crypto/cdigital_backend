@@ -27,9 +27,9 @@ class EmployeeDetailController extends Controller
         ]);
     }
 
-    public function show($id)
+    public function show($employee_id)
     {
-        $employeeDetail = $this->employeeDetailRepository->find($id);
+        $employeeDetail = $this->employeeDetailRepository->find($employee_id);
         return ResponseHelper::success($employeeDetail);
     }
 
@@ -42,9 +42,9 @@ class EmployeeDetailController extends Controller
         return ResponseHelper::error($employeeDetail['message'],400);
     }
 
-    public function update(Request $request, $id)
+    public function update(Request $request, $employee_id)
     {
-        $employeeDetail = $this->employeeDetailRepository->update($id, $request->all());
+        $employeeDetail = $this->employeeDetailRepository->update($employee_id, $request->all());
         return ResponseHelper::success($employeeDetail);
     }
 
