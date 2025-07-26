@@ -14,14 +14,17 @@ use App\Http\Controllers\ModuleController;
 use App\Http\Controllers\VendorController;
 use App\Http\Controllers\CompanyController;
 use App\Http\Controllers\ProjectController;
+use App\Http\Controllers\TaxruleController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\EmployeeController;
+use App\Http\Controllers\AllowanceController;
 use App\Http\Controllers\PettyCashController;
 use App\Http\Controllers\PvReportsController;
 use App\Http\Controllers\DemographyController;
 use App\Http\Controllers\TaxPaymentController;
 use App\Http\Controllers\BankPaymentController;
 use App\Http\Controllers\SaleInvoiceController;
+use App\Http\Controllers\OvertimerateController;
 use App\Http\Controllers\SalesReportsController;
 use App\Http\Controllers\AssetDesposalController;
 use App\Http\Controllers\GlobalSettingController;
@@ -32,7 +35,6 @@ use App\Http\Controllers\EmployeeDetailController;
 use App\Http\Controllers\JournalVoucherController;
 use App\Http\Controllers\PaymentReportsController;
 use App\Http\Controllers\AccountCategoryController;
-use App\Http\Controllers\AllowanceController;
 use App\Http\Controllers\PurchaseVoucherController;
 use App\Http\Controllers\ReceiptsReportsController;
 use App\Http\Controllers\RequisitionTypeController;
@@ -40,9 +42,10 @@ use App\Http\Controllers\VendorDebitNoteController;
 use App\Http\Controllers\OtherBankPaymentController;
 use App\Http\Controllers\OtherBankReceiptController;
 use App\Http\Controllers\AssetDepreciationController;
-use App\Http\Controllers\CustomerAndVendorController;
-use App\Http\Controllers\EmployeeEducationController;
 // Reports
+use App\Http\Controllers\CustomerAndVendorController;
+use App\Http\Controllers\EmployeeAllowanceController;
+use App\Http\Controllers\EmployeeEducationController;
 use App\Http\Controllers\PurchaseQuotationController;
 use App\Http\Controllers\VendorBankPaymentController;
 use App\Http\Controllers\BankReconciliationController;
@@ -53,8 +56,6 @@ use App\Http\Controllers\PurchaseRequisitionController;
 use App\Http\Controllers\ReportGeneralLedgerController;
 use App\Http\Controllers\CustomerRefundVoucherController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
-use App\Http\Controllers\OvertimerateController;
-use App\Http\Controllers\TaxruleController;
 
 Route::post('v1/login', [AuthController::class, 'login']);
 
@@ -264,6 +265,9 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::resource('asset', AssetController::class);
 
         Route::resource('allowance', AllowanceController::class);
+        Route::get('get-allowances', [AllowanceController::class, 'getAllowances']);
+        
+        Route::resource('employee-allowance', EmployeeAllowanceController::class);
 
         Route::post('approve-asset/{id}', [AssetController::class, 'approveAsset']);
 

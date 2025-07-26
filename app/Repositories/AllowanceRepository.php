@@ -108,4 +108,12 @@ class AllowanceRepository implements AllowanceRepositoryInterface
         $model->delete();
         return $model;
     }
+
+    public function getAllowances(){
+        $allowances = $this->model->CompanyFilter()->get();
+        return [
+            'success' => true,
+            'data' => $allowances,
+        ];
+    }
 }

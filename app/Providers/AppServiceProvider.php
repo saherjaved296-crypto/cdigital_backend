@@ -47,6 +47,7 @@ use App\Repositories\OtherBankReceiptRepository;
 use App\Repositories\AssetDepreciationRepository;
 use App\Repositories\BankReconcilitionRepository;
 use App\Repositories\CustomerAndVendorRepository;
+use App\Repositories\EmployeeAllowanceRepository;
 use App\Repositories\EmployeeEducationRepository;
 use App\Repositories\PurchaseQuotationRepository;
 use App\Repositories\VendorBankPaymentRepository;
@@ -94,8 +95,10 @@ use App\Repositories\Interfaces\RequisitionTypeRepositoryInterface;
 use App\Repositories\Interfaces\VendorDebitNoteRepositoryInterface;
 use App\Repositories\Interfaces\OtherBankPaymentRepositoryInterface;
 use App\Repositories\Interfaces\OtherBankReceiptRepositoryInterface;
+use App\Repositories\Interfaces\AssetDepreciationRepositoryInterface;
 use App\Repositories\Interfaces\BankReconcilitionRepositoryInterface;
 use App\Repositories\Interfaces\CustomerAndVendorRepositoryInterface;
+use App\Repositories\Interfaces\EmployeeAllowanceRepositoryInterface;
 use App\Repositories\Interfaces\EmployeeEducationRepositoryInterface;
 use App\Repositories\Interfaces\PurchaseQuotationRepositoryInterface;
 use App\Repositories\Interfaces\VendorBankPaymentRepositoryInterface;
@@ -106,7 +109,6 @@ use App\Repositories\Interfaces\CustomerBankReceiptRepositoryInterface;
 use App\Repositories\Interfaces\PurchaseRequisitionRepositoryInterface;
 use App\Repositories\Interfaces\ReportGeneralLedgerRepositoryInterface;
 use App\Repositories\Interfaces\CustomerRefundVoucherRepositoryInterface;
-
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -164,6 +166,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(OvertimerateRepositoryInterface::class, OvertimerateRepository::class);
         $this->app->bind(AllowanceRepositoryInterface::class, AllowanceRepository::class);
         $this->app->bind(TaxruleRepositoryInterface::class, TaxruleRepository::class);
+        $this->app->bind(EmployeeAllowanceRepositoryInterface::class, EmployeeAllowanceRepository::class);
     }
 
     /**
