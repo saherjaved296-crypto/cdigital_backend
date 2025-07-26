@@ -38,27 +38,28 @@ class EmployeeAllowanceRepository implements EmployeeAllowanceRepositoryInterfac
 
     public function create(array $data)
     {
+        // return [
+        //         'success' => true,
+        //         'data' => null,
+        //     ];
         try {
-            $allowance = $this->model->create([
-                'company_id' => auth()->user()->company_id,
-                'frequancy_id' => $data['frequancy_id'],
-                'code' => $data['code'],
-                'name' => $data['name'],
-                'type' => $data['type'],
-                'amount_type' => $data['amount_type'],
-                'percentage' => $data['percentage'],
-                'fixed' => $data['fixed'],
-                'total_amount' => $data['total_amount'],
-                'max_amount' => $data['max_amount'],
-                'min_amount' => $data['min_amount'],
-                'salary_limit' => $data['salary_limit'],
-                'age_limit' => $data['age_limit'],
-                'amount_based_on' => $data['amount_based_on'],
-            ]);
+            $allowances = [];
+            foreach ($data['allowances'] as $allowance_id) {
+               $allowances[] = [
+                    'employee_id' => $data['employee_id'],
+                    'allowance_id' => $allowance_id,
+                    'created_by_id' => auth()->user()->id,
+                    'updated_by_id' => auth()->user()->id,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ];
+            }
+
+            $allowance = $this->model->insert($allowances);
 
             return [
                 'success' => true,
-                'data' => $allowance,
+                'data' => null,
             ];
         } catch (\Throwable $th) {
             return [
