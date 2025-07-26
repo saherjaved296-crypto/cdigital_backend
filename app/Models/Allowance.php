@@ -17,4 +17,9 @@ class Allowance extends Model
     {
         return $this->belongsTo(Type::class, 'frequancy_id','id')->whereNotNull('parent_id');
     }
+
+    public function employeeAllowances()
+    {
+        return $this->hasMany(EmployeeAllowance::class, 'allowance_id', 'id');
+    }
 }

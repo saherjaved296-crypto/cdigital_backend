@@ -2,6 +2,7 @@
 
 namespace App\Repositories;
 
+use App\Models\Allowance;
 use App\Models\EmployeeAllowance;
 use App\Repositories\Interfaces\EmployeeAllowanceRepositoryInterface;
 
@@ -14,18 +15,14 @@ class EmployeeAllowanceRepository implements EmployeeAllowanceRepositoryInterfac
         $this->model = $model;
     }
 
-    public function all($itemsPerPage = 10, $search = '')
+    public function all()
     {
-        // return ($search);
-        $status =  request()->get('status', '');
-        return $this->model
-            ->CompanyFilter()
-            ->when($search, function ($query) use ($search) {
-                $query->where('code', 'LIKE', "%{$search}%");
-            })
-            ->when($status, function ($query) use ($status) {
-                $query->where('status', $status);
-            })->latest()->paginate($itemsPerPage);
+        $allowances = Allowance::CompanyFilter()->withCount(['employeeAllowances as is_selected' =>function($query){
+            $query->where('employee_id', request()->employee_id);
+        }])->get();
+
+        return $allowances;
+        
     }
 
     public function find($id)
@@ -38,16 +35,17 @@ class EmployeeAllowanceRepository implements EmployeeAllowanceRepositoryInterfac
 
     public function create(array $data)
     {
-        // return [
-        //         'success' => true,
-        //         'data' => null,
-        //     ];
         try {
+            $this->model->where('employee_id', $data['employee_id'])->forceDelete();
             $allowances = [];
-            foreach ($data['allowances'] as $allowance_id) {
+            foreach ($data['allowances'] as $allowance) {
+
+                if($allowance['is_selected'] == false) {
+                    continue;
+                }
                $allowances[] = [
                     'employee_id' => $data['employee_id'],
-                    'allowance_id' => $allowance_id,
+                    'allowance_id' => $allowance['allowance_id'],
                     'created_by_id' => auth()->user()->id,
                     'updated_by_id' => auth()->user()->id,
                     'created_at' => now(),
