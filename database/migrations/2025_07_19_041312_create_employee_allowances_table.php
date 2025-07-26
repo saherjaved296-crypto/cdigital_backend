@@ -17,6 +17,7 @@ return new class extends Migration
             $table->foreignId('allowance_id')->constrained('allowances', 'id')->cascadeOnDelete();
             $table->foreignId('created_by_id')->nullable()->constrained('users','id');
             $table->foreignId('updated_by_id')->nullable()->constrained('users','id');
+            $table->unique(['employee_id', 'allowance_id'], 'employee_allowance_unique');
             $table->softDeletes();
             $table->timestamps();
         });
