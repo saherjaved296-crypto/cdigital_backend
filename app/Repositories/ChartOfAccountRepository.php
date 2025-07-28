@@ -212,7 +212,7 @@ class ChartOfAccountRepository implements ChartOfAccountRepositoryInterface
     
     public function getChartOfAccounts($account_type=null)
     {
-        return $this->model->CompanyFilter()->where('type', 'DETAIL')
+        $accounts =  $this->model->CompanyFilter()->where('type', 'DETAIL')
         ->when($account_type, function ($query) use ($account_type) {
             $query->where('account_type', $account_type);
         })
@@ -238,7 +238,15 @@ class ChartOfAccountRepository implements ChartOfAccountRepositoryInterface
         ->when(request()->has('with_out_account_id'),function($query) {
             $query->whereNot('id', request()->string('with_out_account_id'));
         })
+        ->when(request()->has('with_parent'),function($query) {
+            $query->whereHas('parentAccount')->with('parentAccount');
+        })
         ->get();
+        if(request()->has('with_parent')) {
+           return $accounts->pluck('parentAccount')->unique('id')->values();
+        }
+        return $accounts;
+        
     }
     
     
