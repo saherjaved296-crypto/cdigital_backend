@@ -68,4 +68,9 @@ class ChartOfAccount extends Model
         return $this->hasMany(Asset::class,'asset_account_id','id');
     }
 
+    public function transactionDetails()
+    {
+        return $this->hasMany(TransactionDetail::class, 'chart_of_account_id', 'id');
+    }
+
 }
