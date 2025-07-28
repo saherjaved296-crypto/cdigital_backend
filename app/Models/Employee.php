@@ -47,9 +47,24 @@ class Employee extends Model
         return $this->belongsTo(Type::class, 'marital_status_id', 'id');
     }
 
-
     public function withLiving()
     {
         return $this->belongsTo(Type::class, 'with_living_id', 'id');
+    }
+
+    public function employeeAllowances()
+    {
+        return $this->hasMany(EmployeeAllowance::class, 'employee_id', 'id')
+            ->whereHas('allowanceDetail', function ($q) {
+                $q->where('type', 'ALLOWANCE');
+            });
+    }
+
+    public function employeeDeductions()
+    {
+        return $this->hasMany(EmployeeAllowance::class, 'employee_id', 'id')
+            ->whereHas('allowanceDetail', function ($q) {
+                $q->where('type', 'DEDUCTION');
+            });
     }
 }

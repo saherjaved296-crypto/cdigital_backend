@@ -109,6 +109,8 @@ use App\Repositories\Interfaces\CustomerBankReceiptRepositoryInterface;
 use App\Repositories\Interfaces\PurchaseRequisitionRepositoryInterface;
 use App\Repositories\Interfaces\ReportGeneralLedgerRepositoryInterface;
 use App\Repositories\Interfaces\CustomerRefundVoucherRepositoryInterface;
+use App\Repositories\Interfaces\PayrollRepositoryInterface;
+use App\Repositories\PayrollRepository;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -167,6 +169,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(AllowanceRepositoryInterface::class, AllowanceRepository::class);
         $this->app->bind(TaxruleRepositoryInterface::class, TaxruleRepository::class);
         $this->app->bind(EmployeeAllowanceRepositoryInterface::class, EmployeeAllowanceRepository::class);
+        $this->app->bind(PayrollRepositoryInterface::class, PayrollRepository::class);
     }
 
     /**

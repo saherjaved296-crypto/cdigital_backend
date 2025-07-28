@@ -56,6 +56,9 @@ use App\Http\Controllers\PurchaseRequisitionController;
 use App\Http\Controllers\ReportGeneralLedgerController;
 use App\Http\Controllers\CustomerRefundVoucherController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\CbrReportsController;
+use App\Http\Controllers\JvReportsController;
+use App\Http\Controllers\PayrollController;
 
 Route::post('v1/login', [AuthController::class, 'login']);
 
@@ -300,6 +303,7 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
 
         Route::resource('tax-rule', TaxruleController::class);
 
+        Route::resource('payroll', PayrollController::class);
     
         Route::resource('asset-desposal', AssetDesposalController::class);
         Route::post('post-asset-desposal/{assetDesposalId}/{categoryAccountId}', [AssetDesposalController::class, 'postAssetDesposal']);
@@ -314,7 +318,7 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::delete('journal-voucher/{type}/{id}', [JournalVoucherController::class, 'destroy']);
         Route::post('post-journal-voucher/{type}/{id}', [JournalVoucherController::class, 'postJournalVoucher']);
 
-        Route::get('get-journal-vouchers', [JournalVoucherController::class, 'getJournalVouchers'])->name('getJournalVouchers');
+        Route::get('get-journal-vouchers', [JournalVoucherController::class, 'getJournalVouchers']);
 
 
 
@@ -364,6 +368,11 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::get('receipts-journals-reports/{modelType}', [ReceiptsReportsController::class, 'receiptsJournals'])->name('receiptsJournals');
 
         Route::get('gl-reports/{modelType}', [ReceiptsReportsController::class, 'GLJournals'])->name('GLJournals');
+
+        Route::get('cbr-batch-printing', [CbrReportsController::class, 'cbrBatchPrinting']);
+
+        Route::get('jv-batch-printing', [JvReportsController::class, 'jvBatchPrinting']);
+
 
 });
 

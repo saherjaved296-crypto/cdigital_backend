@@ -16,8 +16,8 @@ return new class extends Migration
             $table->foreignId('employee_id')->nullable()->constrained('employees','id')->onDelete('cascade');
             $table->foreignId('job_title_id')->nullable()->constrained('types','id')->onDelete('set null');
             $table->foreignId('department_id')->nullable()->constrained('types','id')->onDelete('set null');
-            $table->string('basic_pay')->nullable();
-            $table->string('gross_pay')->nullable();
+            $table->decimal('basic_pay', 20, 2)->default(0);
+            $table->decimal('gross_pay', 20, 2)->default(0);
             $table->date('joining_date')->nullable();
             $table->string('account_code')->nullable();
             $table->string('bank_account_code')->nullable();
