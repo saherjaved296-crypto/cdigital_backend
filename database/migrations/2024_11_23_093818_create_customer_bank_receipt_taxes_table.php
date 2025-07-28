@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('customer_bank_receipt_id')->constrained('customer_bank_receipts','id');
             $table->foreignId('tax_account_id')->constrained('chart_of_accounts','id');
-            $table->double('amount');
+            $table->decimal('amount',20,2);
             $table->foreignId('created_by_id')->nullable()->constrained('users','id');
             $table->foreignId('updated_by_id')->nullable()->constrained('users','id');
             $table->softDeletes();

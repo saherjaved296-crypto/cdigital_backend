@@ -16,8 +16,8 @@ return new class extends Migration
             $table->string('credit_note_no')->unique();
             $table->date('cn_date');
             $table->longText('description')->nullable();
-            $table->double('amount');
-            $table->double('balance');
+            $table->decimal('amount',20,2);
+            $table->decimal('balance',20,2);
             $table->foreignId('sale_id')->nullable()->constrained('sales','id');
             $table->foreignId('account_id')->nullable()->constrained('chart_of_accounts','id');
             $table->foreignId('created_by_id')->nullable()->constrained('users','id');

@@ -1,0 +1,68 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Helpers\ResponseHelper;
+use App\Repositories\Interfaces\AssetDepreciationRepositoryInterface;
+use Illuminate\Http\Request;
+
+class AssetDepreciationController extends Controller
+{
+    protected $assetDepreciationRepository;
+
+    public function __construct(AssetDepreciationRepositoryInterface $assetDepreciationRepository)
+    {
+        $this->assetDepreciationRepository = $assetDepreciationRepository;
+    }
+
+    public function index()
+    {
+        $assetAccumulatedDepreciations = $this->assetDepreciationRepository->all();
+        return ResponseHelper::success($assetAccumulatedDepreciations);
+    }
+
+    public function show($id)
+    {
+        $assetAccumulatedDepreciation = $this->assetDepreciationRepository->find($id);
+        return ResponseHelper::success($assetAccumulatedDepreciation);
+    }
+
+    public function store(Request $request)
+    {
+        $response = $this->assetDepreciationRepository->create($request->all());
+        if(!$response['success']) {
+            return ResponseHelper::error($response['message'], 400);
+        }
+
+        return ResponseHelper::success($response['data'],201);
+    }
+    
+
+    public function update(Request $request, $id)
+    {
+        $assetAccumulatedDepreciation = $this->assetDepreciationRepository->update($id, $request->all());
+        return ResponseHelper::success($assetAccumulatedDepreciation);
+    }
+
+    public function postAssetDepreciation($id)
+    {
+        $response = $this->assetDepreciationRepository->postAssetDepreciation($id);
+        if(!$response['success']) {
+            return ResponseHelper::error($response['message'], 400);
+        }
+
+        return ResponseHelper::success($response['data'],201);
+    }
+
+    public function destroy($id)
+    {
+        $this->assetDepreciationRepository->delete($id);
+        return ResponseHelper::success(null);
+    }
+
+    public function calculateDepreciation()
+    {
+        $assets = $this->assetDepreciationRepository->calculateDepreciation();
+        return ResponseHelper::success($assets);
+    }
+}

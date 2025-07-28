@@ -19,6 +19,9 @@ class ModuleSeeder extends Seeder
         $modules = [
             'Dashboard',
            
+            // For Admin
+            'Taxes',
+            'Sub Category',
             'Item',
             'Company',
             'Project',
@@ -28,28 +31,47 @@ class ModuleSeeder extends Seeder
             'Chart of account',
             'Account category',
 
+            // Purchases
             'Purchase Requisition',
             'Purchase Order',
             'Purchase Quotation',
             'Purchase Voucher',
+            'PV Batch Printing Report',
+            'Account Payable Aging Summery Report',
+
+            // Payments
             'Other Payment',
             'Vendor Bank Payment',
             'Vendor Debit Note',
             'Refund Payment',
             'Tax Payment',
             'Bank Transfer Voucher',
+            'Bank Reconciliation',
+
+            // Sale
             'Sale Invoice',
             'Sale Credit Note',
+
+            // Bank REceipts
             'Sale Bank Receipt',
             'Sale Other Bank Receipt',
+
+            // Foreign Couurency
             'FC Sale Invoice',
             'FC Customer Receipt',
             'FC Credit Note',
+
+            // Jornal Vouchers
             'Journal Vouchers Chief',
             'Journal Voucher',
             'JV Recurring Entry',
-
             'Petty Cash Register',
+
+            // Reports
+            'Report',
+            'Report General Ledger',
+
+            // General Settings
             'User',
             'Role',
             'General Setting',

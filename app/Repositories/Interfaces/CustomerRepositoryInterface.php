@@ -10,5 +10,7 @@ interface CustomerRepositoryInterface
     public function update($id, array $data);
     public function delete($id);
     public function getCustomers();
+    public function getNewCustomers();
+    public function getNewVendors();
 
 }

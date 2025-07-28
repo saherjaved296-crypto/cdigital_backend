@@ -4,10 +4,10 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
-
+use App\Traits\CompanyFilterTrait;
 class CustomerRefundVoucher extends Model
 {
-    use softDeletes;
+    use softDeletes,CompanyFilterTrait;
     protected $guarded=[];
 
 
@@ -15,9 +15,13 @@ class CustomerRefundVoucher extends Model
     {
         return $this->belongsTo(Company::class,'company_id','id');
     }
-    public function customerAccount()
+    public function customer()
     {
-        return $this->belongsTo(ChartOfAccount::class,'customer_account_id','id');
+        return $this->belongsTo(CustomerAndVendor::class,'customer_id','id');
+    }
+
+    public function chequable(){
+        return $this->morphOne(BankCheque::class, 'chequable');
     }
 
     public function bankAccount()
@@ -29,7 +33,9 @@ class CustomerRefundVoucher extends Model
     {
         return $this->belongsTo(CustomerBankReceipt::class,'customer_bank_receipt_id','id');
     }
-
+    public function transaction(){
+        return $this->morphOne(Transaction::class,'transactionable');
+    }
     public function approvedBy()
     {
         return $this->belongsTo(User::class,'approved_by_id','id');
@@ -41,5 +47,12 @@ class CustomerRefundVoucher extends Model
     public function updatedBy()
     {
         return $this->belongsTo(User::class,'updated_by_id','id');
+    }
+    public function attachment(){
+        return $this->morphOne(Image::class,'imageable');
+    }
+    public function reason()
+    {
+        return $this->morphOne(Reason::class, 'reasonable');
     }
 }

@@ -27,7 +27,7 @@ class CustomerRepository implements CustomerRepositoryInterface
             abort(400, 'The per-page parameter must be an integer between 1 and 100.');
         }
 
-        $customers =  $this->model::where('type','CUSTOMER')->select('id','name','ntn_no','email','telephone_no')->filter(request(['search']))->paginate($row)->appends(request()->query());
+        $customers =  $this->model::where('type','CUSTOMER')->select('id','name','ntn_no','email','telephone_no')->filter(request(['search']))->latest()->paginate($row)->appends(request()->query());
        
         
         return $customers;
@@ -62,5 +62,16 @@ class CustomerRepository implements CustomerRepositoryInterface
     {
         return $this->model->where('type', 'CUSTOMER')
         ->whereHas('chartOfAccount')->with('chartOfAccount')->get();
+    } 
+
+    public function getCustomerVendor($type)
+    {
+        $customerVendor = $this->model->where('type',$type)->when('with_out_account');
+        return $this->model->where('type', 'CUSTOMER')->whereNull('chart_of_account_id')->get();
+    } 
+
+    public function getNewVendors()
+    {
+        return $this->model->where('type', 'VENDOR')->whereNull('chart_of_account_id')->get();
     } 
 }

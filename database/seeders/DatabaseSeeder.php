@@ -2,7 +2,9 @@
 
 namespace Database\Seeders;
 
+use App\Models\ChartOfAccount;
 use App\Models\Company;
+use App\Models\Employee;
 use App\Models\User;
 // use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -23,13 +25,22 @@ class DatabaseSeeder extends Seeder
             UserSeeder::class,
             PermissionSeeder::class,
             TypeSeeder::class,
+            TypeItemSeeder::class,
             CategorySeeder::class,
+            AccountCategorySeeder::class,
+            ChartOfAccountSeeder::class,
+            TaxSeeder::class,
             ItemSeeder::class,
             CustomerAndVendorSeeder::class,
-            ProjectSeeder::class,
             DemographySeeder::class,
             RequisitionTypeSeeder::class,
-            PurchaseRequisitionSeeder::class,
+            ProjectSeeder::class,
+            FocalPersonSeeder::class,
+            ProjectSiteSeeder::class,
+            ProjectBoqSeeder::class,
+            EmployeeSeeder::class,
+            // PurchaseRequisitionSeeder::class,
+            
         ]);
     }
 }

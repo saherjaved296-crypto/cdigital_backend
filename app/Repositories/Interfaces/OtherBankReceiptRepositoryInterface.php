@@ -10,4 +10,5 @@ interface OtherBankReceiptRepositoryInterface
     public function update($id, array $data);
     public function updateOtherBankReceiptStatus($id,$status);
     public function delete($id);
+    public function getOtherBankReceipts();
 }

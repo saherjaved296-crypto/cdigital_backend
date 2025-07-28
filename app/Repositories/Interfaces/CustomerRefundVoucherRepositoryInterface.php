@@ -11,4 +11,5 @@ interface CustomerRefundVoucherRepositoryInterface
     public function delete($id);
     public function getCustomerBankReceipts($id);
     public function postCustomerRefundVoucher($id);
+    public function getCustomerRefundVouchers();
 }

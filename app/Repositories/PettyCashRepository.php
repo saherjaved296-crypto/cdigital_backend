@@ -6,13 +6,14 @@ use App\Models\PettyCash;
 use App\Models\Transaction;
 use App\Models\PettyCashItem;
 use App\Models\ChartOfAccount;
+use App\Models\AccountCategory;
 use App\Models\TransactionDetail;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use App\Services\Base64FileUploader;
 use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\ChartOfAccountController;
-use App\Models\AccountCategory;
 use App\Repositories\Interfaces\PettyCashRepositoryInterface;
-use Illuminate\Support\Facades\Log;
 
 class PettyCashRepository implements PettyCashRepositoryInterface
 {
@@ -26,26 +27,50 @@ class PettyCashRepository implements PettyCashRepositoryInterface
     public function all($itemsPerPage = 10, $search = '')
     {
         // return ($search);
+        $status =  request()->get('status', '');
         return $this->model
+        ->CompanyFilter()
         ->when($search, function ($query) use ($search) {
             $query->where('code', 'LIKE', "%{$search}%");
-        })->withSum('pettyCashItems', 'amount')->paginate($itemsPerPage);
+        })
+        ->when($status, function ($query) use ($status) {
+            $query->where('status', $status);
+        })
+        ->withSum('pettyCashItems', 'amount')
+        ->with('attachment', 'reason')->latest()->paginate($itemsPerPage);
     }
-
     public function find($id)
     {
-        return $this->model->with(
+        $searchCode = request('code');
+        $pettycash = $this->model->with(
             [
-                'chartOfAccount','pettyCashItems.chartOfAccount'
-            ])->findOrFail($id);
+                'chartOfAccount','pettyCashItems.chartOfAccount', 'attachment'
+            ])
+        ->when(is_numeric($id), function ($query) use ($id) {
+            $query->where('id', $id);
+        })
+        ->when($searchCode, function ($query) use ($searchCode) {
+            $query->orWhere('code', $searchCode);
+        })
+        ->first();
+
+        if(!$pettycash){
+            return [
+            'success' => false,
+            'message' => 'Petty Cash not found.'
+            ];
+        }
+        return [
+                'success' => true,
+                'data' => $pettycash
+        ];
+        
     }
 
     public function create(array $data)
     {
-        $current_year = date('y');
+        $code_response = generateCode('petty_cashes', 'PC');
 
-        // Generate Voucher Code
-        $code = generateVoucherCode('petty_cashes', 'code', 10, 'PC-', $current_year);
 
 
         // Check if the Petty Cash already exists
@@ -73,7 +98,9 @@ class PettyCashRepository implements PettyCashRepositoryInterface
             // Create Purchase Voucher
             $pettycash = $this->model->create([
                 'company_id' => Auth::user()->company_id,
-                'code' => $code,
+                'date' => formatDateYmd($data['date']),
+                'code' => $code_response['code'],
+                'number' => $code_response['number'],
                 'petty_cash_account_id'=> $data['petty_cash_account_id'],
                 'status' => 'PENDING',
                 'created_by_id'    => Auth::id(),
@@ -81,6 +108,16 @@ class PettyCashRepository implements PettyCashRepositoryInterface
                 'created_at'       => now(),
                 'updated_at'       => now(),
             ]);
+
+            if (!empty(request()->attachment)) {
+                $uploader = new Base64FileUploader();
+                $file = $uploader->upload(request()->attachment, 'pc/petty-cash-registers');
+
+              $pettycash->attachment()->create([
+                    'name' => $file['name'],
+                    'url' => $file['url'],
+                ]);
+            }
 
             // Prepare Purchase Voucher Items for Bulk Insert
             $items = [];
@@ -98,8 +135,6 @@ class PettyCashRepository implements PettyCashRepositoryInterface
                         'updated_by_id'           => Auth::id(),
                     ];
                 }
-                
-
                 PettyCashItem::insert($items);
             }
 
@@ -116,9 +151,9 @@ class PettyCashRepository implements PettyCashRepositoryInterface
 
     public function update($id,array $data)
     {
-        $model = $this->model->findOrFail($id);   
-        // Check if the Petty Cash already exists
-        $total_debit = number_format(collect($data['sale_items'])->sum('amount'), 2, '.', '');
+        $model = $this->model->findOrFail($id); 
+
+        $total_debit = (float) collect($data['sale_items'])->sum('amount');
         $total_credit = (float) $data['cash_in_hand'];
 
 
@@ -142,10 +177,31 @@ class PettyCashRepository implements PettyCashRepositoryInterface
             // Create Purchase Voucher
             $pettycash = $model->update([
                 'company_id' => Auth::user()->company_id,
+                'date' => formatDateYmd($data['date']),
                 'petty_cash_account_id'=> $data['petty_cash_account_id'],
                 'updated_by_id'    => Auth::id(),
                 'updated_at'       => now(),
             ]);
+
+            if (!empty(request()->attachment)) {
+                $uploader = new Base64FileUploader();
+                $file = $uploader->upload(request()->attachment, 'pc/petty-cash-registers');
+
+              // Check if attachment exists
+                if ($model->attachment) {
+                    // update existing attachment
+                    $model->attachment()->update([
+                        'name' => $file['name'],
+                        'url' => $file['url'],
+                    ]);
+                } else {
+                    // create new attachment
+                    $model->attachment()->create([
+                        'name' => $file['name'],
+                        'url' => $file['url'],
+                    ]);
+                }
+            }
 
             // Prepare Purchase Voucher Items for Bulk Insert
             $items = [];
@@ -197,27 +253,28 @@ class PettyCashRepository implements PettyCashRepositoryInterface
 
             DB::beginTransaction();
 
-            if ($petty_cash->id == $id && $petty_cash->status == 'APPROVED') {
+            if ($petty_cash->id == $id && $petty_cash->status == 'POSTED') {
                 return [
                     'success' => false,
                     'message' => "Petty Cash already posted"
                 ];
             }
 
-            $total_credit = number_format(collect($petty_cash->pettyCashItems)->sum('amount'), 2, '.', '');
             $account_id = AccountCategory::where('name', 'Like','%petty cash%')->first()->chart_of_account_id;
-            $total_debit = getAccountAmount($account_id);
+            
+            $total_credit = (float) collect($petty_cash->pettyCashItems)->sum('amount');
+            $total_debit = getAccountAmount($petty_cash->petty_cash_account_id);
+            
             // return $total_debit
             if ($total_debit['balance'] < $total_credit) {
                 return [
                     'success' => false,
-
                     'message' => "Debit amount and Credit amount must be equal." .$total_debit['balance'] .'      '. $total_credit
                 ];
             }
 
             $petty_cash->update([
-                'status' => 'APPROVED',
+                'status' => 'POSTED',
                 'approved_by_id' => Auth::id(),
                 'approval_date' => now(),
             ]);
@@ -266,5 +323,19 @@ class PettyCashRepository implements PettyCashRepositoryInterface
             DB::rollBack();
             throw $e;
         }
+    }
+
+    public function getPettyCahes(){
+        $pettyCashes = $this->model->CompanyFilter()->where('status','POSTED')->get();
+        if(!$pettyCashes){
+            return [
+            'success' => false,
+            'message' => 'Petty Cashes not found.'
+            ];
+        }
+        return [
+            'success' => true,
+            'data' => $pettyCashes,
+        ];
     }
 }

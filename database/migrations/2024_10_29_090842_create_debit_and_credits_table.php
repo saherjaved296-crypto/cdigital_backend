@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('debit_and_credits', function (Blueprint $table) {
             $table->id();
             $table->foreignId('chart_of_account_id')->constrained('chart_of_accounts');
-            $table->double('amount');
+            $table->decimal('amount',20,2);
             $table->foreignId('payment_type_id')->nullable()->comment('deal credit and debit payments')->constrained('types','id');
             $table->string('model');
             $table->string('model_id')->comment('deal polymorphism relations');

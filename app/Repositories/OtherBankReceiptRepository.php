@@ -2,13 +2,14 @@
 
 namespace App\Repositories;
 
-use App\Models\OtherBankReceipt;
-use App\Models\OtherBankReceiptItem;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
-use App\Repositories\Interfaces\OtherBankReceiptRepositoryInterface;
 use App\Models\Transaction;
+use App\Models\OtherBankReceipt;
 use App\Models\TransactionDetail;
+use Illuminate\Support\Facades\DB;
+use App\Models\OtherBankReceiptItem;
+use App\Services\Base64FileUploader;
+use Illuminate\Support\Facades\Auth;
+use App\Repositories\Interfaces\OtherBankReceiptRepositoryInterface;
 
 class OtherBankReceiptRepository implements OtherBankReceiptRepositoryInterface
 {
@@ -21,53 +22,61 @@ class OtherBankReceiptRepository implements OtherBankReceiptRepositoryInterface
 
     public function all()
     {
+        $status =  request()->get('status', '');
         $row = (int) request('row', 10);
 
         if ($row < 1 || $row > 100) {
             abort(400, 'The per-page parameter must be an integer between 1 and 100.');
         }
-        $otherBankReceipt =  $this->model::with('otherBankReceiptItems','company')->filter(request(['search']))->paginate($row)->appends(request()->query());
+        $otherBankReceipt =  $this->model::CompanyFilter()->with('otherBankReceiptItems','company', 'attachment','reason')->filter(request(['search']))
+         ->when($status, function ($query) use ($status) {
+            $query->where('status', $status);
+         })
+        ->latest()->paginate($row)->appends(request()->query());
 
         return $otherBankReceipt;
     }
 
-    public function find($id)
+     public function find($id)
     {
-        return $this->model->with('otherBankReceiptItems.account','bankAccount','createdBy','approvedBy')->findOrFail($id);
-    }
+        $searchCode = request('code');
+        $otherBankReceipt = $this->model->with('otherBankReceiptItems.account','bankAccount','createdBy','approvedBy', 'attachment')
+        ->when(is_numeric($id), function ($query) use ($id) {
+            $query->where('id', $id);
+        })
+        ->when($searchCode, function ($query) use ($searchCode) {
+            $query->orWhere('code', $searchCode);
+        })
+        ->first();
 
+        if(!$otherBankReceipt){
+            return [
+            'success' => false,
+            'message' => 'Other Bank Receipt not found.'
+            ];
+        }
+        return [
+                'success' => true,
+                'data' => $otherBankReceipt
+        ];
+        
+    }
     public function create(array $data)
     {
-        $current_year = date('y');
-        // check that company has record or not
-        $exists = $this->model->where('company_id', Auth::user()->company_id)->exists();
-        if ($exists) {
-            // Get company's last record 
-            $company_last_record = $this->model->where('company_id', Auth::user()->company_id)->latest()->first();
-
-            $get_code = $company_last_record->code;
-
-            $code_number = explode('-',$get_code);
-
-            $newCode = (int) $code_number[2]+1;
-
-            $use_code = str_pad($newCode, 4, '0', STR_PAD_LEFT);
-
-            $code = "BRV-{$current_year}-$use_code";
-        }else{
-             $code = "BRV-{$current_year}-0001";
-        }
+        $code_response = generateCode('other_bank_receipts', 'OBRV');
         try {
             DB::beginTransaction();
             // Create Purchase Voucher
             $otherBankReceipt = $this->model->create([
                 'company_id' => Auth::user()->company_id,
-                'bank_account_id' => $data['chart_of_account_id'],
-                'code' => $code,
-                'date' =>  $data['date'],
-                'cheque_number' => $data['check_no'], 
-                'bill_number' => $data['bill_no'],
-                'total_amount' => $data['amount'], 
+                'bank_account_id' => $data['bank_account_id'],
+                'code' => $code_response['code'],
+                'number' => $code_response['number'],
+                'date' =>  formatDateYmd($data['date']),
+                'cheque_number' => $data['cheque_number'], 
+                'bill_number' => $data['bill_number'],
+                'bill_date' => formatDateYmd($data['bill_date']),
+                'amount' => $data['amount'], 
                 'description'          => $data['description'],
                 'created_by_id'    => Auth::id(),
                 'updated_by_id'    => Auth::id(),
@@ -75,15 +84,25 @@ class OtherBankReceiptRepository implements OtherBankReceiptRepositoryInterface
                 'updated_at'       => now(),
             ]);
 
+            if (!empty(request()->attachment)) {
+                $uploader = new Base64FileUploader();
+                $file = $uploader->upload(request()->attachment, 'sales/other-bank-reciepts');
+
+              $otherBankReceipt->attachment()->create([
+                    'name' => $file['name'],
+                    'url' => $file['url'],
+                ]);
+            }
+
             // Prepare Purchase Voucher Items for Bulk Insert
             $items = [];
 
-            if (!empty($data['other_bank_receipt_items'])) {
-                foreach ($data['other_bank_receipt_items'] as $item) {
+            if (!empty($data['other_accounts'])) {
+                foreach ($data['other_accounts'] as $other_accoun) {
                     $items[] = [
                         'other_bank_receipt_id' =>  $otherBankReceipt->id,
-                        'chart_of_account_id' => $item['account_id'],
-                        'amount'                => $item['amount'],
+                        'chart_of_account_id' => $other_accoun['account_id'],
+                        'amount'                => $other_accoun['amount'],
                         'created_by_id'           => Auth::id(),
                         'updated_by_id'           => Auth::id(),
                     ];
@@ -95,7 +114,7 @@ class OtherBankReceiptRepository implements OtherBankReceiptRepositoryInterface
             DB::commit();
             return [
                 'success' => true,
-                'OtherBankReceipt' => $otherBankReceipt
+                'data' => $otherBankReceipt
             ];
         } catch (\Exception $e) {
             DB::rollBack();
@@ -106,28 +125,48 @@ class OtherBankReceiptRepository implements OtherBankReceiptRepositoryInterface
     public function update($id, array $data)
     {
         $model = $this->model->findOrFail($id);
-        // $model->update($data);
-        // return $model;
+        
         try {
             DB::beginTransaction();
             // Create Purchase Voucher
-            $otherBankReceipt = $model->update([
-                'bank_account_id' => $data['chart_of_account_id'],
-                'date' =>  $data['date'],
-                'cheque_number' => $data['check_no'], 
-                'bill_number' => $data['bill_no'],
-                'total_amount' => $data['amount'], 
+            $model->update([
+                'bank_account_id' => $data['bank_account_id'],
+                'date' =>  formatDateYmd($data['date']),
+                'cheque_number' => $data['cheque_number'], 
+                'bill_number' => $data['bill_number'],
+                'bill_date' => formatDateYmd($data['bill_date']),
+                'amount' => $data['amount'], 
                 'description'          => $data['description'],
                 'updated_by_id'    => Auth::id(),
                 'updated_at'       => now(),
             ]);
 
+            if (!empty(request()->attachment)) {
+                $uploader = new Base64FileUploader();
+                $file = $uploader->upload(request()->attachment, 'sales/other-bank-reciepts');
+
+              // Check if attachment exists
+                if ($model->attachment) {
+                    // update existing attachment
+                    $model->attachment()->update([
+                        'name' => $file['name'],
+                        'url' => $file['url'],
+                    ]);
+                } else {
+                    // create new attachment
+                    $model->attachment()->create([
+                        'name' => $file['name'],
+                        'url' => $file['url'],
+                    ]);
+                }
+            }
+
             // Prepare Purchase Voucher Items for Bulk Insert
             $items = [];
             
-            if (!empty($data['other_bank_receipt_items'])) {
+            if (!empty($data['other_accounts'])) {
                 OtherBankReceiptItem::where('other_bank_receipt_id', $id)->delete();
-                foreach ($data['other_bank_receipt_items'] as $item) {
+                foreach ($data['other_accounts'] as $item) {
                     $items[] = [
                         'other_bank_receipt_id' => $id,
                         'chart_of_account_id' => $item['account_id'],
@@ -142,7 +181,7 @@ class OtherBankReceiptRepository implements OtherBankReceiptRepositoryInterface
             DB::commit();
             return [
                 'success' => true,
-                'OtherBankReceifpt' =>  $otherBankReceipt
+                'OtherBankReceifpt' =>  $model
             ];
         } catch (\Exception $e) {
             DB::rollBack();
@@ -150,23 +189,29 @@ class OtherBankReceiptRepository implements OtherBankReceiptRepositoryInterface
         }
     }
     public function updateOtherBankReceiptStatus($id,$status){
-        $model = $this->model->findOrFail($id);
+        
+        // return [
+        //             'success' => false,
+        //             'message' => $model
+        //         ];
+        // return $model;
         try {
-            $bankReceipt = $this->model->where('id', $id)
+            
+            $otherBankRecepit = $this->model->where('id', $id)
             ->with(['bankAccount','otherBankReceiptItems'])
             ->first();
-           if ($bankReceipt->id == $id && $bankReceipt->status == 'APPROVED') {
+           if ($otherBankRecepit->id == $id && $otherBankRecepit->status == 'POSTED') {
                 return [
                     'success' => false,
                     'message' => "Other Bank Receipt already approved"
                 ];
             }
 
-            $total_debit = collect($bankReceipt->otherBankReceiptItems)->sum('amount');
-            $total_credit = $bankReceipt->total_amount;
+            $total_debit = collect($otherBankRecepit->otherBankReceiptItems)->sum('amount');
+            $total_credit = $otherBankRecepit->amount;
 
            
-            if ($total_debit !== $total_credit) {
+            if ($total_debit != $total_credit) {
                 return [
                     'success' => false,
                     'message' => "Debit amount and Credit amount must be equal."
@@ -174,22 +219,20 @@ class OtherBankReceiptRepository implements OtherBankReceiptRepositoryInterface
             }
             DB::beginTransaction();
             // dd($model->status);
-            if ($model->status=='PENDING') {
                 
                 // Update Purchase Requisition Status
-                $model->update([
+                $otherBankRecepit->update([
                     'status'       => $status,
                     'approved_by_id' => Auth::id(),
                     'updated_by_id'    => Auth::id(),
                     'updated_at'       => now(),
                 ]);
-            }
 
-            if ($status=='APPROVED') {
                 $transaction = Transaction::create([
                     'company_id' => Auth::user()->company_id,
-                    'transactionable_id' => $bankReceipt->id,
+                    'transactionable_id' => $otherBankRecepit->id,
                     'transactionable_type' => OtherBankReceipt::class,
+                    'date' => $otherBankRecepit->date,
                     'created_by_id'    => Auth::id(),
                     'updated_by_id'    => Auth::id(),
                 ]);
@@ -197,24 +240,23 @@ class OtherBankReceiptRepository implements OtherBankReceiptRepositoryInterface
                  // vendor transaction
                  TransactionDetail::create([
                     'transaction_id' => $transaction->id,
-                    'chart_of_account_id' => $bankReceipt->bankAccount->id,
-                    'amount' => $bankReceipt->total_amount,
+                    'chart_of_account_id' => $otherBankRecepit->bank_account_id,
+                    'amount' => $otherBankRecepit->amount,
                     'type' => 'CREDIT',
-                    'description' => $bankReceipt->description,
-                    'reference' => $bankReceipt->code,
+                    'description' => $otherBankRecepit->description,
+                    'reference' => $otherBankRecepit->code,
                 ]);
                 // category transaction
-                foreach ($bankReceipt->otherBankReceiptItems as $otherBankReceiptItem) {
+                foreach ($otherBankRecepit->otherBankReceiptItems as $otherBankReceiptItem) {
                     TransactionDetail::create([
                         'transaction_id' => $transaction->id,
                         'chart_of_account_id' => $otherBankReceiptItem->account->id,
                         'amount' => $otherBankReceiptItem->amount,
                         'type' => 'DEBIT',
-                        'description' => $bankReceipt->description,
-                        'reference' => $bankReceipt->code,
+                        'description' => $otherBankRecepit->description,
+                        'reference' => $otherBankRecepit->code,
                     ]);
                 }
-            }
 
             DB::commit();
         } catch (\Exception $e) {
@@ -222,12 +264,35 @@ class OtherBankReceiptRepository implements OtherBankReceiptRepositoryInterface
             throw $e;
         }
 
-        return $model;
+        return [
+                    'success' => true,
+                    'otherBankRecepit' => $otherBankRecepit
+                ];
+
     }
     public function delete($id)
     {
         $model = $this->model->findOrFail($id);
         $model->delete();
         return $model;
+    }
+
+    public function getOtherBankReceipts(){
+        $otherBankPaymentsReceipts = $this->model
+        ->CompanyFilter()
+         ->when(request()->boolean('is_posted'), function ($query) {
+                $query->where('status','POSTED');
+        })
+        ->get();
+        if(!$otherBankPaymentsReceipts){
+            return [
+            'success' => false,
+            'message' => 'Other Bank Payments Receipts not found.'
+            ];
+        }
+        return [
+            'success' => true,
+            'data' => $otherBankPaymentsReceipts,
+        ];
     }
 }

@@ -21,7 +21,7 @@ class AccountCategoryRepository implements AccountCategoryRepositoryInterface
             ->when($search, function ($query) use ($search) {
                 $query->where('name', 'LIKE', "%{$search}%");
             })
-            ->paginate($itemsPerPage);
+            ->latest()->paginate($itemsPerPage);
     }
 
     public function find($id)
@@ -33,7 +33,6 @@ class AccountCategoryRepository implements AccountCategoryRepositoryInterface
     {
         return $this->model->create([
             'company_id' => auth()->user()->company_id,
-            'chart_of_account_id' => $data['chart_of_account_id'],
             'name' => $data['name'],
             'code' => $data['code'],
             'description' => $data['description'],
@@ -53,5 +52,18 @@ class AccountCategoryRepository implements AccountCategoryRepositoryInterface
         $model = $this->model->findOrFail($id);
         $model->delete();
         return $model;
+    }
+
+    public function getAccountCategories()
+    {
+        return $this->model->when(request()->has('with_out_linkage'), function ($query) {
+            if (request()->boolean('with_out_linkage')) {
+                $query->whereDoesntHave('chartOfAccount');
+            }
+        })->when(request()->has('with_account_id'), function ($query) {
+            $query->orWhereHas('chartOfAccount', function ($Query) {
+                $Query->where('id', request()->input('with_account_id'));
+            });
+        })->get();
     }
 }

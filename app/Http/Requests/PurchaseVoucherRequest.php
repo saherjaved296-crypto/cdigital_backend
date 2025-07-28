@@ -17,11 +17,11 @@ class PurchaseVoucherRequest extends FormRequest
     public function rules()
     {
         return [
-            'purchase_order_id' => 'required|integer',
+            'purchase_requisition_id' => 'required|integer',
             'date' => 'required|date',
             'bill_invoice_date' => 'required|date',
             'bill_invoice_number' => 'required',
-            'amount' => 'required|integer',
+            'total_net_amount' => 'required',
             'description' => 'required|string|max:500',
             'created_by_id' => 'nullable|integer',
             'updated_by_id' => 'nullable|integer',

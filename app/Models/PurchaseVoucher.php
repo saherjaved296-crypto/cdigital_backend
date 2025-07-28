@@ -2,12 +2,14 @@
 
 namespace App\Models;
 
+use App\Traits\CompanyFilterTrait;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Eloquent\Relations\MorphToMany;
 
 class PurchaseVoucher extends Model
 {
-    use softDeletes;
+    use softDeletes,CompanyFilterTrait;
     protected $guarded=[];
 
 
@@ -20,8 +22,22 @@ class PurchaseVoucher extends Model
     public function purchaseVoucherItems(){
         return $this->hasMany(PurchaseVoucherItem::class);
     }
+    public function purchaseVoucherTaxes(){
+        return $this->hasMany(PurchaseVoucherTax::class,'purchase_voucher_id','id');
+    }
     public function vendor(){
-        return $this->belongsTo(CustomerAndVendor::class,'vendor_id','id')->where('type','VENDOR');
+        return $this->belongsTo(ChartOfAccount::class,'vendor_account_id','id');
+    }
+    public function debitNotes(){
+        return $this->hasMany(VendorDebitNote::class,'purchase_voucher_id','id');
+    }
+    public function dnAdjustments(): MorphToMany
+    {
+        return $this->morphedByMany(VendorDebitNote::class, 'adjustmentable')->withPivot('amount');
+    }
+    public function vbpvAdjustments(): MorphToMany
+    {
+        return $this->morphedByMany(VendorBankPayment::class, 'adjustmentable')->withPivot('amount');
     }
     public function postedBy(){
         return $this->belongsTo(User::class,'posted_by_id','id');
@@ -33,5 +49,17 @@ class PurchaseVoucher extends Model
     public function createdBy()
     {
         return $this->belongsTo(User::class,'created_by_id','id');
+    }
+    public function attachment(){
+        return $this->morphOne(Image::class,'imageable');
+    }
+    public function reason()
+    {
+        return $this->morphOne(Reason::class, 'reasonable');
+    }
+
+    public function pvVbpvs()
+    {
+        return $this->hasMany(PvVbpv::class, 'purchase_voucher_id', 'id');
     }
 }

@@ -3,31 +3,45 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use App\Traits\CompanyFilterTrait;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class PurchaseQuotation extends Model
 {
-    use softDeletes;
+    use softDeletes,CompanyFilterTrait;
     protected $guarded=[];
 
-    public function purchase_requisition()
-    {
-        return $this->belongsTo(PurchaseRequisition::class, 'purchase_requisition_id');
-    }
 
-    public function purchaseQuotationItems()
+    public function company()
     {
-        return $this->hasMany(PurchaseQuotationItem::class, 'purchase_quotation_id','id');
+        return $this->belongsTo(Company::class, 'company_id', 'id');
     }
-
     public function vendor()
     {
         return $this->belongsTo(CustomerAndVendor::class, 'vendor_id', 'id');
+    }
+
+    public function project()
+    {
+        return $this->belongsTo(Projects::class, 'project_id', 'id');
+    }
+    public function purchaseQuotationItems()
+    {
+        return $this->hasMany(PurchaseQuotationItem::class, 'purchase_quotation_id','id');
     }
 
     public function purchaseOrders()
     {
         return $this->hasOne(PurchaseOrder::class, 'purchase_quotation_id','id');
     }
+    public function attachment(){
+        return $this->morphOne(Image::class,'imageable');
+    }
+
+    public function reason()
+    {
+        return $this->morphOne(Reason::class, 'reasonable');
+    }
+
 
 }

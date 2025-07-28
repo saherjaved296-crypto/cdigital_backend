@@ -2,12 +2,14 @@
 
 namespace App\Repositories;
 
+use App\Models\JvItemProject;
 use App\Models\Transaction;
 use App\Models\JournalVoucher;
 use App\Models\TransactionDetail;
 use App\Models\JournalVoucherItem;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use App\Services\Base64FileUploader;
 use Illuminate\Support\Facades\Auth;
 use App\Repositories\Interfaces\JournalVoucherRepositoryInterface;
 
@@ -22,92 +24,141 @@ class JournalVoucherRepository implements JournalVoucherRepositoryInterface
 
     public function all($type, $itemsPerPage, $search)
     {
-        return $this->model->where('type', $type)
+        $status =  request()->get('status', '');
+        return $this->model
+            ->CompanyFilter()
+            ->where('type', $type)
             ->when($search, function ($query) use ($search) {
                 $query->where('code', 'LIKE', "%{$search}%");
-            })->paginate($itemsPerPage);
+            })
+            ->when($status, function ($query) use ($status) {
+                    $query->where('status', $status);
+            })
+            ->with('attachment', 'reason')->latest()->paginate($itemsPerPage);
     }
 
     public function find($type, $id)
     {
-        return $this->model->where('type', $type)->with(
+        $searchCode = request('code');
+        $journalVoucher = $this->model->where('type', $type)->with(
             [
-                'journalVoucherItems.chartOfAccount','creator','approver'
+                'journalVoucherItems.chartOfAccount',
+                'journalVoucherItems.jvItemProjects',
+                'attachment',
+                'createdBy',
+                'approvedBy'
             ]
-        )->findOrFail($id);
+        )
+        ->when(is_numeric($id), function ($query) use ($id) {
+            $query->where('id', $id);
+        })
+        ->when($searchCode, function ($query) use ($searchCode) {
+            $query->where('code', $searchCode);
+        })
+        ->first();
+        
+        if(!$journalVoucher){
+            return [
+            'success' => false,
+            'message' => 'Journal Voucher not found.'
+            ];
+        }
+        return [
+                'success' => true,
+                'data' => $journalVoucher
+        ];
+        
     }
 
     public function create($type, array $data)
     {
-        $current_year = date('y');
-        $prefix = $type == 'JOURNAL_VOUCHER' ? 'JV-' : 'CJV-';
-        // Generate Voucher Code
-        $code = generateVoucherCode('journal_vouchers', 'code', 11, $prefix, $current_year);
-
-
-        // Check if the bank transfer voucher already exists
-        $total_debit = number_format(collect($data['account_info'])->sum('amount'), 2, '.', '');
-        $total_credit = number_format(collect($data['bank_to'])->sum('amount'), 2, '.', '');
-
-
-        if ($total_debit !== $total_credit) {
-            return [
-                'success' => false,
-                'message' => "Debit amount and Credit amount must be equal."
-            ];
-        }
+        $code_response = generateCode('journal_vouchers', 'JV');
 
         try {
             DB::beginTransaction();
 
-            // Create Purchase Voucher
             $JournalVoucher = $this->model->create([
                 'company_id' => Auth::user()->company_id,
-                'code' => $code,
+                'code' => $code_response['code'],
+                'number' => $code_response['number'],
                 'date' => formatDateYmd($data['date']),
                 'refrence_number' => $data['refrence_number'],
-                'total_amount' => $data['total_amount'],
+                'type' => $data['type'],
                 'description'          => $data['description'],
-                'type' => $type,
-                'created_by_id'    => Auth::id(),
+               'created_by_id'    => Auth::id(),
                 'updated_by_id'    => Auth::id(),
                 'created_at'       => now(),
                 'updated_at'       => now(),
             ]);
-            
 
-            // Prepare Purchase Voucher Items for Bulk Insert
-            $items = [];
+            if (!empty(request()->attachment)) {
+                $uploader = new Base64FileUploader();
+                $file = $uploader->upload(request()->attachment, 'gl/journal-vouchers');
 
-            if (!empty($data['account_info']) && !empty($data['bank_to'])) {
-                foreach ($data['account_info'] as $item) {
-                    $items[] = [
-                        'journal_voucher_id' => $JournalVoucher->id,
-                        'account_id' => $item['account_id'],
-                        'amount'                => $item['amount'],
-                        'type' => 'TRANSFER_FROM',
-                        'created_by_id'           => Auth::id(),
-                        'updated_by_id'           => Auth::id(),
-                    ];
-                }
-                foreach ($data['bank_to'] as $item) {
-                    $items[] = [
-                        'journal_voucher_id' => $JournalVoucher->id,
-                        'account_id' => $item['account_id'],
-                        'amount' => $item['amount'],
-                        'type' => 'TRANSFER_TO',
-                        'created_by_id'           => Auth::id(),
-                        'updated_by_id'           => Auth::id(),
-                    ];
-                }
-
-                JournalVoucherItem::insert($items);
+              $JournalVoucher->attachment()->create([
+                    'name' => $file['name'],
+                    'url' => $file['url'],
+                ]);
             }
+
+            if (!empty($data['accounts'])) {
+                foreach ($data['accounts'] as $account) {
+                    if (!empty($account['debit_amount'])) {
+                        $jvItem = JournalVoucherItem::create([
+                            'journal_voucher_id' => $JournalVoucher->id,
+                            'account_id'         => $account['account_id'],
+                            'amount'             => $account['debit_amount'],
+                            'type'               => 'DEBIT',
+                            'created_by_id'      => Auth::id(),
+                            'updated_by_id'      => Auth::id(),
+                        ]);
+                        if (!empty($account['projects'])) {
+                            foreach ($account['projects'] as $key => $project) {
+                                if (!empty($project['debit_amount'])) {
+                                    JvItemProject::create([
+                                        'jv_item_id' => $jvItem->id,
+                                        'project_id' => $project['project_id'],
+                                        'amount'     => $project['debit_amount'],
+                                        'type'       => 'DEBIT',
+                                        'created_by_id'      => Auth::id(),
+                                        'updated_by_id'      => Auth::id(),
+                                    ]);
+                                }
+                            }
+                        }
+                    } elseif (!empty($account['credit_amount'])) {
+                        $jvItem = JournalVoucherItem::create([
+                            'journal_voucher_id' => $JournalVoucher->id,
+                            'account_id'         => $account['account_id'],
+                            'amount'             => $account['credit_amount'],
+                            'type'               => 'CREDIT',
+                            'created_by_id'      => Auth::id(),
+                            'updated_by_id'      => Auth::id(),
+                        ]);
+                        if (!empty($account['projects'])) {
+                            foreach ($account['projects'] as $key => $project) {
+                                if (!empty($project['credit_amount'])) {
+                                    JvItemProject::create([
+                                        'jv_item_id' => $jvItem->id,
+                                        'project_id' => $project['project_id'],
+                                        'amount'     => $project['credit_amount'],
+                                        'type'       => 'CREDIT',
+                                        'created_by_id'      => Auth::id(),
+                                        'updated_by_id'      => Auth::id(),
+                                    ]);
+                                }
+                            }
+                        }
+                    }
+                }
+
+            }
+
 
             DB::commit();
             return [
                 'success' => true,
-                'bankTransferVoucher' => $JournalVoucher
+                'journalVoucher' => $JournalVoucher
             ];
         } catch (\Exception $e) {
             DB::rollBack();
@@ -117,62 +168,96 @@ class JournalVoucherRepository implements JournalVoucherRepositoryInterface
 
     public function update($type, $id, array $data)
     {
-        
-        $total_debit = number_format(collect($data['account_info'])->sum('amount'), 2, '.', '');
-        $total_credit = number_format(collect($data['bank_to'])->sum('amount'), 2, '.', '');
-
-
-        if ($total_debit !== $total_credit) {
-            return [
-                'success' => false,
-                'message' => "Debit amount and Credit amount must be equal."
-            ];
-        }
 
         try {
-            $model = $this->model->where('id', $id)
-            ->where('type', $type)
-            ->firstOrFail();
+            $journalVoucher = $this->model->where('id', $id)->where('type', $type)->firstOrFail();
+
             DB::beginTransaction();
 
-            // Update Purchase Voucher
-            $journalVoucher = $model->update([
-                'company_id' => Auth::user()->company_id,
+            $journalVoucher->update([
                 'date' => formatDateYmd($data['date']),
                 'refrence_number' => $data['refrence_number'],
-                'total_amount' => $data['total_amount'],
+                'type' => $data['type'],
                 'description'          => $data['description'],
                 'updated_by_id'    => Auth::id(),
                 'updated_at'       => now(),
             ]);
 
-            // Prepare Purchase Voucher Items for Bulk Insert
+            if (!empty(request()->attachment)) {
+                $uploader = new Base64FileUploader();
+                $file = $uploader->upload(request()->attachment, 'gl/journal-vouchers');
+
+              // Check if attachment exists
+                if ($journalVoucher->attachment) {
+                    // update existing attachment
+                    $journalVoucher->attachment()->update([
+                        'name' => $file['name'],
+                        'url' => $file['url'],
+                    ]);
+                } else {
+                    // create new attachment
+                    $journalVoucher->attachment()->create([
+                        'name' => $file['name'],
+                        'url' => $file['url'],
+                    ]);
+                }
+            }
+
+            // Prepare Journal Voucher Items for Bulk Insert
             $items = [];
 
-            if (!empty($data['account_info']) && !empty($data['bank_to'])) {
-                JournalVoucherItem::where('journal_voucher_id', $id)->delete();
-                foreach ($data['account_info'] as $item) {
-                    $items[] = [
-                        'journal_voucher_id' => $id,
-                        'account_id' => $item['account_id'],
-                        'amount'                => $item['amount'],
-                        'type' => 'TRANSFER_FROM',
-                        'created_by_id'           => Auth::id(),
-                        'updated_by_id'           => Auth::id(),
-                    ];
-                }
-                foreach ($data['bank_to'] as $item) {
-                    $items[] = [
-                        'journal_voucher_id' => $id,
-                        'account_id' => $item['account_id'],
-                        'amount' => $item['amount'],
-                        'type' => 'TRANSFER_TO',
-                        'created_by_id'           => Auth::id(),
-                        'updated_by_id'           => Auth::id(),
-                    ];
+            JournalVoucherItem::where('journal_voucher_id', $journalVoucher->id)->delete();
+            if (!empty($data['accounts'])) {
+                foreach ($data['accounts'] as $account) {
+                    if (!empty($account['debit_amount'])) {
+                        $jvItem = JournalVoucherItem::create([
+                            'journal_voucher_id' => $journalVoucher->id,
+                            'account_id'         => $account['account_id'],
+                            'amount'             => $account['debit_amount'],
+                            'type'               => 'DEBIT',
+                            'created_by_id'      => Auth::id(),
+                            'updated_by_id'      => Auth::id(),
+                        ]);
+                        if (!empty($account['projects'])) {
+                            foreach ($account['projects'] as $key => $project) {
+                                if (!empty($project['debit_amount'])) {
+                                    JvItemProject::create([
+                                        'jv_item_id' => $jvItem->id,
+                                        'project_id' => $project['project_id'],
+                                        'amount'     => $project['debit_amount'],
+                                        'type'       => 'DEBIT',
+                                        'created_by_id'      => Auth::id(),
+                                        'updated_by_id'      => Auth::id(),
+                                    ]);
+                                }
+                            }
+                        }
+                    } elseif (!empty($account['credit_amount'])) {
+                        $jvItem = JournalVoucherItem::create([
+                            'journal_voucher_id' => $journalVoucher->id,
+                            'account_id'         => $account['account_id'],
+                            'amount'             => $account['credit_amount'],
+                            'type'               => 'CREDIT',
+                            'created_by_id'      => Auth::id(),
+                            'updated_by_id'      => Auth::id(),
+                        ]);
+                        if (!empty($account['projects'])) {
+                            foreach ($account['projects'] as $key => $project) {
+                                if (!empty($project['credit_amount'])) {
+                                    JvItemProject::create([
+                                        'jv_item_id' => $jvItem->id,
+                                        'project_id' => $project['project_id'],
+                                        'amount'     => $project['credit_amount'],
+                                        'type'       => 'CREDIT',
+                                        'created_by_id'      => Auth::id(),
+                                        'updated_by_id'      => Auth::id(),
+                                    ]);
+                                }
+                            }
+                        }
+                    }
                 }
 
-                JournalVoucherItem::insert($items);
             }
 
             DB::commit();
@@ -188,7 +273,7 @@ class JournalVoucherRepository implements JournalVoucherRepositoryInterface
 
     public function delete($type, $id)
     {
-        Log::info($type.$id);
+        Log::info($type . $id);
         $model = $this->model->findOrFail($id);
         $model->delete();
         return $model;
@@ -198,77 +283,76 @@ class JournalVoucherRepository implements JournalVoucherRepositoryInterface
     {
         try {
 
-            $journal_voucher = $this->model->where('id', $id)
-                ->with(['journalVoucherItems'])
-                ->first();
+            $journalVoucher = $this->model->where('id', $id)->with(['journalVoucherItems'])->first();
 
+            $total_debit = (float) collect($journalVoucher->journalVoucherItems)
+                ->where('type', 'DEBIT')
+                ->sum('amount');
+
+            $total_credit = (float) collect($journalVoucher->journalVoucherItems)
+                ->where('type', 'CREDIT')
+                ->sum('amount');
+
+
+            if ($total_debit != $total_credit) {
+                return [
+                    'success' => false,
+                    'message' => "Debit amount and Credit amount must be equal."
+                ];
+            }
             DB::beginTransaction();
 
-            if ($journal_voucher->id == $id && $journal_voucher->status == 'POSTED') {
-                return [
-                    'success' => false,
-                    'message' => "Journal Vouhcer already posted"
-                ];
-            }
-
-            $total_debit = (float) collect($journal_voucher->journalVoucherItems)->sum('amount');
-            $total_credit = (float) $journal_voucher->total_amount;
-
-            if ($total_debit !== $total_credit) {
-                return [
-                    'success' => false,
-                    'message' => "Debit amount and Credit amount must be equal." . $total_debit . $total_credit
-                ];
-            }
-
-            $journal_voucher->update([
-                'status' => 'APPROVED',
+            $journalVoucher->update([
+                'status' => 'POSTED',
                 'approved_by_id' => Auth::id(),
                 'approved_date' => now(),
             ]);
 
             $transaction = Transaction::create([
                 'company_id' => Auth::user()->company_id,
-                'transactionable_id' => $journal_voucher->id,
+                'transactionable_id' => $journalVoucher->id,
                 'transactionable_type' => JournalVoucher::class,
+                'date' => $journalVoucher->date,
                 'created_by_id'    => Auth::id(),
                 'updated_by_id'    => Auth::id(),
             ]);
 
-            
-            // category transaction
-            foreach ($journal_voucher->journalVoucherItems as $item) {
-                // transfer freom =>credit
 
-                if($item->type == 'TRANSFER_FROM'){
-                    $item_has_amount = ItemhasAmount($item,'DEBIT');
-                    
-                    if($item_has_amount['success'] == false){
-                        return [
-                            'success'=>$item_has_amount['success'],
-                           'message'=> $item_has_amount['message'],
-                        ];
-                    }
-                }
-                    TransactionDetail::create([
-                        'transaction_id' => $transaction->id,
-                        'chart_of_account_id' => $item->account_id,
-                        'amount' => $item->amount,
-                        'type'=> $item->type === 'TRANSFER_FROM' ? 'CREDIT' : 'DEBIT',
-                        'description' => $journal_voucher->description,
-                        'reference' => $journal_voucher->code,
-                    ]);
+            // items transaction
+            foreach ($journalVoucher->journalVoucherItems as $item) {
+                TransactionDetail::create([
+                    'transaction_id' => $transaction->id,
+                    'chart_of_account_id' => $item->account_id,
+                    'amount' => $item->amount,
+                    'type' => $item->type,
+                    'description' => $journalVoucher->description,
+                    'reference' => $journalVoucher->code,
+                ]);
             }
 
 
             DB::commit();
             return [
                 'success' => true,
-                'bankTransfer' => $journal_voucher
+                'journalVoucher' => $journalVoucher
             ];
         } catch (\Exception $e) {
             DB::rollBack();
             throw $e;
         }
+    }
+
+    public function getJournalVouchers(){
+        $journalVouchers = $this->model->CompanyFilter()->where('status','POSTED')->get();
+        if(!$journalVouchers){
+            return [
+            'success' => false,
+            'message' => 'Journal Vouchers not found.'
+            ];
+        }
+        return [
+            'success' => true,
+            'data' => $journalVouchers,
+        ];
     }
 }

@@ -11,7 +11,7 @@ use App\Http\Controllers\Admin\CompanyController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\Admin\ChartOfAccountsController;
-use App\Http\Controllers\Admin\BankReconcilationController;
+use App\Http\Controllers\Admin\BankReconciliationController;
 
 Route::get('/', function () {
     return redirect()->to('dashboard');
@@ -32,7 +32,7 @@ Route::get('/dashboard', function () {
     // Route::resource('customer',CustomerController::class);
     
     Route::resource('budget',BudgetController::class);
-    // Route::resource('bank-reconcilation',BankReconcilationController::class);
+    // Route::resource('bank-reconcilation',BankReconciliationController::class);
     Route::resource('group-account',VendorController::class);
     Route::resource('chart-of-accounts',ChartOfAccountsController::class);
     Route::get('/settings', [ProfileController::class, 'settings'])->name('settings.index');

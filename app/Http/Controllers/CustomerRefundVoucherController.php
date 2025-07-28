@@ -24,13 +24,20 @@ class CustomerRefundVoucherController extends Controller
     public function show($id)
     {
         $customerRefundVoucher = $this->customerRefundVoucherRepository->find($id);
-        return ResponseHelper::success($customerRefundVoucher);
+       
+        if($customerRefundVoucher['success'] == true){
+            return ResponseHelper::success($customerRefundVoucher['data'],200);
+        }
+        return ResponseHelper::error($customerRefundVoucher['message'],400);
     }
 
     public function store(Request $request)
     {
-        $customerRefundVoucher = $this->customerRefundVoucherRepository->create($request->all());
-        return ResponseHelper::success($customerRefundVoucher,201);
+        $response = $this->customerRefundVoucherRepository->create($request->all());
+        if ($response['success'] == false) {
+            return ResponseHelper::error($response['message'], 400);
+        }
+        return ResponseHelper::success($response['customerRefundVoucher'],201);
     }
 
     public function update(Request $request, $id)
@@ -58,6 +65,13 @@ class CustomerRefundVoucherController extends Controller
             return ResponseHelper::success($response['customerRefundVoucher'],200);
         }
         return ResponseHelper::error($response['message'],400);
+    }
+    public function getCustomerRefundVouchers(){
+        $customerRefundVouchers = $this->customerRefundVoucherRepository->getCustomerRefundVouchers();
+        if($customerRefundVouchers['success'] == true){
+            return ResponseHelper::success($customerRefundVouchers['data'],200);
+        }
+        return ResponseHelper::error($customerRefundVouchers['message'],400);
     }
 
 }

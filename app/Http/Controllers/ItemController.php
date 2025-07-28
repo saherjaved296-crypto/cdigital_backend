@@ -91,8 +91,26 @@ class ItemController extends Controller
 
     public function getAccountCategories()
     {
-        $categories = AccountCategory::whereHas('chartOfAccount')
-        ->with('chartOfAccount')->get();
+        // $categories = AccountCategory::whereHas('chartOfAccount')
+        // ->with('chartOfAccount')->get();
+
+        $accountCategories = AccountCategory::when(request()->has('with_out_linkage'),function($query){
+            if(request()->boolean('with_out_linkage')){
+                $query->whereNull('chart_of_account_id');
+            }
+        })->when(request()->has('with_account_id'),function($query) {
+            $query->orWhere('chart_of_account_id', request()->string('with_account_id'));
+        })->get();
+
+        return response()->json([
+            'success' => true,
+            'data' => $accountCategories,
+        ]);
+    }
+
+    public function getNewAccountCategories()
+    {
+        $categories = AccountCategory::whereDoesntHave('chartOfAccount')->get();
         return response()->json([
             'success' => true,
             'data' => $categories,
@@ -101,7 +119,7 @@ class ItemController extends Controller
 
     public function getItems($sub_category_id=null)
     {
-        $items = Item::select('id', 'name')
+        $items = Item::with('parentcategory','subcategory')
         ->when($sub_category_id, function ($query, $sub_category_id) {
             return $query->where('sub_category_id', $sub_category_id);
         })->get();

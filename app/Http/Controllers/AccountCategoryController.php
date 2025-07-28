@@ -48,4 +48,10 @@ class AccountCategoryController extends Controller
         $this->accountCategoryRepository->delete($id);
         return ResponseHelper::success(null);
     }
+
+    public function getAccountCategories()
+    {
+        $accountCategories = $this->accountCategoryRepository->getAccountCategories();
+        return ResponseHelper::success($accountCategories);
+    }
 }

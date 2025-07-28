@@ -26,7 +26,11 @@ class BankTransferVoucherController extends Controller
     public function show($id)
     {
         $bankTransferVoucher = $this->bankTransferVoucherRepository->find($id);
-        return ResponseHelper::success($bankTransferVoucher);
+        if($bankTransferVoucher['success'] == true){
+            return ResponseHelper::success($bankTransferVoucher['data'],200);
+        }
+
+        return ResponseHelper::error($bankTransferVoucher['message'],400);
     }
 
     public function store(Request $request)
@@ -64,5 +68,12 @@ class BankTransferVoucherController extends Controller
         }
 
         return ResponseHelper::error($reponse['message'],400);
+    }
+    public function getBankTransferVouchers(){
+        $bankTransferVouchers = $this->bankTransferVoucherRepository->getBankTransferVouchers();
+        if($bankTransferVouchers['success'] == true){
+            return ResponseHelper::success($bankTransferVouchers['data'],200);
+        }
+        return ResponseHelper::error($bankTransferVouchers['message'],400);
     }
 }

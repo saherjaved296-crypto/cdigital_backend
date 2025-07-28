@@ -14,7 +14,8 @@ return new class extends Migration
         Schema::create('requisition_types', function (Blueprint $table) {
             $table->id();
             $table->string('name');
-            $table->tinyInteger('is_project')->default(0);
+            $table->text('description')->nullable();
+            $table->enum('type',['VBP','OBP']);
             $table->foreignId('created_by_id')->nullable()->constrained('users','id');
             $table->foreignId('updated_by_id')->nullable()->constrained('users','id');
             $table->softDeletes();

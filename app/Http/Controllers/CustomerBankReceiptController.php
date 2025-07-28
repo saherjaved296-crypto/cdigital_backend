@@ -27,7 +27,10 @@ class CustomerBankReceiptController extends Controller
     public function show($id)
     {
         $customerBankReceipt = $this->customerBankReceiptRepository->find($id);
-        return ResponseHelper::success($customerBankReceipt);
+        if($customerBankReceipt['success'] == true){
+            return ResponseHelper::success($customerBankReceipt['data'],200);
+        }
+        return ResponseHelper::error($customerBankReceipt['message'],400);
     }
 
     public function store(Request $request)
@@ -61,5 +64,13 @@ class CustomerBankReceiptController extends Controller
     {
         $this->customerBankReceiptRepository->delete($id);
         return ResponseHelper::success(null);
+    }
+
+    public function getCustomerBankReceipts(){
+        $customerBankReceipts = $this->customerBankReceiptRepository->getCustomerBankReceipts();
+        if($customerBankReceipts['success'] == true){
+            return ResponseHelper::success($customerBankReceipts['data'],200);
+        }
+        return ResponseHelper::error($customerBankReceipts['message'],400);
     }
 }

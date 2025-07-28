@@ -2,12 +2,14 @@
 
 namespace App\Models;
 
+use App\Traits\CompanyFilterTrait;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Eloquent\Relations\MorphToMany;
 
 class VendorBankPayment extends Model
 {
-    use softDeletes;
+    use softDeletes,CompanyFilterTrait;
     protected $guarded=[];
 
     public function creator()
@@ -19,8 +21,8 @@ class VendorBankPayment extends Model
         return $this->belongsTo(User::class, 'approved_by_id', 'id');
     }
 
-    public function vendorBankPaymentItems(){
-        return $this->hasMany(VendorBankPaymentItem::class);
+    public function pvVbpvs(){
+        return $this->hasMany(PvVbpv::class,'vendor_bank_payment_id','id');
     }
 
     public function chartOfAccount(){
@@ -31,7 +33,31 @@ class VendorBankPayment extends Model
         return $this->belongsTo(ChartOfAccount::class,'bank_account_id','id');
     }
 
+    public function chequable(){
+        return $this->morphOne(BankCheque::class, 'chequable');
+    }
+
+    public function transaction(){
+        return $this->morphOne(Transaction::class,'transactionable');
+    }
+
     public function lessTaxChartOfAccount(){
         return $this->belongsTo(ChartOfAccount::class,'less_tax_account_id','id');
+    }
+
+    public function vbpvTaxes(){
+        return $this->hasMany(VbpvTax::class,'vendor_bank_payment_id','id');
+    }
+
+    public function pvAdjustments(): MorphToMany
+    {
+        return $this->morphToMany(Adjustmentable::class, 'adjustmentsable');
+    }
+    public function attachment(){
+        return $this->morphOne(Image::class,'imageable');
+    }
+    public function reason()
+    {
+        return $this->morphOne(Reason::class, 'reasonable');
     }
 }

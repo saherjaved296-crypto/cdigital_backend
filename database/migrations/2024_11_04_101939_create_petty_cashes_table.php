@@ -15,8 +15,9 @@ return new class extends Migration
             $table->id();
             $table->foreignId('company_id')->constrained('companies','id')->cascadeOnDelete();
             $table->foreignId('petty_cash_account_id')->constrained('chart_of_accounts','id')->cascadeOnDelete();
+            $table->date('date');
             $table->string('code' )->unique();
-            $table->enum('status',['PENDING','APPROVED','REJECTED'])->default('PENDING');
+            $table->enum('status',['PENDING','POSTED','REJECTED'])->default('PENDING');
             $table->date('approval_date')->nullable();
             $table->integer('number')->default(1);
             $table->foreignId('approved_by_id')->nullable()->constrained('users','id');

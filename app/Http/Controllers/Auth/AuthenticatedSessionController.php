@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
+use App\Models\GlobalSetting;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -35,39 +36,52 @@ class AuthenticatedSessionController extends Controller
     }
 
     public function getUser(Request $request){
+        // $user = $request->user()->with('company');
         $user = $request->user();
         $roles = $user->getRoleNames();
         $permissions = $user->getAllPermissions();
         
+        if($user && $user->company_id){
+            $globalSetting = GlobalSetting::where('company_id', $user->company_id)->first();
+            $currentDate = now();
+            $dateBeforeAccountingDays = $currentDate->copy()->subDays($globalSetting->accounting_days);
+        }
+        
+        
         // Transform permissions into abilityRules
-        // if($roles[0] == 'Super Admin'){
-        //     $abilityRules = [
-        //         [
-        //             'action' => 'manage',
-        //             'subject' => 'all',
-        //         ],
+        if($user->hasRole('Super Admin') || $user->hasRole('Admin') || $user->hasRole('Company Admin')){
+            $abilityRules = [
+                [
+                    'action' => 'manage',
+                    'subject' => 'all',
+                ],
                 
-        //     ];
-        // }else{
-        //     $abilityRules = collect($permissions)->map(function ($permission) {
-        //         $parts = explode('-', $permission->name, 2);
-        //         return [
-        //             'action' => $parts[0] ?? '',
-        //             'subject' => ucfirst($parts[1] ?? ''),
-        //         ];
-        //     })->toArray();
-        // }
+            ];
+        }else{
+            $abilityRules = collect($permissions)->map(function ($permission) {
+                $parts = explode('-', $permission->name, 2);
+                return [
+                    'action' => $parts[0] ?? '',
+                    'subject' => ucfirst($parts[1] ?? ''),
+                ];
+            })->toArray();
+        }
+        $user->globalSetting = $globalSetting;
+        $user->dateBeforeAccountingDays = $dateBeforeAccountingDays;
        
-        $abilityRules = [
-            [
-                'action' => 'manage',
-                'subject' => 'all',
-            ],
+        // $abilityRules = [
+        //     [
+        //         'action' => 'manage',
+        //         'subject' => 'all',
+        //     ],
             
-        ];
+        // ];
+
+        
         return response()->json([
             'user' => $user,
             'roles' => $roles,
+            'companyData'=>$user->company,
             'abilityRules' => $abilityRules,
         ], 200);
         

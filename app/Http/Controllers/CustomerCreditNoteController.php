@@ -26,7 +26,11 @@ class CustomerCreditNoteController extends Controller
     public function show($id)
     {
         $customerCreditNote = $this->customerCreditNoteRepository->find($id);
-        return ResponseHelper::success($customerCreditNote);
+       
+        if($customerCreditNote['success'] == true){
+            return ResponseHelper::success($customerCreditNote['data'],200);
+        }
+        return ResponseHelper::error($customerCreditNote['message'],400);
     }
 
     public function store(Request $request)
@@ -63,5 +67,13 @@ class CustomerCreditNoteController extends Controller
         }
 
         return ResponseHelper::error($customerCreditNote['message'],400);
+    }
+
+    public function getCreditNotes($customer_id=null){
+        $response = $this->customerCreditNoteRepository->getCreditNotes($customer_id);
+        if($response['success'] == true){
+            return ResponseHelper::success($response['creditNotes'],200);
+        }
+        return ResponseHelper::error($response ['message'],400);
     }
 }

@@ -16,7 +16,7 @@ class DemographyRepository implements DemographyRepositoryInterface
 
     public function all()
     {
-        return $this->model->all();
+        return $this->model->latest()->all();
     }
     public function getType($type,$id=null){
         // return $type;

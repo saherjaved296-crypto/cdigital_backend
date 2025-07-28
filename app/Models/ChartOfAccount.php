@@ -38,14 +38,26 @@ class ChartOfAccount extends Model
         return $this->hasOne(BankPayment::class, 'bank_account_id', 'id');
     }
 
-    public function categories()
+
+    public function accountCategory()
     {
-        return $this->hasOne(Category::class, 'chart_of_account_id', 'id');
+        return $this->belongsTo(AccountCategory::class, 'account_category_id', 'id');
     }
 
-    public function accountCategories()
+    public function companyTax(){
+        return $this->hasOne(Tax::class,'company_tax_account_id','id');
+    }
+    public function vendorTax(){
+        return $this->hasOne(Tax::class,'vendor_tax_account_id','id');
+    }
+
+    public function purchaseVoucher()
     {
-        return $this->hasOne(AccountCategory::class, 'chart_of_account_id', 'id');
+        return $this->hasMany(PurchaseVoucher::class, 'vendor_account_id', 'id');
+    }
+
+    public function asset(){
+        return $this->hasMany(Asset::class,'asset_account_id','id');
     }
 
 }

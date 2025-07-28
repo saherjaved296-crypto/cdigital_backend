@@ -27,13 +27,19 @@ class OtherBankReceiptController extends Controller
     public function show($id)
     {
         $otherBankReceipt = $this->otherBankReceiptRepository->find($id);
-        return ResponseHelper::success($otherBankReceipt);
+        if($otherBankReceipt['success'] == true){
+            return ResponseHelper::success($otherBankReceipt['data'],200);
+        }
+        return ResponseHelper::error($otherBankReceipt['message'],400);
     }
 
     public function store(OtherBankReceiptRequest $request)
     {
-        $otherBankReceipt = $this->otherBankReceiptRepository->create($request->all());
-        return ResponseHelper::success($otherBankReceipt,201);
+        $response = $this->otherBankReceiptRepository->create($request->all());
+        if($response['success'] == false){
+            return ResponseHelper::error($response['message'],400);
+        }
+        return ResponseHelper::success($response['data'],201);
     }
 
     public function update(OtherBankReceiptRequest $request, $id)
@@ -43,13 +49,24 @@ class OtherBankReceiptController extends Controller
     }
 
     public function updateOtherBankReceiptStatus($id,$status){
-        $this->otherBankReceiptRepository->updateOtherBankReceiptStatus($id,$status);
-        return ResponseHelper::success(null);
+       $response = $this->otherBankReceiptRepository->updateOtherBankReceiptStatus($id,$status);
+       if($response['success'] == true){
+            return ResponseHelper::success($response['otherBankRecepit'],200);
+        }
+        return ResponseHelper::error($response['message'],400);
     }
 
     public function destroy($id)
     {
         $this->otherBankReceiptRepository->delete($id);
         return ResponseHelper::success(null);
+    }
+
+    public function getOtherBankReceipts(){
+        $otherBankReceipts = $this->otherBankReceiptRepository->getOtherBankReceipts();
+        if($otherBankReceipts['success'] == true){
+            return ResponseHelper::success($otherBankReceipts['data'],200);
+        }
+        return ResponseHelper::error($otherBankReceipts['message'],400);
     }
 }

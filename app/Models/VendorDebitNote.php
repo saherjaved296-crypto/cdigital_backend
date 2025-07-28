@@ -2,12 +2,15 @@
 
 namespace App\Models;
 
+use App\Traits\CompanyFilterTrait;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
+use Illuminate\Database\Eloquent\Relations\MorphToMany;
 
 class VendorDebitNote extends Model
 {
-    use softDeletes;
+    use softDeletes,CompanyFilterTrait;
     protected $guarded=[];
 
     //
@@ -16,9 +19,9 @@ class VendorDebitNote extends Model
     {
         return $this->belongsTo(Company::class, 'company_id', 'id');
     }
-    public function vendor()
+    public function vendorAccount()
     {
-        return $this->belongsTo(CustomerAndVendor::class, 'vendor_id', 'id');
+        return $this->belongsTo(ChartOfAccount::class, 'vendor_account_id', 'id');
     }
     public function purchaseVoucher()
     {
@@ -39,5 +42,17 @@ class VendorDebitNote extends Model
     public function updatedBy()
     {
         return $this->belongsTo(User::class, 'updated_by_id', 'id');
+    }
+
+    public function pvAdjustments(): MorphMany
+    {
+        return $this->morphMany(Adjustmentable::class, 'adjustmentsable');
+    }
+    public function attachment(){
+        return $this->morphOne(Image::class,'imageable');
+    }
+    public function reason()
+    {
+        return $this->morphOne(Reason::class, 'reasonable');
     }
 }

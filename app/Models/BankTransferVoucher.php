@@ -7,10 +7,11 @@ use App\Traits\Creator;
 use App\Traits\Updator;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use App\Traits\CompanyFilterTrait;
 
 class BankTransferVoucher extends Model
 {
-    use softDeletes,Creator,Updator,Approver;
+    use softDeletes,CompanyFilterTrait,Creator,Updator,Approver;
     protected $with = ['creator','approver'];
 
     protected $guarded=[];
@@ -19,6 +20,14 @@ class BankTransferVoucher extends Model
     {
         return $this->hasMany(BankTransferVoucherItem::class, 'bank_transfer_voucher_id','id');
     }
-
-    //
+    public function transaction(){
+        return $this->morphOne(Transaction::class,'transactionable');
+    }
+    public function attachment(){
+        return $this->morphOne(Image::class,'imageable');
+    }
+    public function reason()
+    {
+        return $this->morphOne(Reason::class, 'reasonable');
+    }
 }

@@ -24,6 +24,9 @@ class CustomerAndVendor extends Model
     {
         return $this->belongsTo(Demography::class, 'country_id')->where('type', 'COUNTRY');
     }
+    public function company(){
+        return $this->belongsTo(Company::class);
+    }
     public function city()
     {
         return $this->belongsTo(Demography::class, 'city_id')->where('type', 'CITY');
@@ -34,6 +37,10 @@ class CustomerAndVendor extends Model
         return $this->belongsTo(ChartOfAccount::class, 'chart_of_account_id', 'id');
     }
 
+    public function applicable_taxes()
+    {
+        return $this->hasMany(CustomerVendorTaxType::class, 'customer_vendor_id', 'id');
+    }
     public function contactPersons()
     {
         return $this->hasMany(CustomerVendorContactPerson::class, 'customer_vendor_id', 'id');

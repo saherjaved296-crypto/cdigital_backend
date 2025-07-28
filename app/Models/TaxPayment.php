@@ -2,12 +2,13 @@
 
 namespace App\Models;
 
+use App\Traits\CompanyFilterTrait;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class TaxPayment extends Model
 {
-    use softDeletes;
+    use softDeletes,CompanyFilterTrait;
     protected $guarded=[];
     public function scopeFilter($query, array $filters)
     {
@@ -20,8 +21,14 @@ class TaxPayment extends Model
     public function company(){
         return $this->belongsTo(Company::class, 'company_id', 'id');
     }
-    public function tax_payment_items(){
-        return $this->hasMany(TaxPaymentItem::class,'tax_payment_id','id');
+    public function transaction(){
+        return $this->morphOne(Transaction::class,'transactionable');
+    }
+    public function chequable(){
+        return $this->morphOne(BankCheque::class, 'chequable');
+    }
+    public function vbpvTpvTaxs(){
+        return $this->hasMany(VbpvTpvTax::class,'tax_payment_id','id');
     }
     public function bank_account(){
         return $this->belongsTo(ChartOfAccount::class, 'bank_account_id', 'id');
@@ -36,5 +43,12 @@ class TaxPayment extends Model
     public function updatedBy()
     {
         return $this->belongsTo(User::class,'updated_by_id','id');
+    }
+    public function attachment(){
+        return $this->morphOne(Image::class,'imageable');
+    }
+    public function reason()
+    {
+        return $this->morphOne(Reason::class, 'reasonable');
     }
 }

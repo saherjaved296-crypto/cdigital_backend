@@ -4,15 +4,21 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use App\Traits\CompanyFilterTrait;
 
 class PurchaseRequisition extends Model
 {
-    use softDeletes;
+    use softDeletes,CompanyFilterTrait;
     protected $guarded=[];
 
     public function project()
     {
         return $this->belongsTo(Projects::class, 'project_id')->select('id', 'name');
+    }
+
+    public function vendor()
+    {
+        return $this->belongsTo(CustomerAndVendor::class, 'vendor_id')->select('id', 'name');
     }
 
     public function site()
@@ -25,11 +31,20 @@ class PurchaseRequisition extends Model
         return $this->hasMany(PurchaseRequisitionItem::class, 'purchase_requisition_id','id');
     }
 
-    public function purchaseQuotations()
+
+    public function purchaseVoucher()
     {
-        return $this->hasMany(PurchaseQuotation::class, 'purchase_requisition_id','id');
+        return $this->hasOne(PurchaseVoucher::class, 'purchase_requisition_id', 'id');
     }
 
+    public function otherBankPaymentVoucher(){
+        return $this->hasOne(OtherBankPayment::class, 'purchase_requisition_id', 'id');
+    }
+
+    public function purchaseOrder()
+    {
+        return $this->belongsTo(PurchaseOrder::class, 'purchase_order_id','id');
+    }
     public function approvedBy()
     {
         return $this->belongsTo(User::class,'approved_by_id','id');
@@ -37,5 +52,12 @@ class PurchaseRequisition extends Model
     public function createdBy()
     {
         return $this->belongsTo(User::class,'created_by_id','id');
+    }
+    public function attachment(){
+        return $this->morphOne(Image::class,'imageable');
+    }
+    public function reason()
+    {
+        return $this->morphOne(Reason::class, 'reasonable');
     }
 }

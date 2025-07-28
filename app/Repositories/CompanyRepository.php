@@ -23,7 +23,7 @@ class CompanyRepository implements CompanyRepositoryInterface
         ->when($search, function ($query) use ($search) {
             $query->where('name', 'LIKE', "%{$search}%");
         })
-        ->paginate($itemsPerPage);
+        ->latest()->paginate($itemsPerPage);
     }
 
     public function find($id)
@@ -81,7 +81,7 @@ class CompanyRepository implements CompanyRepositoryInterface
     {
         $model = $this->model->findOrFail($id);
         DB::beginTransaction();
-
+        // dd($data);
         try {
             // Create Company
             $company = $model->update([
@@ -98,7 +98,7 @@ class CompanyRepository implements CompanyRepositoryInterface
             if (isset($data['logo']) && !empty($data['logo'])) {
                 $image = $data['logo']->store('company/company_logos', 'public');
                 $path = request()->getSchemeAndHttpHost() . '/storage/' . $image;
-                $company->image()->create([
+                $model->image()->update([
                     'name' => $image,
                     'url' => $path,
                 ]);

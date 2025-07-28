@@ -30,7 +30,8 @@ class ProjectRepository implements ProjectRepositoryInterface
         if ($row < 1 || $row > 100) {
             abort(400, 'The per-page parameter must be an integer between 1 and 100.');
         }
-        $projects =  $this->model::filter(request(['search']))->paginate($row)->appends(request()->query());
+
+        $projects =  $this->model::CompanyFilter()->filter(request(['search']))->latest()->paginate($row)->appends(request()->query());
 
         return $projects;
     }
@@ -43,7 +44,7 @@ class ProjectRepository implements ProjectRepositoryInterface
             'project_boqs.item', 
             'customer',
             'department',
-            'purchaseRequisitions',
+            // 'purchaseRequisitions',
         ])->findOrFail($id);
     }
 
@@ -63,12 +64,9 @@ class ProjectRepository implements ProjectRepositoryInterface
                 'code'            => $code,
                 'po_no'            => $data['po_no'],
                 'po_date' => formatDateYmd($data['po_date']),
-                'budget'          => $data['budget'],
-                'client_type'       => $data['client_type'],
-                'department_id'          => $data['department_id'],
-                'institute_name'          => $data['institute_name'],
                 'completion_date'   => formatDateYmd($data['completion_date']),
                 'customer_id'            => $data['customer_id'],
+                'po_total_price'            => $data['po_price'],
                 'status'   => 'ACTIVE',
                 'description'   => $data['description'],
                 'created_by_id'    => Auth::id(),
@@ -116,12 +114,11 @@ class ProjectRepository implements ProjectRepositoryInterface
             if (!empty($data['items'])) {
                 foreach ($data['items'] as $item) {
                     array_push($items, [
-                        'project_id' => $project->id, 
+                        'project_id' => $project->id,
                         'item_id'          => $item['item_id'],
-                        'code'          => $item['code'],
                         'quantity'          => $item['quantity'],
-                        'unit_price'          => $item['unit_price'],
-                        'total_price'          => $item['total_price'],
+                        'po_unit_price'          => $item['unit_price'],
+                        'budget_unit_price'          => $item['budget_price'],
                     ]);
                 }
             }
@@ -150,15 +147,12 @@ class ProjectRepository implements ProjectRepositoryInterface
                 'name'            => $data['name'],
                 'po_no'            => $data['po_no'],
                 'po_date' => formatDateYmd($data['po_date']),
-                'budget'          => $data['budget'],
-                'client_type'       => $data['client_type'],
-                'department_id'          => $data['department_id'],
-                'institute_name'          => $data['institute_name'],
                 'completion_date'   => formatDateYmd($data['completion_date']),
                 'customer_id'            => $data['customer_id'],
+                'po_total_price'            => $data['po_price'],
                 'status'   => 'ACTIVE',
                 'description'   => $data['description'],
-                'created_by_id'    => Auth::id(),
+                 'created_by_id'    => Auth::id(),
                 'updated_by_id'    => Auth::id(),
                 'created_at'       => now(),
                 'updated_at'       => now(),
@@ -211,13 +205,13 @@ class ProjectRepository implements ProjectRepositoryInterface
                 ProjectBoq::where('project_id', $id)->delete();
 
                 foreach ($data['items'] as $item) {
+                    
                     array_push($items, [
-                        'project_id' => $id, 
+                        'project_id' => $id,
                         'item_id'          => $item['item_id'],
-                        'code'          => $item['code'],
                         'quantity'          => $item['quantity'],
-                        'unit_price'          => $item['unit_price'],
-                        'total_price'          => $item['quantity'] * $item['unit_price'],
+                        'po_unit_price'          => $item['po_unit_price'],
+                        'budget_unit_price'          => $item['budget_unit_price'],
                     ]);
                 }
             }
@@ -246,9 +240,15 @@ class ProjectRepository implements ProjectRepositoryInterface
         return $model;
     }
 
-    public function getCustomerProjects($id)
+    public function getProjects()
     {
-        return $this->model->where('customer_id', $id)->get();
+        return $this->model->when(request()->has('customer_id'),function($query){
+            $query->where('customer_id',request()->customer_id);
+        })->get();
+    }
+
+    public function getProjectBoqs($id){
+        return ProjectBoq::where('project_id', $id)->get();
     }
 
 

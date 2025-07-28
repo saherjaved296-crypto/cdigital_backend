@@ -26,7 +26,11 @@ class PettyCashController extends Controller
     public function show($id)
     {
         $pettyCash = $this->pettyCashRepository->find($id);
-        return ResponseHelper::success($pettyCash);
+       
+        if($pettyCash['success'] == true){
+            return ResponseHelper::success($pettyCash['data'],200);
+        }
+        return ResponseHelper::error($pettyCash['message'],400);
     }
 
     public function store(Request $request)
@@ -63,6 +67,14 @@ class PettyCashController extends Controller
         }
 
         return ResponseHelper::error($pettyCash['message'],400);
+    }
+
+    public function getPettyCahes(){
+        $pettyCashes = $this->pettyCashRepository->getPettyCahes();
+        if($pettyCashes['success'] == true){
+            return ResponseHelper::success($pettyCashes['data'],200);
+        }
+        return ResponseHelper::error($pettyCashes['message'],400);
     }
     
 }

@@ -14,8 +14,8 @@ return new class extends Migration
         Schema::create('customer_bank_receipt_items', function (Blueprint $table) {
             $table->id();
             $table->foreignId('customer_bank_receipt_id')->constrained('customer_bank_receipts','id')->cascadeOnDelete();
-            $table->foreignId('sale_id')->constrained('sales','id')->cascadeOnDelete();
-            $table->double('amount');
+            $table->foreignId('account_id')->constrained('chart_of_accounts','id')->cascadeOnDelete();
+            $table->decimal('amount',20,2);
             $table->foreignId('created_by_id')->nullable()->constrained('users','id');
             $table->foreignId('updated_by_id')->nullable()->constrained('users','id');
             $table->softDeletes();

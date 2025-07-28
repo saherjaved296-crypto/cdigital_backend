@@ -17,12 +17,18 @@ class TaxPaymentRequest extends FormRequest
     public function rules()
     {
         return [
-            'chart_of_account_id' => 'required|integer',
+            'bank_account_id' => 'required|integer',
             'date' => 'required|date',
-            'check_no' => 'required',
-            'challan_no' => 'required',
-            'amount' => 'required|integer',
+            'cheque_number' => 'required',
+            'amount' => 'required|numeric',
             'description' => 'required|string|max:500',
+            'payment_vouchers' => 'required|array',
+            'payment_vouchers.*.vendor_bank_payment_id' => 'required|integer',
+            'payment_vouchers.*.voucher_taxes' => 'required|array',
+            'payment_vouchers.*.voucher_taxes.*.tax_id' => 'required|integer',
+            'payment_vouchers.*.voucher_taxes.*.amount' => 'required|numeric',
+            'payment_vouchers.*.voucher_taxes.*.vbpv_tax_id' => 'required|integer',
+            'payment_vouchers.*.voucher_taxes.*.is_selected' => 'required|boolean',
         ];
     }
 

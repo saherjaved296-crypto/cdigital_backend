@@ -24,8 +24,11 @@ class PurchaseOrderController extends Controller
 
     public function show($id)
     {
-        $purchaseOrder = $this->purchaseOrderRepository->find($id);
-        return ResponseHelper::success($purchaseOrder);
+        $response = $this->purchaseOrderRepository->find($id);
+        if($response['success'] == true){
+            return ResponseHelper::success($response['data'],200);
+        }
+        return ResponseHelper::error($response['message'],400);
     }
 
     public function store(Request $request)
@@ -56,6 +59,12 @@ class PurchaseOrderController extends Controller
     {
         $purchaseOrder = $this->purchaseOrderRepository->getPurchaseOrder($id);
         return ResponseHelper::success($purchaseOrder);
+    }
+
+    public function getPurchaseOrders()
+    {
+        $purchaseOrders = $this->purchaseOrderRepository->getPurchaseOrders();
+        return ResponseHelper::success($purchaseOrders);
     }
 
     public function approve($id){

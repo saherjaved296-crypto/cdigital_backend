@@ -28,7 +28,10 @@ class PurchaseVoucherController extends Controller
     public function show($id)
     {
         $purchaseVoucher = $this->purchaseVoucherRepository->find($id);
-        return ResponseHelper::success($purchaseVoucher);
+        if($purchaseVoucher['success'] == true){
+            return ResponseHelper::success($purchaseVoucher['data'],200);
+        }
+        return ResponseHelper::error($purchaseVoucher['message'],400);
     }
 
     public function store(PurchaseVoucherRequest $request)
@@ -61,6 +64,12 @@ class PurchaseVoucherController extends Controller
         return ResponseHelper::success($purchaseOrder);
     }
 
+    public function getVendorPurchaseVoucherTaxes($id)
+    {
+        $purchaseVoucherTaxes = $this->purchaseVoucherRepository->getVendorPurchaseVoucherTaxes($id);
+        return ResponseHelper::success($purchaseVoucherTaxes);
+    }
+
 
     public function postPurchaseVoucher($id)
     {
@@ -70,6 +79,13 @@ class PurchaseVoucherController extends Controller
         }
 
         return ResponseHelper::error($reponse['message'],400);
+    }
+    
+    public function getPurchaseVouchers()
+    {
+        $reponse = $this->purchaseVoucherRepository->getPurchaseVouchers();
+            return ResponseHelper::success($reponse,200);
+
     }
 
 

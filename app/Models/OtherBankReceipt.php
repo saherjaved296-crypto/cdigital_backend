@@ -4,10 +4,10 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
-
+use App\Traits\CompanyFilterTrait;
 class OtherBankReceipt extends Model
 {
-    use softDeletes;
+    use softDeletes,CompanyFilterTrait;
     protected $guarded=[];
 
     public function scopeFilter($query, array $filters)
@@ -17,7 +17,9 @@ class OtherBankReceipt extends Model
             ->orWhere('code', 'like', '%' . $search . '%');
         });
     }
-
+    public function transaction(){
+        return $this->morphOne(Transaction::class,'transactionable');
+    }
     public function company()
     {
         return $this->belongsTo(Company::class,'company_id','id');
@@ -41,5 +43,12 @@ class OtherBankReceipt extends Model
     public function updatedBy()
     {
         return $this->belongsTo(User::class,'updated_by_id','id');
+    }
+    public function attachment(){
+        return $this->morphOne(Image::class,'imageable');
+    }
+    public function reason()
+    {
+        return $this->morphOne(Reason::class, 'reasonable');
     }
 }

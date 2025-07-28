@@ -100,4 +100,13 @@ class CustomerController extends Controller
         $customers = $this->customerRepository->getCustomers();
         return ResponseHelper::success($customers);
     }
+
+    public function getNewCustomers(){
+        $customers = $this->customerRepository->getNewCustomers();
+        return ResponseHelper::success($customers);
+    }
+    public function getNewVendors(){
+        $vendors = $this->customerRepository->getNewVendors();
+        return ResponseHelper::success($vendors);
+    }
 }

@@ -8,14 +8,17 @@ use App\Models\CustomerAndVendor;
 use App\Models\CustomerBankReceiptItem;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
-
+use App\Traits\CompanyFilterTrait;
 class CustomerBankReceipt extends Model
 {
-    use softDeletes;
+    use softDeletes,CompanyFilterTrait;
     protected $guarded=[];
 
     //
 
+    public function transaction(){
+        return $this->morphOne(Transaction::class,'transactionable');
+    }
     public function company()
     {
         return $this->belongsTo(Company::class,'company_id','id');
@@ -49,5 +52,26 @@ class CustomerBankReceipt extends Model
     public function updatedBy()
     {
         return $this->belongsTo(User::class,'updated_by_id','id');
+    }
+
+    public function saleCustomerBankReceipts()
+    {
+        return $this->hasMany(SaleCustomerBankReceipt::class,'customer_bank_receipt_id','id');
+    }
+
+    public function totalSaleTaxes()
+    {
+        return $this->hasMany(TotalSaleTax::class,'customer_bank_receipt_id','id');
+    }
+
+    public function bankChartOfAccount(){
+        return $this->belongsTo(ChartOfAccount::class,'bank_account_id','id');
+    }
+    public function attachment(){
+        return $this->morphOne(Image::class,'imageable');
+    }
+    public function reason()
+    {
+        return $this->morphOne(Reason::class, 'reasonable');
     }
 }
