@@ -16,41 +16,43 @@ use App\Http\Controllers\CompanyController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\EmployeeController;
+use App\Http\Controllers\JvReportsController;
 use App\Http\Controllers\PettyCashController;
 use App\Http\Controllers\PvReportsController;
+use App\Http\Controllers\CbrReportsController;
 use App\Http\Controllers\DemographyController;
 use App\Http\Controllers\TaxPaymentController;
 use App\Http\Controllers\BankPaymentController;
 use App\Http\Controllers\SaleInvoiceController;
+use App\Http\Controllers\SalesReportsController;
 use App\Http\Controllers\AssetDesposalController;
 use App\Http\Controllers\GlobalSettingController;
 use App\Http\Controllers\PurchaseOrderController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\ChartOfAccountController;
 use App\Http\Controllers\JournalVoucherController;
+use App\Http\Controllers\PaymentReportsController;
 use App\Http\Controllers\AccountCategoryController;
-use App\Http\Controllers\AssetDepreciationController;
 use App\Http\Controllers\PurchaseVoucherController;
+use App\Http\Controllers\ReceiptsReportsController;
 use App\Http\Controllers\RequisitionTypeController;
 use App\Http\Controllers\VendorDebitNoteController;
 use App\Http\Controllers\OtherBankPaymentController;
 use App\Http\Controllers\OtherBankReceiptController;
+use App\Http\Controllers\AssetDepreciationController;
 use App\Http\Controllers\CustomerAndVendorController;
+// Reports
 use App\Http\Controllers\PurchaseQuotationController;
 use App\Http\Controllers\VendorBankPaymentController;
 use App\Http\Controllers\BankReconciliationController;
 use App\Http\Controllers\CustomerCreditNoteController;
 use App\Http\Controllers\BankTransferVoucherController;
-// Reports
 use App\Http\Controllers\CustomerBankReceiptController;
 use App\Http\Controllers\PurchaseRequisitionController;
 use App\Http\Controllers\ReportGeneralLedgerController;
+use App\Http\Controllers\ReportGLTrialBalanceController;
 use App\Http\Controllers\CustomerRefundVoucherController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
-use App\Http\Controllers\PaymentReportsController;
-use App\Http\Controllers\SalesReportsController;
-use App\Http\Controllers\ReceiptsReportsController;
-use App\Http\Controllers\ReportGLTrialBalanceController;
 
 Route::post('v1/login', [AuthController::class, 'login']);
 
@@ -339,6 +341,9 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::get('receipts-journals-reports/{modelType}', [ReceiptsReportsController::class, 'receiptsJournals'])->name('receiptsJournals');
 
         Route::get('gl-reports/{modelType}', [ReceiptsReportsController::class, 'GLJournals'])->name('GLJournals');
+
+        Route::get('cbr-batch-printing', [CbrReportsController::class, 'cbrBatchPrinting']);
+        Route::get('jv-batch-printing', [JvReportsController::class, 'jvBatchPrinting']);
 
 });
 
