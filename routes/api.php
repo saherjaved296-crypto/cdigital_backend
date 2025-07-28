@@ -50,6 +50,7 @@ use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\PaymentReportsController;
 use App\Http\Controllers\SalesReportsController;
 use App\Http\Controllers\ReceiptsReportsController;
+use App\Http\Controllers\ReportGLTrialBalanceController;
 
 Route::post('v1/login', [AuthController::class, 'login']);
 
@@ -316,6 +317,8 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         // Reports 
         // get-report-general-ledger
         Route::get('get-report-general-ledger', [ReportGeneralLedgerController::class, 'index']);
+        Route::get('get-report-gl-trial-balance', [ReportGLTrialBalanceController::class, 'index']);
+        
         Route::get('pv-batch-printing', [PvReportsController::class, 'pvBatchPrinting']);
         Route::get('account-payable-aging-summery', [PvReportsController::class, 'accountPayableAgingSummery']);
         Route::get('account-payable-aging-detail', [PvReportsController::class, 'accountPayableAgingDetail']);
