@@ -30,4 +30,24 @@ class ReportGeneralLedgerRepository implements ReportGeneralLedgerRepositoryInte
 
         return $reportGeneralLedger;
     }
+
+    public function subSidiaryLedger(array $data)
+    {
+
+        $reportGeneralLedger =  $this->model::with('transaction')
+        ->when(isset($data['account_id']), function ($q) use ($data) {
+          $q->where('chart_of_account_id', $data['account_id']);
+        })
+         ->when(request()->has('type') ,function ($q) use ($data) {
+            $q->whereHas('transaction', function ($query) use ($data) {
+                $perdiodFilter = periodFilter($data);
+                $perdiodFilter($query);
+            });
+        })
+        ->get();
+
+        return $reportGeneralLedger;
+    }
+
+    
 }

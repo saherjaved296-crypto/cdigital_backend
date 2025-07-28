@@ -21,4 +21,10 @@ class ReportGeneralLedgerController extends Controller
         $reportGeneralLedgers = $this->reportGeneralLedgerRepository->all($request->all());
         return ResponseHelper::success($reportGeneralLedgers);
     }
+
+    public function subSidiaryLedger(Request $request)
+    {
+        $reportGeneralLedgers = $this->reportGeneralLedgerRepository->subSidiaryLedger($request->all());
+        return ResponseHelper::success($reportGeneralLedgers);
+    }
 }
