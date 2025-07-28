@@ -23,6 +23,14 @@ if (!function_exists('formatDateYmd')) {
     }
 }
 
+if (!function_exists('formatMonthYear')) {
+    function formatMonthYear($monthYear, $format = 'Y-m-d')
+    {
+        return \Carbon\Carbon::createFromFormat('m-Y', $monthYear)->format($format);
+    }
+}
+
+
 
 if (!function_exists('getChildTypes')) {
     function getChildTypes($group)
