@@ -10,32 +10,43 @@ class ReportGLTrialBalanceRepository implements ReportGLTrialBalanceRepositoryIn
 {
     protected $model;
 
-    public function __construct(TransactionDetail $model)
+    public function __construct(ChartOfAccount $model)
     {
         $this->model = $model;
     }
 
     public function all(array $data)
     {
-        $childs = ChartOfAccount::CompanyFilter()
-            ->where('type', 'DETAIL')
-            ->when(isset($data['account_id']), function ($query) use ($data) {
-                $query->where('parent_id', $data['account_id']);
+            $childs = ChartOfAccount::CompanyFilter()->where('type', 'DETAIL')
+                ->when(isset($data['account_id']), function ($query) use ($data) {
+                    $query->where('parent_id', $data['account_id']);
+                })
+                ->pluck('id')
+                ->toArray();
+                // return $childs;
+           $reportGeneralLedger =  $this->model::
+            when(isset($data['account_id']), function ($q) use ($childs) {
+                $q->whereIn('id', $childs);
+            })->when(request()->has('type') ,function ($q) use ($data) {
+                $q->whereHas('transactionDetails', function ($query) use ($data) {
+                    $query->whereHas('transaction', function ($query) use ($data) {
+                            $perdiodFilter = periodFilter($data);
+                            $perdiodFilter($query);
+                        });
+                })->withSum(['transactionDetails as debit'=> function ($query) {
+                    $query->where('type', 'DEBIT');
+                }],'amount')->withSum(['transactionDetails as credit'=> function ($query) {
+                    $query->where('type', 'CREDIT');
+                }],'amount')
+                 ->selectSub(function($query) {
+                        $query->selectRaw('COALESCE(SUM(CASE WHEN type = "DEBIT" THEN amount ELSE -amount END), 0)')
+                            ->from('transaction_details')
+                            ->whereColumn('chart_of_account_id', 'chart_of_accounts.id');
+                    }, 'balance')->having('balance', '!=', 0);
+            
             })
-            ->pluck('id')
-            ->toArray();
-            return $childs;
-        $reportGeneralLedger =  $this->model::with('transaction')
-        ->when(isset($data['account_id']), function ($q) use ($data) {
-          $q->whereIn('chart_of_account_id', $data['account_id']);
-        })
-         ->when(isset($data['from_date']) && isset($data['to_date']), function ($q) use ($data) {
-            $q->whereHas('transaction', function ($query) use ($data) {
-                $query->whereBetween('date', [ formatDateYmd($data['from_date']),  formatDateYmd($data['to_date'])]);
-            });
-        })
-        ->get();
-
+           
+            ->get();
          return $reportGeneralLedger;
     }
 
