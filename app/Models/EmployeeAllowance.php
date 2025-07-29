@@ -8,7 +8,10 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class EmployeeAllowance extends Model
 {
     use softDeletes;
-    protected $guarded=[];
+    protected $guarded = [];
 
-    //
+    public function allowanceDetail()
+    {
+        return $this->belongsTo(Allowance::class, 'allowance_id', 'id');
+    }
 }
