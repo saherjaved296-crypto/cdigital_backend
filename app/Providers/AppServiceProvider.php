@@ -64,6 +64,7 @@ use App\Repositories\Interfaces\UserRepositoryInterface;
 use App\Repositories\Interfaces\AssetRepositoryInterface;
 use App\Repositories\Interfaces\ModuleRepositoryInterface;
 use App\Repositories\Interfaces\VendorRepositoryInterface;
+use App\Repositories\ReportCompleteTrialBalanceRepository;
 use App\Repositories\Interfaces\CompanyRepositoryInterface;
 use App\Repositories\Interfaces\ProjectRepositoryInterface;
 use App\Repositories\Interfaces\CategoryRepositoryInterface;
@@ -87,8 +88,8 @@ use App\Repositories\Interfaces\PaymentReportsRepositoryInterface;
 use App\Repositories\Interfaces\AccountCategoryRepositoryInterface;
 use App\Repositories\Interfaces\PurchaseVoucherRepositoryInterface;
 use App\Repositories\Interfaces\ReceiptsReportsRepositoryInterface;
-use App\Repositories\Interfaces\RequisitionTypeRepositoryInterface;
 
+use App\Repositories\Interfaces\RequisitionTypeRepositoryInterface;
 use App\Repositories\Interfaces\VendorDebitNoteRepositoryInterface;
 use App\Repositories\Interfaces\OtherBankPaymentRepositoryInterface;
 use App\Repositories\Interfaces\OtherBankReceiptRepositoryInterface;
@@ -105,6 +106,7 @@ use App\Repositories\Interfaces\PurchaseRequisitionRepositoryInterface;
 use App\Repositories\Interfaces\ReportGeneralLedgerRepositoryInterface;
 use App\Repositories\Interfaces\ReportGLTrialBalanceRepositoryInterface;
 use App\Repositories\Interfaces\CustomerRefundVoucherRepositoryInterface;
+use App\Repositories\Interfaces\ReportCompleteTrialBalanceRepositoryInterface;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -160,6 +162,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(ReportGLTrialBalanceRepositoryInterface::class, ReportGLTrialBalanceRepository::class);
         $this->app->bind(CbrReportsRepositoryInterface::class, CbrReportsRepository::class);
         $this->app->bind(JvReportsRepositoryInterface::class, JvReportsRepository::class);
+        $this->app->bind(ReportCompleteTrialBalanceRepositoryInterface::class, ReportCompleteTrialBalanceRepository::class);
     }
 
     /**
