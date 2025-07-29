@@ -53,6 +53,7 @@ use App\Http\Controllers\ReportGeneralLedgerController;
 use App\Http\Controllers\ReportGLTrialBalanceController;
 use App\Http\Controllers\CustomerRefundVoucherController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\ReportCompleteTrialBalanceController;
 
 Route::post('v1/login', [AuthController::class, 'login']);
 
@@ -320,6 +321,7 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         // get-report-general-ledger
         Route::get('get-report-general-ledger', [ReportGeneralLedgerController::class, 'index']);
         Route::get('get-report-gl-trial-balance', [ReportGLTrialBalanceController::class, 'index']);
+        Route::get('get-report-complete-trial-balance', [ReportCompleteTrialBalanceController::class, 'index']);
         
         Route::get('get-subsidiary-general-ledger', [ReportGeneralLedgerController::class, 'subSidiaryLedger']);
 

@@ -21,7 +21,7 @@ class ChartOfAccount extends Model
     }
 
      public function childAccounts(){
-        return $this->hasMany(Type::class,'parent_id','id');
+        return $this->hasMany(ChartOfAccount::class,'parent_id','id');
     }
     public function type()
     {
