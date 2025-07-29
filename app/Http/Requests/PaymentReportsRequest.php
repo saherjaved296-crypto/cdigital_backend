@@ -14,10 +14,7 @@ class PaymentReportsRequest extends FormRequest
     public function rules()
     {
         return [
-            'type'=>'required',
-            'from_date'=>'nullable',
-            'to_date'=>'nullable',
-            'bank_account_id'=>'required|numeric',
+            // Define your validation rules here
         ];
     }
 }
