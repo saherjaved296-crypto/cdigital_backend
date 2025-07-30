@@ -16,6 +16,15 @@ class ChartOfAccount extends Model
     {
         return $this->belongsTo(Type::class, 'parent_id', 'id');
     }
+
+    public function parentAccount(){
+        return $this->belongsTo(ChartOfAccount::class,'parent_id','id');
+    }
+
+     public function childAccounts(){
+        return $this->hasMany(ChartOfAccount::class,'parent_id','id');
+    }
+
     public function type()
     {
         return $this->belongsTo(Type::class, 'type_id', 'id');
@@ -65,5 +74,9 @@ class ChartOfAccount extends Model
     }
     public function createdBy(){
         return $this->belongsTo(User::class,'created_by_id','id');
+    }
+    public function transactionDetails()
+    {
+        return $this->hasMany(TransactionDetail::class, 'chart_of_account_id', 'id');
     }
 }
