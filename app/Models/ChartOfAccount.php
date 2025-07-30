@@ -60,4 +60,6 @@ class ChartOfAccount extends Model
         return $this->hasMany(Asset::class,'asset_account_id','id');
     }
 
+
+
 }
