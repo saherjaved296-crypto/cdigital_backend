@@ -32,7 +32,7 @@ class PayrollController extends Controller
     public function store(Request $request)
     {
         $payroll = $this->payrollRepository->create($request->all());
-        return ResponseHelper::success($payroll,201);
+        return ResponseHelper::success($payroll, 201);
     }
 
     public function update(Request $request, $id)
@@ -45,5 +45,14 @@ class PayrollController extends Controller
     {
         $this->payrollRepository->delete($id);
         return ResponseHelper::success(null);
+    }
+
+    public function calculatePayroll()
+    {
+        $payroll = $this->payrollRepository->calculatePayroll();
+        if ($payroll['success'] == true) {
+            return ResponseHelper::success($payroll['data'], 200);
+        }
+        return ResponseHelper::error($payroll['message'], 400);
     }
 }

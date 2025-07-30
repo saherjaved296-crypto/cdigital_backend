@@ -304,6 +304,8 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::resource('tax-rule', TaxruleController::class);
 
         Route::resource('payroll', PayrollController::class);
+
+        Route::get('calculate-payroll', [PayrollController::class, 'calculatePayroll']);
     
         Route::resource('asset-desposal', AssetDesposalController::class);
         Route::post('post-asset-desposal/{assetDesposalId}/{categoryAccountId}', [AssetDesposalController::class, 'postAssetDesposal']);
