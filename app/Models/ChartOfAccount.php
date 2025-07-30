@@ -7,7 +7,6 @@ use App\Traits\Updator;
 use App\Traits\CompanyFilterTrait;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use PhpParser\Node\Expr\FuncCall;
 
 class ChartOfAccount extends Model
 {
