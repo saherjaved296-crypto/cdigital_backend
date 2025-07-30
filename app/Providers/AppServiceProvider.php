@@ -29,6 +29,7 @@ use App\Repositories\DemographyRepository;
 use App\Repositories\TaxPaymentRepository;
 use App\Repositories\SaleInvoiceRepository;
 use App\Repositories\SalesReportsRepository;
+use App\Repositories\AccountReportRepository;
 use App\Repositories\AssetDesposalRepository;
 use App\Repositories\GlobalSettingRepository;
 use App\Repositories\PurchaseOrderRepository;
@@ -53,13 +54,15 @@ use App\Repositories\BankTransferVoucherRepository;
 use App\Repositories\CustomerBankReceiptRepository;
 use App\Repositories\PurchaseRequisitionRepository;
 use App\Repositories\ReportGeneralLedgerRepository;
+use App\Repositories\ChartOfAccountReportRepository;
 use App\Repositories\ReportGLTrialBalanceRepository;
 use App\Repositories\CustomerRefundVoucherRepository;
+
 use App\Repositories\Interfaces\TaxRepositoryInterface;
 use App\Repositories\Interfaces\ItemRepositoryInterface;
-
 use App\Repositories\Interfaces\RoleRepositoryInterface;
 use App\Repositories\Interfaces\TypeRepositoryInterface;
+
 use App\Repositories\Interfaces\UserRepositoryInterface;
 use App\Repositories\Interfaces\AssetRepositoryInterface;
 use App\Repositories\Interfaces\ModuleRepositoryInterface;
@@ -67,6 +70,7 @@ use App\Repositories\Interfaces\VendorRepositoryInterface;
 use App\Repositories\ReportCompleteTrialBalanceRepository;
 use App\Repositories\Interfaces\CompanyRepositoryInterface;
 use App\Repositories\Interfaces\ProjectRepositoryInterface;
+use App\Http\Requests\ChartOfAccountReportRepositoryRequest;
 use App\Repositories\Interfaces\CategoryRepositoryInterface;
 use App\Repositories\Interfaces\CustomerRepositoryInterface;
 use App\Repositories\Interfaces\EmployeeRepositoryInterface;
@@ -74,11 +78,13 @@ use App\Repositories\Interfaces\GLReportsRepositoryInterface;
 use App\Repositories\Interfaces\JvReportsRepositoryInterface;
 use App\Repositories\Interfaces\PettyCashRepositoryInterface;
 use App\Repositories\Interfaces\PvReportsRepositoryInterface;
+use App\Repositories\ChartOfAccountReportRepositoryRepository;
 use App\Repositories\Interfaces\CbrReportsRepositoryInterface;
 use App\Repositories\Interfaces\DemographyRepositoryInterface;
 use App\Repositories\Interfaces\TaxPaymentRepositoryInterface;
 use App\Repositories\Interfaces\SaleInvoiceRepositoryInterface;
 use App\Repositories\Interfaces\SalesReportsRepositoryInterface;
+use App\Repositories\Interfaces\AccountReportRepositoryInterface;
 use App\Repositories\Interfaces\AssetDesposalRepositoryInterface;
 use App\Repositories\Interfaces\GlobalSettingRepositoryInterface;
 use App\Repositories\Interfaces\PurchaseOrderRepositoryInterface;
@@ -88,7 +94,6 @@ use App\Repositories\Interfaces\PaymentReportsRepositoryInterface;
 use App\Repositories\Interfaces\AccountCategoryRepositoryInterface;
 use App\Repositories\Interfaces\PurchaseVoucherRepositoryInterface;
 use App\Repositories\Interfaces\ReceiptsReportsRepositoryInterface;
-
 use App\Repositories\Interfaces\RequisitionTypeRepositoryInterface;
 use App\Repositories\Interfaces\VendorDebitNoteRepositoryInterface;
 use App\Repositories\Interfaces\OtherBankPaymentRepositoryInterface;
@@ -104,9 +109,11 @@ use App\Repositories\Interfaces\BankTransferVoucherRepositoryInterface;
 use App\Repositories\Interfaces\CustomerBankReceiptRepositoryInterface;
 use App\Repositories\Interfaces\PurchaseRequisitionRepositoryInterface;
 use App\Repositories\Interfaces\ReportGeneralLedgerRepositoryInterface;
+use App\Repositories\Interfaces\ChartOfAccountReportRepositoryInterface;
 use App\Repositories\Interfaces\ReportGLTrialBalanceRepositoryInterface;
 use App\Repositories\Interfaces\CustomerRefundVoucherRepositoryInterface;
 use App\Repositories\Interfaces\ReportCompleteTrialBalanceRepositoryInterface;
+
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -156,17 +163,17 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(ReceiptsReportsRepositoryInterface::class, ReceiptsReportsRepository::class);
         $this->app->bind(GLReportsRepositoryInterface::class, GLReportsRepository::class);
         $this->app->bind(EmployeeRepositoryInterface::class, EmployeeRepository::class);
-        $this->app->bind(AssetRepositoryInterface::class, AssetRepository::class);  
+        $this->app->bind(AssetRepositoryInterface::class, AssetRepository::class);
         $this->app->bind(AssetDesposalRepositoryInterface::class, AssetDesposalRepository::class);
         $this->app->bind(AssetDepreciationRepositoryInterface::class, AssetDepreciationRepository::class);
+        $this->app->bind(ChartOfAccountReportRepositoryInterface::class,ChartOfAccountReportRepository::class);
         $this->app->bind(ReportGLTrialBalanceRepositoryInterface::class, ReportGLTrialBalanceRepository::class);
         $this->app->bind(CbrReportsRepositoryInterface::class, CbrReportsRepository::class);
         $this->app->bind(JvReportsRepositoryInterface::class, JvReportsRepository::class);
         $this->app->bind(ReportCompleteTrialBalanceRepositoryInterface::class, ReportCompleteTrialBalanceRepository::class);
     }
-
-    /**
-     * Bootstrap any application services. 
+    /*
+     * Bootstrap any application services.
      */
     public function boot(): void
     {
