@@ -16,40 +16,46 @@ use App\Http\Controllers\CompanyController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\EmployeeController;
+use App\Http\Controllers\JvReportsController;
 use App\Http\Controllers\PettyCashController;
 use App\Http\Controllers\PvReportsController;
+use App\Http\Controllers\CbrReportsController;
 use App\Http\Controllers\DemographyController;
 use App\Http\Controllers\TaxPaymentController;
 use App\Http\Controllers\BankPaymentController;
 use App\Http\Controllers\SaleInvoiceController;
+use App\Http\Controllers\SalesReportsController;
 use App\Http\Controllers\AssetDesposalController;
 use App\Http\Controllers\GlobalSettingController;
 use App\Http\Controllers\PurchaseOrderController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\ChartOfAccountController;
 use App\Http\Controllers\JournalVoucherController;
+use App\Http\Controllers\PaymentReportsController;
 use App\Http\Controllers\AccountCategoryController;
-use App\Http\Controllers\AssetDepreciationController;
 use App\Http\Controllers\PurchaseVoucherController;
+use App\Http\Controllers\ReceiptsReportsController;
 use App\Http\Controllers\RequisitionTypeController;
 use App\Http\Controllers\VendorDebitNoteController;
 use App\Http\Controllers\OtherBankPaymentController;
 use App\Http\Controllers\OtherBankReceiptController;
+use App\Http\Controllers\AssetDepreciationController;
 use App\Http\Controllers\CustomerAndVendorController;
+// Reports
 use App\Http\Controllers\PurchaseQuotationController;
 use App\Http\Controllers\VendorBankPaymentController;
+// Reports
 use App\Http\Controllers\BankReconciliationController;
 use App\Http\Controllers\CustomerCreditNoteController;
 use App\Http\Controllers\BankTransferVoucherController;
-// Reports
 use App\Http\Controllers\CustomerBankReceiptController;
 use App\Http\Controllers\PurchaseRequisitionController;
 use App\Http\Controllers\ReportGeneralLedgerController;
+use App\Http\Controllers\ReportGLTrialBalanceController;
 use App\Http\Controllers\CustomerRefundVoucherController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
-use App\Http\Controllers\PaymentReportsController;
-use App\Http\Controllers\SalesReportsController;
-use App\Http\Controllers\ReceiptsReportsController;
+use App\Http\Controllers\ChartOfAccountReportController;
+use App\Http\Controllers\ReportCompleteTrialBalanceController;
 
 Route::post('v1/login', [AuthController::class, 'login']);
 
@@ -68,7 +74,7 @@ Route::get('/get-roles', [UserController::class, 'getRoles']);
 // Route::delete('/purchase-requisition/{id}/delete', [PurchaseRequisitionController::class, 'destroy'])->name('purchase-requisition.destroy');
 Route::get('get_child_types/{parent_type_name}', [TypeController::class, 'getChildType']);
 Route::resource('tax', TaxController::class);
-Route::get('get-report-general-ledger', [ReportGeneralLedgerController::class, 'index']);
+
 Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         // Role and Permission
         Route::get('/role', [RoleController::class, 'index']);
@@ -78,7 +84,7 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::get('/role/{role_id}/edit', [RoleController::class, 'edit']);
         Route::put('/role/{role_id}/update', [RoleController::class, 'update']);
         Route::delete('/role/{role_id}/delete', [RoleController::class, 'destroy']);
-      
+
         // Module
         Route::get('/module', [ModuleController::class, 'index']);
         Route::post('/module', [ModuleController::class, 'store']);
@@ -97,7 +103,7 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
 
         Route::get('/get-vendors', [PurchaseQuotationController::class, 'getVendors']);
         Route::get('/get-requisitions', [PurchaseRequisitionController::class, 'getRequisitions']);
-        
+
         Route::get('/get-categories', [ItemController::class, 'getCategories']);
         Route::get('/get-new-account-categories', [ItemController::class, 'getNewAccountCategories']);
         Route::get('/get-items/{sub_category_id?}', [ItemController::class, 'getItems']);
@@ -117,12 +123,12 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::get('/company/{company_id}/edit', [CompanyController::class, 'edit']);
         Route::put('/company/{company_id}/update', [CompanyController::class, 'update']);
         Route::delete('/company/{company_id}', [CompanyController::class, 'destroy']);
-        
+
         // Chart of Account
         Route::get('/chart-of-account', [ChartOfAccountController::class, 'index']);
         Route::post('/chart-of-account', [ChartOfAccountController::class, 'store']);
         Route::put('/chart-of-account/{chart_of_account_idd}', [ChartOfAccountController::class, 'update']);
-        Route::get('/chart-of-account/{chart_of_account_id}/show', [ChartOfAccountController::class, 'show']); 
+        Route::get('/chart-of-account/{chart_of_account_id}/show', [ChartOfAccountController::class, 'show']);
         Route::get('/get-parent-chart-of-account', [ChartOfAccountController::class, 'getParent']);
 
         Route::get('get-single-account', [ChartOfAccountController::class, 'getSingleAccount']);
@@ -200,7 +206,7 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::get('update-other-bank-payment-status/{id}/{status}',[OtherBankPaymentController::class,'updateOtherBankPaymentStatus']);
 
         Route::get('update-other-bank-receipt-status/{id}/{status}',[OtherBankReceiptController::class,'updateOtherBankReceiptStatus']);
-        
+
         // vendor-bank-payments
         Route::resource('tax-payment', TaxPaymentController::class);
         Route::get('get-tax-payments', [TaxPaymentController::class,'getTaxPayments'])->name('getTaxPayments');
@@ -209,7 +215,7 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::get('update-tax-payment-status/{id}/{status}',[TaxPaymentController::class,'updateTaxPaymentStatus']);
 
         Route::get('voucher-sub-categories', [PurchaseVoucherController::class, 'voucherSubCategories']);
-        
+
         Route::post('post-purchase-voucher/{id}', [PurchaseVoucherController::class, 'postPurchaseVoucher']);
 
         Route::get('get-parent-types', [TypeController::class, 'getParentTypes']);
@@ -217,7 +223,7 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::resource('vendor-bank-payment', VendorBankPaymentController::class);
 
         Route::post('post-vendor-bank-payment/{id}', [VendorBankPaymentController::class, 'postVendorBankPayment']);
-        
+
         Route::post('post-customer-bank-receipt/{id}', [CustomerBankReceiptController::class, 'postCustomerBankReceipt']);
 
         Route::get('get-purchase-voucher/{id}', [VendorBankPaymentController::class, 'getPurchaseVoucher']);
@@ -227,9 +233,9 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::get('get-vendor-purchase-vouchers/{id}', [VendorBankPaymentController::class, 'getVendorPurchaseVouchers']);
 
         Route::get('get-vendor-bank-payments', [VendorBankPaymentController::class, 'getVendorBankPayments']);
-        
+
         Route::get('get-customer-bank-receipts', [CustomerBankReceiptController::class, 'getCustomerBankReceipts']);
-        
+
         Route::get('get-vendor-debit-notes', [VendorDebitNoteController::class, 'getVendorDebitNotes']);
 
         Route::get('get-vendor-purchase-voucher-taxes/{id}', [PurchaseVoucherController::class, 'getVendorPurchaseVoucherTaxes']);
@@ -243,11 +249,11 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
 
         // Credit Note
         Route::resource('credit-note', CustomerCreditNoteController::class);
-        
+
         Route::resource('vendor-debit-note', VendorDebitNoteController::class);
-        
+
         Route::post('post-vendor-debit-note/{id}', [VendorDebitNoteController::class, 'postVendorDebitNote']);
-        
+
         Route::resource('customer-refund-voucher', CustomerRefundVoucherController::class);
 
         Route::get('get-customer-refund-vouchers', [CustomerRefundVoucherController::class, 'getCustomerRefundVouchers']);
@@ -255,7 +261,7 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::get('get-credit-note/{id?}', [CustomerCreditNoteController::class, 'getCreditNotes']);
 
         Route::post('post-customer-refund-voucher/{id}', [CustomerRefundVoucherController::class, 'postCustomerRefundVoucher']);
-        
+
         Route::resource('asset', AssetController::class);
 
         Route::post('approve-asset/{id}', [AssetController::class, 'approveAsset']);
@@ -263,10 +269,10 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::get('get-assets', [AssetController::class, 'getAssets']);
 
         Route::resource('asset-depreciation', AssetDepreciationController::class);
-        
+
         Route::get('post-assets-depreciation/{id}', [AssetDepreciationController::class, 'postAssetDepreciation']);
         Route::get('calculate-assets-accumulated-depreciation', [AssetDepreciationController::class, 'calculateDepreciation']);
-        
+
         Route::resource('employee', EmployeeController::class);
         Route::get('get-employees', [EmployeeController::class, 'getEmployees']);
 
@@ -287,7 +293,8 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::get('get-journal-vouchers', [JournalVoucherController::class, 'getJournalVouchers'])->name('getJournalVouchers');
 
 
-
+        Route::get('get-report-general-ledger', [ReportGeneralLedgerController::class, 'index']);
+        Route::get('get-creditor-and-debitor', [ChartOfAccountReportController::class, 'index']);
 
 
         Route::get('validate-cheque-number/{bank_account_id}', [BankReconciliationController::class, 'ValidateChequeNumber']);
@@ -301,21 +308,26 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::resource('customer-bank-receipt', CustomerBankReceiptController::class);
 
 
-        // 
+        //
         Route::resource('petty-cash', PettyCashController::class);
         Route::get('get-petty-cashes', [PettyCashController::class,'getPettyCahes'])->name('getPettyCahes');
 
         Route::post('post-petty-cash/{id}', [PettyCashController::class, 'postPettyCash']);
 
         Route::post('bank-reconciliation', [BankReconciliationController::class, 'update']);
-        
+
         Route::get('get-bank-cheques', [BankReconciliationController::class, 'getBankCheques']);
 
         Route::post('reject', [GlobalSettingController::class, 'reject']);
 
-        // Reports 
+        // Reports
         // get-report-general-ledger
         Route::get('get-report-general-ledger', [ReportGeneralLedgerController::class, 'index']);
+        Route::get('get-report-gl-trial-balance', [ReportGLTrialBalanceController::class, 'index']);
+        Route::get('get-report-complete-trial-balance', [ReportCompleteTrialBalanceController::class, 'index']);
+
+        Route::get('get-subsidiary-general-ledger', [ReportGeneralLedgerController::class, 'subSidiaryLedger']);
+
         Route::get('pv-batch-printing', [PvReportsController::class, 'pvBatchPrinting']);
         Route::get('account-payable-aging-summery', [PvReportsController::class, 'accountPayableAgingSummery']);
         Route::get('account-payable-aging-detail', [PvReportsController::class, 'accountPayableAgingDetail']);
@@ -334,6 +346,9 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::get('receipts-journals-reports/{modelType}', [ReceiptsReportsController::class, 'receiptsJournals'])->name('receiptsJournals');
 
         Route::get('gl-reports/{modelType}', [ReceiptsReportsController::class, 'GLJournals'])->name('GLJournals');
+
+        Route::get('cbr-batch-printing', [CbrReportsController::class, 'cbrBatchPrinting']);
+        Route::get('jv-batch-printing', [JvReportsController::class, 'jvBatchPrinting']);
 
 });
 

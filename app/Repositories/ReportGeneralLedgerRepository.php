@@ -2,6 +2,7 @@
 
 namespace App\Repositories;
 
+use App\Models\ChartOfAccount;
 use App\Models\TransactionDetail;
 use App\Repositories\Interfaces\ReportGeneralLedgerRepositoryInterface;
 
@@ -16,18 +17,41 @@ class ReportGeneralLedgerRepository implements ReportGeneralLedgerRepositoryInte
 
     public function all(array $data)
     {
-        $reportGeneralLedger =  $this->model::with('transaction')
-        ->when(isset($data['account_id']), function ($q) use ($data) {
-          $q->where('chart_of_account_id', $data['account_id']);
-        })
-         ->when(isset($data['from_date']) && isset($data['to_date']), function ($q) use ($data) {
-            $q->whereHas('transaction', function ($query) use ($data) {
-                $query->whereBetween('date', [ formatDateYmd($data['from_date']),  formatDateYmd($data['to_date'])]);
-            });
-        })
-        ->get();
-       
+
+        $reportGeneralLedger = ChartOfAccount::
+            when(isset($data['account_id']), function ($q) use ($data) {
+                $q->where('parent_id', $data['account_id']);
+            })
+            ->whereHas('transactionDetails',function($query)use($data){
+                $query->whereHas('transaction', function ($query) use ($data) {
+                    $perdiodFilter = periodFilter($data);
+                    $perdiodFilter($query);
+                });
+            })
+            ->with('transactionDetails',function($query)use($data){
+                $query->whereHas('transaction', function ($query) use ($data) {
+                    $perdiodFilter = periodFilter($data);
+                    $perdiodFilter($query);
+                })->with('transaction');
+            })->get();
 
         return $reportGeneralLedger;
     }
+
+    public function subSidiaryLedger(array $data)
+    {
+
+        $reportGeneralLedger =  $this->model::with('transaction')
+        ->when(isset($data['account_id']), function ($q) use ($data) {
+          $q->where('chart_of_account_id', $data['account_id']);
+        })->whereHas('transaction', function ($query) use ($data) {
+            $perdiodFilter = periodFilter($data);
+            $perdiodFilter($query);
+        })
+        ->get();
+
+        return $reportGeneralLedger;
+    }
+
+    
 }

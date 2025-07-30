@@ -101,6 +101,33 @@ if(!function_exists('ItemhasAmount')){
     }
 }
 
+function periodFilter($data)
+    {
+        return  function ($query) use ($data) {
+            return $query->when($data['type'] ?? null, function ($query, $type) use ($data) {
+                if ($type === 'DAY') {
+                    $query->whereDate('date', today());
+                } elseif ($type === 'WEEK') {
+                    $query->whereBetween('date', [
+                        today()->subDays(6)->format('Y-m-d'),
+                        today()->format('Y-m-d')
+                    ]);
+                } elseif ($type === 'MONTH') {
+                    $query->whereBetween('date', [
+                        today()->subDays(29)->format('Y-m-d'),
+                        today()->format('Y-m-d')
+                    ]);
+                } elseif ($type === 'RANGE') {
+                    if (!empty($data['from_date']) && !empty($data['to_date'])) {
+                        $fromDate = formatDateYmd($data['from_date']);
+                        $toDate = formatDateYmd($data['to_date']);
+                        $query->whereBetween('date', [$fromDate, $toDate]);
+                    }
+                }
+            });
+        };
+    }
+
 if(!function_exists('generateCode')){
     function generateCode($table,$prefix)
     {
