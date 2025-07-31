@@ -77,11 +77,23 @@ class OtherBankReceiptRepository implements OtherBankReceiptRepositoryInterface
                 'bill_number' => $data['bill_number'],
                 'bill_date' => formatDateYmd($data['bill_date']),
                 'amount' => $data['amount'], 
+                'presenting_date' => formatDateYmd($data['presenting_date']),
                 'description'          => $data['description'],
                 'created_by_id'    => Auth::id(),
                 'updated_by_id'    => Auth::id(),
                 'created_at'       => now(),
                 'updated_at'       => now(),
+            ]);
+
+            $otherBankReceipt->chequable()->create([
+                'company_id' => Auth::user()->company_id,
+                'bank_account_id' => $data['bank_account_id'],
+                'cheque_number' => $data['cheque_number'],
+                'cheque_amount' => $data['amount'],
+                'presenting_date' => formatDateYmd($data['presenting_date']),
+                'type' => 'DEBIT',
+                'created_by_id' => Auth::id(),
+                'updated_by_id' => Auth::id(),
             ]);
 
             if (!empty(request()->attachment)) {
@@ -136,9 +148,18 @@ class OtherBankReceiptRepository implements OtherBankReceiptRepositoryInterface
                 'bill_number' => $data['bill_number'],
                 'bill_date' => formatDateYmd($data['bill_date']),
                 'amount' => $data['amount'], 
+                'presenting_date' => formatDateYmd($data['presenting_date']),
                 'description'          => $data['description'],
                 'updated_by_id'    => Auth::id(),
                 'updated_at'       => now(),
+            ]);
+
+            $model->chequable()->update([
+                'bank_account_id' => $data['bank_account_id'],
+                'cheque_number' => $data['cheque_number'],
+                'cheque_amount' => $data['amount'],
+                'presenting_date' => formatDateYmd($data['presenting_date']),
+                'updated_by_id' => Auth::id(),
             ]);
 
             if (!empty(request()->attachment)) {

@@ -28,21 +28,23 @@ class BankTransferVoucherRepository implements BankTransferVoucherRepositoryInte
     {
         $status =  request()->get('status', '');
         return $this->model
-        ->CompanyFilter()
-        ->when($status, function ($query) use ($status) {
-            $query->where('status', $status);
-        })
-        ->when($search, function ($query) use ($search) {
-            $query->where('code', 'LIKE', "%{$search}%");
-        })->with('attachment', 'reason')->latest()->paginate($itemsPerPage);
+            ->CompanyFilter()
+            ->when($status, function ($query) use ($status) {
+                $query->where('status', $status);
+            })
+            ->when($search, function ($query) use ($search) {
+                $query->where('code', 'LIKE', "%{$search}%");
+            })->with('attachment', 'reason')->latest()->paginate($itemsPerPage);
     }
     public function find($id)
     {
-            $searchCode = request('code');
-            $banktranservoucher = $this->model->with(
-                [
-                    'bankTransferVoucherItems.chartOfAccount', 'attachment'
-                ])
+        $searchCode = request('code');
+        $banktranservoucher = $this->model->with(
+            [
+                'bankTransferVoucherItems.chartOfAccount',
+                'attachment'
+            ]
+        )
             ->when(is_numeric($id), function ($query) use ($id) {
                 $query->where('id', $id);
             })
@@ -51,24 +53,23 @@ class BankTransferVoucherRepository implements BankTransferVoucherRepositoryInte
             })
             ->first();
 
-            if(!$banktranservoucher){
-                return [
+        if (!$banktranservoucher) {
+            return [
                 'success' => false,
                 'message' => 'Bank Transfer voucher not found.'
-                ];
-            }
-            return [
-                    'success' => true,
-                    'data' => $banktranservoucher
             ];
-            
+        }
+        return [
+            'success' => true,
+            'data' => $banktranservoucher
+        ];
     }
 
     public function create(array $data)
     {
         $current_year = date('y');
-            // Generate Voucher Code
-            $code = generateCode('bank_transfer_vouchers', 'BTV');
+        // Generate Voucher Code
+        $code = generateCode('bank_transfer_vouchers', 'BTV');
         try {
             DB::beginTransaction();
 
@@ -78,7 +79,7 @@ class BankTransferVoucherRepository implements BankTransferVoucherRepositoryInte
                 'code' => $code['code'],
                 'number' => $code['number'],
                 'date' => formatDateYmd($data['date']),
-                'cheque_number' => $data['cheque_number'],
+                'cheque_number'          => $data['cheque_number'],
                 'description'          => $data['description'],
                 'created_by_id'    => Auth::id(),
                 'updated_by_id'    => Auth::id(),
@@ -86,11 +87,13 @@ class BankTransferVoucherRepository implements BankTransferVoucherRepositoryInte
                 'updated_at'       => now(),
             ]);
 
+
+
             if (!empty(request()->attachment)) {
                 $uploader = new Base64FileUploader();
                 $file = $uploader->upload(request()->attachment, 'payments/customer-transfer-vouchers');
 
-              $bankTransferVoucher->attachment()->create([
+                $bankTransferVoucher->attachment()->create([
                     'name' => $file['name'],
                     'url' => $file['url'],
                 ]);
@@ -105,15 +108,19 @@ class BankTransferVoucherRepository implements BankTransferVoucherRepositoryInte
                         $items[] = [
                             'bank_transfer_voucher_id' => $bankTransferVoucher->id,
                             'chart_of_account_id'         => $item['account_id'],
+                            // 'cheque_number' => $item['cheque_number'],
                             'amount'             => $item['debit_amount'],
                             'type'               => 'DEBIT',
                             'created_by_id'      => Auth::id(),
                             'updated_by_id'      => Auth::id(),
                         ];
+
+                        
                     } elseif (!empty($item['credit_amount'])) {
                         $items[] = [
                             'bank_transfer_voucher_id' => $bankTransferVoucher->id,
                             'chart_of_account_id'         => $item['account_id'],
+                            // 'cheque_number' => $item['cheque_number'],
                             'amount'             => $item['credit_amount'],
                             'type'               => 'CREDIT',
                             'created_by_id'      => Auth::id(),
@@ -207,7 +214,7 @@ class BankTransferVoucherRepository implements BankTransferVoucherRepositoryInte
             // Update Purchase Voucher
             $bankTransferVoucher->update([
                 'date' => formatDateYmd($data['date']),
-                'cheque_number' => $data['cheque_number'],
+                'cheque_number'          => $data['cheque_number'],
                 'description'          => $data['description'],
                 'updated_by_id'    => Auth::id(),
                 'updated_at'       => now(),
@@ -217,7 +224,7 @@ class BankTransferVoucherRepository implements BankTransferVoucherRepositoryInte
                 $uploader = new Base64FileUploader();
                 $file = $uploader->upload(request()->attachment, 'payments/customer-transfer-vouchers');
 
-              // Check if attachment exists
+                // Check if attachment exists
                 if ($bankTransferVoucher->attachment) {
                     // update existing attachment
                     $bankTransferVoucher->attachment()->update([
@@ -245,6 +252,7 @@ class BankTransferVoucherRepository implements BankTransferVoucherRepositoryInte
                         $items[] = [
                             'bank_transfer_voucher_id' => $bankTransferVoucher->id,
                             'chart_of_account_id'         => $item['account_id'],
+                            // 'cheque_number' => $item['cheque_number'],
                             'amount'             => $item['debit_amount'],
                             'type'               => 'DEBIT',
                             'created_by_id'      => Auth::id(),
@@ -254,6 +262,7 @@ class BankTransferVoucherRepository implements BankTransferVoucherRepositoryInte
                         $items[] = [
                             'bank_transfer_voucher_id' => $bankTransferVoucher->id,
                             'chart_of_account_id'         => $item['account_id'],
+                            // 'cheque_number' => $item['cheque_number'],
                             'amount'             => $item['credit_amount'],
                             'type'               => 'CREDIT',
                             'created_by_id'      => Auth::id(),
@@ -283,12 +292,13 @@ class BankTransferVoucherRepository implements BankTransferVoucherRepositoryInte
         return $model;
     }
 
-    public function getBankTransferVouchers(){
-        $bankTransferVouchers = $this->model->CompanyFilter()->where('status','POSTED')->get();
-        if(!$bankTransferVouchers){
+    public function getBankTransferVouchers()
+    {
+        $bankTransferVouchers = $this->model->CompanyFilter()->where('status', 'POSTED')->get();
+        if (!$bankTransferVouchers) {
             return [
-            'success' => false,
-            'message' => 'Bank Transfer Vouchers not found.'
+                'success' => false,
+                'message' => 'Bank Transfer Vouchers not found.'
             ];
         }
         return [
