@@ -5,17 +5,23 @@ namespace App\Http\Controllers;
 use App\Helpers\ResponseHelper;
 use App\Http\Requests\ChartOfAccountRequest;
 use App\Repositories\Interfaces\ChartOfAccountRepositoryInterface;
+use App\Repositories\Interfaces\ChartOfAccountReportRepositoryInterface;
+
 use Illuminate\Http\Request;
 
 class ChartOfAccountController extends Controller
 {
     protected $chartOfAccountRepository;
+    protected $chartOfAccountReportRepository; // ✅ Add this
 
-    public function __construct(ChartOfAccountRepositoryInterface $chartOfAccountRepository)
-    {
+
+    public function __construct(
+        ChartOfAccountRepositoryInterface $chartOfAccountRepository,
+        ChartOfAccountReportRepositoryInterface $chartOfAccountReportRepository
+    ) {
         $this->chartOfAccountRepository = $chartOfAccountRepository;
+        $this->chartOfAccountReportRepository = $chartOfAccountReportRepository;
     }
-
     public function index()
     {
         $chartOfAccounts = $this->chartOfAccountRepository->all();
@@ -79,4 +85,11 @@ class ChartOfAccountController extends Controller
         $account = $this->chartOfAccountRepository->getSingleAccount();
         return ResponseHelper::success($account);
     }
+
+    public function getFilteredAccounts(Request $request, $account_type = null)
+    {
+        $filteredAccounts = $this->chartOfAccountReportRepository->filtered($account_type);
+        return ResponseHelper::success($filteredAccounts);
+    }
+
 }
