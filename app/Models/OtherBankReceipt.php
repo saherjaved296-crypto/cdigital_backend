@@ -17,6 +17,11 @@ class OtherBankReceipt extends Model
             ->orWhere('code', 'like', '%' . $search . '%');
         });
     }
+    
+    public function chequable(){
+        return $this->morphOne(BankCheque::class, 'chequable');
+    }
+
     public function transaction(){
         return $this->morphOne(Transaction::class,'transactionable');
     }

@@ -349,6 +349,7 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
 
         Route::get('cbr-batch-printing', [CbrReportsController::class, 'cbrBatchPrinting']);
         Route::get('jv-batch-printing', [JvReportsController::class, 'jvBatchPrinting']);
+        Route::get('obp-batch-printing', [PaymentReportsController::class, 'obpBatchPrinting']);
 
 });
 
