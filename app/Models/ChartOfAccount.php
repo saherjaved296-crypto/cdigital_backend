@@ -41,11 +41,6 @@ class ChartOfAccount extends Model
     {
         return $this->hasOne(CustomerAndVendor::class, 'chart_of_account_id', 'id');
     }
-    public function bank_payment()
-    {
-        return $this->hasOne(BankPayment::class, 'bank_account_id', 'id');
-    }
-
 
     public function accountCategory()
     {
