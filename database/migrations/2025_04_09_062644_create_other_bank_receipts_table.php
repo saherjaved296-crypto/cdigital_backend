@@ -23,6 +23,7 @@ return new class extends Migration
             $table->text('description');
             $table->decimal('amount',20,2);
             $table->integer('number')->default(1);
+            $table->date('presenting_date')->nullable();
             $table->enum('status',['PENDING','POSTED','REJECTED'])->default('PENDING');
             $table->date('approved_date')->nullable();
             $table->foreignId('approved_by_id')->nullable()->constrained('users','id');

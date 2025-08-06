@@ -20,7 +20,7 @@ class GlobalSettingRepository implements GlobalSettingRepositoryInterface
     {
         $authUser = Auth::user();
         // return $authUser;
-        return $this->model->where('company_id',$authUser->company_id)->first();
+        return $this->model->where('company_id', $authUser->company_id)->first();
     }
 
     public function find($id)
@@ -46,5 +46,26 @@ class GlobalSettingRepository implements GlobalSettingRepositoryInterface
         $model = $this->model->findOrFail($id);
         $model->delete();
         return $model;
+    }
+
+    public function getRecords(array $data)
+    {
+        // return $data;
+        $modelName = $data['model_name'];
+        $modelClass = "App\\Models\\{$modelName}";
+
+        if (!class_exists($modelClass)) {
+            return [
+                'success' => false,
+                'message' => 'Model not found.'
+            ];
+        }
+
+        $records = $modelClass::CompanyFilter()->where('status', 'POSTED')->get();
+
+        return [
+            'success' => true,
+            'data' => $records,
+        ];
     }
 }

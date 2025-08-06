@@ -3,10 +3,12 @@
 namespace App\Repositories;
 
 use App\Models\BankCheque;
+use App\Models\Projectable;
 use App\Models\Transaction;
 use App\Models\OtherBankPayment;
 use App\Models\TransactionDetail;
 use Illuminate\Support\Facades\DB;
+use App\Models\PurchaseRequisition;
 use App\Models\OtherBankPaymentItem;
 use App\Services\Base64FileUploader;
 use Illuminate\Support\Facades\Auth;
@@ -71,6 +73,8 @@ class OtherBankPaymentRepository implements OtherBankPaymentRepositoryInterface
     {
         // return $data;
         $code_response = generateCode('other_bank_payments','OBPV');
+        $purchaseRequisition = PurchaseRequisition::find($data['purchase_requisition_id']);
+        $projectId = $purchaseRequisition->project_id;
 
         // return $code_response;
         try {
@@ -90,10 +94,25 @@ class OtherBankPaymentRepository implements OtherBankPaymentRepositoryInterface
                 'updated_by_id'    => Auth::id(),
             ]);
 
+            if (!empty($projectId)) {
+                $bankPayment->projectable()->create([
+                    'company_id' => Auth::user()->company_id,
+                    'project_id' => $projectId,
+                    'projectable_id' => $bankPayment->id,
+                    'projectable_type' => OtherBankPayment::class,
+                    'amount' => $bankPayment->total_amount,
+                    'type' => 'DEBIT',
+                    'created_by_id'    => Auth::id(),
+                    'updated_by_id'    => Auth::id(),
+                ]);
+            }
+
+
             $bankPayment->chequable()->create([
                 'company_id' => Auth::user()->company_id,
                 'bank_account_id' => $data['bank_account_id'],
                 'cheque_number' => $data['cheque_number'],
+                'cheque_amount' => $data['amount'],
                 'presenting_date' => formatDateYmd($data['presenting_date']),
                 'created_by_id' => Auth::id(),
                 'updated_by_id' => Auth::id(),
@@ -140,6 +159,8 @@ class OtherBankPaymentRepository implements OtherBankPaymentRepositoryInterface
     public function update($id, array $data)
     {
         $model = $this->model->findOrFail($id);
+        $purchaseRequisition = PurchaseRequisition::find($data['purchase_requisition_id']);
+        $projectId = $purchaseRequisition->project_id;
         
         if(!$model){
             return [
@@ -159,9 +180,18 @@ class OtherBankPaymentRepository implements OtherBankPaymentRepositoryInterface
                 'updated_by_id'    => Auth::id(),
             ]);
 
+            if (!empty($projectId)) {
+                $model->projectable()->update([
+                    'project_id' => $projectId,
+                    'amount' => $data['amount'],
+                    'updated_by_id'    => Auth::id(),
+                ]);
+            }
+
             $model->chequable()->update([
                 'bank_account_id' => $data['bank_account_id'],
                 'cheque_number' => $data['cheque_number'],
+                'cheque_amount' => $data['amount'],
                 'presenting_date' => formatDateYmd($data['presenting_date']),
                 'updated_by_id' => Auth::id(),
             ]);

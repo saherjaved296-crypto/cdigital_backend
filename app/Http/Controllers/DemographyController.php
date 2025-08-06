@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Helpers\ResponseHelper;
+use App\Models\Demography;
 use App\Repositories\Interfaces\DemographyRepositoryInterface;
 use Illuminate\Http\Request;
 
@@ -15,38 +16,53 @@ class DemographyController extends Controller
         $this->demographyRepository = $demographyRepository;
     }
 
-    public function index()
+    public function index($type, Request $request)
     {
-        $demographys = $this->demographyRepository->all();
-        return ResponseHelper::success($demographys);
+        $itemsPerPage = $request->input('itemsPerPage', 10);
+        $search = $request->input('search', '');
+
+        $demographies = $this->demographyRepository->all($type, $itemsPerPage, $search);
+
+        return ResponseHelper::success($demographies);
     }
 
-    public function getType($type,$id=null){
-        $types = $this->demographyRepository->getType(type: $type, id:$id);
-        return ResponseHelper::success($types);
+    public function show($type, $id)
+    {
+        $demography = $this->demographyRepository->find($type, $id);
+
+        if ($demography['success'] === true) {
+            return ResponseHelper::success($demography['data'], 200);
+        }
+
+        return ResponseHelper::error($demography['message'], 400);
     }
 
-    public function show($id)
+    public function store($type, Request $request)
     {
-        $demography = $this->demographyRepository->find($id);
+        $demography = $this->demographyRepository->create($type, $request->all());
+
+        if ($demography['success'] === true) {
+            return ResponseHelper::success($demography, 201);
+        }
+
+        return ResponseHelper::error($demography['message'], 400);
+    }
+
+    public function update($type, Request $request, $id)
+    {
+        $demography = $this->demographyRepository->update($type, $id, $request->all());
         return ResponseHelper::success($demography);
     }
 
-    public function store(Request $request)
+    public function destroy($type, $id)
     {
-        $demography = $this->demographyRepository->create($request->all());
-        return ResponseHelper::success($demography,201);
-    }
-
-    public function update(Request $request, $id)
-    {
-        $demography = $this->demographyRepository->update($id, $request->all());
-        return ResponseHelper::success($demography);
-    }
-
-    public function destroy($id)
-    {
-        $this->demographyRepository->delete($id);
+        $this->demographyRepository->delete($type, $id);
         return ResponseHelper::success(null);
+    }
+
+    public function getDemographies()
+    {
+        $companies = Demography::select('id', 'name', 'type')->get();
+        return response()->json($companies);
     }
 }

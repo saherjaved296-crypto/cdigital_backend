@@ -45,4 +45,12 @@ class CustomerCreditNote extends Model
     {
         return $this->morphOne(Reason::class, 'reasonable');
     }
+    public function approvedBy()
+    {
+        return $this->belongsTo(User::class,'approved_by_id','id');
+    }
+    public function createdBy()
+    {
+        return $this->belongsTo(User::class,'created_by_id','id');
+    }
 }
