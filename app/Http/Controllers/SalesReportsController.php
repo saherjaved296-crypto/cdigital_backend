@@ -24,4 +24,16 @@ class SalesReportsController extends Controller
         }
         return ResponseHelper::error($salesReports['message'],400);
     }
+
+    public function siBatchPrinting(Request $request)
+    {
+        $siReports = $this->salesReportsRepository->siBatchPrinting($request->all());
+        return ResponseHelper::success($siReports);
+    }
+
+    public function ccnBatchPrinting(Request $request)
+    {
+        $ccnReports = $this->salesReportsRepository->ccnBatchPrinting($request->all());
+        return ResponseHelper::success($ccnReports);
+    }
 }

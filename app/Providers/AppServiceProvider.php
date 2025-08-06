@@ -112,8 +112,9 @@ use App\Repositories\Interfaces\ReportGeneralLedgerRepositoryInterface;
 use App\Repositories\Interfaces\ChartOfAccountReportRepositoryInterface;
 use App\Repositories\Interfaces\ReportGLTrialBalanceRepositoryInterface;
 use App\Repositories\Interfaces\CustomerRefundVoucherRepositoryInterface;
+use App\Repositories\Interfaces\MiscReportRepositoryInterface;
 use App\Repositories\Interfaces\ReportCompleteTrialBalanceRepositoryInterface;
-
+use App\Repositories\MiscReportRepository;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -171,6 +172,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(CbrReportsRepositoryInterface::class, CbrReportsRepository::class);
         $this->app->bind(JvReportsRepositoryInterface::class, JvReportsRepository::class);
         $this->app->bind(ReportCompleteTrialBalanceRepositoryInterface::class, ReportCompleteTrialBalanceRepository::class);
+        $this->app->bind(MiscReportRepositoryInterface::class, MiscReportRepository::class);
     }
     /*
      * Bootstrap any application services.

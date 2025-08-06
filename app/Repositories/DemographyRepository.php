@@ -3,6 +3,8 @@
 namespace App\Repositories;
 
 use App\Models\Demography;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
 use App\Repositories\Interfaces\DemographyRepositoryInterface;
 
 class DemographyRepository implements DemographyRepositoryInterface
@@ -14,39 +16,106 @@ class DemographyRepository implements DemographyRepositoryInterface
         $this->model = $model;
     }
 
-    public function all()
+    public function all($type, $itemsPerPage, $search)
     {
-        return $this->model->latest()->all();
+        $status =  request()->get('status', '');
+        return $this->model
+            ->where('type', $type)
+            ->when($search, function ($query) use ($search) {
+                $query->where('code', 'LIKE', "%{$search}%");
+            })
+            ->when($status, function ($query) use ($status) {
+                $query->where('status', $status);
+            })->latest()->paginate($itemsPerPage);
     }
-    public function getType($type,$id=null){
+
+    public function getType($type, $id = null)
+    {
         // return $type;
         if (!empty($id)) {
             return $this->model->where([
-                 'type'=>$type,
-                 'parent_id'=>$id,
+                'type' => $type,
+                'parent_id' => $id,
             ])->get();
         }
         return $this->model->where('type', $type)->get();
     }
 
-    public function find($id)
+    public function find($type, $id)
     {
-        return $this->model->findOrFail($id);
+        $journalVoucher = $this->model->where('type', $type)->findOrFail($id);
+        if (!$journalVoucher) {
+            return [
+                'success' => false,
+                'message' => 'Demography not found.'
+            ];
+        }
+        return [
+            'success' => true,
+            'data' => $journalVoucher
+        ];
     }
 
-    public function create(array $data)
+    // public function find($id)
+    // {
+    //     return $this->model->findOrFail($id);
+    // }
+
+    public function create($type, array $data)
     {
-        return $this->model->create($data);
+        try {
+            DB::beginTransaction();
+
+            $Demography = $this->model->create([
+                'name' => $data['name'],
+                'type' => $data['type'],
+                'parent_id' => $data['parent_id'],
+                'created_by_id'    => Auth::id(),
+                'updated_by_id'    => Auth::id(),
+                'created_at'       => now(),
+                'updated_at'       => now(),
+            ]);
+
+
+            DB::commit();
+            return [
+                'success' => true,
+                'Demography' => $Demography
+            ];
+        } catch (\Exception $e) {
+            DB::rollBack();
+            throw $e;
+        }
     }
 
-    public function update($id, array $data)
+    public function update($type, $id, array $data)
     {
-        $model = $this->model->findOrFail($id);
-        $model->update($data);
-        return $model;
+        $Demography = $this->model->findOrFail($id);
+
+        try {
+            DB::beginTransaction();
+
+            $Demography->update([
+                'name' => $data['name'],
+                'type' => $data['type'],
+                'parent_id' => $data['parent_id'],
+                'updated_by_id'    => Auth::id(),
+                'updated_at'       => now(),
+            ]);
+
+
+            DB::commit();
+            return [
+                'success' => true,
+                'Demography' => $Demography
+            ];
+        } catch (\Exception $e) {
+            DB::rollBack();
+            throw $e;
+        }
     }
 
-    public function delete($id)
+    public function delete($type, $id)
     {
         $model = $this->model->findOrFail($id);
         $model->delete();

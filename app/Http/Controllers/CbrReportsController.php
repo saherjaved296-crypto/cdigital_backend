@@ -21,6 +21,12 @@ class CbrReportsController extends Controller
         return ResponseHelper::success($cbrReports);
     }
 
+    public function obrBatchPrinting(Request $request)
+    {
+        $obrReports = $this->cbrReportsRepository->obrBatchPrinting($request->all());
+        return ResponseHelper::success($obrReports);
+    }
+
 
     public function index()
     {
