@@ -2,8 +2,9 @@
 
 namespace App\Repositories;
 
-use App\Models\JvItemProject;
+use App\Models\Projectable;
 use App\Models\Transaction;
+use App\Models\JvItemProject;
 use App\Models\JournalVoucher;
 use App\Models\TransactionDetail;
 use App\Models\JournalVoucherItem;
@@ -32,7 +33,7 @@ class JournalVoucherRepository implements JournalVoucherRepositoryInterface
                 $query->where('code', 'LIKE', "%{$search}%");
             })
             ->when($status, function ($query) use ($status) {
-                    $query->where('status', $status);
+                $query->where('status', $status);
             })
             ->with('attachment', 'reason')->latest()->paginate($itemsPerPage);
     }
@@ -49,29 +50,33 @@ class JournalVoucherRepository implements JournalVoucherRepositoryInterface
                 'approvedBy'
             ]
         )
-        ->when(is_numeric($id), function ($query) use ($id) {
-            $query->where('id', $id);
-        })
-        ->when($searchCode, function ($query) use ($searchCode) {
-            $query->where('code', $searchCode);
-        })
-        ->first();
-        
-        if(!$journalVoucher){
+            ->when(is_numeric($id), function ($query) use ($id) {
+                $query->where('id', $id);
+            })
+            ->when($searchCode, function ($query) use ($searchCode) {
+                $query->where('code', $searchCode);
+            })
+            ->first();
+
+        if (!$journalVoucher) {
             return [
-            'success' => false,
-            'message' => 'Journal Voucher not found.'
+                'success' => false,
+                'message' => 'Journal Voucher not found.'
             ];
         }
         return [
-                'success' => true,
-                'data' => $journalVoucher
+            'success' => true,
+            'data' => $journalVoucher
         ];
-        
     }
 
     public function create($type, array $data)
     {
+        // return [
+        //     'success' => true,
+        //     'journalVoucher' => $data
+        // ];
+
         $code_response = generateCode('journal_vouchers', 'JV');
 
         try {
@@ -85,7 +90,7 @@ class JournalVoucherRepository implements JournalVoucherRepositoryInterface
                 'refrence_number' => $data['refrence_number'],
                 'type' => $data['type'],
                 'description'          => $data['description'],
-               'created_by_id'    => Auth::id(),
+                'created_by_id'    => Auth::id(),
                 'updated_by_id'    => Auth::id(),
                 'created_at'       => now(),
                 'updated_at'       => now(),
@@ -95,7 +100,7 @@ class JournalVoucherRepository implements JournalVoucherRepositoryInterface
                 $uploader = new Base64FileUploader();
                 $file = $uploader->upload(request()->attachment, 'gl/journal-vouchers');
 
-              $JournalVoucher->attachment()->create([
+                $JournalVoucher->attachment()->create([
                     'name' => $file['name'],
                     'url' => $file['url'],
                 ]);
@@ -103,7 +108,7 @@ class JournalVoucherRepository implements JournalVoucherRepositoryInterface
 
             if (!empty($data['accounts'])) {
                 foreach ($data['accounts'] as $account) {
-                    if (!empty($account['debit_amount'])) {
+                    if (!empty($account['debit_amount']) && $account['debit_amount'] > 0) {
                         $jvItem = JournalVoucherItem::create([
                             'journal_voucher_id' => $JournalVoucher->id,
                             'account_id'         => $account['account_id'],
@@ -123,10 +128,21 @@ class JournalVoucherRepository implements JournalVoucherRepositoryInterface
                                         'created_by_id'      => Auth::id(),
                                         'updated_by_id'      => Auth::id(),
                                     ]);
+
+                                    $JournalVoucher->projectable()->create([
+                                        'company_id' => Auth::user()->company_id,
+                                        'project_id' => $project['project_id'],
+                                        'projectable_id' => $JournalVoucher->id,
+                                        'projectable_type' => JournalVoucher::class,
+                                        'amount' => $project['debit_amount'],
+                                        'type' => 'DEBIT',
+                                        'created_by_id'    => Auth::id(),
+                                        'updated_by_id'    => Auth::id(),
+                                    ]);
                                 }
                             }
                         }
-                    } elseif (!empty($account['credit_amount'])) {
+                    } elseif (!empty($account['credit_amount']) && $account['credit_amount'] > 0) {
                         $jvItem = JournalVoucherItem::create([
                             'journal_voucher_id' => $JournalVoucher->id,
                             'account_id'         => $account['account_id'],
@@ -138,7 +154,7 @@ class JournalVoucherRepository implements JournalVoucherRepositoryInterface
                         if (!empty($account['projects'])) {
                             foreach ($account['projects'] as $key => $project) {
                                 if (!empty($project['credit_amount'])) {
-                                    JvItemProject::create([
+                                    $JvItemProject = JvItemProject::create([
                                         'jv_item_id' => $jvItem->id,
                                         'project_id' => $project['project_id'],
                                         'amount'     => $project['credit_amount'],
@@ -146,12 +162,22 @@ class JournalVoucherRepository implements JournalVoucherRepositoryInterface
                                         'created_by_id'      => Auth::id(),
                                         'updated_by_id'      => Auth::id(),
                                     ]);
+
+                                    $JournalVoucher->projectable()->create([
+                                        'company_id' => Auth::user()->company_id,
+                                        'project_id' => $project['project_id'],
+                                        'projectable_id' => $JournalVoucher->id,
+                                        'projectable_type' => JournalVoucher::class,
+                                        'amount' => $project['credit_amount'],
+                                        'type' => 'CREDIT',
+                                        'created_by_id'    => Auth::id(),
+                                        'updated_by_id'    => Auth::id(),
+                                    ]);
                                 }
                             }
                         }
                     }
                 }
-
             }
 
 
@@ -187,7 +213,7 @@ class JournalVoucherRepository implements JournalVoucherRepositoryInterface
                 $uploader = new Base64FileUploader();
                 $file = $uploader->upload(request()->attachment, 'gl/journal-vouchers');
 
-              // Check if attachment exists
+                // Check if attachment exists
                 if ($journalVoucher->attachment) {
                     // update existing attachment
                     $journalVoucher->attachment()->update([
@@ -206,7 +232,8 @@ class JournalVoucherRepository implements JournalVoucherRepositoryInterface
             // Prepare Journal Voucher Items for Bulk Insert
             $items = [];
 
-            JournalVoucherItem::where('journal_voucher_id', $journalVoucher->id)->delete();
+            JournalVoucherItem::where('journal_voucher_id', $journalVoucher->id)->forceDelete();
+
             if (!empty($data['accounts'])) {
                 foreach ($data['accounts'] as $account) {
                     if (!empty($account['debit_amount'])) {
@@ -228,6 +255,12 @@ class JournalVoucherRepository implements JournalVoucherRepositoryInterface
                                         'type'       => 'DEBIT',
                                         'created_by_id'      => Auth::id(),
                                         'updated_by_id'      => Auth::id(),
+                                    ]);
+
+                                    $journalVoucher->projectable()->update([
+                                        'project_id' => $project['project_id'],
+                                        'amount' => $project['debit_amount'],
+                                        'updated_by_id'    => Auth::id(),
                                     ]);
                                 }
                             }
@@ -252,12 +285,17 @@ class JournalVoucherRepository implements JournalVoucherRepositoryInterface
                                         'created_by_id'      => Auth::id(),
                                         'updated_by_id'      => Auth::id(),
                                     ]);
+
+                                    $journalVoucher->projectable()->update([
+                                        'project_id' => $project['project_id'],
+                                        'amount' => $project['credit_amount'],
+                                        'updated_by_id'    => Auth::id(),
+                                    ]);
                                 }
                             }
                         }
                     }
                 }
-
             }
 
             DB::commit();
@@ -342,12 +380,13 @@ class JournalVoucherRepository implements JournalVoucherRepositoryInterface
         }
     }
 
-    public function getJournalVouchers(){
-        $journalVouchers = $this->model->CompanyFilter()->where('status','POSTED')->get();
-        if(!$journalVouchers){
+    public function getJournalVouchers()
+    {
+        $journalVouchers = $this->model->CompanyFilter()->where('status', 'POSTED')->get();
+        if (!$journalVouchers) {
             return [
-            'success' => false,
-            'message' => 'Journal Vouchers not found.'
+                'success' => false,
+                'message' => 'Journal Vouchers not found.'
             ];
         }
         return [

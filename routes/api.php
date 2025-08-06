@@ -55,6 +55,7 @@ use App\Http\Controllers\ReportGLTrialBalanceController;
 use App\Http\Controllers\CustomerRefundVoucherController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\ChartOfAccountReportController;
+use App\Http\Controllers\MiscReportController;
 use App\Http\Controllers\ReportCompleteTrialBalanceController;
 
 Route::post('v1/login', [AuthController::class, 'login']);
@@ -171,6 +172,7 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::get('get_child_types/{parent_type_name}', [TypeController::class, 'getChildType']);
 
         Route::get('demgraphy/{type}/{id?}', [DemographyController::class, 'getType']);
+
 
         Route::resource('customer', CustomerController::class);
 
@@ -293,8 +295,18 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
 
         Route::get('get-journal-vouchers', [JournalVoucherController::class, 'getJournalVouchers'])->name('getJournalVouchers');
 
+        Route::get('demography/{type}', [DemographyController::class, 'index']);
+        Route::get('demography/{type}/create', [DemographyController::class, 'create']);
+        Route::post('demography/{type}', [DemographyController::class, 'store']);
+        Route::get('demography/{type}/{id}', [DemographyController::class, 'show']);
+        Route::put('demography/{type}/{id}', [DemographyController::class, 'update']);
+        Route::delete('demography/{type}/{id}', [DemographyController::class, 'destroy']);
+
+        Route::get('get-demographies', [DemographyController::class, 'getDemographies']);
+        
 
         Route::get('get-report-general-ledger', [ReportGeneralLedgerController::class, 'index']);
+        
         Route::get('get-creditor-and-debitor', [ChartOfAccountReportController::class, 'index']);
 
 
@@ -320,6 +332,8 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::get('get-bank-cheques', [BankReconciliationController::class, 'getBankCheques']);
 
         Route::post('reject', [GlobalSettingController::class, 'reject']);
+
+        Route::get('get-records', [GlobalSettingController::class, 'getRecords']);
 
         // Reports
         // get-report-general-ledger
@@ -349,8 +363,30 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::get('gl-reports/{modelType}', [ReceiptsReportsController::class, 'GLJournals'])->name('GLJournals');
 
         Route::get('cbr-batch-printing', [CbrReportsController::class, 'cbrBatchPrinting']);
+
+        Route::get('obr-batch-printing', [CbrReportsController::class, 'obrBatchPrinting']);
+
         Route::get('jv-batch-printing', [JvReportsController::class, 'jvBatchPrinting']);
+
         Route::get('obp-batch-printing', [PaymentReportsController::class, 'obpBatchPrinting']);
+
+        Route::get('vbp-batch-printing', [PaymentReportsController::class, 'vbpBatchPrinting']);
+
+        Route::get('vdn-batch-printing', [PaymentReportsController::class, 'vdnBatchPrinting']);
+
+        Route::get('crv-batch-printing', [PaymentReportsController::class, 'crvBatchPrinting']);
+
+        Route::get('tpv-batch-printing', [PaymentReportsController::class, 'tpvBatchPrinting']);
+
+        Route::get('btv-batch-printing', [PaymentReportsController::class, 'btvBatchPrinting']);
+
+        Route::get('si-batch-printing', [SalesReportsController::class, 'siBatchPrinting']);
+
+        Route::get('ccn-batch-printing', [SalesReportsController::class, 'ccnBatchPrinting']);
+
+        Route::get('project-expense', [MiscReportController::class, 'projectExpense']);
+
+        
 
 });
 

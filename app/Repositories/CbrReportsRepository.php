@@ -3,6 +3,7 @@
 namespace App\Repositories;
 
 use App\Models\CbrReports;
+use App\Models\OtherBankReceipt;
 use App\Models\CustomerBankReceipt;
 use App\Repositories\Interfaces\CbrReportsRepositoryInterface;
 
@@ -29,6 +30,18 @@ class CbrReportsRepository implements CbrReportsRepositoryInterface
                 'bankChartOfAccount',
                 'customer.chartOfAccount',
                 'attachment',
+                'createdBy',
+                'approvedBy'
+            ])
+            ->get();
+    }
+
+    public function obrBatchPrinting(array $data)
+    {
+        return OtherBankReceipt::whereBetween('id', [$data['from_obr_id'], $data['to_obr_id']])
+            ->with([
+                'otherBankReceiptItems.account',
+                'bankAccount',
                 'createdBy',
                 'approvedBy'
             ])

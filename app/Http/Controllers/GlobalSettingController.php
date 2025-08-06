@@ -74,4 +74,15 @@ class GlobalSettingController extends Controller
         return response()->json(['success' => true]);
     }
 
+    public function getRecords(Request $request)
+    {
+        $response = $this->globalSettingRepository->getRecords($request->all());
+        if($response['success'] == true){
+            return ResponseHelper::success($response['data'],200);
+        }
+        return ResponseHelper::error($response['message'],400);
+    }
+
+
+
 }

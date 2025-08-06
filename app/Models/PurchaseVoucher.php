@@ -57,6 +57,11 @@ class PurchaseVoucher extends Model
     {
         return $this->morphOne(Reason::class, 'reasonable');
     }
+    public function projectable()
+    {
+        return $this->morphOne(Projectable::class, 'projectable');
+    }
+    
 
     public function pvVbpvs()
     {

@@ -5,12 +5,13 @@ namespace App\Repositories;
 use App\Models\Sale;
 use App\Models\SaleTax;
 use App\Models\SaleItem;
+use App\Models\Projectable;
 use App\Models\Transaction;
-use App\Models\AccountCategory;
-use App\Models\CustomerBankReceipt;
 use App\Models\SaleAdjustment;
+use App\Models\AccountCategory;
 use App\Models\TransactionDetail;
 use Illuminate\Support\Facades\DB;
+use App\Models\CustomerBankReceipt;
 use App\Services\Base64FileUploader;
 use Illuminate\Support\Facades\Auth;
 use App\Repositories\Interfaces\SaleInvoiceRepositoryInterface;
@@ -40,8 +41,8 @@ class SaleInvoiceRepository implements SaleInvoiceRepositoryInterface
 
     public function find($id)
     {
-            $searchCode = request('code');
-            $saleInvoice = $this->model->with(['customer.chartOfAccount', 'saleChartOfAccount', 'creator', 'approved_by','saleTaxes.tax.companyTaxAccount', 'saleAdjustments.customerBankReceipt', 'attachment',])
+        $searchCode = request('code');
+        $saleInvoice = $this->model->with(['customer.chartOfAccount', 'saleChartOfAccount', 'creator', 'approved_by', 'saleTaxes.tax.companyTaxAccount', 'saleAdjustments.customerBankReceipt', 'attachment',])
             ->when(is_numeric($id), function ($query) use ($id) {
                 $query->where('id', $id);
             })
@@ -50,17 +51,16 @@ class SaleInvoiceRepository implements SaleInvoiceRepositoryInterface
             })
             ->first();
 
-            if(!$saleInvoice){
-                return [
+        if (!$saleInvoice) {
+            return [
                 'success' => false,
                 'message' => 'Sale Invoice not found.'
-                ];
-            }
-            return [
-                    'success' => true,
-                    'data' => $saleInvoice
             ];
-            
+        }
+        return [
+            'success' => true,
+            'data' => $saleInvoice
+        ];
     }
 
     public function create(array $data)
@@ -68,15 +68,15 @@ class SaleInvoiceRepository implements SaleInvoiceRepositoryInterface
         $sale = AccountCategory::CompanyFilter()->where('name', "Sale")->first();
 
         if (!$sale) {
-            if(!$sale->chartOfAccount){
+            if (!$sale->chartOfAccount) {
                 return [
                     'success' => false,
                     'message' => "Sales account does not exists"
                 ];
             }
         }
-        
-        $code_response= generateCode('sales','SI');
+
+        $code_response = generateCode('sales', 'SI');
         try {
             DB::beginTransaction();
 
@@ -98,11 +98,24 @@ class SaleInvoiceRepository implements SaleInvoiceRepositoryInterface
                 'created_at'       => now(),
             ]);
 
+            if (!empty($data['project_id'])) {
+                $saleInvoice->projectable()->create([
+                    'company_id' => Auth::user()->company_id,
+                    'project_id' => $data['project_id'],
+                    'projectable_id' => $saleInvoice->id,
+                    'projectable_type' => Sale::class,
+                    'amount' => $data['total_amount'],
+                    'type' => 'CREDIT',
+                    'created_by_id'    => Auth::id(),
+                    'updated_by_id'    => Auth::id(),
+                ]);
+            }
+
             if (!empty(request()->attachment)) {
                 $uploader = new Base64FileUploader();
                 $file = $uploader->upload(request()->attachment, 'sales/sale-invoices');
 
-              $saleInvoice->attachment()->create([
+                $saleInvoice->attachment()->create([
                     'name' => $file['name'],
                     'url' => $file['url'],
                 ]);
@@ -130,13 +143,13 @@ class SaleInvoiceRepository implements SaleInvoiceRepositoryInterface
 
                 SaleAdjustment::insert($advance_payments);
             }
-            
+
 
             // Prepare Sale Invoice Items for Bulk Insert
             $taxes = [];
-            if (!empty($data['taxes'])){
+            if (!empty($data['taxes'])) {
                 foreach ($data['taxes'] as $tax) {
-                    if($tax['amount'] == 0){
+                    if ($tax['amount'] == 0) {
                         continue;
                     }
                     $taxes[] = [
@@ -147,7 +160,7 @@ class SaleInvoiceRepository implements SaleInvoiceRepositoryInterface
                         'updated_by_id'           => Auth::id(),
                     ];
                 }
-    
+
                 SaleTax::insert($taxes);
             }
 
@@ -182,6 +195,14 @@ class SaleInvoiceRepository implements SaleInvoiceRepositoryInterface
                 'updated_by_id'    => Auth::id(),
             ]);
 
+            if (!empty($data['project_id'])) {
+                $saleInvoice->projectable()->update([
+                    'project_id' => $data['project_id'],
+                    'amount' => $data['total_amount'],
+                    'updated_by_id'    => Auth::id(),
+                ]);
+            }
+
             if (!empty(request()->attachment)) {
                 $uploader = new Base64FileUploader();
                 $file = $uploader->upload(request()->attachment, 'sales/sale-invoices');
@@ -211,7 +232,7 @@ class SaleInvoiceRepository implements SaleInvoiceRepositoryInterface
                     $saleAdjustment = SaleAdjustment::find($advance_payment['sale_adj_id']);
 
                     $newAdjustedAmount = ($customerBankReceipt->adjusted_amount - $saleAdjustment->amount) + $advance_payment['current_adjusted_amount'];
-                    
+
                     $customerBankReceipt->update([
                         'adjusted_amount' => $newAdjustedAmount
                     ]);
@@ -225,10 +246,10 @@ class SaleInvoiceRepository implements SaleInvoiceRepositoryInterface
 
             // Prepare Sale Invoice Items for Bulk Insert
             $taxes = [];
-            if (!empty($data['taxes'])){
+            if (!empty($data['taxes'])) {
                 SaleTax::where('sale_id', $saleInvoice->id)->delete();
                 foreach ($data['taxes'] as $tax) {
-                    if($tax['amount'] == 0){
+                    if ($tax['amount'] == 0) {
                         continue;
                     }
                     $taxes[] = [
@@ -239,7 +260,7 @@ class SaleInvoiceRepository implements SaleInvoiceRepositoryInterface
                         'updated_by_id'           => Auth::id(),
                     ];
                 }
-    
+
                 SaleTax::insert($taxes);
             }
 
@@ -262,21 +283,21 @@ class SaleInvoiceRepository implements SaleInvoiceRepositoryInterface
                 ->with(['saleTaxes.tax', 'customer.chartOfAccount', 'saleChartOfAccount'])
                 ->first();
 
-                if(!$saleInvoice){
-                    return [
-                        'success' => false,
-                        'message' => "Sale Invoice not found."
-                    ];
-                }
-                if($saleInvoice->status == 'POSTED'){
-                    return [
-                        'success' => false,
-                        'message' => "Sale Invoice already posted."
-                    ];
-                }
+            if (!$saleInvoice) {
+                return [
+                    'success' => false,
+                    'message' => "Sale Invoice not found."
+                ];
+            }
+            if ($saleInvoice->status == 'POSTED') {
+                return [
+                    'success' => false,
+                    'message' => "Sale Invoice already posted."
+                ];
+            }
 
-                // $saleInvoice->customer->chartOfAccount->id
-                $total_debit = (float) $saleInvoice->total_amount;
+            // $saleInvoice->customer->chartOfAccount->id
+            $total_debit = (float) $saleInvoice->total_amount;
             $total_taxes = (float) collect($saleInvoice->saleTaxes)->sum('amount');
             $amount_with_out_tax = (float) $saleInvoice->amount;
 
@@ -294,7 +315,7 @@ class SaleInvoiceRepository implements SaleInvoiceRepositoryInterface
                 'company_id' => Auth::user()->company_id,
                 'transactionable_id' => $saleInvoice->id,
                 'transactionable_type' => Sale::class,
-                'date'=>$saleInvoice->date,
+                'date' => $saleInvoice->date,
                 'created_by_id'    => Auth::id(),
                 'updated_by_id'    => Auth::id(),
             ]);
@@ -323,7 +344,7 @@ class SaleInvoiceRepository implements SaleInvoiceRepositoryInterface
                 'updated_by_id'    => Auth::id(),
             ]);
 
-            
+
 
             foreach ($saleInvoice->saleTaxes as $tax) {
                 TransactionDetail::create([
@@ -334,7 +355,7 @@ class SaleInvoiceRepository implements SaleInvoiceRepositoryInterface
                     'description' => $saleInvoice->description,
                     'reference' => $saleInvoice->code,
                     'created_by_id'    => Auth::id(),
-                'updated_by_id'    => Auth::id(),
+                    'updated_by_id'    => Auth::id(),
                 ]);
             }
 
@@ -366,20 +387,20 @@ class SaleInvoiceRepository implements SaleInvoiceRepositoryInterface
     public function getSaleInvoices()
     {
         $saleInvoices = $this->model
-        ->CompanyFilter()
-        ->when(request()->has('customer_id'), function ($query) {
+            ->CompanyFilter()
+            ->when(request()->has('customer_id'), function ($query) {
                 return $query->where('customer_id', request()->input('customer_id'))->whereColumn('paid_amount', '<', 'total_amount');
-        })
-        ->with('saleTaxes.tax')
-        ->when(request()->boolean('is_posted'), function ($query) {
-                $query->where('status','POSTED');
-        })
-        ->get();
+            })
+            ->with('saleTaxes.tax')
+            ->when(request()->boolean('is_posted'), function ($query) {
+                $query->where('status', 'POSTED');
+            })
+            ->get();
 
-        if(!$saleInvoices){
+        if (!$saleInvoices) {
             return [
-            'success' => false,
-            'message' => 'Sale Invoices not found.'
+                'success' => false,
+                'message' => 'Sale Invoices not found.'
             ];
         }
         return [
