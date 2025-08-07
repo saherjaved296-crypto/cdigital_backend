@@ -14,8 +14,6 @@ class TaxSeeder extends Seeder
   [
     'id' => 1,
     'company_id' => 1,
-    'company_tax_account_id' => 36,
-    'vendor_tax_account_id' => 40,
     'name' => 'GST',
     'description' => 'General Sales Tax',
     'is_withholding' => 0,
@@ -34,8 +32,6 @@ class TaxSeeder extends Seeder
   [
     'id' => 2,
     'company_id' => 1,
-    'company_tax_account_id' => 34,
-    'vendor_tax_account_id' => 34,
     'name' => 'Withholding Tax',
     'description' => 'Withholding Tax',
     'is_withholding' => 1,
@@ -54,8 +50,6 @@ class TaxSeeder extends Seeder
   [
     'id' => 3,
     'company_id' => 1,
-    'company_tax_account_id' => 37,
-    'vendor_tax_account_id' => 41,
     'name' => 'PST KP',
     'description' => NULL,
     'is_withholding' => 0,
@@ -74,8 +68,6 @@ class TaxSeeder extends Seeder
   [
     'id' => 4,
     'company_id' => 1,
-    'company_tax_account_id' => 38,
-    'vendor_tax_account_id' => 42,
     'name' => 'PST Punjab',
     'description' => NULL,
     'is_withholding' => 0,
@@ -94,8 +86,6 @@ class TaxSeeder extends Seeder
   [
     'id' => 5,
     'company_id' => 1,
-    'company_tax_account_id' => 39,
-    'vendor_tax_account_id' => 43,
     'name' => 'PST Sindh',
     'description' => NULL,
     'is_withholding' => 0,
@@ -114,8 +104,6 @@ class TaxSeeder extends Seeder
   [
     'id' => 6,
     'company_id' => 1,
-    'company_tax_account_id' => 44,
-    'vendor_tax_account_id' => 45,
     'name' => 'PST Balochistan',
     'description' => NULL,
     'is_withholding' => 0,
