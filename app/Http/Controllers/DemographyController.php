@@ -36,6 +36,16 @@ class DemographyController extends Controller
 
         return ResponseHelper::error($demography['message'], 400);
     }
+    public function getType($type, $id=null)
+    {
+        $demography = $this->demographyRepository->getType($type, $id);
+
+        // if ($demography['success'] === true) {
+        //     return ResponseHelper::success($demography['data'], 200);
+        // }
+
+        return ResponseHelper::success($demography, 200);
+    }
 
     public function store($type, Request $request)
     {
