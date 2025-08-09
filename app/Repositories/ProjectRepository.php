@@ -39,9 +39,14 @@ class ProjectRepository implements ProjectRepositoryInterface
     public function find($id)
     {
         return $this->model->with([
-            'focal_persons', 
-            'project_sites', 
-            'project_boqs.item', 
+            'focal_persons',
+            'project_sites' => function ($query) {
+                $query->withCount('purchase_requisitions'); // 👈 requisition count
+            },
+            'project_boqs' => function ($query) {
+                $query->with(['item']) // load item
+                    ->withCount('purchase_quotation_items'); // 👈 quotation count
+            },
             'customer',
             'department',
             // 'purchaseRequisitions',
@@ -53,7 +58,7 @@ class ProjectRepository implements ProjectRepositoryInterface
 
         $current_year = date('y');
         $code = generateVoucherCode('projects', 'code', 12, 'PJD-', $current_year);
-        
+
         DB::beginTransaction();
         try {
 
@@ -80,7 +85,7 @@ class ProjectRepository implements ProjectRepositoryInterface
             if (!empty($data['focal_persions'])) {
                 foreach ($data['focal_persions'] as $focal_person) {
                     array_push($focal_persions, [
-                        'project_id' => $project->id, 
+                        'project_id' => $project->id,
                         'name'          => $focal_person['name'],
                         'designation'   => $focal_person['designation'],
                         'email'   => $focal_person['email'],
@@ -89,7 +94,7 @@ class ProjectRepository implements ProjectRepositoryInterface
                 }
             }
 
-            if(!empty($focal_persions)){
+            if (!empty($focal_persions)) {
                 FocalPersion::insert($focal_persions);
             }
 
@@ -98,14 +103,14 @@ class ProjectRepository implements ProjectRepositoryInterface
             if (!empty($data['sites'])) {
                 foreach ($data['sites'] as $site) {
                     array_push($sites, [
-                        'project_id' => $project->id, 
+                        'project_id' => $project->id,
                         'name'          => $site['name'],
                         'description'   => $site['description'],
                     ]);
                 }
             }
 
-            if(!empty($sites)){
+            if (!empty($sites)) {
                 Site::insert($sites);
             }
 
@@ -123,7 +128,7 @@ class ProjectRepository implements ProjectRepositoryInterface
                 }
             }
 
-            if(!empty($items)){
+            if (!empty($items)) {
                 ProjectBoq::insert($items);
             }
 
@@ -152,7 +157,7 @@ class ProjectRepository implements ProjectRepositoryInterface
                 'po_total_price'            => $data['po_price'],
                 'status'   => 'ACTIVE',
                 'description'   => $data['description'],
-                 'created_by_id'    => Auth::id(),
+                'created_by_id'    => Auth::id(),
                 'updated_by_id'    => Auth::id(),
                 'created_at'       => now(),
                 'updated_at'       => now(),
@@ -166,7 +171,7 @@ class ProjectRepository implements ProjectRepositoryInterface
 
                 foreach ($data['focal_persions'] as $focal_person) {
                     array_push($focal_persions, [
-                        'project_id' => $id, 
+                        'project_id' => $id,
                         'name'          => $focal_person['name'],
                         'designation'   => $focal_person['designation'],
                         'email'   => $focal_person['email'],
@@ -175,7 +180,7 @@ class ProjectRepository implements ProjectRepositoryInterface
                 }
             }
 
-            if(!empty($focal_persions)){
+            if (!empty($focal_persions)) {
                 FocalPersion::insert($focal_persions);
             }
 
@@ -187,14 +192,14 @@ class ProjectRepository implements ProjectRepositoryInterface
 
                 foreach ($data['sites'] as $site) {
                     array_push($sites, [
-                        'project_id' => $id, 
+                        'project_id' => $id,
                         'name'          => $site['name'],
                         'description'   => $site['description'],
                     ]);
                 }
             }
 
-            if(!empty($sites)){
+            if (!empty($sites)) {
                 Site::insert($sites);
             }
 
@@ -205,7 +210,7 @@ class ProjectRepository implements ProjectRepositoryInterface
                 ProjectBoq::where('project_id', $id)->delete();
 
                 foreach ($data['items'] as $item) {
-                    
+
                     array_push($items, [
                         'project_id' => $id,
                         'item_id'          => $item['item_id'],
@@ -216,7 +221,7 @@ class ProjectRepository implements ProjectRepositoryInterface
                 }
             }
 
-            if(!empty($items)){
+            if (!empty($items)) {
                 ProjectBoq::insert($items);
             }
 
@@ -242,14 +247,13 @@ class ProjectRepository implements ProjectRepositoryInterface
 
     public function getProjects()
     {
-        return $this->model->when(request()->has('customer_id'),function($query){
-            $query->where('customer_id',request()->customer_id);
+        return $this->model->when(request()->has('customer_id'), function ($query) {
+            $query->where('customer_id', request()->customer_id);
         })->get();
     }
 
-    public function getProjectBoqs($id){
+    public function getProjectBoqs($id)
+    {
         return ProjectBoq::where('project_id', $id)->get();
     }
-
-
 }
