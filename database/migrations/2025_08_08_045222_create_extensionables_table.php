@@ -15,6 +15,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('company_id')->constrained('companies','id')->onDelete('cascade');
             $table->foreignId('extension_id')->constrained('types','id');
+            $table->foreignId('project_id')->constrained('projects','id');
             $table->foreignId('project_site_id')->constrained('sites','id');
             $table->morphs('extensionable');
             $table->decimal('amount', 20, 2);
