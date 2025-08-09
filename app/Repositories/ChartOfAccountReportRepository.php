@@ -26,7 +26,6 @@ class ChartOfAccountReportRepository implements ChartOfAccountReportRepositoryIn
         return $chartofaccountreport;
     }
 
-     // New method with dynamic filters
     public function filtered(?string $accountType = null)
     {
         $accounts = $this->model->CompanyFilter()

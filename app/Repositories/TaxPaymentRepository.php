@@ -245,7 +245,7 @@ class TaxPaymentRepository implements TaxPaymentRepositoryInterface
             DB::commit();
             return [
                 'success' => true,
-                'TaxPayment' =>  $taxPayment
+                'data' =>  $taxPayment
             ];
         } catch (\Exception $e) {
             DB::rollBack();
