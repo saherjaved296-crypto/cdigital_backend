@@ -303,6 +303,9 @@ class PurchaseOrderRepository implements PurchaseOrderRepositoryInterface
                     $query->where('remaining_quantity', '>', 0);
                 });
             })
+            ->when(request()->boolean('is_remaining_amount'), function ($query) {
+                $query->where('paid_amount', '<', DB::raw('total_amount_with_tax'));
+            })
             ->with([
                 'purchaseOrderItems' => function ($query) {
                     $query->where('remaining_quantity', '>', 0)
