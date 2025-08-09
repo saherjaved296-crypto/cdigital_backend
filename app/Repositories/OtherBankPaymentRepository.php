@@ -102,6 +102,7 @@ class OtherBankPaymentRepository implements OtherBankPaymentRepositoryInterface
                     'projectable_type' => OtherBankPayment::class,
                     'amount' => $bankPayment->total_amount,
                     'type' => 'DEBIT',
+                    'date' => formatDateYmd($data['date']),
                     'created_by_id'    => Auth::id(),
                     'updated_by_id'    => Auth::id(),
                 ]);
@@ -184,6 +185,7 @@ class OtherBankPaymentRepository implements OtherBankPaymentRepositoryInterface
                 $model->projectable()->update([
                     'project_id' => $projectId,
                     'amount' => $data['amount'],
+                    'date' => formatDateYmd($data['date']),
                     'updated_by_id'    => Auth::id(),
                 ]);
             }

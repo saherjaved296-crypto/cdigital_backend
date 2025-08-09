@@ -18,6 +18,7 @@ return new class extends Migration
             $table->morphs('projectable');
             $table->decimal('amount',20,2);
             $table->enum('type', ['DEBIT', 'CREDIT']);
+            $table->date('date')->nullable();
             $table->foreignId('created_by_id')->nullable()->constrained('users','id');
             $table->foreignId('updated_by_id')->nullable()->constrained('users','id');
             $table->softDeletes();

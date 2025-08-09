@@ -17,4 +17,9 @@ class PurchaseVoucherItem extends Model
     public function account(){
         return $this->belongsTo(ChartOfAccount::class,'account_id','id')->where('type','DETAIL');
     }
+
+    public function extensionable()
+    {
+        return $this->morphMany(Extensionable::class, 'extensionable');
+    }
 }
