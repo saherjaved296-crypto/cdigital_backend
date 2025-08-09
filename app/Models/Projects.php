@@ -2,8 +2,9 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
 use App\Traits\CompanyFilterTrait;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Projects extends Model
@@ -14,8 +15,12 @@ class Projects extends Model
     {
         $query->when($filters['search'] ?? false, function ($query, $search) {
             return $query->where('name', 'like', '%' . $search . '%')
-            ->orWhere('code', 'like', '%' . $search . '%');
+            ->orWhere('code', 'like', '%' . $search . '%')
+            ->orWhere('po_no', 'like', '%' . $search . '%')
+            ->orWhereRaw("DATE_FORMAT(po_date, '%d-%m-%Y') = ?", [$search])
+            ->orWhereRaw("DATE_FORMAT(completion_date, '%d-%m-%Y') = ?", [$search]);
         });
+        Log::info($query->toSql()  .' '. request()->court_id .' '. $filters['search']);
     }
     public function focal_persons(){
         return $this->hasMany(FocalPersion::class,'project_id');
