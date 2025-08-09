@@ -106,6 +106,7 @@ class SaleInvoiceRepository implements SaleInvoiceRepositoryInterface
                     'projectable_type' => Sale::class,
                     'amount' => $data['total_amount'],
                     'type' => 'CREDIT',
+                    'date' => formatDateYmd($data['date']),
                     'created_by_id'    => Auth::id(),
                     'updated_by_id'    => Auth::id(),
                 ]);
@@ -199,6 +200,7 @@ class SaleInvoiceRepository implements SaleInvoiceRepositoryInterface
                 $saleInvoice->projectable()->update([
                     'project_id' => $data['project_id'],
                     'amount' => $data['total_amount'],
+                    'date' => formatDateYmd($data['date']),
                     'updated_by_id'    => Auth::id(),
                 ]);
             }

@@ -136,6 +136,7 @@ class JournalVoucherRepository implements JournalVoucherRepositoryInterface
                                         'projectable_type' => JournalVoucher::class,
                                         'amount' => $project['debit_amount'],
                                         'type' => 'DEBIT',
+                                        'date' => formatDateYmd($data['date']),
                                         'created_by_id'    => Auth::id(),
                                         'updated_by_id'    => Auth::id(),
                                     ]);
@@ -170,6 +171,7 @@ class JournalVoucherRepository implements JournalVoucherRepositoryInterface
                                         'projectable_type' => JournalVoucher::class,
                                         'amount' => $project['credit_amount'],
                                         'type' => 'CREDIT',
+                                        'date' => formatDateYmd($data['date']),
                                         'created_by_id'    => Auth::id(),
                                         'updated_by_id'    => Auth::id(),
                                     ]);
@@ -260,6 +262,7 @@ class JournalVoucherRepository implements JournalVoucherRepositoryInterface
                                     $journalVoucher->projectable()->update([
                                         'project_id' => $project['project_id'],
                                         'amount' => $project['debit_amount'],
+                                        'date' => formatDateYmd($data['date']),
                                         'updated_by_id'    => Auth::id(),
                                     ]);
                                 }
@@ -289,6 +292,7 @@ class JournalVoucherRepository implements JournalVoucherRepositoryInterface
                                     $journalVoucher->projectable()->update([
                                         'project_id' => $project['project_id'],
                                         'amount' => $project['credit_amount'],
+                                        'date' => formatDateYmd($data['date']),
                                         'updated_by_id'    => Auth::id(),
                                     ]);
                                 }

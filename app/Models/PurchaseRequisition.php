@@ -31,6 +31,11 @@ class PurchaseRequisition extends Model
         return $this->hasMany(PurchaseRequisitionItem::class, 'purchase_requisition_id','id');
     }
 
+    public function purchaseRequisitionSites()
+    {
+        return $this->hasMany(PurchaseRequisitionSite::class, 'purchase_requisition_id','id');
+    }
+
 
     public function purchaseVoucher()
     {

@@ -10,5 +10,14 @@ class Projectable extends Model
     use softDeletes;
     protected $guarded=[];
 
-    //
+    public function project(){
+        return $this->belongsTo(Projects::class,'project_id','id');
+    }
+
+    public function projectable()
+    {
+        return $this->morphTo();
+    }
+
+    
 }
