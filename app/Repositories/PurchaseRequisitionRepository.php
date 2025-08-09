@@ -76,7 +76,10 @@ class PurchaseRequisitionRepository implements PurchaseRequisitionRepositoryInte
         $current_year = date('y');
         $code = generateVoucherCode('purchase_requisitions', 'pr_no', 11, 'PR-', $current_year);
 
-        // return $data;
+        // return [
+        //         'success' => false,
+        //         'message' => $data
+        //     ];s
         try {
             DB::beginTransaction();
 
@@ -95,6 +98,7 @@ class PurchaseRequisitionRepository implements PurchaseRequisitionRepositoryInte
                 'updated_by_id'    => Auth::id(),
             ]);
 
+
             // Prepare Purchase Requisition Sites for Bulk Insert
             $sites = [];
              if (!empty($data['purchase_requisition_sites'])) {
@@ -110,6 +114,15 @@ class PurchaseRequisitionRepository implements PurchaseRequisitionRepositoryInte
                 PurchaseRequisitionSite::insert($sites);
             }
 
+
+
+
+            if($data['purchase_order_id']){
+                $purchaseOrder = $purchaseRequisition->purchaseOrder;
+                $purchaseOrder->update([
+                    'paid_amount' => $data['total_amount'] + $purchaseOrder->paid_amount,
+                ]);
+            }
 
 
             // Prepare Purchase Requisition Items for Bulk Insert
@@ -202,7 +215,16 @@ class PurchaseRequisitionRepository implements PurchaseRequisitionRepositoryInte
         try {
             DB::beginTransaction();
 
-            // Update Purchase Requisition
+            
+            if($data['purchase_order_id']){
+                $exsitingPaidAmount = $purchaseRequisition->purchaseOrder->paid_amount - $purchaseRequisition->total_amount;
+                $exsitingPaidAmount += $data['total_amount'];
+                $purchaseOrder = $purchaseRequisition->purchaseOrder;
+                $purchaseOrder->update([
+                    'paid_amount' => $exsitingPaidAmount,
+                ]);
+            }
+
             $purchaseRequisition->update([
                 'company_id'       => Auth::user()->company_id,
                 'requisition_date' => formatDateYmd($data['requisition_date']),

@@ -66,7 +66,6 @@ class PurchaseOrderRepository implements PurchaseOrderRepositoryInterface
     public function create(array $data)
     {
 
-
         $current_year = date('y');
         $code = generateVoucherCode('purchase_orders', 'po_number', 11, 'PO-', $current_year);
 
@@ -104,7 +103,7 @@ class PurchaseOrderRepository implements PurchaseOrderRepositoryInterface
                         'purchase_quotation_item_id' => $item['id'],
                         'quantity'                => $item['quantity'],
                         'remaining_quantity'                => $item['quantity'],
-                        'tax_id' => $item['tax_type'],
+                        'tax_id' => $item['tax_type'] ?? null,
                         'negotiated_unit_price' => $item['negotiated_price'],
                         'tax_percent' => $item['tax_price'],
                         'unit_tax_amount' => $item['negotiated_unit_price_w_t'] - $item['negotiated_price'],
@@ -303,6 +302,9 @@ class PurchaseOrderRepository implements PurchaseOrderRepositoryInterface
                 $query->whereHas('purchaseOrderItems', function ($query) {
                     $query->where('remaining_quantity', '>', 0);
                 });
+            })
+            ->when(request()->boolean('is_remaining_amount'), function ($query) {
+                $query->where('paid_amount', '<', DB::raw('total_amount_with_tax'));
             })
             ->with([
                 'purchaseOrderItems' => function ($query) {
