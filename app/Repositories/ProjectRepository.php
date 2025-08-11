@@ -142,6 +142,7 @@ class ProjectRepository implements ProjectRepositoryInterface
 
     public function update($id, array $data)
     {
+        // return $data;
         $model = $this->model->findOrFail($id);
         DB::beginTransaction();
         try {
@@ -186,44 +187,70 @@ class ProjectRepository implements ProjectRepositoryInterface
 
             // Prepare Sites for Bulk Insert
             $sites = [];
+
+            if (!empty($data['removedSiteItemIds'])) {
+                Site::whereIn('id', $data['removedSiteItemIds'])->delete();
+            }
+
+
             if (!empty($data['sites'])) {
-
-                Site::where('project_id', $id)->delete();
-
                 foreach ($data['sites'] as $site) {
-                    array_push($sites, [
-                        'project_id' => $id,
-                        'name'          => $site['name'],
-                        'description'   => $site['description'],
-                    ]);
+                    if (!empty($site['id'])) {
+                        // Update if ID exists
+                        Site::where('id',$site['id'])->update(
+                            
+                            [
+                                'project_id'  => $id,
+                                'name'        => $site['name'],
+                                'description' => $site['description'],
+                            ]
+                        );
+                    } else {
+                        // Create if ID is missing
+                        Site::create([
+                            'project_id'  => $id,
+                            'name'        => $site['name'],
+                            'description' => $site['description'],
+                        ]);
+                    }
                 }
             }
 
-            if (!empty($sites)) {
-                Site::insert($sites);
-            }
 
             // Prepare Items for Bulk Insert
             $items = [];
+
+            if (!empty($data['removedprojectBoqItemIds'])) {
+                ProjectBoq::whereIn('id', $data['removedprojectBoqItemIds'])->delete();
+            }
             if (!empty($data['items'])) {
-
-                ProjectBoq::where('project_id', $id)->delete();
-
                 foreach ($data['items'] as $item) {
-
-                    array_push($items, [
-                        'project_id' => $id,
-                        'item_id'          => $item['item_id'],
-                        'quantity'          => $item['quantity'],
-                        'po_unit_price'          => $item['po_unit_price'],
-                        'budget_unit_price'          => $item['budget_unit_price'],
-                    ]);
+                    if (!empty($item['id'])) {
+                        // Update if ID exists
+                        ProjectBoq::where('id',$item['id'])->update(
+                           
+                            [
+                                'project_id'        => $id,
+                                'item_id'           => $item['item_id'],
+                                'quantity'          => $item['quantity'],
+                                'po_unit_price'     => $item['po_unit_price'],
+                                'budget_unit_price' => $item['budget_unit_price'],
+                            ]
+                        );
+                    } else {
+                        // Create if ID is missing
+                        ProjectBoq::create([
+                            'project_id'        => $id,
+                            'item_id'           => $item['item_id'],
+                            'quantity'          => $item['quantity'],
+                            'po_unit_price'     => $item['po_unit_price'],
+                            'budget_unit_price' => $item['budget_unit_price'],
+                        ]);
+                    }
                 }
             }
 
-            if (!empty($items)) {
-                ProjectBoq::insert($items);
-            }
+
 
             DB::commit();
         } catch (\Exception $e) {

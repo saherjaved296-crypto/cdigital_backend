@@ -16,6 +16,6 @@ class Site extends Model
     }
 
      public function purchase_requisitions(){
-        return $this->hasMany(PurchaseRequisition::class,'project_site_id','id');
+        return $this->hasMany(PurchaseRequisitionSite::class,'site_id','id');
     }
 }
