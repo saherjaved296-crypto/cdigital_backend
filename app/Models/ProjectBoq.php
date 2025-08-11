@@ -17,4 +17,9 @@ class ProjectBoq extends Model
     public function item(){
         return $this->belongsTo(Item::class, 'item_id', 'id');
     }
+
+    public function purchase_quotation_items()
+    {
+        return $this->hasMany(PurchaseQuotationItem::class, 'project_boq_item_id', 'id');
+    }
 }
