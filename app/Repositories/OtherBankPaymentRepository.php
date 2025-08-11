@@ -33,13 +33,13 @@ class OtherBankPaymentRepository implements OtherBankPaymentRepositoryInterface
             abort(400, 'The per-page parameter must be an integer between 1 and 100.');
         }
         $otherBankPayment =  $this->model::CompanyFilter()
-        ->with('other_bank_payment_items','company', 'attachment', 'reason')
-        ->latest()
-        ->filter(request(['search']))
-        ->when($status, function ($query) use ($status) {
-            $query->where('status', $status);
-        })
-        ->latest()->paginate($row)->appends(request()->query());
+            ->with('other_bank_payment_items', 'company', 'attachment', 'reason')
+            ->latest()
+            ->filter(request(['search']))
+            ->when($status, function ($query) use ($status) {
+                $query->where('status', $status);
+            })
+            ->latest()->paginate($row)->appends(request()->query());
 
         return $otherBankPayment;
     }
@@ -47,32 +47,31 @@ class OtherBankPaymentRepository implements OtherBankPaymentRepositoryInterface
     public function find($id)
     {
         $searchCode = request('code');
-        $otherBankPayment = $this->model->with('other_bank_payment_items.account','bank_account','createdBy','chequable','approved_by', 'attachment')
-        ->when(is_numeric($id), function ($query) use ($id) {
-            $query->where('id', $id);
-        })
-        ->when($searchCode, function ($query) use ($searchCode) {
-            $query->orWhere('code', $searchCode);
-        })
-        ->first();
+        $otherBankPayment = $this->model->with('other_bank_payment_items.account', 'other_bank_payment_items.extensionable', 'bank_account', 'createdBy', 'chequable', 'approved_by', 'attachment')
+            ->when(is_numeric($id), function ($query) use ($id) {
+                $query->where('id', $id);
+            })
+            ->when($searchCode, function ($query) use ($searchCode) {
+                $query->orWhere('code', $searchCode);
+            })
+            ->first();
 
-        if(!$otherBankPayment){
+        if (!$otherBankPayment) {
             return [
-            'success' => false,
-            'message' => 'Other Bank Payment not found.'
+                'success' => false,
+                'message' => 'Other Bank Payment not found.'
             ];
         }
         return [
-                'success' => true,
-                'data' => $otherBankPayment
+            'success' => true,
+            'data' => $otherBankPayment
         ];
-        
     }
 
     public function create(array $data)
     {
         // return $data;
-        $code_response = generateCode('other_bank_payments','OBPV');
+        $code_response = generateCode('other_bank_payments', 'OBPV');
         $purchaseRequisition = PurchaseRequisition::find($data['purchase_requisition_id']);
         $projectId = $purchaseRequisition->project_id;
 
@@ -87,8 +86,8 @@ class OtherBankPaymentRepository implements OtherBankPaymentRepositoryInterface
                 'code' => $code_response['code'],
                 'number' => $code_response['number'],
                 'date' =>  formatDateYmd($data['date']),
-                'cheque_number' => $data['cheque_number'], 
-                'total_amount' => $data['amount'], 
+                'cheque_number' => $data['cheque_number'],
+                'total_amount' => $data['amount'],
                 'description'          => $data['description'],
                 'created_by_id'    => Auth::id(),
                 'updated_by_id'    => Auth::id(),
@@ -124,27 +123,40 @@ class OtherBankPaymentRepository implements OtherBankPaymentRepositoryInterface
                 $uploader = new Base64FileUploader();
                 $file = $uploader->upload(request()->attachment, 'payments/other-bank-payments');
 
-              $bankPayment->attachment()->create([
+                $bankPayment->attachment()->create([
                     'name' => $file['name'],
                     'url' => $file['url'],
                 ]);
             }
 
             // Prepare Purchase Voucher Items for Bulk Insert
-            $items = [];
-
             if (!empty($data['other_accounts'])) {
-                foreach ($data['other_accounts'] as $item) {
-                    $items[] = [
+                foreach ($data['other_accounts'] as $account) {
+                    $otherBankPaymentItem = OtherBankPaymentItem::create([
                         'other_bank_payment_id' =>  $bankPayment->id,
-                        'account_id' => $item['account_id'],
-                        'amount'                => $item['amount'],
+                        'account_id' => $account['account_id'],
+                        'amount'                => $account['amount'],
                         'created_by_id'           => Auth::id(),
                         'updated_by_id'           => Auth::id(),
-                    ];
-                }
+                    ]);
 
-                OtherBankPaymentItem::insert($items);
+                    if (!empty($account['extensions'])) {
+                        foreach ($account['extensions'] as $extension) {
+                            $otherBankPaymentItem->extensionable()->create([
+                                'company_id' => Auth::user()->company_id,
+                                'extension_id' => $extension['extension_id'],
+                                'project_id' => $projectId ?? null,
+                                'project_site_id' => $extension['project_site_id'] ?? null,
+                                'amount' => $extension['amount'],
+                                'km_quantity' => $extension['km_quantity'],
+                                'description' => $extension['description'],
+                                'date' => formatDateYmd($extension['date']),
+                                'created_by_id'    => Auth::id(),
+                                'updated_by_id'    => Auth::id(),
+                            ]);
+                        }
+                    }
+                }
             }
 
             DB::commit();
@@ -163,8 +175,8 @@ class OtherBankPaymentRepository implements OtherBankPaymentRepositoryInterface
         $model = $this->model->findOrFail($id);
         $purchaseRequisition = PurchaseRequisition::find($data['purchase_requisition_id']);
         $projectId = $purchaseRequisition->project_id;
-        
-        if(!$model){
+
+        if (!$model) {
             return [
                 'success' => false,
                 'message' => "Other Bank Payment not found"
@@ -175,9 +187,9 @@ class OtherBankPaymentRepository implements OtherBankPaymentRepositoryInterface
             $model->update([
                 'bank_account_id' => $data['bank_account_id'],
                 'purchase_requisition_id' => $data['purchase_requisition_id'],
-                'cheque_number' => $data['cheque_number'], 
+                'cheque_number' => $data['cheque_number'],
                 'date' =>  formatDateYmd($data['date']),
-                'total_amount' => $data['amount'], 
+                'total_amount' => $data['amount'],
                 'description'          => $data['description'],
                 'updated_by_id'    => Auth::id(),
             ]);
@@ -203,7 +215,7 @@ class OtherBankPaymentRepository implements OtherBankPaymentRepositoryInterface
                 $uploader = new Base64FileUploader();
                 $file = $uploader->upload(request()->attachment, 'payments/other-bank-payments');
 
-              // Check if attachment exists
+                // Check if attachment exists
                 if ($model->attachment) {
                     // update existing attachment
                     $model->attachment()->update([
@@ -220,21 +232,40 @@ class OtherBankPaymentRepository implements OtherBankPaymentRepositoryInterface
             }
 
             // Prepare Purchase Voucher Items for Bulk Insert
-            $items = [];
-            
             if (!empty($data['other_accounts'])) {
-                OtherBankPaymentItem::where('other_bank_payment_id', $model->id)->delete();
-                foreach ($data['other_accounts'] as $item) {
-                    $items[] = [
-                        'other_bank_payment_id' =>  $id,
-                        'account_id' => $item['account_id'],
-                        'amount'                => $item['amount'],
-                        'created_by_id'           => Auth::id(),
-                        'updated_by_id'           => Auth::id(),
-                    ];
+                $items = OtherBankPaymentItem::where('other_bank_payment_id', $id)->get();
+
+                foreach ($items as $item) {
+                    $item->extensionable()->forceDelete();
+                    $item->forceDelete();
                 }
 
-                OtherBankPaymentItem::insert($items);
+                foreach ($data['other_accounts'] as $account) {
+                    $otherBankPaymentItem = OtherBankPaymentItem::create([
+                        'other_bank_payment_id' =>  $id,
+                        'account_id' => $account['account_id'],
+                        'amount'                => $account['amount'],
+                        'created_by_id'           => Auth::id(),
+                        'updated_by_id'           => Auth::id(),
+                    ]);
+
+                    if (!empty($account['extensions'])) {
+                        foreach ($account['extensions'] as $extension) {
+                            $otherBankPaymentItem->extensionable()->create([
+                                'company_id' => Auth::user()->company_id,
+                                'extension_id' => $extension['extension_id'],
+                                'project_id' => $projectId ?? null,
+                                'project_site_id' => $extension['project_site_id'] ?? null,
+                                'amount' => $extension['amount'],
+                                'km_quantity' => $extension['km_quantity'],
+                                'description' => $extension['description'],
+                                'date' => formatDateYmd($extension['date']),
+                                'created_by_id'    => Auth::id(),
+                                'updated_by_id'    => Auth::id(),
+                            ]);
+                        }
+                    }
+                }
             }
 
             DB::commit();
@@ -247,22 +278,23 @@ class OtherBankPaymentRepository implements OtherBankPaymentRepositoryInterface
             throw $e;
         }
     }
-    public function updateOtherBankPaymentStatus($id,$status){
+    public function updateOtherBankPaymentStatus($id, $status)
+    {
         try {
             $bankPayment = $this->model->where('id', $id)
-            ->with(['bank_account','other_bank_payment_items'])
-            ->first();
-           if ($bankPayment->id == $id && $bankPayment->status == 'APPROVED') {
+                ->with(['bank_account', 'other_bank_payment_items'])
+                ->first();
+            if ($bankPayment->id == $id && $bankPayment->status == 'APPROVED') {
                 return [
                     'success' => false,
                     'message' => "Other Bank Payment already approved"
                 ];
-           }
+            }
 
             $total_debit = collect($bankPayment->other_bank_payment_items)->sum('amount');
             $total_credit = $bankPayment->total_amount;
 
-           
+
             if ($total_debit != $total_credit) {
                 return [
                     'success' => false,
@@ -271,43 +303,43 @@ class OtherBankPaymentRepository implements OtherBankPaymentRepositoryInterface
             }
 
             DB::beginTransaction();
-           
-                $bankPayment->update([
-                    'status'       => 'POSTED',
-                    'approved_by_id' => Auth::id(),
-                    'updated_by_id'    => Auth::id(),
-                    'updated_at'       => now(),
-                ]);
 
-                $transaction = Transaction::create([
-                    'company_id' => Auth::user()->company_id,
-                    'transactionable_id' => $bankPayment->id,
-                    'transactionable_type' => OtherBankPayment::class,
-                    'date' => $bankPayment->date,
-                    'created_by_id'    => Auth::id(),
-                    'updated_by_id'    => Auth::id(),
-                ]);
-    
-                 // vendor transaction
-                 TransactionDetail::create([
+            $bankPayment->update([
+                'status'       => 'POSTED',
+                'approved_by_id' => Auth::id(),
+                'updated_by_id'    => Auth::id(),
+                'updated_at'       => now(),
+            ]);
+
+            $transaction = Transaction::create([
+                'company_id' => Auth::user()->company_id,
+                'transactionable_id' => $bankPayment->id,
+                'transactionable_type' => OtherBankPayment::class,
+                'date' => $bankPayment->date,
+                'created_by_id'    => Auth::id(),
+                'updated_by_id'    => Auth::id(),
+            ]);
+
+            // vendor transaction
+            TransactionDetail::create([
+                'transaction_id' => $transaction->id,
+                'chart_of_account_id' => $bankPayment->bank_account->id,
+                'amount' => $bankPayment->total_amount,
+                'type' => 'CREDIT',
+                'description' => $bankPayment->description,
+                'reference' => $bankPayment->code,
+            ]);
+            // category transaction
+            foreach ($bankPayment->other_bank_payment_items as $otherBankPaymentItem) {
+                TransactionDetail::create([
                     'transaction_id' => $transaction->id,
-                    'chart_of_account_id' => $bankPayment->bank_account->id,
-                    'amount' => $bankPayment->total_amount,
-                    'type' => 'CREDIT',
+                    'chart_of_account_id' => $otherBankPaymentItem->account->id,
+                    'amount' => $otherBankPaymentItem->amount,
+                    'type' => 'DEBIT',
                     'description' => $bankPayment->description,
                     'reference' => $bankPayment->code,
                 ]);
-                // category transaction
-                foreach ($bankPayment->other_bank_payment_items as $otherBankPaymentItem) {
-                    TransactionDetail::create([
-                        'transaction_id' => $transaction->id,
-                        'chart_of_account_id' => $otherBankPaymentItem->account->id,
-                        'amount' => $otherBankPaymentItem->amount,
-                        'type' => 'DEBIT',
-                        'description' => $bankPayment->description,
-                        'reference' => $bankPayment->code,
-                    ]);
-                }
+            }
 
             DB::commit();
         } catch (\Exception $e) {
@@ -324,12 +356,13 @@ class OtherBankPaymentRepository implements OtherBankPaymentRepositoryInterface
         return $model;
     }
 
-    public function getOtherBankPayments(){
-        $otherPayments = $this->model->CompanyFilter()->where('status','POSTED')->get();
-        if(!$otherPayments){
+    public function getOtherBankPayments()
+    {
+        $otherPayments = $this->model->CompanyFilter()->where('status', 'POSTED')->get();
+        if (!$otherPayments) {
             return [
-            'success' => false,
-            'message' => 'Other Payments not found.'
+                'success' => false,
+                'message' => 'Other Payments not found.'
             ];
         }
         return [
