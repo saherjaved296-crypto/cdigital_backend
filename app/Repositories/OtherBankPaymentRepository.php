@@ -102,6 +102,7 @@ class OtherBankPaymentRepository implements OtherBankPaymentRepositoryInterface
                     'projectable_type' => OtherBankPayment::class,
                     'amount' => $bankPayment->total_amount,
                     'type' => 'DEBIT',
+                    'date' => formatDateYmd($data['date']),
                     'created_by_id'    => Auth::id(),
                     'updated_by_id'    => Auth::id(),
                 ]);
@@ -113,7 +114,8 @@ class OtherBankPaymentRepository implements OtherBankPaymentRepositoryInterface
                 'bank_account_id' => $data['bank_account_id'],
                 'cheque_number' => $data['cheque_number'],
                 'cheque_amount' => $data['amount'],
-                'presenting_date' => formatDateYmd($data['presenting_date']),
+                // 'presenting_date' => formatDateYmd($data['presenting_date']),
+                'type' => 'DEBIT',
                 'created_by_id' => Auth::id(),
                 'updated_by_id' => Auth::id(),
             ]);
@@ -184,6 +186,7 @@ class OtherBankPaymentRepository implements OtherBankPaymentRepositoryInterface
                 $model->projectable()->update([
                     'project_id' => $projectId,
                     'amount' => $data['amount'],
+                    'date' => formatDateYmd($data['date']),
                     'updated_by_id'    => Auth::id(),
                 ]);
             }
@@ -192,7 +195,7 @@ class OtherBankPaymentRepository implements OtherBankPaymentRepositoryInterface
                 'bank_account_id' => $data['bank_account_id'],
                 'cheque_number' => $data['cheque_number'],
                 'cheque_amount' => $data['amount'],
-                'presenting_date' => formatDateYmd($data['presenting_date']),
+                // 'presenting_date' => formatDateYmd($data['presenting_date']),
                 'updated_by_id' => Auth::id(),
             ]);
 

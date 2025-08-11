@@ -51,7 +51,7 @@ class MiscReportRepository implements MiscReportRepositoryInterface
         $periodFilter = periodFilter($data); 
         $projectExpense = Projectable::where('project_id', $data['project_id'])
             ->where($periodFilter) 
-            ->get();
+            ->with(['project', 'projectable'])->get();
 
         return $projectExpense;
     }

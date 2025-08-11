@@ -52,6 +52,7 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
             [
                 'vendor.customerAndVendors',
                 'purchaseVoucherItems.account',
+                'purchaseVoucherItems.extensionable',
                 'purchaseVoucherTaxes.tax.companyTaxAccount',
                 'vbpvAdjustments',
                 'dnAdjustments',
@@ -124,26 +125,41 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
                     'projectable_type' => PurchaseVoucher::class,
                     'amount' => $purchaseVoucher->total_amount,
                     'type' => 'DEBIT',
+                    'date' => formatDateYmd($data['date']),
                     'created_by_id'    => Auth::id(),
                     'updated_by_id'    => Auth::id(),
                 ]);
             }
 
 
-            // Prepare Purchase Voucher Items for Bulk Insert
-            $items = [];
+
             if (!empty($data['account_info'])) {
-                foreach ($data['account_info'] as $item) {
-                    $items[] = [
+                foreach ($data['account_info'] as $account) {
+                    $purchaseVoucherItem = PurchaseVoucherItem::create([
                         'purchase_voucher_id' => $purchaseVoucher->id,
-                        'account_id' => $item['account_id'],
-                        'amount'                => $item['amount'],
+                        'account_id' => $account['account_id'],
+                        'amount'                => $account['amount'],
                         'created_by_id'           => Auth::id(),
                         'updated_by_id'           => Auth::id(),
-                    ];
-                }
+                    ]);
 
-                PurchaseVoucherItem::insert($items);
+                    if (!empty($account['extensions'])) {
+                        foreach ($account['extensions'] as $extension) {
+                            $purchaseVoucherItem->extensionable()->create([
+                                'company_id' => Auth::user()->company_id,
+                                'extension_id' => $extension['extension_id'],
+                                'project_id' => $projectId ?? null,
+                                'project_site_id' => $extension['project_site_id'] ?? null,
+                                'amount' => $extension['amount'],
+                                'km_quantity' => $extension['km_quantity'],
+                                'description' => $extension['description'],
+                                'date' => formatDateYmd($extension['date']),
+                                'created_by_id'    => Auth::id(),
+                                'updated_by_id'    => Auth::id(),
+                            ]);
+                        }
+                    }
+                }
             }
 
             // Prepare Purchase Voucher Taxes for Bulk Insert
@@ -261,6 +277,7 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
                 $purchaseVoucher->projectable()->update([
                     'project_id' => $projectId,
                     'amount' => $data['total_amount'],
+                    'date' => formatDateYmd($data['date']),
                     'updated_by_id'    => Auth::id(),
                 ]);
             }
@@ -288,23 +305,42 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
             }
 
             // Prepare Purchase Voucher Items for Bulk Insert
-            $items = [];
-
             if (!empty($data['account_info'])) {
 
-                PurchaseVoucherItem::where('purchase_voucher_id', $id)->delete();
+                $items = PurchaseVoucherItem::where('purchase_voucher_id', $id)->get();
 
-                foreach ($data['account_info'] as $item) {
-                    $items[] = [
-                        'purchase_voucher_id' => $id,
-                        'account_id' => $item['account_id'],
-                        'amount'                => $item['amount'],
-                        'updated_by_id'           => Auth::id(),
-                        'updated_at'       => now(),
-                    ];
+                foreach ($items as $item) {
+                    $item->extensionable()->forceDelete();
+                    $item->forceDelete();
                 }
 
-                PurchaseVoucherItem::insert($items);
+
+                foreach ($data['account_info'] as $account) {
+                    $purchaseVoucherItem = PurchaseVoucherItem::create([
+                        'purchase_voucher_id' => $purchaseVoucher->id,
+                        'account_id' => $account['account_id'],
+                        'amount'                => $account['amount'],
+                        'created_by_id'           => Auth::id(),
+                        'updated_by_id'           => Auth::id(),
+                    ]);
+
+                    if (!empty($account['extensions'])) {
+                        foreach ($account['extensions'] as $extension) {
+                            $purchaseVoucherItem->extensionable()->create([
+                                'company_id' => Auth::user()->company_id,
+                                'extension_id' => $extension['extension_id'],
+                                'project_id' => $projectId ?? null,
+                                'project_site_id' => $extension['project_site_id'] ?? null,
+                                'amount' => $extension['amount'],
+                                'km_quantity' => $extension['km_quantity'],
+                                'description' => $extension['description'],
+                                'date' => formatDateYmd($extension['date']),
+                                'created_by_id'    => Auth::id(),
+                                'updated_by_id'    => Auth::id(),
+                            ]);
+                        }
+                    }
+                }
             }
 
             // Prepare Purchase Voucher Taxes for Bulk Insert

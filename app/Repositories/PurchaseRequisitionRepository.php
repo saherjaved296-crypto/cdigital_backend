@@ -8,6 +8,7 @@ use App\Services\Base64FileUploader;
 use App\Models\PurchaseRequisition;
 use Illuminate\Support\Facades\Auth;
 use App\Models\PurchaseRequisitionItem;
+use App\Models\PurchaseRequisitionSite;
 use App\Repositories\Interfaces\PurchaseRequisitionRepositoryInterface;
 
 class PurchaseRequisitionRepository implements PurchaseRequisitionRepositoryInterface
@@ -40,6 +41,7 @@ class PurchaseRequisitionRepository implements PurchaseRequisitionRepositoryInte
             'purchaseRequisitionItems.purchaseOrderItem.purchaseQuotationItem.ProjectBoqItem.item',
             'project',
             'purchaseRequisitionItems.tax',
+            'purchaseRequisitionSites',
             'purchaseOrder.purchaseOrderItems.purchaseQuotationItem.ProjectBoqItem.item',
             'purchaseOrder.purchaseOrderItems.tax',
             'vendor',
@@ -74,7 +76,10 @@ class PurchaseRequisitionRepository implements PurchaseRequisitionRepositoryInte
         $current_year = date('y');
         $code = generateVoucherCode('purchase_requisitions', 'pr_no', 11, 'PR-', $current_year);
 
-        // return $data;
+        // return [
+        //         'success' => false,
+        //         'message' => $data
+        //     ];s
         try {
             DB::beginTransaction();
 
@@ -85,7 +90,6 @@ class PurchaseRequisitionRepository implements PurchaseRequisitionRepositoryInte
                 'requisition_date' => formatDateYmd($data['requisition_date']),
                 'requisition_type_id' => $data['requisition_type_id'],
                 'project_id'       => $data['project_id'],
-                'project_site_id'          => $data['project_site_id'],
                 'purchase_order_id'          => $data['purchase_order_id'],
                 'vendor_id'          => $data['vendor_id'],
                 'total_amount'          => $data['total_amount'],
@@ -93,6 +97,33 @@ class PurchaseRequisitionRepository implements PurchaseRequisitionRepositoryInte
                 'created_by_id'    => Auth::id(),
                 'updated_by_id'    => Auth::id(),
             ]);
+
+
+            // Prepare Purchase Requisition Sites for Bulk Insert
+            $sites = [];
+             if (!empty($data['purchase_requisition_sites'])) {
+                foreach ($data['purchase_requisition_sites'] as $site){
+                    $sites[] = [
+                        'purchase_requisition_id' => $purchaseRequisition->id,
+                        'site_id' => $site['site_id'],
+                        'created_by_id'           => Auth::id(),
+                        'updated_by_id'           => Auth::id(),
+                    ];
+                }
+
+                PurchaseRequisitionSite::insert($sites);
+            }
+
+
+
+
+            if($data['purchase_order_id']){
+                $purchaseOrder = $purchaseRequisition->purchaseOrder;
+                $purchaseOrder->update([
+                    'paid_amount' => $data['total_amount'] + $purchaseOrder->paid_amount,
+                ]);
+            }
+
 
             // Prepare Purchase Requisition Items for Bulk Insert
             $items = [];
@@ -184,13 +215,21 @@ class PurchaseRequisitionRepository implements PurchaseRequisitionRepositoryInte
         try {
             DB::beginTransaction();
 
-            // Update Purchase Requisition
+            
+            if($data['purchase_order_id']){
+                $exsitingPaidAmount = $purchaseRequisition->purchaseOrder->paid_amount - $purchaseRequisition->total_amount;
+                $exsitingPaidAmount += $data['total_amount'];
+                $purchaseOrder = $purchaseRequisition->purchaseOrder;
+                $purchaseOrder->update([
+                    'paid_amount' => $exsitingPaidAmount,
+                ]);
+            }
+
             $purchaseRequisition->update([
                 'company_id'       => Auth::user()->company_id,
                 'requisition_date' => formatDateYmd($data['requisition_date']),
                 'requisition_type_id'          => $data['requisition_type_id'] ?? null,
                 'project_id'       => $data['project_id'] ?? null,
-                'project_site_id'          => $data['project_site_id'] ?? null,
                 'purchase_order_id'          => $data['purchase_order_id'],
                 'vendor_id'          => $data['vendor_id'],
                 'total_amount'          => $data['total_amount'],
@@ -199,6 +238,22 @@ class PurchaseRequisitionRepository implements PurchaseRequisitionRepositoryInte
                 'updated_by_id'    => Auth::id(),
                 'updated_at'       => now(),
             ]);
+
+            // Prepare Purchase Requisition Sites for Bulk Insert
+            $sites = [];
+             if (!empty($data['purchase_requisition_sites'])) {
+
+                PurchaseRequisitionSite::where('purchase_requisition_id', $id)->delete();
+                foreach ($data['purchase_requisition_sites'] as $site){
+                    $sites[] = [
+                        'purchase_requisition_id' => $purchaseRequisition->id,
+                        'site_id' => $site['site_id'],
+                        'updated_by_id'           => Auth::id(),
+                    ];
+                }
+
+                PurchaseRequisitionSite::insert($sites);
+            }
 
             if (!empty(request()->attachment)) {
                 $uploader = new Base64FileUploader();
@@ -300,6 +355,6 @@ class PurchaseRequisitionRepository implements PurchaseRequisitionRepositoryInte
                 $query->orWhere('id', request()->string('requisition_id'));
             })
             ->where('status', 'APPROVED')
-            ->get();
+            ->with('purchaseRequisitionSites')->get();
     }
 }
