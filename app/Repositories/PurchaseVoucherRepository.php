@@ -148,6 +148,8 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
                             $purchaseVoucherItem->extensionable()->create([
                                 'company_id' => Auth::user()->company_id,
                                 'extension_id' => $extension['extension_id'],
+                                'project_id' => $projectId ?? null,
+                                'project_site_id' => $extension['project_site_id'] ?? null,
                                 'amount' => $extension['amount'],
                                 'km_quantity' => $extension['km_quantity'],
                                 'description' => $extension['description'],
@@ -327,6 +329,8 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
                             $purchaseVoucherItem->extensionable()->create([
                                 'company_id' => Auth::user()->company_id,
                                 'extension_id' => $extension['extension_id'],
+                                'project_id' => $projectId ?? null,
+                                'project_site_id' => $extension['project_site_id'] ?? null,
                                 'amount' => $extension['amount'],
                                 'km_quantity' => $extension['km_quantity'],
                                 'description' => $extension['description'],
