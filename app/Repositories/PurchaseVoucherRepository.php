@@ -166,6 +166,9 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
             $taxes = [];
             if (!empty($data['taxes'])) {
                 foreach ($data['taxes'] as $tax) {
+                    if($tax['tax_amount'] <= 0) {
+                        continue; 
+                    }
                     $taxes[] = [
                         'purchase_voucher_id' => $purchaseVoucher->id,
                         'tax_id' => $tax['tax_id'],
@@ -350,6 +353,9 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
                 PurchaseVoucherTax::where('purchase_voucher_id', $id)->delete();
 
                 foreach ($data['taxes'] as $tax) {
+                    if($tax['tax_amount'] <= 0) {
+                        continue; 
+                    }
                     $taxes[] = [
                         'purchase_voucher_id' => $id,
                         'tax_id' => $tax['tax_id'],
