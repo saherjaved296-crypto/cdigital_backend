@@ -22,4 +22,9 @@ class JournalVoucherItem extends Model
     public function jvItemProjects(){
         return $this->hasMany(JvItemProject::class,'jv_item_id','id');
     }
+
+    public function extensionable()
+    {
+        return $this->morphMany(Extensionable::class, 'extensionable');
+    }
 }
