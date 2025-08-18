@@ -65,4 +65,9 @@ class PurchaseRequisition extends Model
     {
         return $this->morphOne(Reason::class, 'reasonable');
     }
+
+    public function type()
+    {
+        return $this->belongsTo(RequisitionType::class, 'requisition_type_id', 'id');
+    }
 }

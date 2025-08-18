@@ -5,6 +5,8 @@ namespace App\Repositories;
 use App\Models\BankCheque;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
+use App\Models\BankTransferVoucherItem;
+use Illuminate\Database\Eloquent\Relations\MorphTo;
 use App\Repositories\Interfaces\BankReconciliationRepositoryInterface;
 
 class BankReconciliationRepository implements BankReconciliationRepositoryInterface
@@ -24,7 +26,13 @@ class BankReconciliationRepository implements BankReconciliationRepositoryInterf
             ->when(request()->has('cheque_number'), function ($query) {
                 $query->where('cheque_number', request()->input('cheque_number'));
             })
-            ->with('chequable')->get();
+            ->with([
+            'chequable' => function (MorphTo $morphTo) {
+                $morphTo->morphWith([
+                    BankTransferVoucherItem::class => ['bankTransferVoucher']
+                ]);
+            }
+        ])->get();
     }
 
     public function update(array $data)

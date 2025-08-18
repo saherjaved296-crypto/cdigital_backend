@@ -76,6 +76,7 @@ class BankTransferVoucherRepository implements BankTransferVoucherRepositoryInte
             // Create Purchase Voucher
             $bankTransferVoucher = $this->model->create([
                 'company_id' => Auth::user()->company_id,
+                'purchase_requisition_id' => $data['purchase_requisition_id'],
                 'code' => $code['code'],
                 'number' => $code['number'],
                 'date' => formatDateYmd($data['date']),
@@ -100,36 +101,27 @@ class BankTransferVoucherRepository implements BankTransferVoucherRepositoryInte
             }
 
             // Prepare Purchase Voucher Items for Bulk Insert
-            $items = [];
-
             if (!empty($data['accounts'])) {
                 foreach ($data['accounts'] as $item) {
-                    if (!empty($item['debit_amount'])) {
-                        $items[] = [
-                            'bank_transfer_voucher_id' => $bankTransferVoucher->id,
-                            'chart_of_account_id'         => $item['account_id'],
-                            // 'cheque_number' => $item['cheque_number'],
-                            'amount'             => $item['debit_amount'],
-                            'type'               => 'DEBIT',
-                            'created_by_id'      => Auth::id(),
-                            'updated_by_id'      => Auth::id(),
-                        ];
+                    $bankTransferVoucherItem = BankTransferVoucherItem::create([
+                        'bank_transfer_voucher_id' => $bankTransferVoucher->id,
+                        'chart_of_account_id'         => $item['account_id'],
+                        'amount'             => $item['debit_amount'] ?? $item['credit_amount'],
+                        'type'               => ($item['debit_amount'] ? 'DEBIT' : 'CREDIT'),
+                        'created_by_id'      => Auth::id(),
+                        'updated_by_id'      => Auth::id(),
+                    ]);
 
-                        
-                    } elseif (!empty($item['credit_amount'])) {
-                        $items[] = [
-                            'bank_transfer_voucher_id' => $bankTransferVoucher->id,
-                            'chart_of_account_id'         => $item['account_id'],
-                            // 'cheque_number' => $item['cheque_number'],
-                            'amount'             => $item['credit_amount'],
-                            'type'               => 'CREDIT',
-                            'created_by_id'      => Auth::id(),
-                            'updated_by_id'      => Auth::id(),
-                        ];
-                    }
+                    $bankTransferVoucherItem->chequable()->create([
+                        'company_id' => Auth::user()->company_id,
+                        'bank_account_id' => $item['account_id'],
+                        'cheque_number' => $data['cheque_number'],
+                        'cheque_amount' => $item['debit_amount'] ?? $item['credit_amount'],
+                        'type' => ($item['debit_amount'] ? 'DEBIT' : 'CREDIT'),
+                        'created_by_id' => Auth::id(),
+                        'updated_by_id' => Auth::id(),
+                    ]);
                 }
-
-                BankTransferVoucherItem::insert($items);
             }
 
             DB::commit();
@@ -213,6 +205,7 @@ class BankTransferVoucherRepository implements BankTransferVoucherRepositoryInte
 
             // Update Purchase Voucher
             $bankTransferVoucher->update([
+                'purchase_requisition_id' => $data['purchase_requisition_id'],
                 'date' => formatDateYmd($data['date']),
                 'cheque_number'          => $data['cheque_number'],
                 'description'          => $data['description'],
@@ -241,37 +234,35 @@ class BankTransferVoucherRepository implements BankTransferVoucherRepositoryInte
             }
 
             // Prepare Purchase Voucher Items for Bulk Insert
-
-
             if (!empty($data['accounts'])) {
 
-                BankTransferVoucherItem::where('bank_transfer_voucher_id', $bankTransferVoucher->id)->delete();
+                $items = BankTransferVoucherItem::where('bank_transfer_voucher_id', $id)->get();
 
-                foreach ($data['accounts'] as $item) {
-                    if (!empty($item['debit_amount'])) {
-                        $items[] = [
-                            'bank_transfer_voucher_id' => $bankTransferVoucher->id,
-                            'chart_of_account_id'         => $item['account_id'],
-                            // 'cheque_number' => $item['cheque_number'],
-                            'amount'             => $item['debit_amount'],
-                            'type'               => 'DEBIT',
-                            'created_by_id'      => Auth::id(),
-                            'updated_by_id'      => Auth::id(),
-                        ];
-                    } elseif (!empty($item['credit_amount'])) {
-                        $items[] = [
-                            'bank_transfer_voucher_id' => $bankTransferVoucher->id,
-                            'chart_of_account_id'         => $item['account_id'],
-                            // 'cheque_number' => $item['cheque_number'],
-                            'amount'             => $item['credit_amount'],
-                            'type'               => 'CREDIT',
-                            'created_by_id'      => Auth::id(),
-                            'updated_by_id'      => Auth::id(),
-                        ];
-                    }
+                foreach ($items as $item) {
+                    $item->chequable()->forceDelete();
+                    $item->forceDelete();
                 }
 
-                BankTransferVoucherItem::insert($items);
+                foreach ($data['accounts'] as $item) {
+                    $bankTransferVoucherItem = BankTransferVoucherItem::create([
+                        'bank_transfer_voucher_id' => $bankTransferVoucher->id,
+                        'chart_of_account_id'         => $item['account_id'],
+                        'amount'             => $item['debit_amount'] ?? $item['credit_amount'],
+                        'type'               => ($item['debit_amount'] ? 'DEBIT' : 'CREDIT'),
+                        'created_by_id'      => Auth::id(),
+                        'updated_by_id'      => Auth::id(),
+                    ]);
+
+                    $bankTransferVoucherItem->chequable()->create([
+                        'company_id' => Auth::user()->company_id,
+                        'bank_account_id' => $item['account_id'],
+                        'cheque_number' => $data['cheque_number'],
+                        'cheque_amount' => $item['debit_amount'] ?? $item['credit_amount'],
+                        'type' => ($item['debit_amount'] ? 'DEBIT' : 'CREDIT'),
+                        'created_by_id' => Auth::id(),
+                        'updated_by_id' => Auth::id(),
+                    ]);
+                }
             }
 
             DB::commit();
