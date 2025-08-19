@@ -33,5 +33,13 @@ class RequisitionTypeSeeder extends Seeder
             'name' => "Others",
             'type' => 'OBP'
         ]);
+        RequisitionType::create([
+            'name' => "Bank Transfer Voucher",
+            'type' => 'BTV'
+        ]);
+        RequisitionType::create([
+            'name' => "Journal Voucher",
+            'type' => 'JV'
+        ]);
     }
 }

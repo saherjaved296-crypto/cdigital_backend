@@ -354,6 +354,11 @@ class PurchaseRequisitionRepository implements PurchaseRequisitionRepositoryInte
             ->when(request()->has('requisition_id'), function ($query) {
                 $query->orWhere('id', request()->string('requisition_id'));
             })
+            ->when(request()->has('type'), function ($query) {
+                $query->whereHas('type', function ($subQuery) {
+                    $subQuery->where('type', request()->string('type'));
+                });
+            })
             ->where('status', 'APPROVED')
             ->with('purchaseRequisitionSites')->get();
     }
