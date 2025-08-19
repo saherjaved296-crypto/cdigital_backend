@@ -19,9 +19,10 @@ if (!function_exists('format_date')) {
 if (!function_exists('formatDateYmd')) {
     function formatDateYmd($date, $format = 'Y-m-d')
     {
-        return \Carbon\Carbon::parse($date)->format($format);
+        return $date ? \Carbon\Carbon::parse($date)->format($format) : null;
     }
 }
+
 
 
 if (!function_exists('getChildTypes')) {
