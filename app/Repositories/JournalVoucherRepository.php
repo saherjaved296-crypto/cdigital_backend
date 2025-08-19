@@ -45,6 +45,7 @@ class JournalVoucherRepository implements JournalVoucherRepositoryInterface
             [
                 'journalVoucherItems.chartOfAccount',
                 'journalVoucherItems.jvItemProjects',
+                'journalVoucherItems.extensionable',
                 'attachment',
                 'createdBy',
                 'approvedBy'
@@ -108,75 +109,41 @@ class JournalVoucherRepository implements JournalVoucherRepositoryInterface
 
             if (!empty($data['accounts'])) {
                 foreach ($data['accounts'] as $account) {
-                    if (!empty($account['debit_amount']) && $account['debit_amount'] > 0) {
-                        $jvItem = JournalVoucherItem::create([
-                            'journal_voucher_id' => $JournalVoucher->id,
-                            'account_id'         => $account['account_id'],
-                            'amount'             => $account['debit_amount'],
-                            'type'               => 'DEBIT',
-                            'created_by_id'      => Auth::id(),
-                            'updated_by_id'      => Auth::id(),
-                        ]);
-                        if (!empty($account['projects'])) {
-                            foreach ($account['projects'] as $key => $project) {
-                                if (!empty($project['debit_amount'])) {
-                                    JvItemProject::create([
-                                        'jv_item_id' => $jvItem->id,
-                                        'project_id' => $project['project_id'],
-                                        'amount'     => $project['debit_amount'],
-                                        'type'       => 'DEBIT',
-                                        'created_by_id'      => Auth::id(),
-                                        'updated_by_id'      => Auth::id(),
-                                    ]);
+                    $jvItem = JournalVoucherItem::create([
+                        'journal_voucher_id' => $JournalVoucher->id,
+                        'account_id'         => $account['account_id'],
+                        'amount'             => $account['debit_amount'] ?? $account['credit_amount'],
+                        'type'               => ($account['debit_amount'] ? 'DEBIT' : 'CREDIT'),
+                        'created_by_id'      => Auth::id(),
+                        'updated_by_id'      => Auth::id(),
+                    ]);
 
-                                    $JournalVoucher->projectable()->create([
-                                        'company_id' => Auth::user()->company_id,
-                                        'project_id' => $project['project_id'],
-                                        'projectable_id' => $JournalVoucher->id,
-                                        'projectable_type' => JournalVoucher::class,
-                                        'amount' => $project['debit_amount'],
-                                        'type' => 'DEBIT',
-                                        'date' => formatDateYmd($data['date']),
-                                        'created_by_id'    => Auth::id(),
-                                        'updated_by_id'    => Auth::id(),
-                                    ]);
-                                }
-                            }
-                        }
-                    } elseif (!empty($account['credit_amount']) && $account['credit_amount'] > 0) {
-                        $jvItem = JournalVoucherItem::create([
-                            'journal_voucher_id' => $JournalVoucher->id,
-                            'account_id'         => $account['account_id'],
-                            'amount'             => $account['credit_amount'],
-                            'type'               => 'CREDIT',
-                            'created_by_id'      => Auth::id(),
-                            'updated_by_id'      => Auth::id(),
-                        ]);
-                        if (!empty($account['projects'])) {
-                            foreach ($account['projects'] as $key => $project) {
-                                if (!empty($project['credit_amount'])) {
-                                    $JvItemProject = JvItemProject::create([
-                                        'jv_item_id' => $jvItem->id,
-                                        'project_id' => $project['project_id'],
-                                        'amount'     => $project['credit_amount'],
-                                        'type'       => 'CREDIT',
-                                        'created_by_id'      => Auth::id(),
-                                        'updated_by_id'      => Auth::id(),
-                                    ]);
+                    if (!empty($account['extensions'])) {
+                        foreach ($account['extensions'] as $extension) {
+                            $jvItem->extensionable()->create([
+                                'company_id' => Auth::user()->company_id,
+                                'extension_id' => $extension['extension_id'],
+                                'project_id' => $extension['project_id'] ?? null,
+                                'project_site_id' => $extension['project_site_id'] ?? null,
+                                'amount' => $extension['amount'],
+                                'km_quantity' => $extension['km_quantity'],
+                                'description' => $extension['description'],
+                                'date' => formatDateYmd($extension['date']),
+                                'created_by_id'    => Auth::id(),
+                                'updated_by_id'    => Auth::id(),
+                            ]);
 
-                                    $JournalVoucher->projectable()->create([
-                                        'company_id' => Auth::user()->company_id,
-                                        'project_id' => $project['project_id'],
-                                        'projectable_id' => $JournalVoucher->id,
-                                        'projectable_type' => JournalVoucher::class,
-                                        'amount' => $project['credit_amount'],
-                                        'type' => 'CREDIT',
-                                        'date' => formatDateYmd($data['date']),
-                                        'created_by_id'    => Auth::id(),
-                                        'updated_by_id'    => Auth::id(),
-                                    ]);
-                                }
-                            }
+                            $JournalVoucher->projectable()->create([
+                                'company_id' => Auth::user()->company_id,
+                                'project_id' => $extension['project_id'],
+                                'projectable_id' => $JournalVoucher->id,
+                                'projectable_type' => JournalVoucher::class,
+                                'amount' => $extension['amount'],
+                                'type' => 'DEBIT',
+                                'date' => formatDateYmd($data['date']),
+                                'created_by_id'    => Auth::id(),
+                                'updated_by_id'    => Auth::id(),
+                            ]);
                         }
                     }
                 }
@@ -232,75 +199,122 @@ class JournalVoucherRepository implements JournalVoucherRepositoryInterface
             }
 
             // Prepare Journal Voucher Items for Bulk Insert
-            $items = [];
+            $items = JournalVoucherItem::where('journal_voucher_id', $id)->get();
 
-            JournalVoucherItem::where('journal_voucher_id', $journalVoucher->id)->forceDelete();
+            foreach ($items as $item) {
+                $item->extensionable()->forceDelete();
+                $item->forceDelete();
+            }
+
+            $journalVoucher->projectable()->forceDelete();
 
             if (!empty($data['accounts'])) {
                 foreach ($data['accounts'] as $account) {
-                    if (!empty($account['debit_amount'])) {
-                        $jvItem = JournalVoucherItem::create([
-                            'journal_voucher_id' => $journalVoucher->id,
-                            'account_id'         => $account['account_id'],
-                            'amount'             => $account['debit_amount'],
-                            'type'               => 'DEBIT',
-                            'created_by_id'      => Auth::id(),
-                            'updated_by_id'      => Auth::id(),
-                        ]);
-                        if (!empty($account['projects'])) {
-                            foreach ($account['projects'] as $key => $project) {
-                                if (!empty($project['debit_amount'])) {
-                                    JvItemProject::create([
-                                        'jv_item_id' => $jvItem->id,
-                                        'project_id' => $project['project_id'],
-                                        'amount'     => $project['debit_amount'],
-                                        'type'       => 'DEBIT',
-                                        'created_by_id'      => Auth::id(),
-                                        'updated_by_id'      => Auth::id(),
-                                    ]);
+                    $jvItem = JournalVoucherItem::create([
+                        'journal_voucher_id' => $id,
+                        'account_id'         => $account['account_id'],
+                        'amount'             => $account['debit_amount'] ?? $account['credit_amount'],
+                        'type'               => ($account['debit_amount'] ? 'DEBIT' : 'CREDIT'),
+                        'created_by_id'      => Auth::id(),
+                        'updated_by_id'      => Auth::id(),
+                    ]);
 
-                                    $journalVoucher->projectable()->update([
-                                        'project_id' => $project['project_id'],
-                                        'amount' => $project['debit_amount'],
-                                        'date' => formatDateYmd($data['date']),
-                                        'updated_by_id'    => Auth::id(),
-                                    ]);
-                                }
-                            }
-                        }
-                    } elseif (!empty($account['credit_amount'])) {
-                        $jvItem = JournalVoucherItem::create([
-                            'journal_voucher_id' => $journalVoucher->id,
-                            'account_id'         => $account['account_id'],
-                            'amount'             => $account['credit_amount'],
-                            'type'               => 'CREDIT',
-                            'created_by_id'      => Auth::id(),
-                            'updated_by_id'      => Auth::id(),
-                        ]);
-                        if (!empty($account['projects'])) {
-                            foreach ($account['projects'] as $key => $project) {
-                                if (!empty($project['credit_amount'])) {
-                                    JvItemProject::create([
-                                        'jv_item_id' => $jvItem->id,
-                                        'project_id' => $project['project_id'],
-                                        'amount'     => $project['credit_amount'],
-                                        'type'       => 'CREDIT',
-                                        'created_by_id'      => Auth::id(),
-                                        'updated_by_id'      => Auth::id(),
-                                    ]);
+                    if (!empty($account['extensions'])) {
+                        foreach ($account['extensions'] as $extension) {
+                            $jvItem->extensionable()->create([
+                                'company_id' => Auth::user()->company_id,
+                                'extension_id' => $extension['extension_id'],
+                                'project_id' => $extension['project_id'] ?? null,
+                                'project_site_id' => $extension['project_site_id'] ?? null,
+                                'amount' => $extension['amount'],
+                                'km_quantity' => $extension['km_quantity'],
+                                'description' => $extension['description'],
+                                'date' => formatDateYmd($extension['date']),
+                                'created_by_id'    => Auth::id(),
+                                'updated_by_id'    => Auth::id(),
+                            ]);
 
-                                    $journalVoucher->projectable()->update([
-                                        'project_id' => $project['project_id'],
-                                        'amount' => $project['credit_amount'],
-                                        'date' => formatDateYmd($data['date']),
-                                        'updated_by_id'    => Auth::id(),
-                                    ]);
-                                }
-                            }
+                            $journalVoucher->projectable()->create([
+                                'company_id' => Auth::user()->company_id,
+                                'project_id' => $extension['project_id'],
+                                'projectable_id' => $journalVoucher->id,
+                                'projectable_type' => JournalVoucher::class,
+                                'amount' => $extension['amount'],
+                                'type' => 'DEBIT',
+                                'date' => formatDateYmd($data['date']),
+                                'created_by_id'    => Auth::id(),
+                                'updated_by_id'    => Auth::id(),
+                            ]);
                         }
                     }
                 }
             }
+
+            // if (!empty($data['accounts'])) {
+            //     foreach ($data['accounts'] as $account) {
+            //         if (!empty($account['debit_amount'])) {
+            //             $jvItem = JournalVoucherItem::create([
+            //                 'journal_voucher_id' => $journalVoucher->id,
+            //                 'account_id'         => $account['account_id'],
+            //                 'amount'             => $account['debit_amount'],
+            //                 'type'               => 'DEBIT',
+            //                 'created_by_id'      => Auth::id(),
+            //                 'updated_by_id'      => Auth::id(),
+            //             ]);
+            //             if (!empty($account['projects'])) {
+            //                 foreach ($account['projects'] as $key => $project) {
+            //                     if (!empty($project['debit_amount'])) {
+            //                         JvItemProject::create([
+            //                             'jv_item_id' => $jvItem->id,
+            //                             'project_id' => $project['project_id'],
+            //                             'amount'     => $project['debit_amount'],
+            //                             'type'       => 'DEBIT',
+            //                             'created_by_id'      => Auth::id(),
+            //                             'updated_by_id'      => Auth::id(),
+            //                         ]);
+
+            //                         $journalVoucher->projectable()->update([
+            //                             'project_id' => $project['project_id'],
+            //                             'amount' => $project['debit_amount'],
+            //                             'date' => formatDateYmd($data['date']),
+            //                             'updated_by_id'    => Auth::id(),
+            //                         ]);
+            //                     }
+            //                 }
+            //             }
+            //         } elseif (!empty($account['credit_amount'])) {
+            //             $jvItem = JournalVoucherItem::create([
+            //                 'journal_voucher_id' => $journalVoucher->id,
+            //                 'account_id'         => $account['account_id'],
+            //                 'amount'             => $account['credit_amount'],
+            //                 'type'               => 'CREDIT',
+            //                 'created_by_id'      => Auth::id(),
+            //                 'updated_by_id'      => Auth::id(),
+            //             ]);
+            //             if (!empty($account['projects'])) {
+            //                 foreach ($account['projects'] as $key => $project) {
+            //                     if (!empty($project['credit_amount'])) {
+            //                         JvItemProject::create([
+            //                             'jv_item_id' => $jvItem->id,
+            //                             'project_id' => $project['project_id'],
+            //                             'amount'     => $project['credit_amount'],
+            //                             'type'       => 'CREDIT',
+            //                             'created_by_id'      => Auth::id(),
+            //                             'updated_by_id'      => Auth::id(),
+            //                         ]);
+
+            //                         $journalVoucher->projectable()->update([
+            //                             'project_id' => $project['project_id'],
+            //                             'amount' => $project['credit_amount'],
+            //                             'date' => formatDateYmd($data['date']),
+            //                             'updated_by_id'    => Auth::id(),
+            //                         ]);
+            //                     }
+            //                 }
+            //             }
+            //         }
+            //     }
+            // }
 
             DB::commit();
             return [

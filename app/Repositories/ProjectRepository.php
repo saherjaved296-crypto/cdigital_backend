@@ -156,7 +156,7 @@ class ProjectRepository implements ProjectRepositoryInterface
                 'completion_date'   => formatDateYmd($data['completion_date']),
                 'customer_id'            => $data['customer_id'],
                 'po_total_price'            => $data['po_price'],
-                'status'   => 'ACTIVE',
+                'status' => $data['status'] ? 'ACTIVE' : 'COMPLETED',
                 'description'   => $data['description'],
                 'created_by_id'    => Auth::id(),
                 'updated_by_id'    => Auth::id(),
