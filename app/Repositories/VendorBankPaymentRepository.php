@@ -272,12 +272,23 @@ class VendorBankPaymentRepository implements VendorBankPaymentRepositoryInterfac
                 }
             }
 
+            $withHoldingTax = Tax::CompanyFilter()->where('is_withholding', 1)->first();
             if ($data['total_with_holding_tax_amount'] > 0) {
                 // Update withholding tax amount
+               if($data['total_with_holding_tax_id']){
                 VbpvTax::where('id', $data['total_with_holding_tax_id'])->update([
-                    'amount' => $data['total_with_holding_tax_amount'],
-                    'updated_by_id' => Auth::id(),
+                        'amount' => $data['total_with_holding_tax_amount'],
+                        'updated_by_id' => Auth::id(),
                 ]);
+               }else{
+                VbpvTax::create([
+                    'vendor_bank_payment_id' => $vendorBankPayment->id,
+                    'tax_id' => $withHoldingTax->id,
+                    'amount' => $data['total_with_holding_tax_amount'],
+                    'created_by_id'           => Auth::id(),
+                    'updated_by_id'           => Auth::id(),
+                ]);
+               }
             } else {
                 // Delete the withholding tax record if amount is 0 or less
                 VbpvTax::where('id', $data['total_with_holding_tax_id'])->delete();
@@ -322,10 +333,20 @@ class VendorBankPaymentRepository implements VendorBankPaymentRepositoryInterfac
 
                         // update withholding tax
                         if ($voucher['with_holding_tax'] > 0) {
+                            if($voucher['with_holding_tax_id']){   
                             PvVbpvTax::where('id', $voucher['with_holding_tax_id'])->update([
                                 'amount' => $voucher['with_holding_tax'],
                                 'updated_by_id'           => Auth::id(),
                             ]);
+                            }else{
+                                PvVbpvTax::create([
+                                    'pv_vbpv_id' => $pvVbpv->id,
+                                    'tax_id' => $withHoldingTax->id,
+                                    'amount' => $voucher['with_holding_tax'],
+                                    'created_by_id'           => Auth::id(),
+                                    'updated_by_id'           => Auth::id(),
+                                ]);
+                            }
                         } else {
                             PvVbpvTax::where('id', $voucher['with_holding_tax_id'])->delete();
                         }
