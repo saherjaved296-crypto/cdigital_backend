@@ -211,7 +211,18 @@ class PurchaseRequisitionRepository implements PurchaseRequisitionRepositoryInte
     {
         // dd('sdklf');
         $purchaseRequisition = $this->model->findOrFail($id);
-
+        if( !$purchaseRequisition) {
+            return [
+                'success' => false,
+                'message' => 'Purchase Requisition not found.'
+            ];
+        }
+        if ($purchaseRequisition->status == 'APPROVED') {
+            return [
+                'success' => false,
+                'message' => "Purchase Requisition already approved, cannot be updated."
+            ];
+        }
         try {
             DB::beginTransaction();
 
