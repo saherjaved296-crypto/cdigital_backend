@@ -29,6 +29,18 @@ class PurchaseQuotation extends Model
     {
         return $this->hasMany(PurchaseQuotationItem::class, 'purchase_quotation_id','id');
     }
+    public function boqsQuotationItems()
+    {
+        return $this->hasMany(PurchaseQuotationItem::class, 'purchase_quotation_id','id')->whereNull('item_id');
+    }
+    public function nonBoqsQuotationItems()
+    {
+        return $this->hasMany(PurchaseQuotationItem::class, 'purchase_quotation_id','id')->whereNull('project_boq_item_id');
+    }
+
+    
+
+    
 
     public function purchaseOrders()
     {
