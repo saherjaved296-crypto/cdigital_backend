@@ -38,15 +38,8 @@ class OtherBankPaymentController extends Controller
     }
     public function update(OtherBankPaymentRequest $request, $id)
     {
-        // $bankPayment = $this->otherBankPaymentRepository->update($id, $request->all());
-        // return ResponseHelper::success($bankPayment);
-        $response = $this->otherBankPaymentRepository->update($id, $request->all());
-        
-        if($response['success'] == true){
-            return ResponseHelper::success($response['data'],201);
-        }
-
-        return ResponseHelper::error($response['message'],400);    
+        $bankPayment = $this->otherBankPaymentRepository->update($id, $request->all());
+        return ResponseHelper::success($bankPayment);
     }
     public function updateOtherBankPaymentStatus($id,$status){
         $response =$this->otherBankPaymentRepository->updateOtherBankPaymentStatus($id,$status);

@@ -182,12 +182,6 @@ class OtherBankPaymentRepository implements OtherBankPaymentRepositoryInterface
                 'message' => "Other Bank Payment not found"
             ];
         }
-        if($model->status == 'POSTED') {
-            return [
-                'success' => false,
-                'message' => "Other Bank Payment already posted"
-            ];
-        }
         try {
             DB::beginTransaction();
             $model->update([
@@ -277,7 +271,7 @@ class OtherBankPaymentRepository implements OtherBankPaymentRepositoryInterface
             DB::commit();
             return [
                 'success' => true,
-                'data' => $model
+                'OtherBankPayment' => $model
             ];
         } catch (\Exception $e) {
             DB::rollBack();

@@ -250,18 +250,6 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
     public function update($id, array $data)
     {
         $purchaseVoucher = $this->model->where('id', $id)->with('vbpvAdjustments', 'dnAdjustments')->first();
-        if( !$purchaseVoucher) {
-            return [
-                'success' => false,
-                'message' => 'Purchase Voucher not found.'
-            ];
-        }
-        if ($purchaseVoucher->status == 'POSTED') {
-            return [
-                'success' => false,
-                'message' => "Purchase Voucher already posted, cannot be updated."
-            ];
-        }
         $vendor = CustomerAndVendor::where('id', $data['vendor_id'])->first();
         $vendorAccount = ChartOfAccount::find($vendor->chart_of_account_id);
         $tax_amount = ($data['total_amount'] * $vendorAccount->rate) / 100;
@@ -434,7 +422,7 @@ class PurchaseVoucherRepository implements PurchaseVoucherRepositoryInterface
             DB::commit();
             return [
                 'success' => true,
-                'data' => $purchaseVoucher
+                'purchaseVoucher' => $purchaseVoucher
             ];
         } catch (\Exception $e) {
             DB::rollBack();
