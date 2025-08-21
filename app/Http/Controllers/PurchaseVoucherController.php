@@ -48,15 +48,8 @@ class PurchaseVoucherController extends Controller
 
     public function update(PurchaseVoucherRequest $request, $id)
     {
-        // $purchaseVoucher = $this->purchaseVoucherRepository
-        // return ResponseHelper::success($purchaseVoucher);
-        $reponse = $this->purchaseVoucherRepository->update($id, $request->all());
-
-        if($reponse['success'] == true){
-            return ResponseHelper::success($reponse['data'],201);
-        }
-
-        return ResponseHelper::error($reponse['message'],400);
+        $purchaseVoucher = $this->purchaseVoucherRepository->update($id, $request->all());
+        return ResponseHelper::success($purchaseVoucher);
     }
 
     public function destroy($id)
