@@ -72,12 +72,6 @@ class PurchaseQuotationController extends Controller
         ->get();
         return response()->json($customers);
     }
-    
-    public function getPurchaseQuotation($id)
-    {
-        $purchaseQuotation = $this->purchaseQuotationRepository->getPurchaseQuotation($id);
-        return ResponseHelper::success($purchaseQuotation);
-    }
 
     public function getPurchaseQuotations()
     {

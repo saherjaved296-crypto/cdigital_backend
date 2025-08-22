@@ -148,14 +148,12 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::get('purchase-requisition-approve/{id}',[PurchaseRequisitionController::class,'approve']);
 
         Route::resource('purchase-quotation', PurchaseQuotationController::class);
-        Route::get('get-purchase-quotation/{id}', [PurchaseQuotationController::class,'getPurchaseQuotation']);
         Route::get('purchase-quotation-approve/{id}',[PurchaseQuotationController::class,'approve']);
         Route::get('get-all-purchase-quotations', [PurchaseQuotationController::class,'getPurchaseQuotations']);
 
 
         Route::resource('purchase-order', PurchaseOrderController::class);
         Route::get('purchase-order-approve/{id}',[PurchaseOrderController::class,'approve']);
-        Route::get('get-purchase-order/{id}', [PurchaseOrderController::class, 'getPurchaseOrder']);
 
         Route::get('get-purchase-orders', [PurchaseOrderController::class, 'getPurchaseOrders']);
 

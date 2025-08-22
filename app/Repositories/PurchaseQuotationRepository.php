@@ -55,6 +55,13 @@ class PurchaseQuotationRepository implements PurchaseQuotationRepositoryInterfac
         ->when($searchPqNo, function ($query) use ($searchPqNo) {
             $query->orWhere('pq_no', $searchPqNo);
         })
+        ->when(request()->boolean('is_item_pending'), function ($query) {
+            $query->whereHas('purchaseQuotationItems', function ($subQuery) {
+                $subQuery->where('item_status', 'PENDING');
+            })->with(['purchaseQuotationItems' => function ($query) {
+                $query->where('item_status', 'PENDING');
+            }]);
+        })
         ->first();
 
         if(!$purchaseQuotation){
@@ -317,19 +324,6 @@ class PurchaseQuotationRepository implements PurchaseQuotationRepositoryInterfac
         return $model;
     }
 
-    
-    public function getPurchaseQuotation($id)
-    {
-        return $this->model
-        ->whereHas('purchaseQuotationItems', function ($query) {
-            $query->where('item_status', 'PENDING');
-        })
-        ->with(['purchaseQuotationItems' => function ($query) {
-            $query->where('item_status', 'PENDING')
-                ->with(['ProjectBoqItem.item']);
-        }])
-        ->findOrFail($id);
-    }
 
     public function getPurchaseQuotations()
     {
