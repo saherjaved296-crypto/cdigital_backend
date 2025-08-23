@@ -41,7 +41,7 @@ class PurchaseOrderRepository implements PurchaseOrderRepositoryInterface
     public function find($id)
     {
         $searchCode = request('po_number');
-        $purchaseOrder = $this->model->with('purchaseOrderItems.purchaseQuotationItem.ProjectBoqItem.item', 'purchaseOrderItems.tax', 'attachment')
+        $purchaseOrder = $this->model->with('purchaseOrderItems.purchaseQuotationItem.ProjectBoqItem.item','purchaseOrderItems.purchaseQuotationItem.item', 'purchaseOrderItems.tax', 'attachment')
         ->when(is_numeric($id), function ($query) use ($id) {
             $query->where('id', $id);
         })
@@ -250,14 +250,6 @@ class PurchaseOrderRepository implements PurchaseOrderRepositoryInterface
             throw $e;
         }
     }
-    public function getPurchaseOrder($id)
-    {
-        return  $this->model->with([
-                'purchaseOrderItems.purchaseQuotationItem.ProjectBoqItem.item',
-                'purchaseQuotation.vendor',
-                'purchaseOrderItems.tax'
-            ])->findOrFail($id);
-    }
 
 
     public function delete($id)
@@ -309,7 +301,7 @@ class PurchaseOrderRepository implements PurchaseOrderRepositoryInterface
             ->with([
                 'purchaseOrderItems' => function ($query) {
                     $query->where('remaining_quantity', '>', 0)
-                        ->with('purchaseQuotationItem.projectBoqItem.item');
+                        ->with('purchaseQuotationItem.projectBoqItem.item','purchaseQuotationItem.item');
                 },
                 'purchaseQuotation.project',
             ])->get();

@@ -39,6 +39,7 @@ class PurchaseRequisitionRepository implements PurchaseRequisitionRepositoryInte
         $searchCode = request('pr_no');
         $purchaseRequisition = $this->model->with(
             'purchaseRequisitionItems.purchaseOrderItem.purchaseQuotationItem.ProjectBoqItem.item',
+            'purchaseRequisitionItems.purchaseOrderItem.purchaseQuotationItem.item',
             'project',
             'purchaseRequisitionItems.tax',
             'purchaseRequisitionSites',
