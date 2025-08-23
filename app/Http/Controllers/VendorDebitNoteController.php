@@ -42,6 +42,13 @@ class VendorDebitNoteController extends Controller
     public function update(Request $request, $id)
     {
         $vendorDebitNote = $this->vendorDebitNoteRepository->update($id, $request->all());
+        
+        // Check if the repository returned a response object (with status code)
+        if ($vendorDebitNote instanceof \Illuminate\Http\JsonResponse) {
+            return $vendorDebitNote;
+        }
+        
+        // Otherwise, return success response
         return ResponseHelper::success($vendorDebitNote);
     }
 

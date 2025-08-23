@@ -127,20 +127,45 @@ class VendorDebitNoteRepository implements VendorDebitNoteRepositoryInterface
     public function update($id, array $data)
     {
         $model = $this->model->findOrFail($id);
+        if( !$model) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Vendor Debit Note not found.'
+            ], 404); // Return 404 status
+        }
+        if ($model->status == 'POSTED') {
+            return response()->json([
+                'success' => false,
+                'message' => "Vendor Debit Note already POSTED, cannot be updated."
+            ], 422); // Return 422 (Unprocessable Entity) or 400 (Bad Request)
+        }
+
+
 
         // return $data;
         try {
             DB::beginTransaction();
 
             // Update Vendor Debit Note
-            $vendorDebitNote = $model->update([
+            // $vendorDebitNote = $model->update([
+            //     'date' => formatDateYmd($data['date']),
+            //     'total_amount' => $data['current_dn_amount'],
+            //     'description'          => $data['description'],
+            //     'updated_by_id'    => Auth::id(),
+            //     'created_at'       => now(),
+            //     'updated_at'       => now(),
+            // ]);
+
+            $model->update([
                 'date' => formatDateYmd($data['date']),
                 'total_amount' => $data['current_dn_amount'],
-                'description'          => $data['description'],
-                'updated_by_id'    => Auth::id(),
-                'created_at'       => now(),
-                'updated_at'       => now(),
+                'description'   => $data['description'],
+                'updated_by_id' => Auth::id(),
+                // 'created_at'       => now(),
+                'updated_at'    => now(),
             ]);
+            $vendorDebitNote = $model->fresh(); // get updated model
+
 
             if (!empty(request()->attachment)) {
                 $uploader = new Base64FileUploader();
