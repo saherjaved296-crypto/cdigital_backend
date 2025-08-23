@@ -28,6 +28,7 @@ return new class extends Migration
                       ->after('project_boq_item_id')
                       ->constrained('items', 'id')
                       ->onDelete('cascade');
+                $table->text('description')->nullable()->after('quotation_price');
         });
     }
 
@@ -38,7 +39,7 @@ return new class extends Migration
     {
         Schema::table('purchase_quotation_items', function (Blueprint $table) {
                 $table->dropForeign(['item_id']);
-                $table->dropColumn('item_id');
+                $table->dropColumn(['item_id','description']);
         });
 
         Schema::table('purchase_quotation_items', function (Blueprint $table) {
