@@ -15,5 +15,10 @@ class PurchaseQuotationItem extends Model
         return $this->belongsTo(ProjectBoq::class, 'project_boq_item_id','id');
     }
 
+    public function item()
+    {
+        return $this->belongsTo(Item::class, 'item_id', 'id');
+    }
+
    
 }

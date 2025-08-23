@@ -42,12 +42,25 @@ class PurchaseQuotationRepository implements PurchaseQuotationRepositoryInterfac
     {
         $searchPqNo = request('search_pq_no');
         $purchaseQuotation = $this->model
-        ->with(['purchaseQuotationItems.ProjectBoqItem.item', 'attachment'])
+        ->with([
+            'purchaseQuotationItems.ProjectBoqItem.item',
+            'purchaseQuotationItems.item',
+            'boqsQuotationItems.ProjectBoqItem.item', 
+            'nonBoqsQuotationItems.item', 
+            'attachment'
+        ])
         ->when(is_numeric($id), function ($query) use ($id) {
             $query->where('id', $id);
         })
         ->when($searchPqNo, function ($query) use ($searchPqNo) {
             $query->orWhere('pq_no', $searchPqNo);
+        })
+        ->when(request()->boolean('is_item_pending'), function ($query) {
+            $query->whereHas('purchaseQuotationItems', function ($subQuery) {
+                $subQuery->where('item_status', 'PENDING');
+            })->with(['purchaseQuotationItems' => function ($query) {
+                $query->where('item_status', 'PENDING');
+            }]);
         })
         ->first();
 
@@ -121,6 +134,25 @@ class PurchaseQuotationRepository implements PurchaseQuotationRepositoryInterfac
                         'purchase_quotation_id' => $purchaseQuotation->id,
                         'project_boq_item_id' => $item['item_id'] ,
                         'quotation_price'       => $item['quotation_price'],
+                        'created_by_id'         => Auth::id(),
+                        'updated_by_id'         => Auth::id(),
+                        'created_at'            => now(),
+                        'updated_at'            => now(),
+                    ];
+                }
+                PurchaseQuotationItem::insert($items);
+            }
+            $items = [];
+
+            if (!empty($data['items'])) {
+                foreach ($data['items'] as $item) {
+                    if(!isset($item['item_id']) || empty($item['item_id'])) {
+                        continue; 
+                    }
+                    $items[] = [
+                        'purchase_quotation_id' => $purchaseQuotation->id,
+                        'item_id' => $item['item_id'] ,
+                        'quotation_price'       => $item['quotation_unit_price'],
                         'created_by_id'         => Auth::id(),
                         'updated_by_id'         => Auth::id(),
                         'created_at'            => now(),
@@ -213,7 +245,7 @@ class PurchaseQuotationRepository implements PurchaseQuotationRepositoryInterfac
             if (!empty($data['purchase_quotation_items'])) {
 
                 // Delete old items against this purchase requisition if new items are present
-                PurchaseQuotationItem::where('purchase_quotation_id', $id)->delete();
+                PurchaseQuotationItem::where('purchase_quotation_id', $id)->whereNull('item_id')->delete();
 
                 foreach ($data['purchase_quotation_items'] as $item) {
                     $items[] = [
@@ -226,12 +258,34 @@ class PurchaseQuotationRepository implements PurchaseQuotationRepositoryInterfac
                         'updated_at'            => now(),
                     ];
                 }
+                // Bulk Insert Purchase Quotation Items
+                if (!empty($items)) {
+                    PurchaseQuotationItem::insert($items);
+                }
             }
 
-            // Bulk Insert Purchase Quotation Items
-            if (!empty($items)) {
+            $items = [];
+
+            if (!empty($data['items'])) {
+                PurchaseQuotationItem::where('purchase_quotation_id', $id)->whereNull('project_boq_item_id')->delete();
+                foreach ($data['items'] as $item) {
+                    if(!isset($item['item_id']) || empty($item['item_id'])) {
+                        continue; 
+                    }
+                    $items[] = [
+                        'purchase_quotation_id' => $id,
+                        'item_id' => $item['item_id'] ,
+                        'quotation_price'       => $item['quotation_unit_price'],
+                        'created_by_id'         => Auth::id(),
+                        'updated_by_id'         => Auth::id(),
+                        'created_at'            => now(),
+                        'updated_at'            => now(),
+                    ];
+                }
                 PurchaseQuotationItem::insert($items);
             }
+
+            
             if (!empty(request()->attachment)) {
                 $uploader = new Base64FileUploader();
                 $file = $uploader->upload(request()->attachment, 'purchases/quotations');
@@ -270,19 +324,6 @@ class PurchaseQuotationRepository implements PurchaseQuotationRepositoryInterfac
         return $model;
     }
 
-    
-    public function getPurchaseQuotation($id)
-    {
-        return $this->model
-        ->whereHas('purchaseQuotationItems', function ($query) {
-            $query->where('item_status', 'PENDING');
-        })
-        ->with(['purchaseQuotationItems' => function ($query) {
-            $query->where('item_status', 'PENDING')
-                ->with(['ProjectBoqItem.item']);
-        }])
-        ->findOrFail($id);
-    }
 
     public function getPurchaseQuotations()
     {
