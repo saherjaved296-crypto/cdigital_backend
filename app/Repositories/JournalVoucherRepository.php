@@ -166,6 +166,18 @@ class JournalVoucherRepository implements JournalVoucherRepositoryInterface
 
         try {
             $journalVoucher = $this->model->where('id', $id)->where('type', $type)->firstOrFail();
+            if( !$journalVoucher) {
+                return [
+                    'success' => false,
+                    'message' => 'Journal Voucher not found.'
+                ];
+            }
+            if ($journalVoucher->status == 'POSTED') {
+                return [
+                    'success' => false,
+                    'message' => "Journal Voucher already POSTED, cannot be updated."
+                ];
+            }
 
             DB::beginTransaction();
 

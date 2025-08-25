@@ -222,9 +222,21 @@ class CustomerCreditNoteRepository implements CustomerCreditNoteRepositoryInterf
 
     public function update($id,array $data)
     {
+        $customerCreditNote = $this->model->findOrFail($id);
+        if( !$customerCreditNote) {
+            return [
+                'success' => false,
+                'message' => 'Sale Invoice not found.'
+            ];
+        }
+        if ($customerCreditNote->status == 'POSTED') {
+            return [
+                'success' => false,
+                'message' => "Credit Note already POSTED, cannot be updated."
+            ];
+        }
 
         try {
-            $customerCreditNote = $this->model->findOrFail($id);
             DB::beginTransaction();
 
             // Create Sale Invoice
