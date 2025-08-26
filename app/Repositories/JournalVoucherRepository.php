@@ -133,17 +133,19 @@ class JournalVoucherRepository implements JournalVoucherRepositoryInterface
                                 'updated_by_id'    => Auth::id(),
                             ]);
 
-                            $JournalVoucher->projectable()->create([
-                                'company_id' => Auth::user()->company_id,
-                                'project_id' => $extension['project_id'],
-                                'projectable_id' => $JournalVoucher->id,
-                                'projectable_type' => JournalVoucher::class,
-                                'amount' => $extension['amount'],
-                                'type' => 'DEBIT',
-                                'date' => formatDateYmd($data['date']),
-                                'created_by_id'    => Auth::id(),
-                                'updated_by_id'    => Auth::id(),
-                            ]);
+                            if($extension['project_id'] && $extension['project_id'] != null){   
+                                $JournalVoucher->projectable()->create([
+                                    'company_id' => Auth::user()->company_id,
+                                    'project_id' => $extension['project_id'],
+                                    'projectable_id' => $JournalVoucher->id,
+                                    'projectable_type' => JournalVoucher::class,
+                                    'amount' => $extension['amount'],
+                                    'type' => 'DEBIT',
+                                    'date' => formatDateYmd($data['date']),
+                                    'created_by_id'    => Auth::id(),
+                                    'updated_by_id'    => Auth::id(),
+                                ]);
+                            }
                         }
                     }
                 }
@@ -234,17 +236,19 @@ class JournalVoucherRepository implements JournalVoucherRepositoryInterface
                                 'updated_by_id'    => Auth::id(),
                             ]);
 
-                            $journalVoucher->projectable()->create([
-                                'company_id' => Auth::user()->company_id,
-                                'project_id' => $extension['project_id'],
-                                'projectable_id' => $journalVoucher->id,
-                                'projectable_type' => JournalVoucher::class,
-                                'amount' => $extension['amount'],
-                                'type' => 'DEBIT',
-                                'date' => formatDateYmd($data['date']),
-                                'created_by_id'    => Auth::id(),
-                                'updated_by_id'    => Auth::id(),
-                            ]);
+                            if($extension['project_id'] && $extension['project_id'] != null){  
+                                $journalVoucher->projectable()->create([
+                                    'company_id' => Auth::user()->company_id,
+                                    'project_id' => $extension['project_id'],
+                                    'projectable_id' => $journalVoucher->id,
+                                    'projectable_type' => JournalVoucher::class,
+                                    'amount' => $extension['amount'],
+                                    'type' => 'DEBIT',
+                                    'date' => formatDateYmd($data['date']),
+                                    'created_by_id'    => Auth::id(),
+                                    'updated_by_id'    => Auth::id(),
+                                ]);
+                            }
                         }
                     }
                 }
