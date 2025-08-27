@@ -201,7 +201,8 @@ class OtherBankPaymentRepository implements OtherBankPaymentRepositoryInterface
             ]);
 
             if (!empty($projectId)) {
-                $model->projectable()->update([
+                $model->projectable()->updateOrCreate([
+                    'company_id' => Auth::user()->company_id,
                     'project_id' => $projectId,
                     'amount' => $data['amount'],
                     'date' => formatDateYmd($data['date']),
