@@ -37,6 +37,11 @@ class ModuleController extends Controller
     public function update(ModuleRequest $request, $id)
     {
         $module = $this->moduleRepository->update($id, $request->all());
+        
+        if (!$module) {
+            return ResponseHelper::error('Module not found', 404);
+        }
+        
         return ResponseHelper::success($module);
     }
 
