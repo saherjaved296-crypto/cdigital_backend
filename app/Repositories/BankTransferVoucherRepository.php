@@ -198,9 +198,20 @@ class BankTransferVoucherRepository implements BankTransferVoucherRepositoryInte
 
     public function update($id, array $data)
     {
-
+        $bankTransferVoucher = $this->model->findOrFail($id);
+        if( !$bankTransferVoucher) {
+            return [
+                'success' => false,
+                'message' => 'Bank Transfer Vocuher not found.'
+            ];
+        }
+        if ($bankTransferVoucher->status == 'POSTED') {
+            return [
+                'success' => false,
+                'message' => "Bank Transfer Vocuher already approved, cannot be updated."
+            ];
+        }
         try {
-            $bankTransferVoucher = $this->model->findOrFail($id);
             DB::beginTransaction();
 
             // Update Purchase Voucher

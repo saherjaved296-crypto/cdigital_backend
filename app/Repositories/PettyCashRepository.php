@@ -171,6 +171,19 @@ class PettyCashRepository implements PettyCashRepositoryInterface
             ];
         }
 
+        if( !$model) {
+            return [
+                'success' => false,
+                'message' => 'Petty Cash not found.'
+            ];
+        }
+        if ($model->status == 'POSTED') {
+            return [
+                'success' => false,
+                'message' => "Petty Cash already POSTED, cannot be updated."
+            ];
+        }
+
         try {
             DB::beginTransaction();
 

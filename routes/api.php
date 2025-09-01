@@ -89,9 +89,9 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         // Module
         Route::get('/module', [ModuleController::class, 'index']);
         Route::post('/module', [ModuleController::class, 'store']);
-        Route::get('/module/{module_id}/show', [ModuleController::class, 'show']);
-        Route::put('/module/{module_id}/update', [ModuleController::class, 'update']);
-        Route::delete('/module/{module_id}/delete', [ModuleController::class, 'destroy']);
+        Route::get('/module/{id}', [ModuleController::class, 'show']);
+        Route::put('/module/{id}/update', [ModuleController::class, 'update']);
+        Route::delete('/module/{id}/delete', [ModuleController::class, 'destroy']);
 
         // categories
         Route::get('/categories/{type?}', [CategoryController::class, 'index'])->name('categories.index');

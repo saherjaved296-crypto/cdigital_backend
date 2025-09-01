@@ -178,8 +178,19 @@ class SaleInvoiceRepository implements SaleInvoiceRepositoryInterface
 
     public function update($id, array $data)
     {
-        $saleInvoice = $this->model->findOrFail($id);
-
+        $model = $this->model->findOrFail($id);
+        if( !$model) {
+            return [
+                'success' => false,
+                'message' => 'Sale Invoice not found.'
+            ];
+        }
+        if ($model->status == 'POSTED') {
+            return [
+                'success' => false,
+                'message' => "Sale Invoice already POSTED, cannot be updated."
+            ];
+        }
         try {
             DB::beginTransaction();
 

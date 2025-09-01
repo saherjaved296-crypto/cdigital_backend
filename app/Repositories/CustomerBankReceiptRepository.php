@@ -244,6 +244,18 @@ class CustomerBankReceiptRepository implements CustomerBankReceiptRepositoryInte
     public function update($id, array $data)
     {
         $customerBankReceipt = $this->model->findOrFail($id);
+        if( !$customerBankReceipt) {
+            return [
+                'success' => false,
+                'message' => 'Purchase Requisition not found.'
+            ];
+        }
+        if ($customerBankReceipt->status == 'POSTED') {
+            return [
+                'success' => false,
+                'message' => "Customer Bank Receipt already POSTED, cannot be updated."
+            ];
+        }
 
         try {
             DB::beginTransaction();
