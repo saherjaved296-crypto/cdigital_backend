@@ -21,6 +21,7 @@ use App\Http\Controllers\PettyCashController;
 use App\Http\Controllers\PvReportsController;
 use App\Http\Controllers\CbrReportsController;
 use App\Http\Controllers\DemographyController;
+use App\Http\Controllers\MiscReportController;
 use App\Http\Controllers\TaxPaymentController;
 use App\Http\Controllers\BankPaymentController;
 use App\Http\Controllers\SaleInvoiceController;
@@ -33,29 +34,30 @@ use App\Http\Controllers\ChartOfAccountController;
 use App\Http\Controllers\JournalVoucherController;
 use App\Http\Controllers\PaymentReportsController;
 use App\Http\Controllers\AccountCategoryController;
+use App\Http\Controllers\ExtentionReportController;
 use App\Http\Controllers\PurchaseVoucherController;
 use App\Http\Controllers\ReceiptsReportsController;
 use App\Http\Controllers\RequisitionTypeController;
 use App\Http\Controllers\VendorDebitNoteController;
 use App\Http\Controllers\OtherBankPaymentController;
 use App\Http\Controllers\OtherBankReceiptController;
+// Reports
 use App\Http\Controllers\AssetDepreciationController;
 use App\Http\Controllers\CustomerAndVendorController;
 // Reports
 use App\Http\Controllers\PurchaseQuotationController;
 use App\Http\Controllers\VendorBankPaymentController;
-// Reports
 use App\Http\Controllers\BankReconciliationController;
 use App\Http\Controllers\CustomerCreditNoteController;
 use App\Http\Controllers\BankTransferVoucherController;
 use App\Http\Controllers\CustomerBankReceiptController;
 use App\Http\Controllers\PurchaseRequisitionController;
 use App\Http\Controllers\ReportGeneralLedgerController;
+use App\Http\Controllers\ChartOfAccountReportController;
 use App\Http\Controllers\ReportGLTrialBalanceController;
 use App\Http\Controllers\CustomerRefundVoucherController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
-use App\Http\Controllers\ChartOfAccountReportController;
-use App\Http\Controllers\MiscReportController;
+use App\Http\Controllers\ExtentionReportRepositoryController;
 use App\Http\Controllers\ReportCompleteTrialBalanceController;
 
 Route::post('v1/login', [AuthController::class, 'login']);
@@ -383,6 +385,7 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::get('ccn-batch-printing', [SalesReportsController::class, 'ccnBatchPrinting']);
 
         Route::get('project-expense', [MiscReportController::class, 'projectExpense']);
+        Route::get('extention-expense-report', [ExtentionReportController::class, 'index']);
 
         
 

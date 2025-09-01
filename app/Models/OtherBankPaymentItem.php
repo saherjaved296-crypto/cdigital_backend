@@ -11,7 +11,7 @@ class OtherBankPaymentItem extends Model
     protected $guarded=[];
 
     public function bank_payment(){
-        return $this->belongsTo(OtherBankPayment::class,'bank_payment_id','id');
+        return $this->belongsTo(OtherBankPayment::class,'other_bank_payment_id','id');
     }
     public function account(){
         return $this->belongsTo(ChartOfAccount::class,'account_id','id')->where('type','DETAIL');
@@ -20,5 +20,9 @@ class OtherBankPaymentItem extends Model
     public function extensionable()
     {
         return $this->morphMany(Extensionable::class, 'extensionable');
+    }
+
+    public function voucher(){
+        return $this->belongsTo(OtherBankPayment::class,'other_bank_payment_id','id');
     }
 }

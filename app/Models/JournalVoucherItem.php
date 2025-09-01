@@ -27,4 +27,9 @@ class JournalVoucherItem extends Model
     {
         return $this->morphMany(Extensionable::class, 'extensionable');
     }
+
+    public function voucher(){
+
+        return $this->belongsTo(JournalVoucher::class,'journal_voucher_id','id');
+    }
 }
