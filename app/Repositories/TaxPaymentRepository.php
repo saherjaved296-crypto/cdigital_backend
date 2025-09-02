@@ -168,6 +168,22 @@ class TaxPaymentRepository implements TaxPaymentRepositoryInterface
     public function update($id, array $data)
     {
         $taxPayment = $this->model->findOrFail($id);
+        if (!$taxPayment) {
+            // ✅ Return array instead of Response
+            return [
+                'success' => false,
+                'message' => 'Tax Payment not found.',
+                'status' => 404
+            ];
+        }
+        
+        if ($taxPayment->status == 'POSTED') {
+            return [
+                'success' => false,
+                'message' => "Tax Payment already POSTED, cannot be updated.",
+                'status' => 422
+            ];
+        }
         try {
             DB::beginTransaction();
             // Create Purchase Voucher

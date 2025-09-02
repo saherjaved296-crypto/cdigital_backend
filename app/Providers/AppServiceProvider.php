@@ -26,6 +26,7 @@ use App\Repositories\PettyCashRepository;
 use App\Repositories\PvReportsRepository;
 use App\Repositories\CbrReportsRepository;
 use App\Repositories\DemographyRepository;
+use App\Repositories\MiscReportRepository;
 use App\Repositories\TaxPaymentRepository;
 use App\Repositories\SaleInvoiceRepository;
 use App\Repositories\SalesReportsRepository;
@@ -37,6 +38,7 @@ use App\Repositories\ChartOfAccountRepository;
 use App\Repositories\JournalVoucherRepository;
 use App\Repositories\PaymentReportsRepository;
 use App\Repositories\AccountCategoryRepository;
+use App\Repositories\ExtentionReportRepository;
 use App\Repositories\PurchaseVoucherRepository;
 use App\Repositories\ReceiptsReportsRepository;
 use App\Repositories\RequisitionTypeRepository;
@@ -55,14 +57,14 @@ use App\Repositories\CustomerBankReceiptRepository;
 use App\Repositories\PurchaseRequisitionRepository;
 use App\Repositories\ReportGeneralLedgerRepository;
 use App\Repositories\ChartOfAccountReportRepository;
+
 use App\Repositories\ReportGLTrialBalanceRepository;
 use App\Repositories\CustomerRefundVoucherRepository;
-
 use App\Repositories\Interfaces\TaxRepositoryInterface;
 use App\Repositories\Interfaces\ItemRepositoryInterface;
+
 use App\Repositories\Interfaces\RoleRepositoryInterface;
 use App\Repositories\Interfaces\TypeRepositoryInterface;
-
 use App\Repositories\Interfaces\UserRepositoryInterface;
 use App\Repositories\Interfaces\AssetRepositoryInterface;
 use App\Repositories\Interfaces\ModuleRepositoryInterface;
@@ -81,6 +83,7 @@ use App\Repositories\Interfaces\PvReportsRepositoryInterface;
 use App\Repositories\ChartOfAccountReportRepositoryRepository;
 use App\Repositories\Interfaces\CbrReportsRepositoryInterface;
 use App\Repositories\Interfaces\DemographyRepositoryInterface;
+use App\Repositories\Interfaces\MiscReportRepositoryInterface;
 use App\Repositories\Interfaces\TaxPaymentRepositoryInterface;
 use App\Repositories\Interfaces\SaleInvoiceRepositoryInterface;
 use App\Repositories\Interfaces\SalesReportsRepositoryInterface;
@@ -92,6 +95,7 @@ use App\Repositories\Interfaces\ChartOfAccountRepositoryInterface;
 use App\Repositories\Interfaces\JournalVoucherRepositoryInterface;
 use App\Repositories\Interfaces\PaymentReportsRepositoryInterface;
 use App\Repositories\Interfaces\AccountCategoryRepositoryInterface;
+use App\Repositories\Interfaces\ExtentionReportRepositoryInterface;
 use App\Repositories\Interfaces\PurchaseVoucherRepositoryInterface;
 use App\Repositories\Interfaces\ReceiptsReportsRepositoryInterface;
 use App\Repositories\Interfaces\RequisitionTypeRepositoryInterface;
@@ -112,9 +116,7 @@ use App\Repositories\Interfaces\ReportGeneralLedgerRepositoryInterface;
 use App\Repositories\Interfaces\ChartOfAccountReportRepositoryInterface;
 use App\Repositories\Interfaces\ReportGLTrialBalanceRepositoryInterface;
 use App\Repositories\Interfaces\CustomerRefundVoucherRepositoryInterface;
-use App\Repositories\Interfaces\MiscReportRepositoryInterface;
 use App\Repositories\Interfaces\ReportCompleteTrialBalanceRepositoryInterface;
-use App\Repositories\MiscReportRepository;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -173,6 +175,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(JvReportsRepositoryInterface::class, JvReportsRepository::class);
         $this->app->bind(ReportCompleteTrialBalanceRepositoryInterface::class, ReportCompleteTrialBalanceRepository::class);
         $this->app->bind(MiscReportRepositoryInterface::class, MiscReportRepository::class);
+        $this->app->bind(ExtentionReportRepositoryInterface::class, ExtentionReportRepository::class);  
     }
     /*
      * Bootstrap any application services.

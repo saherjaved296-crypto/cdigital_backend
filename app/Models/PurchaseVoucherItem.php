@@ -22,4 +22,7 @@ class PurchaseVoucherItem extends Model
     {
         return $this->morphMany(Extensionable::class, 'extensionable');
     }
+    public function voucher(){
+        return $this->belongsTo(PurchaseVoucher::class,'purchase_voucher_id','id');
+    }
 }

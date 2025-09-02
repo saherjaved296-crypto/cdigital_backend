@@ -137,6 +137,18 @@ class OtherBankReceiptRepository implements OtherBankReceiptRepositoryInterface
     public function update($id, array $data)
     {
         $model = $this->model->findOrFail($id);
+        if( !$model) {
+            return [
+                'success' => false,
+                'message' => 'Purchase Requisition not found.'
+            ];
+        }
+        if ($model->status == 'POSTED') {
+            return [
+                'success' => false,
+                'message' => "Other Bank Receipt already POSTED, cannot be updated."
+            ];
+        }
         
         try {
             DB::beginTransaction();

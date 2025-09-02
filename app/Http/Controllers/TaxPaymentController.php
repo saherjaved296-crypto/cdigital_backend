@@ -52,12 +52,16 @@ class TaxPaymentController extends Controller
 
     public function update(TaxPaymentRequest $request, $id)
     {
-        $response = $this->taxPaymentRepository->update($id, $request->all());
-        if($response['success'] == true){
-            return ResponseHelper::success($response['data'],200);
+        // ✅ Correct: Call update() method with both ID and data
+        $response = $this->taxPaymentRepository->update($id, $request->validated());
+        
+        if ($response['success']) {
+            return ResponseHelper::success($response['data'], 200);
         }
-        return ResponseHelper::error($response['message'],400);
+        return ResponseHelper::error($response['message'], $response['status'] ?? 400);
+
     }
+
 
     public function destroy($id)
     {

@@ -225,7 +225,18 @@ class VendorBankPaymentRepository implements VendorBankPaymentRepositoryInterfac
     {
         $vendorBankPayment = $this->model->findOrFail($id);
         $vendor = CustomerAndVendor::where('id', $data['vendor_id'])->first();
-
+        if( !$vendorBankPayment) {
+            return [
+                'success' => false,
+                'message' => 'Vendor Bank Payment not found.'
+            ];
+        }
+        if ($vendorBankPayment->status == 'POSTED') {
+            return [
+                'success' => false,
+                'message' => "Vendor Bank Payment already POSTED, cannot be updated."
+            ];
+        }
         try {
             DB::beginTransaction();
 
