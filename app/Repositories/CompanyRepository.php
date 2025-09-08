@@ -69,6 +69,8 @@ class CompanyRepository implements CompanyRepositoryInterface
                 ]);
             }
 
+            taxCreation($company->id);
+
             DB::commit();
             return $company;
         } catch (\Exception $e) {

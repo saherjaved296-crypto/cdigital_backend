@@ -174,3 +174,81 @@ if(!function_exists('generateCode')){
 //     ];
 // }
 }
+
+function taxCreation($company_id)
+{
+    DB::table('taxes')->insert(
+        [
+            [
+                'company_id' => $company_id,
+                'name' => 'WHT',
+                'description' => 'INCOME TAX (WHT) / SUPPLIER TAX (WHT)',
+                'is_withholding' => 1,
+                'percentage' => '10.00',
+                'fixed_amount' => NULL,
+                'type' => 'PERCENTAGE',
+                'status' => 'ACTIVE',
+                'created_by_id' => Auth::id(),
+                'updated_by_id' => Auth::id(),
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'company_id' => $company_id,
+                'name' => 'GST',
+                'description' => 'SALES TAX PAYABLE ISLAMABAD',
+                'is_withholding' => 0,
+                'percentage' => '18.00',
+                'fixed_amount' => NULL,
+                'type' => 'PERCENTAGE',
+                'status' => 'ACTIVE',
+                'created_by_id' => Auth::id(),
+                'updated_by_id' => Auth::id(),
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'company_id' => $company_id,
+                'name' => 'PST',
+                'description' => "PUNJAB SALES TAX PAYABLE - PST",
+                'is_withholding' => 0,
+                'percentage' => '17.00',
+                'fixed_amount' => NULL,
+                'type' => 'PERCENTAGE',
+                'status' => 'ACTIVE',
+                'created_by_id' => Auth::id(),
+                'updated_by_id' => Auth::id(),
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'company_id' => $company_id,
+                'name' => 'KPST',
+                'description' => "KPK SALES TAX PAYABLE - KPST",
+                'is_withholding' => 0,
+                'percentage' => '17.00',
+                'fixed_amount' => NULL,
+                'type' => 'PERCENTAGE',
+                'status' => 'ACTIVE',
+                'created_by_id' => Auth::id(),
+                'updated_by_id' => Auth::id(),
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'company_id' => $company_id,
+                'name' => 'SST',
+                'description' => "SINDH SALES TAX PAYABLE - SST",
+                'is_withholding' => 0,
+                'percentage' => '17.00',
+                'fixed_amount' => NULL,
+                'type' => 'PERCENTAGE',
+                'status' => 'ACTIVE',
+                'created_by_id' => Auth::id(),
+                'updated_by_id' => Auth::id(),
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]
+        ]
+    );
+}
