@@ -26,7 +26,8 @@ class PurchaseRequisitionRepository implements PurchaseRequisitionRepositoryInte
         return $this->model
             ->CompanyFilter()
             ->when($search, function ($query) use ($search) {
-                $query->where('title', 'LIKE', "%{$search}%");
+                $query->where('pr_no', 'LIKE', "%{$search}%")
+                        ->where('requisition_date', 'LIKE', "%{$search}%");
             })
              ->when($status, function ($query) use ($status) {
                     $query->where('status', $status);
