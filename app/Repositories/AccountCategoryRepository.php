@@ -56,7 +56,7 @@ class AccountCategoryRepository implements AccountCategoryRepositoryInterface
 
     public function getAccountCategories()
     {
-        return $this->model->when(request()->has('with_out_linkage'), function ($query) {
+        return $this->model->CompanyFilter()->when(request()->has('with_out_linkage'), function ($query) {
             if (request()->boolean('with_out_linkage')) {
                 $query->whereDoesntHave('chartOfAccount');
             }
