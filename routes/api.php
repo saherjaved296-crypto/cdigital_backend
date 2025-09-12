@@ -108,7 +108,6 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::get('/get-requisitions', [PurchaseRequisitionController::class, 'getRequisitions']);
 
         Route::get('/get-categories', [ItemController::class, 'getCategories']);
-        Route::get('/get-new-account-categories', [ItemController::class, 'getNewAccountCategories']);
         Route::get('/get-items/{sub_category_id?}', [ItemController::class, 'getItems']);
         Route::get('/get-units', [ItemController::class, 'getUnits'])->name('units.index');
         Route::get('/get-projects', [PurchaseRequisitionController::class, 'getProjects']);
@@ -137,7 +136,7 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::get('get-single-account', [ChartOfAccountController::class, 'getSingleAccount']);
 
         // Tax
-        Route::get('/get-taxes', [CustomerAndVendorController::class, 'getTaxes']);
+        // Route::get('/get-taxes', [CustomerAndVendorController::class, 'getTaxes']);
         Route::get('/get-dropdowns-items/{type?}', [TypeController::class, 'dropdownItems']);
         Route::get('/global-settings', [GlobalSettingController::class, 'index']);
 
