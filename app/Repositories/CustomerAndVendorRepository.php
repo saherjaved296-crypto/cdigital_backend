@@ -34,7 +34,7 @@ class CustomerAndVendorRepository implements CustomerAndVendorRepositoryInterfac
     }
 
     public function getTaxes(){
-         return Tax::where('is_withholding',0)->
+         return Tax::CompanyFilter()->where('is_withholding',0)->
             when(request()->has('with_w_h'),function($request){
                 if(request()->boolean('with_w_h')){
                     $request->orWhere('is_withholding',1);
@@ -209,7 +209,7 @@ class CustomerAndVendorRepository implements CustomerAndVendorRepositoryInterfac
     public function getCustomerVendor($type=null)
     {
         // return request()->all();
-        $customerVendor = $this->model->with('chartOfAccount')
+        $customerVendor = $this->model->CompanyFilter()->with('chartOfAccount')
         ->when($type,function($query)use($type){
             $query->where('type',$type);
         })->when(request()->has('with_out_linkage'),function($query){
