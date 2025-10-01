@@ -2,6 +2,7 @@
 
 namespace App\Repositories;
 
+use App\Models\Employee;
 use App\Models\Payroll;
 use App\Models\PayrollItem;
 use App\Models\PettyCashItem;
@@ -94,6 +95,7 @@ class PayrollRepository implements PayrollRepositoryInterface
 
     public function update($id, array $data)
     {
+
         $payroll = $this->model->findOrFail($id);
 
         try {
@@ -107,12 +109,12 @@ class PayrollRepository implements PayrollRepositoryInterface
                 'updated_at' => now(),
             ]);
 
-            if (!empty($data['payroll_items'])) {
+            if (!empty($data['employees'])) {
                 PayrollItem::where('payroll_id', $id)->delete();
 
                 $items = [];
 
-                foreach ($data['payroll_items'] as $item) {
+                foreach ($data['employees'] as $item) {
                     $items[] = [
                         'payroll_id' => $id,
                         'employee_id' => $item['employee_id'],
@@ -120,8 +122,8 @@ class PayrollRepository implements PayrollRepositoryInterface
                         'overtime' => $item['overtime'],
                         'leave_without_pay_days' => $item['leave_without_pay_days'],
                         'leave_without_pay_amount' => $item['leave_without_pay_amount'],
-                        'allowances' => $item['allowances'],
-                        'deductions' => $item['deductions'],
+                        'allowances' => $item['total_allowances_amount'],
+                        'deductions' => $item['total_deductions_amount'],
                         'contributions' => $item['contributions'],
                         'created_by_id' => Auth::id(),
                         'updated_by_id' => Auth::id(),
@@ -147,5 +149,28 @@ class PayrollRepository implements PayrollRepositoryInterface
         $model = $this->model->findOrFail($id);
         $model->delete();
         return $model;
+    }
+
+    public function calculatePayroll()
+    {
+        $payroll = $this->model->where('period', request('period'))
+        ->where('department_id', request('department_id'))
+        ->first();
+
+        if ($payroll) {
+            return [
+                'success' => false,
+                'message' => 'Payroll already exists'
+            ];
+        }
+
+        $employees = Employee::whereHas('employeeDetail', function ($query) {
+            $query->where('department_id', request('department_id'));
+        })->with('employeeDetail.jobTitle', 'employeeDetail.department', 'employeeAllowances.allowanceDetail', 'employeeDeductions.allowanceDetail')->get();
+
+        return [
+            'success' => true,
+            'data' => $employees
+        ];
     }
 }
