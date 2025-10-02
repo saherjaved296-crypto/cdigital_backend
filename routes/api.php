@@ -135,7 +135,7 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::get('get-single-account', [ChartOfAccountController::class, 'getSingleAccount']);
 
         // Tax
-        // Route::get('/get-taxes', [CustomerAndVendorController::class, 'getTaxes']);
+        Route::get('/get-taxes', [CustomerAndVendorController::class, 'getTaxes']);
         Route::get('/get-dropdowns-items/{type?}', [TypeController::class, 'dropdownItems']);
         Route::get('/global-settings', [GlobalSettingController::class, 'index']);
 

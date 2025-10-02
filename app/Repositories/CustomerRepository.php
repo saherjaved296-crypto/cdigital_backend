@@ -66,7 +66,7 @@ class CustomerRepository implements CustomerRepositoryInterface
 
     public function getCustomerVendor($type)
     {
-        $customerVendor = $this->model->where('type',$type)->when('with_out_account');
+        $customerVendor = $this->model->CompanyFilter()->where('type',$type)->when('with_out_account');
         return $this->model->where('type', 'CUSTOMER')->whereNull('chart_of_account_id')->get();
     } 
 
