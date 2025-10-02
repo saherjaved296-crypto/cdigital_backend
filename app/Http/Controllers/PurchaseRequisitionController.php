@@ -68,12 +68,6 @@ class PurchaseRequisitionController extends Controller
         return ResponseHelper::success(null);
     }
 
-    public function getProjects()
-    {
-        $projects = Projects::select('id', 'name')->get();
-        return response()->json($projects);
-    }
-
     public function getSites($id)
     {
         $sites = Site::where('project_id', $id)->select('id', 'name')->get();
