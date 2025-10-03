@@ -58,4 +58,9 @@ class CompanyController extends Controller
         $this->companyRepository->delete($id);
         return ResponseHelper::success(null);
     }
+    public function getCompanies()
+    {
+        $companies = $this->companyRepository->getCompanies();
+        return ResponseHelper::success($companies);
+    }
 }
