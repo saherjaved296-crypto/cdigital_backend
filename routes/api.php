@@ -124,6 +124,7 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::get('/company/{company_id}/edit', [CompanyController::class, 'edit']);
         Route::put('/company/{company_id}/update', [CompanyController::class, 'update']);
         Route::delete('/company/{company_id}', [CompanyController::class, 'destroy']);
+        Route::get('/get-companies', [CompanyController::class, 'getCompanies']);
 
         // Chart of Account
         Route::get('/chart-of-account', [ChartOfAccountController::class, 'index']);
@@ -160,6 +161,10 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::get('get-chart-of-accounts/{account_type?}', [ChartOfAccountController::class, 'getChartOfAccounts']);
         Route::get('get-chart-of-account-amount/{account_type?}', [ChartOfAccountController::class, 'getChartOfAccountAmount']);
         Route::get('get-filtered-chart-of-accounts/{account_type?}', [ChartOfAccountController::class, 'getFilteredAccounts']);
+
+        Route::get('get-chart-of-accounts-genral', [ChartOfAccountController::class, 'getChartOfAccountsGenral']);
+
+        Route::post('copy-chart-of-account', [ChartOfAccountController::class, 'copyChartOfAccount']);
 
         Route::get('get-chart-of-accounts-for-edit/{id}/{type?}', [ChartOfAccountController::class, 'getChartOfAccountForEdit']);
 

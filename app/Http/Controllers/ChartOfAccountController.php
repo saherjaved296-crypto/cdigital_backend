@@ -91,5 +91,19 @@ class ChartOfAccountController extends Controller
         $filteredAccounts = $this->chartOfAccountReportRepository->filtered($account_type);
         return ResponseHelper::success($filteredAccounts);
     }
+    public function getChartOfAccountsGenral()
+    {
+        $filteredAccounts = $this->chartOfAccountRepository->getChartOfAccountsGenral();
+        return ResponseHelper::success($filteredAccounts);
+    }
+    public function copyChartOfAccount(Request $request)
+    {
+        $response = $this->chartOfAccountRepository->copyChartOfAccount($request->all());
+
+        if($response['success'] == false){
+            return ResponseHelper::error($response['message'],400);
+        }
+        return ResponseHelper::success($response['message'],201);
+    }
 
 }

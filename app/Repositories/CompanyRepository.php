@@ -122,4 +122,9 @@ class CompanyRepository implements CompanyRepositoryInterface
         $model->delete();
         return $model;
     }
+
+    public function getCompanies()
+    {
+        return $this->model->all();
+    }
 }
