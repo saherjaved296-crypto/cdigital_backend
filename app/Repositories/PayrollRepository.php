@@ -36,7 +36,7 @@ class PayrollRepository implements PayrollRepositoryInterface
 
     public function find($id)
     {
-        return $this->model->with('payrollItems.employee.employeeDetail.jobTitle', 'payrollItems.employee.employeeDetail.department', 'payrollItems.employee.employeeAllowances.allowanceDetail', 'payrollItems.employee.employeeDeductions.allowanceDetail')->findOrFail($id);
+        return $this->model->with('company', 'department', 'payrollItems.employee.employeeDetail.jobTitle', 'payrollItems.employee.employeeDetail.department', 'payrollItems.employee.employeeAllowances.allowanceDetail', 'payrollItems.employee.employeeDeductions.allowanceDetail')->findOrFail($id);
     }
 
     public function create(array $data)

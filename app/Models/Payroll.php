@@ -14,6 +14,14 @@ class Payroll extends Model
     protected $guarded=[];
     protected $with = ['creator','approver'];
 
+    public function company(){
+        return $this->belongsTo(Company::class, 'company_id', 'id');
+    }
+
+    public function department(){
+        return $this->belongsTo(Type::class, 'department_id', 'id');
+    }
+
     public function reason()
     {
         return $this->morphOne(Reason::class, 'reasonable');
