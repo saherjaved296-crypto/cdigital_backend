@@ -303,6 +303,8 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
 
         Route::resource('tax-rule', TaxruleController::class);
 
+        Route::get('get-tax-rules', [TaxruleController::class,'getTaxRules']);
+
         Route::resource('payroll', PayrollController::class);
 
         Route::get('calculate-payroll', [PayrollController::class, 'calculatePayroll']);

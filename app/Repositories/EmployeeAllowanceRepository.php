@@ -4,6 +4,7 @@ namespace App\Repositories;
 
 use App\Models\Allowance;
 use App\Models\EmployeeAllowance;
+use Illuminate\Support\Facades\Auth;
 use App\Repositories\Interfaces\EmployeeAllowanceRepositoryInterface;
 
 class EmployeeAllowanceRepository implements EmployeeAllowanceRepositoryInterface
@@ -46,8 +47,9 @@ class EmployeeAllowanceRepository implements EmployeeAllowanceRepositoryInterfac
                $allowances[] = [
                     'employee_id' => $data['employee_id'],
                     'allowance_id' => $allowance['allowance_id'],
-                    'created_by_id' => auth()->user()->id,
-                    'updated_by_id' => auth()->user()->id,
+                    'allowance_amount' => $allowance['allowance_amount'],
+                    'created_by_id' => Auth::id(),
+                    'updated_by_id' => Auth::id(),
                     'created_at' => now(),
                     'updated_at' => now(),
                 ];

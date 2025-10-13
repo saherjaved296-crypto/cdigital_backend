@@ -46,4 +46,10 @@ class TaxruleController extends Controller
         $this->taxruleRepository->delete($id);
         return ResponseHelper::success(null);
     }
+
+    public function getTaxRules()
+    {
+        $taxrules = $this->taxruleRepository->getTaxRules();
+        return ResponseHelper::success($taxrules);
+    }
 }

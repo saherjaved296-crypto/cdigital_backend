@@ -96,4 +96,9 @@ class TaxruleRepository implements TaxruleRepositoryInterface
         $model->delete();
         return $model;
     }
+
+    public function getTaxRules()
+    {
+        return $this->model->all();
+    }
 }
