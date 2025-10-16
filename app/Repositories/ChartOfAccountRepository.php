@@ -315,5 +315,167 @@ class ChartOfAccountRepository implements ChartOfAccountRepositoryInterface
             });
         })->first();
     }
+    public function getChartOfAccountsGenral()
+    {
+        return $this->model->where('company_id',request()->company_id)->where('type','GROUP')->orderBy('account_number','ASC')->get();
+    }
+    public function copyChartOfAccount($data)
+    {
+        
+        // Validate companies exist
+        $sourceCompanyId = $data['transfer_from_company_id'];
+        $targetCompanyId = $data['transfer_to_company_id'];
+
+        $sourceCompany = Company::find($sourceCompanyId);
+        $targetCompany = Company::find($targetCompanyId);
+
+        if (!$sourceCompany) {
+            return [
+                'success' => false,
+                'message' => "Source company with ID {$data['transfer_from_company_id']} not found."
+            ];
+        }
+
+        if (!$targetCompany) {
+            return [
+                'success' => false,
+                'message' => "Target company with ID {$data['transfer_to_company_id']} not found."
+            ];
+        }
+
+        // Get source accounts
+        $sourceAccounts = ChartOfAccount::where('company_id', $sourceCompanyId)
+            ->where('type','GROUP')
+            ->get();
+
+        // return [
+
+        //     'success' => false,
+        //     'message' => $sourceAccounts,
+        //     'data' => $sourceAccounts
+        // ];
+
+        if ($sourceAccounts->isEmpty()) {
+            return [
+                'success' => false,
+                'message' => "No chart of accounts found for source company."
+            ];
+        }
+
+        $targetAccounts = ChartOfAccount::where('company_id', $targetCompanyId)
+            ->where('type','GROUP')
+            ->get();
+
+        if($targetAccounts->isNotEmpty()){
+            return [
+                'success' => false,
+                'message' => "Target company already has chart of accounts."
+            ];
+        }   
+
+        try {
+             DB::beginTransaction();
+            foreach ($sourceAccounts as $sourceAccount) {
+                $newAccountCode = $this->convertAccountCode($sourceAccount->account_number, $sourceCompanyId, $targetCompanyId);
+
+                // Check if account with new code already exists
+                $existingAccount = ChartOfAccount::where('company_id', $targetCompanyId)
+                    ->where('account_number', $newAccountCode)
+                    ->first();
+
+                if ($existingAccount) {
+                        // Update existing account
+                        $updateData = $this->prepareAccountData($sourceAccount, $targetCompanyId, $newAccountCode);
+   
+                        $existingAccount->update($updateData);
+                }
+                $newAccountData = $this->prepareAccountData($sourceAccount, $targetCompanyId, $newAccountCode);
+                ChartOfAccount::create($newAccountData);
+            }
+            
+            DB::commit();
+
+
+            return [
+                'success' => true,
+                'message' => "Data Copy completed."
+            ];
+
+        } catch (\Exception $e) {
+
+                DB::rollBack();
+                return [
+                    'success' => false,
+                    'message' => "Migration failed: " . $e->getMessage()
+                ];
+        }
+
+    }
+
+     protected function prepareAccountData(ChartOfAccount $sourceAccount, $targetCompanyId, $newAccountCode): array
+    {
+        return [
+            'company_id' => $targetCompanyId,
+            'parent_id' => $this->getNewParentId($sourceAccount, $targetCompanyId),
+            'account_category_id' => $sourceAccount->account_category_id,
+            'account_type' => $sourceAccount->account_type,
+            'account_nature' => $sourceAccount->account_nature,
+            'type' => $sourceAccount->type,
+            'name' => $sourceAccount->name,
+            'account_number' => $newAccountCode,
+            'level' => $sourceAccount->level,
+            'number' => $sourceAccount->number,
+            'extention' => $sourceAccount->extention,
+            'active' => $sourceAccount->active,
+            'allow_negative_balance' => $sourceAccount->allow_negative_balance,
+            'credit_days' => $sourceAccount->credit_days,
+            'credit_limit' => $sourceAccount->credit_limit,
+            'rate' => $sourceAccount->rate,
+            'created_by_id' => 1,
+            'updated_by_id' => 1,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ];
+    }
+
+    protected function getNewParentId(ChartOfAccount $sourceAccount, $targetCompanyId): ?int
+    {
+        if (!$sourceAccount->parent_id) {
+            return null;
+        }
+
+        $sourceParent = ChartOfAccount::find($sourceAccount->parent_id);
+        if (!$sourceParent) {
+            return null;
+        }
+
+        // Convert parent account code to target company format
+        $newParentCode = $this->convertAccountCode(
+            $sourceParent->account_number, 
+            $sourceParent->company_id, 
+            $targetCompanyId
+        );
+
+        $newParent = ChartOfAccount::where('company_id', $targetCompanyId)
+            ->where('account_number', $newParentCode)
+            ->first();
+
+        return $newParent ? $newParent->id : null;
+    }
+
+    protected function convertAccountCode(string $originalCode, int $sourceCompanyId, int $targetCompanyId): string
+    {
+        // Extract the first character (company ID digit)
+        $firstChar = substr($originalCode, 0, 1);
+        
+        // Check if the first character matches the source company ID
+        if ($firstChar === (string)$sourceCompanyId) {
+            // Replace first digit with target company ID
+            return (string)$targetCompanyId . substr($originalCode, 1);
+        }
+        
+        // If first digit doesn't match source company ID, prepend target company ID
+        return (string)$targetCompanyId . $originalCode;
+    }
 
 }
