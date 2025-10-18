@@ -275,7 +275,7 @@ class OtherBankReceiptRepository implements OtherBankReceiptRepositoryInterface
                     'transaction_id' => $transaction->id,
                     'chart_of_account_id' => $otherBankRecepit->bank_account_id,
                     'amount' => $otherBankRecepit->amount,
-                    'type' => 'CREDIT',
+                    'type' => 'DEBIT',
                     'description' => $otherBankRecepit->description,
                     'reference' => $otherBankRecepit->code,
                 ]);
@@ -285,7 +285,7 @@ class OtherBankReceiptRepository implements OtherBankReceiptRepositoryInterface
                         'transaction_id' => $transaction->id,
                         'chart_of_account_id' => $otherBankReceiptItem->account->id,
                         'amount' => $otherBankReceiptItem->amount,
-                        'type' => 'DEBIT',
+                        'type' => 'CREDIT',
                         'description' => $otherBankRecepit->description,
                         'reference' => $otherBankRecepit->code,
                     ]);
