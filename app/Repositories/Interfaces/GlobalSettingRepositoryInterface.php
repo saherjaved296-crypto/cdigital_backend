@@ -10,4 +10,5 @@ interface GlobalSettingRepositoryInterface
     public function update($id, array $data);
     public function delete($id);
     public function getRecords(array $data);
+    public function unpost(array $data);
 }
