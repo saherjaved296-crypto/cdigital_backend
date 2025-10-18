@@ -77,12 +77,25 @@ class GlobalSettingController extends Controller
     public function getRecords(Request $request)
     {
         $response = $this->globalSettingRepository->getRecords($request->all());
-        if($response['success'] == true){
-            return ResponseHelper::success($response['data'],200);
+        if ($response['success'] == true) {
+            return ResponseHelper::success($response['data'], 200);
         }
-        return ResponseHelper::error($response['message'],400);
+        return ResponseHelper::error($response['message'], 400);
     }
 
+    public function unpost(Request $request)
+    {
+        $data = [
+            'model_name' => $request->query('model_name'),
+            'record_id'  => $request->query('record_id'),
+        ];
 
+        $response = $this->globalSettingRepository->unpost($data);
 
+        if ($response['success'] === true) {
+            return ResponseHelper::success($response, 200);
+        }
+
+        return ResponseHelper::error($response['message'], 400);
+    }
 }

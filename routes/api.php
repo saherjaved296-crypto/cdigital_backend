@@ -338,6 +338,9 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
 
         Route::get('get-records', [GlobalSettingController::class, 'getRecords']);
 
+        Route::post('unpost', [GlobalSettingController::class, 'unpost']);
+
+
         // Reports
         // get-report-general-ledger
         Route::get('get-report-general-ledger', [ReportGeneralLedgerController::class, 'index']);
