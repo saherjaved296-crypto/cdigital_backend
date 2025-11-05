@@ -28,7 +28,7 @@ class PermissionSeeder extends Seeder
                 $permissions = Permission::where('module_id', $module->id)->get();
 
                 if ($permissions->isEmpty()) {
-                    $permissions = ['read', 'write', 'edit', 'delete', 'approve', 'download', 'all'];
+                    $permissions = ['read', 'write', 'edit', 'delete', 'approve','unpost' ,'download', 'all'];
 
                     $permission_array = [];
 
