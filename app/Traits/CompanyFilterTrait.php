@@ -13,7 +13,7 @@ trait CompanyFilterTrait
     public function scopeCompanyFilter(Builder $builder){
         if(Auth::user()->hasRole('Super Admin')){
             if(request()->has('company_id')){
-                return $builder->where('company_id',request()->court_id);
+                return $builder->where('company_id', request()->company_id);
             }
             return $builder;
         }

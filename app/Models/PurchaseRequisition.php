@@ -9,6 +9,7 @@ use App\Traits\CompanyFilterTrait;
 class PurchaseRequisition extends Model
 {
     use softDeletes,CompanyFilterTrait;
+    
     protected $guarded=[];
 
     public function project()

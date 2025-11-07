@@ -306,10 +306,10 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::delete('demography/{type}/{id}', [DemographyController::class, 'destroy']);
 
         Route::get('get-demographies', [DemographyController::class, 'getDemographies']);
-        
+
 
         Route::get('get-report-general-ledger', [ReportGeneralLedgerController::class, 'index']);
-        
+
         Route::get('get-creditor-and-debitor', [ChartOfAccountReportController::class, 'index']);
 
 
@@ -393,12 +393,11 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::get('project-expense', [MiscReportController::class, 'projectExpense']);
         Route::get('extention-expense-report', [ExtentionReportController::class, 'index']);
 
-        
+
 
 });
 
 
-
-// Route::resource('purchase-requisition',PurchaseRequisitionController::class);
+require __DIR__.'/dashboard.php';
 
 
