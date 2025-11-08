@@ -8,6 +8,7 @@ use App\Traits\CompanyFilterTrait;
 class Sale extends Model
 {
     use softDeletes,CompanyFilterTrait;
+    
     protected $guarded=[];
 
     public function transaction(){
