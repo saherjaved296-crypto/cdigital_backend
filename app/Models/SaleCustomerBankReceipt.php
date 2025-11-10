@@ -15,6 +15,10 @@ class SaleCustomerBankReceipt extends Model
         return $this->hasMany(SaleCustomerBankReceiptTax::class,'sale_cbr_id','id');
     }
 
+    public function CustomerBankReceipt(){
+        return $this->belongsTo(CustomerBankReceipt::class);
+    }
+
     public function saleInvoice()
     {
         return $this->belongsTo(Sale::class,'sale_invoice_id','id');

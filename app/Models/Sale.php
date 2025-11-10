@@ -5,10 +5,13 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use App\Traits\CompanyFilterTrait;
+use Illuminate\Support\Facades\DB;
+
+
 class Sale extends Model
 {
     use softDeletes,CompanyFilterTrait;
-    
+
     protected $guarded=[];
 
     public function transaction(){
@@ -33,6 +36,10 @@ class Sale extends Model
 
     public function customer(){
         return $this->belongsTo(CustomerAndVendor::class,'customer_id','id');
+    }
+
+    public function saleCustomerBankReceipts(){
+        return $this->hasMany(SaleCustomerBankReceipt::class, 'sale_invoice_id', 'id');
     }
 
     public function saleChartOfAccount(){

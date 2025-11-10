@@ -59,6 +59,7 @@ use App\Http\Controllers\CustomerRefundVoucherController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\ExtentionReportRepositoryController;
 use App\Http\Controllers\ReportCompleteTrialBalanceController;
+use App\Http\Controllers\DebtorAgingReportController;
 
 Route::post('v1/login', [AuthController::class, 'login']);
 
@@ -393,7 +394,7 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::get('project-expense', [MiscReportController::class, 'projectExpense']);
         Route::get('extention-expense-report', [ExtentionReportController::class, 'index']);
 
-
+        Route::get('get-debtor-aging-summary', [DebtorAgingReportController::class, 'getDebtorAgingSummary']);
 
 });
 

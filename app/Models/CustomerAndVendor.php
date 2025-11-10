@@ -45,4 +45,8 @@ class CustomerAndVendor extends Model
     {
         return $this->hasMany(CustomerVendorContactPerson::class, 'customer_vendor_id', 'id');
     }
+
+    public function sales(){
+        return $this->hasMany(Sale::class, 'customer_id', 'id');
+    }
 }
