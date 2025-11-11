@@ -12,6 +12,9 @@ class ChartOfAccount extends Model
 {
     use SoftDeletes, Creator, Updator, CompanyFilterTrait;
     protected $guarded = [];
+    protected $cast = [
+        'credit_limit'=>'float'
+    ];
     public function parent()
     {
         return $this->belongsTo(Type::class, 'parent_id', 'id');

@@ -22,9 +22,10 @@ class DebtorAgingRepository implements DebtorAgingInterface
     {
             $today = now();
 
-            $customers = CustomerAndVendor::where('type', 'CUSTOMER')
-                ->with(['sales' => function ($salesQuery) use ($today) {
-                    $salesQuery->where('status', 'POSTED')
+            $customers = CustomerAndVendor::select('id', 'name', 'chart_of_account_id')->where('type', 'CUSTOMER')
+                ->with(['chartOfAccount', 'sales' => function ($salesQuery) use ($today) {
+                    $salesQuery->select('id','amount','total_amount','total_tax_amount','paid_amount','code','customer_id','status','date',)
+                        ->where('status', 'POSTED')
                         ->with(['saleCustomerBankReceipts' => function ($receiptQuery) {
                             $receiptQuery
                                 ->select(
@@ -40,15 +41,18 @@ class DebtorAgingRepository implements DebtorAgingInterface
                                 )
                                 ->with(['customerBankReceipt:id,code,date']);
                         },'creditNotes'=>function($query){
-                            $query->whereStatus('POSTED');
+                            $query->select('id', 'code', 'date', 'total_amount', 'sale_id')->whereStatus('POSTED');
                         }]);
                 }])
                 ->whereHas('sales')
+                ->orderBy('name')
                 ->get();
 
             $customers->each(function ($customer) use ($today) {
                 $customer_remaining_balance = 0;
-                $customer->sales = $customer->sales->filter(function ($sale) use ($today) {
+                $creditDays = intval($customer->chartOfAccount->credit_days ?? 0);
+                $creditLimit = floatval( $customer->chartOfAccount->credit_limit ?? 0);
+                $customer->sales = $customer->sales->filter(function ($sale) use ($today, $creditDays, $creditLimit) {
 
                     //Total Amount paid via Customer Bank receipts
                     $totalPaid = $sale->saleCustomerBankReceipts->sum('total_amount') ?? 0;
@@ -59,16 +63,20 @@ class DebtorAgingRepository implements DebtorAgingInterface
                     //Calculate remaining Balance of Sale Invoice
                     $remainingBalance = $sale->total_amount - $totalPaid - $totalCreditNotes;
 
-                    $sale->setAttribute('remaining_balance', $remainingBalance);
-
                     if ($remainingBalance <= 0) return false;
+
+                    // filter out sales within credit limit of Chart of account
+                    if($remainingBalance <= $creditLimit) return false;
 
                     $saleDate = \Carbon\Carbon::parse($sale->date)->startOfDay();
                     $todayDate = $today->startOfDay();
-                    $daysOverdue = $saleDate->diffInDays($todayDate, false);
+                    $saleAge = intval( $saleDate->diffInDays($todayDate, false));
 
-                    Log::info($sale->date);
-                    Log::info($daysOverdue);
+                    //filter out sales within credit days of Chart of Account
+                    if ($saleAge < $creditDays) {
+                        Log::info('removing sale id '.$sale->id.' due to within credit days. saleAge :'.$saleAge.' credit days :'.$creditDays);
+                        return false;
+                    }
 
                     $aging = [
                         'current' => 0,
@@ -78,13 +86,15 @@ class DebtorAgingRepository implements DebtorAgingInterface
                         'over_60' => 0,
                     ];
 
-                    if ($daysOverdue == 0) $aging['current'] = $remainingBalance;
-                    elseif ($daysOverdue >= 1 && $daysOverdue <= 30) $aging['1_30'] = $remainingBalance;
-                    elseif ($daysOverdue >= 31 && $daysOverdue <= 45) $aging['31_45'] = $remainingBalance;
-                    elseif ($daysOverdue >= 46 && $daysOverdue <= 60) $aging['46_60'] = $remainingBalance;
-                    elseif ($daysOverdue > 60) $aging['over_60'] = $remainingBalance;
+                    if ($saleAge == 0) $aging['current'] = $remainingBalance;
+                    elseif ($saleAge >= 1 && $saleAge <= 30) $aging['1_30'] = $remainingBalance;
+                    elseif ($saleAge >= 31 && $saleAge <= 45) $aging['31_45'] = $remainingBalance;
+                    elseif ($saleAge >= 46 && $saleAge <= 60) $aging['46_60'] = $remainingBalance;
+                    elseif ($saleAge > 60) $aging['over_60'] = $remainingBalance;
 
+                    $sale->setAttribute('remaining_balance', $remainingBalance);
                     $sale->setAttribute('aging', $aging);
+
                     return true;
                 })->values();
 
@@ -203,6 +213,7 @@ class DebtorAgingRepository implements DebtorAgingInterface
 
             // Moreover, Total Unpaid amount is > zero
             ->havingRaw('COALESCE(total_unpaid_amount, 0) > 0')
+            ->orderBy('name')
             ->get();
 
         return $customers;
