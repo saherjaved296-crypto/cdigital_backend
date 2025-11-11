@@ -26,16 +26,24 @@ class DebtorAgingRepository implements DebtorAgingInterface
     {
         $today = \Carbon\Carbon::now();
 
-        // Subquery for unpaid amount calculation
         $unpaidExpr = <<<SQL
-            (sales.total_amount - COALESCE((
-                SELECT SUM(sale_customer_bank_receipts.amount)
-                FROM sale_customer_bank_receipts
-                JOIN customer_bank_receipts
-                    ON customer_bank_receipts.id = sale_customer_bank_receipts.customer_bank_receipt_id
-                WHERE customer_bank_receipts.status = 'POSTED'
-                AND sale_customer_bank_receipts.sale_invoice_id = sales.id
-            ), 0))
+            (
+                sales.total_amount
+                - COALESCE((
+                    SELECT SUM(sale_customer_bank_receipts.amount)
+                    FROM sale_customer_bank_receipts
+                    JOIN customer_bank_receipts
+                        ON customer_bank_receipts.id = sale_customer_bank_receipts.customer_bank_receipt_id
+                    WHERE customer_bank_receipts.status = 'POSTED'
+                    AND sale_customer_bank_receipts.sale_invoice_id = sales.id
+                ), 0)
+                - COALESCE((
+                    SELECT SUM(customer_credit_notes.total_amount)
+                    FROM customer_credit_notes
+                    WHERE customer_credit_notes.sale_id = sales.id
+                    AND customer_credit_notes.status = 'POSTED'
+                ), 0)
+            )
         SQL;
 
         // Correlated subquery to get credit_days for current customer’s chartOfAccount
@@ -107,8 +115,18 @@ class DebtorAgingRepository implements DebtorAgingInterface
                     ->where(DB::raw("DATEDIFF('$today', sales.date)"), '>', 60);
             }], DB::raw($unpaidExpr))
 
-            ->havingRaw('COALESCE(total_unpaid_amount, 0) > 0')
+            // Total Credit Note Amount
+            ->withSum(['sales as total_credit_note_amount' => function ($query) {
+                $query->where('sales.status', 'POSTED')
+                    ->join('customer_credit_notes', 'customer_credit_notes.sale_id', '=', 'sales.id')
+                    ->where('customer_credit_notes.status', 'POSTED');
+            }], 'customer_credit_notes.total_amount')
+
+            // Check if Total unpaid Amount > Credit Limit defind in Chart of account
             ->havingRaw("COALESCE(total_unpaid_amount, 0) > $creditLimitExpr")
+
+            // Moreover, Total Unpaid amount is > zero
+            ->havingRaw('COALESCE(total_unpaid_amount, 0) > 0')
             ->get();
 
         return $customers;
