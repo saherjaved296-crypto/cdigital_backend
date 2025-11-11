@@ -10,12 +10,16 @@ class SaleCustomerBankReceipt extends Model
     use softDeletes;
     protected $guarded=[];
 
+    protected $cast = [
+        'amount'=>'decimal:2'
+    ];
+
     public function saleCustomerBankReceiptTaxes()
     {
         return $this->hasMany(SaleCustomerBankReceiptTax::class,'sale_cbr_id','id');
     }
 
-    public function CustomerBankReceipt(){
+    public function customerBankReceipt(){
         return $this->belongsTo(CustomerBankReceipt::class);
     }
 

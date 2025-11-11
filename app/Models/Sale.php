@@ -7,7 +7,6 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use App\Traits\CompanyFilterTrait;
 use Illuminate\Support\Facades\DB;
 
-
 class Sale extends Model
 {
     use softDeletes,CompanyFilterTrait;
@@ -44,6 +43,10 @@ class Sale extends Model
 
     public function saleChartOfAccount(){
         return $this->belongsTo(ChartOfAccount::class,'sale_account_id','id');
+    }
+
+    public function creditNotes(){
+        return $this->hasMany(CustomerCreditNote::class, 'sale_id');
     }
 
     public function attachment(){

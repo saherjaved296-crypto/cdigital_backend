@@ -395,6 +395,7 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         Route::get('extention-expense-report', [ExtentionReportController::class, 'index']);
 
         Route::get('get-debtor-aging-summary', [DebtorAgingReportController::class, 'getDebtorAgingSummary']);
+        Route::get('get-debtor-aging-details', [DebtorAgingReportController::class, 'getDebtorAgingDetails']);
 
 });
 
