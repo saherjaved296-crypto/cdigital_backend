@@ -18,7 +18,6 @@ class ReportCompleteTrialBalanceRepository implements ReportCompleteTrialBalance
 
     public function all(array $data)
     {
-
         $chart_accounts = ChartOfAccount::CompanyFilter()
             ->whereHas('childAccounts', function ($q) {
                 $q->where('type', 'DETAIL');
@@ -29,34 +28,53 @@ class ReportCompleteTrialBalanceRepository implements ReportCompleteTrialBalance
                         $periodFilter = periodFilter($data);
                         $periodFilter($q);
                     })
-                    ->withSum(['transactionDetails as debit' => function ($q) {
-                        $q->where('type', 'DEBIT');
+                    // ✅ Apply date filter to DEBIT sums
+                    ->withSum(['transactionDetails as debit' => function ($q) use ($data) {
+                        $q->where('type', 'DEBIT')
+                            ->whereHas('transaction', function ($tx) use ($data) {
+                                $periodFilter = periodFilter($data);
+                                $periodFilter($tx);
+                            });
                     }], 'amount')
-                    ->withSum(['transactionDetails as credit' => function ($q) {
-                        $q->where('type', 'CREDIT');
+
+                    // ✅ Apply date filter to CREDIT sums
+                    ->withSum(['transactionDetails as credit' => function ($q) use ($data) {
+                        $q->where('type', 'CREDIT')
+                            ->whereHas('transaction', function ($tx) use ($data) {
+                                $periodFilter = periodFilter($data);
+                                $periodFilter($tx);
+                            });
                     }], 'amount')
-                    ->selectSub(function ($query) {
-                        $query->selectRaw('COALESCE(SUM(CASE WHEN type = "DEBIT" THEN amount ELSE -amount END), 0)')
-                            ->from('transaction_details')
-                            ->whereColumn('chart_of_account_id', 'chart_of_accounts.id');
+
+                    // ✅ Apply date filter to balance calculation
+                    ->selectSub(function ($query) use ($data) {
+                        $query->selectRaw(
+                            'COALESCE(SUM(CASE WHEN td.type = "DEBIT" THEN td.amount ELSE -td.amount END), 0)'
+                        )
+                            ->from('transaction_details as td')
+                            ->join('transactions as t', 't.id', '=', 'td.transaction_id')
+                            ->whereColumn('td.chart_of_account_id', 'chart_of_accounts.id');
+
+                        // Apply the same date filter
+                        $periodFilter = periodFilter($data);
+                        $periodFilter($query);
                     }, 'balance');
             }])
-            ->get()->map(function ($account) {
+            ->get()
+            ->map(function ($account) {
                 $balance = $account->childAccounts->sum('balance');
-              
-                    return (object)[
-                        'name' => $account->name,
-                        'account_id' => $account->id,
-                        'account_number' => $account->account_number,
-                        // Have to be removed after testing child accounts
-                        'reportGeneralLedger' => $account->childAccounts,
-                        'balance' => $balance,
-                    ];
-                
-            })->filter(function ($account) {
+                return (object)[
+                    'name' => $account->name,
+                    'account_id' => $account->id,
+                    'account_number' => $account->account_number,
+                    'reportGeneralLedger' => $account->childAccounts,
+                    'balance' => $balance,
+                ];
+            })
+            ->filter(function ($account) {
                 return $account->reportGeneralLedger->isNotEmpty();
-            })->values();
-
+            })
+            ->values();
 
         return $chart_accounts;
     }
