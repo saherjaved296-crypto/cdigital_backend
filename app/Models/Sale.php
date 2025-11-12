@@ -5,11 +5,12 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use App\Traits\CompanyFilterTrait;
+use App\Traits\HasDateFilter;
 use Illuminate\Support\Facades\DB;
 
 class Sale extends Model
 {
-    use softDeletes,CompanyFilterTrait;
+    use softDeletes, CompanyFilterTrait, HasDateFilter;
 
     protected $guarded=[];
 

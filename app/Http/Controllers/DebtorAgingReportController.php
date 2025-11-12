@@ -17,12 +17,12 @@ class DebtorAgingReportController extends Controller
     }
 
     public function getDebtorAgingSummary(Request $request){
-        $data = $this->debtorAgingRepository->summary();
+        $data = $this->debtorAgingRepository->summary($request->all());
         return ResponseHelper::success($data, 200);
     }
 
     public function getDebtorAgingDetails(Request $request){
-        $data = $this->debtorAgingRepository->details();
+        $data = $this->debtorAgingRepository->details($request->all());
         return ResponseHelper::success($data, 200);
     }
 

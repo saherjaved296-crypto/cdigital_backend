@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\DB;
 use App\Repositories\Interfaces\DebtorAgingInterface;
 use App\Models\Sale;
 use App\Models\CustomerAndVendor;
+use Carbon\Carbon;
 
 class DebtorAgingRepository implements DebtorAgingInterface
 {
@@ -18,13 +19,17 @@ class DebtorAgingRepository implements DebtorAgingInterface
         $this->model = $model;
     }
 
-    public function details(array $data=null)
+    public function details(array $data = null)
     {
+            $filters = collect($data);
             $today = now();
 
-            $customers = CustomerAndVendor::select('id', 'name', 'chart_of_account_id')->where('type', 'CUSTOMER')
-                ->with(['chartOfAccount', 'sales' => function ($salesQuery) use ($today) {
-                    $salesQuery->select('id','amount','total_amount','total_tax_amount','paid_amount','code','customer_id','status','date',)
+            $customers = CustomerAndVendor::select('id', 'name', 'chart_of_account_id')
+                ->when($filters->get('customer_id'), fn($query, $customer_id) => $query->whereId($customer_id))
+                ->where('type', 'CUSTOMER')
+                ->with(['chartOfAccount', 'sales' => function ($salesQuery) use ($today, $filters) {
+                    $salesQuery->select('id','amount','total_amount','total_tax_amount','paid_amount','code','customer_id','status','date')
+                        ->filterByDate($filters, 'date')
                         ->where('status', 'POSTED')
                         ->with(['saleCustomerBankReceipts' => function ($receiptQuery) {
                             $receiptQuery
@@ -68,7 +73,7 @@ class DebtorAgingRepository implements DebtorAgingInterface
                     // filter out sales within credit limit of Chart of account
                     if($remainingBalance <= $creditLimit) return false;
 
-                    $saleDate = \Carbon\Carbon::parse($sale->date)->startOfDay();
+                    $saleDate = Carbon::parse($sale->date)->startOfDay();
                     $todayDate = $today->startOfDay();
                     $saleAge = intval( $saleDate->diffInDays($todayDate, false));
 
@@ -110,7 +115,8 @@ class DebtorAgingRepository implements DebtorAgingInterface
 
     public function summary(array $data = null)
     {
-        $today = \Carbon\Carbon::now();
+        $today = Carbon::now();
+        $filters = collect($data);
 
         $unpaidExpr = <<<SQL
             (
@@ -150,60 +156,68 @@ class DebtorAgingRepository implements DebtorAgingInterface
             ->with(['chartOfAccount:id,credit_limit,credit_days'])
             ->where('type', 'CUSTOMER')
 
-            ->withSum(['sales as total_sales_amount' => function ($query) {
-                $query->where('status', 'POSTED');
+            ->withSum(['sales as total_sales_amount' => function ($query) use($filters) {
+                $query->where('status', 'POSTED')
+                ->filterByDate($filters, 'date');
             }], 'total_amount')
 
             // Total unpaid (pending or partially paid, and overdue beyond credit_days)
-            ->withSum(['sales as total_unpaid_amount' => function ($query) use ($unpaidExpr, $today, $creditDaysExpr) {
+            ->withSum(['sales as total_unpaid_amount' => function ($query) use ($unpaidExpr, $today, $creditDaysExpr, $filters) {
                 $query->where('status', 'POSTED')
                     ->whereRaw("$unpaidExpr > 0")
+                    ->filterByDate($filters, 'date')
                     ->whereRaw("DATEDIFF('$today', sales.date) >= $creditDaysExpr");
             }], DB::raw($unpaidExpr))
 
             // Aging current (0 days overdue but beyond credit_days)
-            ->withSum(['sales as range_current' => function ($query) use ($today, $unpaidExpr, $creditDaysExpr) {
+            ->withSum(['sales as range_current' => function ($query) use ($today, $unpaidExpr, $creditDaysExpr, $filters) {
                 $query->where('status', 'POSTED')
                     ->whereRaw("$unpaidExpr > 0")
+                    ->filterByDate($filters, 'date')
                     ->whereRaw("DATEDIFF('$today', sales.date) >= $creditDaysExpr")
                     ->where(DB::raw("DATEDIFF('$today', sales.date)"), 0);
             }], DB::raw($unpaidExpr))
 
             // Aging 1–30 days overdue
-            ->withSum(['sales as range_1_30' => function ($query) use ($today, $unpaidExpr, $creditDaysExpr) {
+            ->withSum(['sales as range_1_30' => function ($query) use ($today, $unpaidExpr, $creditDaysExpr, $filters) {
                 $query->where('status', 'POSTED')
                     ->whereRaw("$unpaidExpr > 0")
+                    ->filterByDate($filters, 'date')
                     ->whereRaw("DATEDIFF('$today', sales.date) >= $creditDaysExpr")
                     ->whereBetween(DB::raw("DATEDIFF('$today', sales.date)"), [1, 30]);
             }], DB::raw($unpaidExpr))
 
             // Aging 31–45 days overdue
-            ->withSum(['sales as range_31_45' => function ($query) use ($today, $unpaidExpr, $creditDaysExpr) {
+            ->withSum(['sales as range_31_45' => function ($query) use ($today, $unpaidExpr, $creditDaysExpr, $filters) {
                 $query->where('status', 'POSTED')
                     ->whereRaw("$unpaidExpr > 0")
+                    ->filterByDate($filters, 'date')
                     ->whereRaw("DATEDIFF('$today', sales.date) >= $creditDaysExpr")
                     ->whereBetween(DB::raw("DATEDIFF('$today', sales.date)"), [31, 45]);
             }], DB::raw($unpaidExpr))
 
             // Aging 46–60 days overdue
-            ->withSum(['sales as range_46_60' => function ($query) use ($today, $unpaidExpr, $creditDaysExpr) {
+            ->withSum(['sales as range_46_60' => function ($query) use ($today, $unpaidExpr, $creditDaysExpr, $filters) {
                 $query->where('status', 'POSTED')
                     ->whereRaw("$unpaidExpr > 0")
+                    ->filterByDate($filters, 'date')
                     ->whereRaw("DATEDIFF('$today', sales.date) > $creditDaysExpr")
                     ->whereBetween(DB::raw("DATEDIFF('$today', sales.date)"), [46, 60]);
             }], DB::raw($unpaidExpr))
 
             // Aging over 60 days overdue
-            ->withSum(['sales as range_over' => function ($query) use ($today, $unpaidExpr, $creditDaysExpr) {
+            ->withSum(['sales as range_over' => function ($query) use ($today, $unpaidExpr, $creditDaysExpr, $filters) {
                 $query->where('status', 'POSTED')
                     ->whereRaw("$unpaidExpr > 0")
+                    ->filterByDate($filters, 'date')
                     ->whereRaw("DATEDIFF('$today', sales.date) >= $creditDaysExpr")
                     ->where(DB::raw("DATEDIFF('$today', sales.date)"), '>', 60);
             }], DB::raw($unpaidExpr))
 
-            // Total Credit Note Amount
-            ->withSum(['sales as total_credit_note_amount' => function ($query) {
+            // Append Total Credit Note Amount with Sale
+            ->withSum(['sales as total_credit_note_amount' => function ($query) use($filters){
                 $query->where('sales.status', 'POSTED')
+                    ->filterByDate($filters, 'date')
                     ->join('customer_credit_notes', 'customer_credit_notes.sale_id', '=', 'sales.id')
                     ->where('customer_credit_notes.status', 'POSTED');
             }], 'customer_credit_notes.total_amount')
