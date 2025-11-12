@@ -49,4 +49,9 @@ class CustomerAndVendor extends Model
     public function sales(){
         return $this->hasMany(Sale::class, 'customer_id', 'id');
     }
+
+    public function scopeCustomer($query)
+    {
+        return $query->where('type', 'CUSTOMER');
+    }
 }

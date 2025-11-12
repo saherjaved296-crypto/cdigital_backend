@@ -4,10 +4,12 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use App\Traits\HasStatusFilter;
 
 class SaleCustomerBankReceipt extends Model
 {
-    use softDeletes;
+    use softDeletes, HasStatusFilter;
+
     protected $guarded=[];
 
     protected $cast = [

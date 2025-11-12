@@ -58,6 +58,7 @@ use App\Repositories\PurchaseRequisitionRepository;
 use App\Repositories\ReportGeneralLedgerRepository;
 use App\Repositories\ChartOfAccountReportRepository;
 use App\Repositories\DebtorAgingRepository;
+use App\Repositories\CustomerInvoicesReportRepository;
 
 use App\Repositories\ReportGLTrialBalanceRepository;
 use App\Repositories\CustomerRefundVoucherRepository;
@@ -119,6 +120,7 @@ use App\Repositories\Interfaces\ReportGLTrialBalanceRepositoryInterface;
 use App\Repositories\Interfaces\CustomerRefundVoucherRepositoryInterface;
 use App\Repositories\Interfaces\ReportCompleteTrialBalanceRepositoryInterface;
 use App\Repositories\Interfaces\DebtorAgingInterface;
+use App\Repositories\Interfaces\CustomerInvoicesReportRepositoryInterface;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -179,6 +181,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(MiscReportRepositoryInterface::class, MiscReportRepository::class);
         $this->app->bind(ExtentionReportRepositoryInterface::class, ExtentionReportRepository::class);
         $this->app->bind(DebtorAgingInterface::class, DebtorAgingRepository::class);
+        $this->app->bind(CustomerInvoicesReportRepositoryInterface::class, CustomerInvoicesReportRepository::class);
     }
     /*
      * Bootstrap any application services.
