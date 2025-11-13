@@ -6,4 +6,5 @@ interface CustomerInvoicesReportRepositoryInterface
 {
     public function overdueInvoices(array $data);
     public function overdueCreditLimitInvoices(array $data);
+    public function topTenOverdueCreditLimitInvoices(array $data);
 }

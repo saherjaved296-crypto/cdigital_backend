@@ -105,7 +105,7 @@ class CustomerInvoicesReportRepository implements CustomerInvoicesReportReposito
     }
 
 
-    public function topTenoverdueCreditLimitInvoices(array $data = null)
+    public function topTenOverdueCreditLimitInvoices(array $data = null)
     {
         $customers = $this->overdueCreditLimitInvoices($data)->take(10)->values();
 
