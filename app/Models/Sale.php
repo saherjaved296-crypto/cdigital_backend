@@ -5,10 +5,16 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use App\Traits\CompanyFilterTrait;
+use App\Traits\HasDateFilter;
+use App\Traits\HasStatusFilter;
+use Illuminate\Support\Facades\DB;
+
 class Sale extends Model
 {
-    use softDeletes,CompanyFilterTrait;
+    use softDeletes, CompanyFilterTrait, HasDateFilter, HasStatusFilter;
+
     protected $guarded=[];
+    protected $appends = ['remaining_amount'];
 
     public function transaction(){
         return $this->morphOne(Transaction::class,'transactionable');
@@ -34,8 +40,23 @@ class Sale extends Model
         return $this->belongsTo(CustomerAndVendor::class,'customer_id','id');
     }
 
+    public function saleCustomerBankReceipts(){
+        return $this->hasMany(SaleCustomerBankReceipt::class, 'sale_invoice_id', 'id');
+    }
+
+    public function postedSaleCustomerBankReceipts(){
+        return $this->hasMany(SaleCustomerBankReceipt::class, 'sale_invoice_id', 'id')
+        ->whereHas('customerBankReceipt', function($query){
+            $query->posted();
+        });
+    }
+
     public function saleChartOfAccount(){
         return $this->belongsTo(ChartOfAccount::class,'sale_account_id','id');
+    }
+
+    public function creditNotes(){
+        return $this->hasMany(CustomerCreditNote::class, 'sale_id');
     }
 
     public function attachment(){
@@ -49,5 +70,12 @@ class Sale extends Model
     public function projectable()
     {
         return $this->morphOne(Projectable::class, 'projectable');
+    }
+
+    public function getRemainingAmountAttribute()
+    {
+        return $this->total_amount
+            - ($this->receipts ?? 0)
+            - ($this->credit_notes_amount ?? 0);
     }
 }
