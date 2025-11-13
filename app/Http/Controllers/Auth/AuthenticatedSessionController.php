@@ -40,14 +40,17 @@ class AuthenticatedSessionController extends Controller
         $user = $request->user();
         $roles = $user->getRoleNames();
         $permissions = $user->getAllPermissions();
-        
+
+        $globalSetting=GlobalSetting::first();
+        $currentDate = now();
+        $dateBeforeAccountingDays = $currentDate->copy()->subDays($globalSetting->accounting_days);
+
         if($user && $user->company_id){
             $globalSetting = GlobalSetting::where('company_id', $user->company_id)->first();
-            $currentDate = now();
             $dateBeforeAccountingDays = $currentDate->copy()->subDays($globalSetting->accounting_days);
         }
-        
-        
+
+
         // Transform permissions into abilityRules
         if($user->hasRole('Super Admin') || $user->hasRole('Admin') || $user->hasRole('Company Admin')){
             $abilityRules = [
@@ -55,7 +58,7 @@ class AuthenticatedSessionController extends Controller
                     'action' => 'manage',
                     'subject' => 'all',
                 ],
-                
+
             ];
         }else{
             $abilityRules = collect($permissions)->map(function ($permission) {
@@ -68,23 +71,23 @@ class AuthenticatedSessionController extends Controller
         }
         $user->globalSetting = $globalSetting;
         $user->dateBeforeAccountingDays = $dateBeforeAccountingDays;
-       
+
         // $abilityRules = [
         //     [
         //         'action' => 'manage',
         //         'subject' => 'all',
         //     ],
-            
+
         // ];
 
-        
+
         return response()->json([
             'user' => $user,
             'roles' => $roles,
             'companyData'=>$user->company,
             'abilityRules' => $abilityRules,
         ], 200);
-        
+
 
     }
 
@@ -100,7 +103,7 @@ class AuthenticatedSessionController extends Controller
             if (! $token = Auth::attempt($credentials, ['exp' => Carbon::now()->addDays(365)->timestamp])) {
                 return response()->json(['error' => 'Unauthorized'], 401);
             }
-            $roles = $user->getRoleNames(); 
+            $roles = $user->getRoleNames();
             $permissions = $user->getAllPermissions();
 
             $token = $user->createToken('cdigital_accounts')->plainTextToken;
@@ -128,7 +131,7 @@ class AuthenticatedSessionController extends Controller
 
         // return redirect('/');
 
-        // Vue 
+        // Vue
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
