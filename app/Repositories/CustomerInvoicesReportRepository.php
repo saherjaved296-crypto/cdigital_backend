@@ -56,6 +56,9 @@ class CustomerInvoicesReportRepository implements CustomerInvoicesReportReposito
             return $customer->total_remaining > 0;
         })->values();
 
+        //Sort by Remaining Balance (Desc)
+        $customers = $customers->sortByDesc('total_remaining')->values();
+
         return $customers;
     }
 
@@ -95,6 +98,16 @@ class CustomerInvoicesReportRepository implements CustomerInvoicesReportReposito
             $creditLimit = $customer->chartOfAccount->credit_limit ?? 0;
             return ($customer->total_remaining > 0) && ($customer->total_remaining > $creditLimit);
         })->values();
+
+        $customers = $customers->sortByDesc('total_remaining')->values();
+
+        return $customers;
+    }
+
+
+    public function topTenoverdueCreditLimitInvoices(array $data = null)
+    {
+        $customers = $this->overdueCreditLimitInvoices($data)->take(10)->values();
 
         return $customers;
     }

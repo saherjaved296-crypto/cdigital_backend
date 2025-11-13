@@ -26,4 +26,9 @@ class CustomerInvoicesReportController extends Controller
         return ResponseHelper::success($data, 200);
     }
 
+    public function getTopTenCustomerOverCreditLimmitInvoices(Request $request){
+        $data = $this->customerInvoicesReportRepository->topTenoverdueCreditLimitInvoices($request->all());
+        return ResponseHelper::success($data, 200);
+    }
+
 }

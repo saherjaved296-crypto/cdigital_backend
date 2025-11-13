@@ -402,6 +402,7 @@ Route::group(['prefix'=> 'v1','middleware'=>['auth:sanctum']], function () {
         //Customer Outstanding Invoices Reports
         Route::get('get-customer-invoices-overdue', [CustomerInvoicesReportController::class, 'getCustomerOverdueInvoices']);
         Route::get('get-custommer-invoice-over-credit-limit', [CustomerInvoicesReportController::class, 'getCustomerOverCreditLimmitInvoices']);
+        Route::get('get-top-ten-custommer-invoice-over-credit-limit', [CustomerInvoicesReportController::class, 'getTopTenCustomerOverCreditLimmitInvoices']);
 
 });
 
