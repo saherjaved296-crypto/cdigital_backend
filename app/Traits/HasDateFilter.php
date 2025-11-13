@@ -9,16 +9,16 @@ trait HasDateFilter
     /**
      * Apply a date-based filter to any model.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param \Illuminate\Support\Collection|array $filters
-     * @param string $column
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  \Illuminate\Support\Collection|array  $filters
+     * @param  string  $column
      * @return \Illuminate\Database\Eloquent\Builder
      */
     public function scopeFilterByDate($query, $filters, $column = 'created_at')
     {
         $type = data_get($filters, 'type');
         $from = data_get($filters, 'from_date');
-        $to   = data_get($filters, 'to_date');
+        $to = data_get($filters, 'to_date');
 
         // Helper closure to parse your custom d-m-Y format safely
         $parseDate = function ($date) {
@@ -32,7 +32,6 @@ trait HasDateFilter
         // Automatically qualify column with table name
         $table = $query->getModel()->getTable();
         $qualifiedColumn = str_contains($column, '.') ? $column : "{$table}.{$column}";
-
 
         switch (strtoupper($type)) {
             case 'DAY':
@@ -55,7 +54,7 @@ trait HasDateFilter
 
             case 'RANGE':
                 $fromDate = $parseDate($from);
-                $toDate   = $parseDate($to);
+                $toDate = $parseDate($to);
 
                 if ($fromDate && $toDate) {
                     $query->whereBetween($qualifiedColumn, [
