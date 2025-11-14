@@ -2,27 +2,19 @@
 
 namespace App\Repositories;
 
-use App\Models\TransactionDetail;
 use App\Models\BankTransferVoucher;
-use App\Models\CustomerCreditNote;
 use App\Models\CustomerRefundVoucher;
-use App\Models\PaymentReports;
 use App\Models\OtherBankPayment;
 use App\Models\TaxPayment;
+use App\Models\TransactionDetail;
 use App\Models\VendorBankPayment;
 use App\Models\VendorDebitNote;
 use App\Repositories\Interfaces\PaymentReportsRepositoryInterface;
 
 class PaymentReportsRepository implements PaymentReportsRepositoryInterface
 {
-    // protected $model;
-
-    // public function __construct(OtherBankPayment $model)
-    // {
-    //     $this->model = $model;
-    // }
-
     protected $model;
+
     protected $modelMap;
 
     public function __construct(
@@ -32,8 +24,7 @@ class PaymentReportsRepository implements PaymentReportsRepositoryInterface
         CustomerRefundVoucher $customerRefundVoucherModel,
         TaxPayment $taxPaymentModel,
         BankTransferVoucher $bankTransferVoucherModel
-        )
-    {
+    ) {
         $this->model = $model;
         $this->modelMap = [
             'OtherBankPayment' => $otherBankPaymentModel,
@@ -41,151 +32,156 @@ class PaymentReportsRepository implements PaymentReportsRepositoryInterface
             'CustomerRefundVoucher' => $customerRefundVoucherModel,
             'TaxPayment' => $taxPaymentModel,
             'BankTransferVoucher' => $bankTransferVoucherModel,
-         ];
+        ];
     }
 
     public function payment_report_bank_wise(array $data)
     {
-        $type = request('type');
-        $payment_report_bank_wise = 
-        $this->model
-        ->with('transaction.transactionable','chartOfAccount')
-        ->where('chart_of_account_id',request('bank_account_id'))
-        ->where('type','CREDIT')
-        ->whereHas('transaction', function ($query) use ($type,$data) {
-            $query->when($type ?? null, function ($query, $type) use ($data) {
-                if ($type === 'DAY') {
-                    $query->whereDate('date', today());
-                } elseif ($type === 'WEEK') {
-                    $query->whereBetween('date', [
-                        today()->subDays(6)->format('Y-m-d'),
-                        today()->format('Y-m-d')
-                    ]);
-                } elseif ($type === 'MONTH') {
-                    $query->whereBetween('date', [
-                        today()->subDays(29)->format('Y-m-d'),
-                        today()->format('Y-m-d')
-                    ]);
-                } elseif ($type === 'RANGE') {
-                    if (!empty($data['from_date']) && !empty($data['to_date'])) {
-                        $fromDate = formatDateYmd($data['from_date']);
-                        $toDate = formatDateYmd($data['to_date']);
-                        $query->whereBetween('date', [$fromDate, $toDate]);
-                    }
-                }
-            });
-        })
-        ->get();
+        $bankAccountId = $data['bank_account_id'];
+        $vendorBankPayments = VendorBankPayment::posted()
+            ->filterByDate($data)
+            ->whereBankAccountId($bankAccountId)
+            ->with(['bankChartOfAccount:id,name', 'transaction' => function ($query) {
+                $query->with(['transaction_detail' => function ($q) {
+                    $q->with('chartOfAccount:id,name')
+                        ->select('id', 'transaction_id', 'amount', 'type', 'chart_of_account_id');
+                }])->select('id', 'transactionable_id', 'transactionable_type');
+            }])->select('id', 'date', 'code', 'bank_account_id')
+            ->get();
+        $otherBankPayments = OtherBankPayment::posted()
+            ->filterByDate($data)
+            ->with(['bank_account', 'transaction' => function ($query) {
+                $query->with(['transaction_detail' => function ($q) {
+                    $q->with('chartOfAccount:id,name')
+                        ->select('id', 'transaction_id', 'amount', 'type', 'chart_of_account_id');
+                }])->select('id', 'transactionable_id', 'transactionable_type');
+            }])->select('id', 'date', 'code', 'bank_account_id')
+            ->get();
+        $bankTransfers = BankTransferVoucher::posted()
+            ->filterByDate($data)
+            ->with(['bankTransferVoucherItems.chartOfAccount'])
+            ->get();
+        $customerRefunds = CustomerRefundVoucher::posted()
+            ->filterByDate($data)
+            ->with(['bankAccount:id,name', 'transaction' => function ($query) {
+                $query->with(['transaction_detail' => function ($q) {
+                    $q->with('chartOfAccount:id,name')
+                        ->select('id', 'transaction_id', 'amount', 'type', 'chart_of_account_id');
+                }])->select('id', 'transactionable_id', 'transactionable_type');
+            }])->select('id', 'date', 'code', 'bank_account_id')
+            ->get();
 
-        if(!$payment_report_bank_wise){
-            return [
-            'success' => false,
-            'message' => 'Payment report Bank wise not found.'
-            ];
-        }
-        return [
-                'success' => true,
-                'data' => $payment_report_bank_wise
-        ];
+        $reportData = collect([
+            'vendorBankPayments' => $vendorBankPayments,
+            'otherBankPayments' => $otherBankPayments,
+            'bankTransfers' => $bankTransfers,
+            'customerRefunds' => $customerRefunds,
+        ]);
+
+        return $this->returnResponse($reportData, 'No Bank wise Payment Detail found');
     }
 
-    public function payment_report_supplier_wise(array $data){
+    public function payment_report_supplier_wise(array $data)
+    {
         $type = request('type');
-        $payment_report_supplier_wise = 
+        $payment_report_supplier_wise =
         $this->model
-        ->with('transaction.transactionable','chartOfAccount')
-        ->where('chart_of_account_id',request('vendor_account_id'))
-        ->where('type','DEBIT')
-        ->whereHas('transaction', function ($query) use ($type,$data) {
-            $query->when($type ?? null, function ($query, $type) use ($data) {
-                if ($type === 'DAY') {
-                    $query->whereDate('date', today());
-                } elseif ($type === 'WEEK') {
-                    $query->whereBetween('date', [
-                        today()->subDays(6)->format('Y-m-d'),
-                        today()->format('Y-m-d')
-                    ]);
-                } elseif ($type === 'MONTH') {
-                    $query->whereBetween('date', [
-                        today()->subDays(29)->format('Y-m-d'),
-                        today()->format('Y-m-d')
-                    ]);
-                } elseif ($type === 'RANGE') {
-                    if (!empty($data['from_date']) && !empty($data['to_date'])) {
-                        $fromDate = formatDateYmd($data['from_date']);
-                        $toDate = formatDateYmd($data['to_date']);
-                        $query->whereBetween('date', [$fromDate, $toDate]);
+            ->with('transaction.transactionable', 'chartOfAccount')
+            ->where('chart_of_account_id', request('vendor_account_id'))
+            ->where('type', 'DEBIT')
+            ->whereHas('transaction', function ($query) use ($type, $data) {
+                $query->when($type ?? null, function ($query, $type) use ($data) {
+                    if ($type === 'DAY') {
+                        $query->whereDate('date', today());
+                    } elseif ($type === 'WEEK') {
+                        $query->whereBetween('date', [
+                            today()->subDays(6)->format('Y-m-d'),
+                            today()->format('Y-m-d'),
+                        ]);
+                    } elseif ($type === 'MONTH') {
+                        $query->whereBetween('date', [
+                            today()->subDays(29)->format('Y-m-d'),
+                            today()->format('Y-m-d'),
+                        ]);
+                    } elseif ($type === 'RANGE') {
+                        if (! empty($data['from_date']) && ! empty($data['to_date'])) {
+                            $fromDate = formatDateYmd($data['from_date']);
+                            $toDate = formatDateYmd($data['to_date']);
+                            $query->whereBetween('date', [$fromDate, $toDate]);
+                        }
                     }
-                }
-            });
-        })
-        ->get();
+                });
+            })
+            ->get();
 
-        if(!$payment_report_supplier_wise){
-            return [
-            'success' => false,
-            'message' => 'Payment report Supplier wise not found.'
-            ];
-        }
-        return [
-                'success' => true,
-                'data' => $payment_report_supplier_wise
-        ];
-    }
-
-    public function paymentJournals($modelType,array $data){
-        $type = request('type');
-        $payment_id = request('payment_model_id');
-        if (!array_key_exists($modelType, $this->modelMap)) {
+        if (! $payment_report_supplier_wise) {
             return [
                 'success' => false,
-                'message' => 'Payment Model you provided does not exist.'
+                'message' => 'Payment report Supplier wise not found.',
+            ];
+        }
+
+        return [
+            'success' => true,
+            'data' => $payment_report_supplier_wise,
+        ];
+    }
+
+    public function paymentJournals($modelType, array $data)
+    {
+        $type = request('type');
+        $payment_id = request('payment_model_id');
+        if (! array_key_exists($modelType, $this->modelMap)) {
+            return [
+                'success' => false,
+                'message' => 'Payment Model you provided does not exist.',
             ];
         }
         $usingModel = $this->modelMap[$modelType];
         // getting data
-        $payment_record = 
+        $payment_record =
         $usingModel
-        ->when(request('payment_model_id'), function ($query, $payment_model_id) {
+            ->when(request('payment_model_id'), function ($query, $payment_model_id) {
                 return $query->where('id', $payment_model_id);
-        })
-        ->where('status','POSTED')
-        ->when($type ?? null, function ($query, $type) use ($data) {
+            })
+            ->where('status', 'POSTED')
+            ->when($type ?? null, function ($query, $type) use ($data) {
                 if ($type === 'DAY') {
                     $query->whereDate('date', today());
                 } elseif ($type === 'WEEK') {
                     $query->whereBetween('date', [
                         today()->subDays(6)->format('Y-m-d'),
-                        today()->format('Y-m-d')
+                        today()->format('Y-m-d'),
                     ]);
                 } elseif ($type === 'MONTH') {
                     $query->whereBetween('date', [
                         today()->subDays(29)->format('Y-m-d'),
-                        today()->format('Y-m-d')
+                        today()->format('Y-m-d'),
                     ]);
                 } elseif ($type === 'RANGE') {
-                    if (!empty($data['from_date']) && !empty($data['to_date'])) {
+                    if (! empty($data['from_date']) && ! empty($data['to_date'])) {
                         $fromDate = formatDateYmd($data['from_date']);
                         $toDate = formatDateYmd($data['to_date']);
                         $query->whereBetween('date', [$fromDate, $toDate]);
                     }
                 }
-        })
-        ->whereHas('transaction', function ($query) {
-            $query->whereNotNull('id');
-        })
-        ->with('transaction.transaction_detail.chartOfAccount')
-        ->get();
+            })
+            ->whereHas('transaction', function ($query) {
+                $query->whereNotNull('id');
+            })
+            ->with('transaction.transaction_detail.chartOfAccount')
+            ->get();
 
-        if(!$payment_record){
+        if (! $payment_record) {
             return [
-            'success' => false,
-            'message' => 'Payment report not found.'
+                'success' => false,
+                'message' => 'Payment report not found.',
             ];
         }
+
         return [
-                'success' => true,
-                'data' => $payment_record
+            'success' => true,
+            'data' => $payment_record,
         ];
     }
 
@@ -215,7 +211,7 @@ class PaymentReportsRepository implements PaymentReportsRepositoryInterface
                 'lessTaxChartOfAccount',
                 'attachment',
                 'creator',
-                'approved_by'
+                'approved_by',
             ])
             ->get();
     }
@@ -229,7 +225,7 @@ class PaymentReportsRepository implements PaymentReportsRepositoryInterface
                 'vendorAccount',
                 'attachment',
                 'createdBy',
-                'approvedBy'
+                'approvedBy',
             ])
             ->get();
     }
@@ -243,7 +239,7 @@ class PaymentReportsRepository implements PaymentReportsRepositoryInterface
                 'chequable',
                 'attachment',
                 'createdBy',
-                'approvedBy'
+                'approvedBy',
             ])
             ->get();
     }
@@ -255,7 +251,7 @@ class PaymentReportsRepository implements PaymentReportsRepositoryInterface
                 'vbpvTpvTaxs.tax.vendorTaxAccount',
                 'bank_account',
                 'createdBy',
-                'approved_by'
+                'approved_by',
             ])
             ->get();
     }
@@ -266,7 +262,7 @@ class PaymentReportsRepository implements PaymentReportsRepositoryInterface
             ->with([
                 'bankTransferVoucherItems.chartOfAccount',
                 'createdBy',
-                'approvedBy'
+                'approvedBy',
             ])
             ->get();
     }
@@ -290,6 +286,7 @@ class PaymentReportsRepository implements PaymentReportsRepositoryInterface
     {
         $model = $this->model->findOrFail($id);
         $model->update($data);
+
         return $model;
     }
 
@@ -297,6 +294,22 @@ class PaymentReportsRepository implements PaymentReportsRepositoryInterface
     {
         $model = $this->model->findOrFail($id);
         $model->delete();
+
         return $model;
+    }
+
+    private function returnResponse($reportData, $message)
+    {
+        if (! $reportData) {
+            return [
+                'success' => false,
+                'message' => $message,
+            ];
+        }
+
+        return [
+            'success' => true,
+            'data' => $reportData,
+        ];
     }
 }
