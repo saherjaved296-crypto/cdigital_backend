@@ -76,4 +76,9 @@ class OtherBankPayment extends Model
     {
         return $this->morphOne(Projectable::class, 'projectable');
     }
+
+    public function purchaseRequisition()
+    {
+        return $this->belongsTo(PurchaseRequisition::class);
+    }
 }

@@ -10,6 +10,7 @@ use App\Models\TransactionDetail;
 use App\Models\VendorBankPayment;
 use App\Models\VendorDebitNote;
 use App\Repositories\Interfaces\PaymentReportsRepositoryInterface;
+use Illuminate\Support\Facades\Log;
 
 class PaymentReportsRepository implements PaymentReportsRepositoryInterface
 {
@@ -58,6 +59,9 @@ class PaymentReportsRepository implements PaymentReportsRepositoryInterface
             ->when($filters['filterBy'] === 'Bank', function ($query) use ($filters) {
                 $query->whereBankAccountId($filters['bank_account_id']);
             })
+            ->when($filters['filterBy'] === 'Supplier', function ($query) use ($filters) {
+                $query->whereVendorAccountId($filters['vendor_account_id']);
+            })
             ->with(['bankChartOfAccount:id,name', 'transaction' => function ($query) {
                 $query->with(['transaction_detail' => function ($q) {
                     $q->with('chartOfAccount:id,name')
@@ -74,12 +78,20 @@ class PaymentReportsRepository implements PaymentReportsRepositoryInterface
             ->when($filters['filterBy'] === 'Bank', function ($query) use ($filters) {
                 $query->whereBankAccountId($filters['bank_account_id']);
             })
+            ->when($filters['filterBy'] === 'Supplier', function ($query) use ($filters) {
+                $query->whereHas('purchaseRequisition', function ($query) use ($filters) {
+                    $query->whereHas('vendor', function ($subQuery) use ($filters) {
+                        $subQuery->whereChartOfAccountId($filters['vendor_account_id']);
+                    });
+                    Log::info($filters);
+                })->with('purchaseRequisition.vendor');
+            })
             ->with(['bank_account', 'transaction' => function ($query) {
                 $query->with(['transaction_detail' => function ($q) {
                     $q->with('chartOfAccount:id,name')
                         ->select('id', 'transaction_id', 'amount', 'type', 'chart_of_account_id');
                 }])->select('id', 'transactionable_id', 'transactionable_type');
-            }])->select('id', 'date', 'code', 'bank_account_id')
+            }])->select('id', 'date', 'code', 'bank_account_id', 'purchase_requisition_id')
             ->get();
     }
 
@@ -106,48 +118,16 @@ class PaymentReportsRepository implements PaymentReportsRepositoryInterface
 
     public function payment_report_supplier_wise(array $data)
     {
-        $type = request('type');
-        $payment_report_supplier_wise =
-        $this->model
-            ->with('transaction.transactionable', 'chartOfAccount')
-            ->where('chart_of_account_id', request('vendor_account_id'))
-            ->where('type', 'DEBIT')
-            ->whereHas('transaction', function ($query) use ($type, $data) {
-                $query->when($type ?? null, function ($query, $type) use ($data) {
-                    if ($type === 'DAY') {
-                        $query->whereDate('date', today());
-                    } elseif ($type === 'WEEK') {
-                        $query->whereBetween('date', [
-                            today()->subDays(6)->format('Y-m-d'),
-                            today()->format('Y-m-d'),
-                        ]);
-                    } elseif ($type === 'MONTH') {
-                        $query->whereBetween('date', [
-                            today()->subDays(29)->format('Y-m-d'),
-                            today()->format('Y-m-d'),
-                        ]);
-                    } elseif ($type === 'RANGE') {
-                        if (! empty($data['from_date']) && ! empty($data['to_date'])) {
-                            $fromDate = formatDateYmd($data['from_date']);
-                            $toDate = formatDateYmd($data['to_date']);
-                            $query->whereBetween('date', [$fromDate, $toDate]);
-                        }
-                    }
-                });
-            })
-            ->get();
+        $filters = ['filterBy' => 'Supplier', ...$data];
+        $vendorBankPayments = $this->getVendorBankPayments($filters);
+        $otherBankPayments = $this->getOtherBankPayments($filters);
 
-        if (! $payment_report_supplier_wise) {
-            return [
-                'success' => false,
-                'message' => 'Payment report Supplier wise not found.',
-            ];
-        }
+        $reportData = collect([
+            'vendorBankPayments' => $vendorBankPayments,
+            'otherBankPayments' => $otherBankPayments,
+        ]);
 
-        return [
-            'success' => true,
-            'data' => $payment_report_supplier_wise,
-        ];
+        return $this->returnResponse($reportData, 'No Supplier wise Payment Detail found');
     }
 
     public function paymentJournals($modelType, array $data)
