@@ -4,6 +4,7 @@ namespace App\Repositories;
 
 use App\Models\Allowance;
 use App\Models\EmployeeAllowance;
+use App\Models\EmployeeDetail;
 use Illuminate\Support\Facades\Auth;
 use App\Repositories\Interfaces\EmployeeAllowanceRepositoryInterface;
 
@@ -39,11 +40,13 @@ class EmployeeAllowanceRepository implements EmployeeAllowanceRepositoryInterfac
         try {
             $this->model->where('employee_id', $data['employee_id'])->forceDelete();
             $allowances = [];
+            $total_allowance = 0;
             foreach ($data['allowances'] as $allowance) {
-
+              
                 if($allowance['is_selected'] == false) {
                     continue;
                 }
+                  $total_allowance += $allowance['allowance_amount'];
                $allowances[] = [
                     'employee_id' => $data['employee_id'],
                     'allowance_id' => $allowance['allowance_id'],
@@ -56,6 +59,11 @@ class EmployeeAllowanceRepository implements EmployeeAllowanceRepositoryInterfac
             }
 
             $allowance = $this->model->insert($allowances);
+
+            $employee_details = EmployeeDetail::where('employee_id', $data['employee_id'])->first();
+            $employee_details->total_allowance = $total_allowance;
+            $employee_details->gross_pay = $total_allowance + $employee_details->basic_pay;
+            $employee_details->update();
 
             return [
                 'success' => true,
