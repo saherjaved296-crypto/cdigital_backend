@@ -37,10 +37,27 @@ class PaymentReportsRepository implements PaymentReportsRepositoryInterface
 
     public function payment_report_bank_wise(array $data)
     {
-        $bankAccountId = $data['bank_account_id'];
-        $vendorBankPayments = VendorBankPayment::posted()
-            ->filterByDate($data)
-            ->whereBankAccountId($bankAccountId)
+        $filters = ['filterBy' => 'Bank', ...$data];
+        $vendorBankPayments = $this->getVendorBankPayments($filters);
+        $otherBankPayments = $this->getOtherBankPayments($filters);
+        // $bankTransfers = $this->getBankTransfers($filters);
+        // $customerRefunds = $this->getCustomerRefunds($filters);
+
+        $reportData = collect([
+            'vendorBankPayments' => $vendorBankPayments,
+            'otherBankPayments' => $otherBankPayments,
+        ]);
+
+        return $this->returnResponse($reportData, 'No Bank wise Payment Detail found');
+    }
+
+    private function getVendorBankPayments($filters)
+    {
+        return VendorBankPayment::posted()
+            ->filterByDate($filters)
+            ->when($filters['filterBy'] === 'Bank', function ($query) use ($filters) {
+                $query->whereBankAccountId($filters['bank_account_id']);
+            })
             ->with(['bankChartOfAccount:id,name', 'transaction' => function ($query) {
                 $query->with(['transaction_detail' => function ($q) {
                     $q->with('chartOfAccount:id,name')
@@ -48,8 +65,15 @@ class PaymentReportsRepository implements PaymentReportsRepositoryInterface
                 }])->select('id', 'transactionable_id', 'transactionable_type');
             }])->select('id', 'date', 'code', 'bank_account_id')
             ->get();
-        $otherBankPayments = OtherBankPayment::posted()
-            ->filterByDate($data)
+    }
+
+    private function getOtherBankPayments($filters)
+    {
+        return OtherBankPayment::posted()
+            ->filterByDate($filters)
+            ->when($filters['filterBy'] === 'Bank', function ($query) use ($filters) {
+                $query->whereBankAccountId($filters['bank_account_id']);
+            })
             ->with(['bank_account', 'transaction' => function ($query) {
                 $query->with(['transaction_detail' => function ($q) {
                     $q->with('chartOfAccount:id,name')
@@ -57,12 +81,12 @@ class PaymentReportsRepository implements PaymentReportsRepositoryInterface
                 }])->select('id', 'transactionable_id', 'transactionable_type');
             }])->select('id', 'date', 'code', 'bank_account_id')
             ->get();
-        $bankTransfers = BankTransferVoucher::posted()
-            ->filterByDate($data)
-            ->with(['bankTransferVoucherItems.chartOfAccount'])
-            ->get();
-        $customerRefunds = CustomerRefundVoucher::posted()
-            ->filterByDate($data)
+    }
+
+    private function getCustomerRefunds($filters)
+    {
+        return CustomerRefundVoucher::posted()
+            ->filterByDate($filters)
             ->with(['bankAccount:id,name', 'transaction' => function ($query) {
                 $query->with(['transaction_detail' => function ($q) {
                     $q->with('chartOfAccount:id,name')
@@ -70,15 +94,14 @@ class PaymentReportsRepository implements PaymentReportsRepositoryInterface
                 }])->select('id', 'transactionable_id', 'transactionable_type');
             }])->select('id', 'date', 'code', 'bank_account_id')
             ->get();
+    }
 
-        $reportData = collect([
-            'vendorBankPayments' => $vendorBankPayments,
-            'otherBankPayments' => $otherBankPayments,
-            'bankTransfers' => $bankTransfers,
-            'customerRefunds' => $customerRefunds,
-        ]);
-
-        return $this->returnResponse($reportData, 'No Bank wise Payment Detail found');
+    private function getBankTransfers($filters)
+    {
+        return BankTransferVoucher::posted()
+            ->filterByDate($filters)
+            ->with(['bankTransferVoucherItems.chartOfAccount'])
+            ->get();
     }
 
     public function payment_report_supplier_wise(array $data)
