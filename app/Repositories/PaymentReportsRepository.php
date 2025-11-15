@@ -41,11 +41,12 @@ class PaymentReportsRepository implements PaymentReportsRepositoryInterface
         $filters = ['filterBy' => 'Bank', ...$data];
         $vendorBankPayments = $this->getVendorBankPayments($filters);
         $otherBankPayments = $this->getOtherBankPayments($filters);
-        // $bankTransfers = $this->getBankTransfers($filters);    To be included said by Shahid Sb
+        $bankTransfers = $this->getBankTransfers($filters);
 
         $reportData = collect([
             'vendorBankPayments' => $vendorBankPayments,
             'otherBankPayments' => $otherBankPayments,
+            'bankTransferPayments' => $bankTransfers,
         ]);
 
         return $this->returnResponse($reportData, 'No Bank wise Payment Detail found');
@@ -111,7 +112,16 @@ class PaymentReportsRepository implements PaymentReportsRepositoryInterface
     {
         return BankTransferVoucher::posted()
             ->filterByDate($filters)
-            ->with(['bankTransferVoucherItems.chartOfAccount'])
+            ->whereHas('bankTransferVoucherItems', function ($q) use ($filters) {
+                $q->whereChartOfAccountId($filters['bank_account_id'])
+                    ->whereType('CREDIT');
+            })
+            ->with(['bankTransferVoucherItems.chartOfAccount', 'transaction' => function ($query) {
+                $query->with(['transaction_detail' => function ($q) {
+                    $q->with('chartOfAccount:id,name')
+                        ->select('id', 'transaction_id', 'amount', 'type', 'chart_of_account_id');
+                }])->select('id', 'transactionable_id', 'transactionable_type');
+            }])
             ->get();
     }
 
