@@ -41,8 +41,7 @@ class PaymentReportsRepository implements PaymentReportsRepositoryInterface
         $filters = ['filterBy' => 'Bank', ...$data];
         $vendorBankPayments = $this->getVendorBankPayments($filters);
         $otherBankPayments = $this->getOtherBankPayments($filters);
-        // $bankTransfers = $this->getBankTransfers($filters);
-        // $customerRefunds = $this->getCustomerRefunds($filters);
+        // $bankTransfers = $this->getBankTransfers($filters);    To be included said by Shahid Sb
 
         $reportData = collect([
             'vendorBankPayments' => $vendorBankPayments,
@@ -120,11 +119,11 @@ class PaymentReportsRepository implements PaymentReportsRepositoryInterface
     {
         $filters = ['filterBy' => 'Supplier', ...$data];
         $vendorBankPayments = $this->getVendorBankPayments($filters);
-        $otherBankPayments = $this->getOtherBankPayments($filters);
+        // $otherBankPayments = $this->getOtherBankPayments($filters);
 
         $reportData = collect([
             'vendorBankPayments' => $vendorBankPayments,
-            'otherBankPayments' => $otherBankPayments,
+            // 'otherBankPayments' => $otherBankPayments,  Removed after discussion with Shahid Sb
         ]);
 
         return $this->returnResponse($reportData, 'No Supplier wise Payment Detail found');
