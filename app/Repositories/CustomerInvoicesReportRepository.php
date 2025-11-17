@@ -140,7 +140,7 @@ class CustomerInvoicesReportRepository implements CustomerInvoicesReportReposito
     public function BankPaymentJournal(?array $data = null)
     {
         $filters = collect($data);
-        Log::info($filters);
+
         $paymentTypeMap = [
             'vendor' => VendorBankPayment::class,
             'other' => OtherBankPayment::class,

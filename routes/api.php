@@ -259,6 +259,8 @@ Route::group(['prefix' => 'v1', 'middleware' => ['auth:sanctum']], function () {
 
     Route::get('get-customer-refund-vouchers', [CustomerRefundVoucherController::class, 'getCustomerRefundVouchers']);
 
+    Route::get('get-customer-refund-voucher-journal', [CustomerRefundVoucherController::class, 'getCustomerRefundVoucherJournal']);
+
     Route::get('get-credit-note/{id?}', [CustomerCreditNoteController::class, 'getCreditNotes']);
 
     Route::post('post-customer-refund-voucher/{id}', [CustomerRefundVoucherController::class, 'postCustomerRefundVoucher']);
