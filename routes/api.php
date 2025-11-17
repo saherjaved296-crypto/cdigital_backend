@@ -392,6 +392,7 @@ Route::group(['prefix' => 'v1', 'middleware' => ['auth:sanctum']], function () {
     Route::get('get-custommer-invoice-over-credit-limit', [CustomerInvoicesReportController::class, 'getCustomerOverCreditLimmitInvoices']);
     Route::get('get-top-ten-custommer-invoice-over-credit-limit', [CustomerInvoicesReportController::class, 'getTopTenCustomerOverCreditLimmitInvoices']);
 
+    Route::get('get-bank-payment-journal', [CustomerInvoicesReportController::class, 'getBankPaymentJournal']);
 });
 
 require __DIR__.'/dashboard.php';

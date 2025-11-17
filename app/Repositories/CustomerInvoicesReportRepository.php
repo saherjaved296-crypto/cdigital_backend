@@ -2,9 +2,14 @@
 
 namespace App\Repositories;
 
+use App\Models\BankTransferVoucher;
 use App\Models\ChartOfAccount;
 use App\Models\CustomerAndVendor;
+use App\Models\OtherBankPayment;
 use App\Models\Sale;
+use App\Models\TaxPayment;
+use App\Models\Transaction;
+use App\Models\VendorBankPayment;
 use App\Repositories\Interfaces\CustomerInvoicesReportRepositoryInterface;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Log;
@@ -130,5 +135,44 @@ class CustomerInvoicesReportRepository implements CustomerInvoicesReportReposito
             ->get();
 
         return $customers;
+    }
+
+    public function BankPaymentJournal(?array $data = null)
+    {
+        $filters = collect($data);
+        Log::info($filters);
+        $paymentTypeMap = [
+            'vendor' => VendorBankPayment::class,
+            'other' => OtherBankPayment::class,
+            'tax' => TaxPayment::class,
+            'bank-transfer' => BankTransferVoucher::class,
+        ];
+
+        return Transaction::where(function ($query) use ($filters, $paymentTypeMap) {
+
+            // existing date filter
+            $query->filterByDate($filters, 'date');
+
+            // build allowed transactionable types based on filter
+            $typesToInclude = collect($filters->get('payment_types', []))
+                ->map(fn ($type) => $paymentTypeMap[$type] ?? null)
+                ->filter()
+                ->values()
+                ->toArray();
+
+            // fallback: if user selected none, include all
+            if (empty($typesToInclude)) {
+                $typesToInclude = array_values($paymentTypeMap);
+            }
+
+            // apply the dynamic filter
+            $query->whereIn('transactionable_type', $typesToInclude);
+
+        })
+            ->with([
+                'transactionable',
+                'transaction_detail.chartOfAccount',
+            ])
+            ->get();
     }
 }
