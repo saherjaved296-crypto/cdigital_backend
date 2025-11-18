@@ -69,7 +69,7 @@ class PurchaseRequisitionRepository implements PurchaseRequisitionRepositoryInte
                 'success' => true,
                 'data' => $purchaseRequisition
         ];
-        
+
     }
 
 
@@ -132,7 +132,7 @@ class PurchaseRequisitionRepository implements PurchaseRequisitionRepositoryInte
 
             if (!empty($data['purchase_requisition_items'])) {
                 foreach ($data['purchase_requisition_items'] as $item) {
-                    // Subtract quantity 
+                    // Subtract quantity
                     $orderItem = PurchaseOrderItem::find($item['purchase_order_item_id']);
                     if ($orderItem) {
 
@@ -228,7 +228,7 @@ class PurchaseRequisitionRepository implements PurchaseRequisitionRepositoryInte
         try {
             DB::beginTransaction();
 
-            
+
             if($data['purchase_order_id']){
                 $exsitingPaidAmount = $purchaseRequisition->purchaseOrder->paid_amount - $purchaseRequisition->total_amount;
                 $exsitingPaidAmount += $data['total_amount'];
@@ -299,7 +299,7 @@ class PurchaseRequisitionRepository implements PurchaseRequisitionRepositoryInte
 
                 foreach ($data['purchase_requisition_items'] as $item) {
 
-                    // Subtract quantity 
+                    // Subtract quantity
                     $orderItem = PurchaseOrderItem::find($item['purchase_order_item_id']);
 
                     if ($orderItem) {
