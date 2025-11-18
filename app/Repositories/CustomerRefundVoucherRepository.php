@@ -2,16 +2,15 @@
 
 namespace App\Repositories;
 
-use App\Models\Transaction;
-use App\Models\CustomerAndVendor;
-use App\Models\TransactionDetail;
-use App\Models\CustomerCreditNote;
-use Illuminate\Support\Facades\DB;
 use App\Models\CustomerBankReceipt;
+use App\Models\CustomerCreditNote;
+use App\Models\CustomerRefundVoucher;
+use App\Models\Transaction;
+use App\Models\TransactionDetail;
+use App\Repositories\Interfaces\CustomerRefundVoucherRepositoryInterface;
 use App\Services\Base64FileUploader;
 use Illuminate\Support\Facades\Auth;
-use App\Models\CustomerRefundVoucher;
-use App\Repositories\Interfaces\CustomerRefundVoucherRepositoryInterface;
+use Illuminate\Support\Facades\DB;
 
 class CustomerRefundVoucherRepository implements CustomerRefundVoucherRepositoryInterface
 {
@@ -40,39 +39,40 @@ class CustomerRefundVoucherRepository implements CustomerRefundVoucherRepository
             'chequable',
             'attachment',
             'createdBy',
-            'approvedBy'
-            ])
-        ->when(is_numeric($id), function ($query) use ($id) {
-            $query->where('id', $id);
-        })
-        ->when($searchCode, function ($query) use ($searchCode) {
-            $query->orWhere('code', $searchCode);
-        })
-        ->first();
+            'approvedBy',
+        ])
+            ->when(is_numeric($id), function ($query) use ($id) {
+                $query->where('id', $id);
+            })
+            ->when($searchCode, function ($query) use ($searchCode) {
+                $query->orWhere('code', $searchCode);
+            })
+            ->first();
 
-        if(!$customerRefundVoucher){
+        if (! $customerRefundVoucher) {
             return [
-            'success' => false,
-            'message' => 'Customer Refund Voucher not found.'
+                'success' => false,
+                'message' => 'Customer Refund Voucher not found.',
             ];
         }
+
         return [
-                'success' => true,
-                'data' => $customerRefundVoucher
+            'success' => true,
+            'data' => $customerRefundVoucher,
         ];
-        
+
     }
 
     public function create(array $data)
     {
-        $response_code = generateCode('customer_refund_vouchers','CRF');
+        $response_code = generateCode('customer_refund_vouchers', 'CRF');
         $customerCreditNote = CustomerCreditNote::where('id', $data['customer_credit_note_id'])->first();
 
-        if (!$customerCreditNote) {
+        if (! $customerCreditNote) {
             return [
 
                 'success' => false,
-                'message' => "Customer Credit Note not found."
+                'message' => 'Customer Credit Note not found.',
             ];
         }
         try {
@@ -88,9 +88,9 @@ class CustomerRefundVoucherRepository implements CustomerRefundVoucherRepository
                 'date' => formatDateYmd($data['date']),
                 'cheque_number' => $data['cheque_number'],
                 'amount' => $data['cheque_amount'],
-                'description'          => $data['description'],
-                'created_by_id'    => Auth::id(),
-                'created_at'       => now(),
+                'description' => $data['description'],
+                'created_by_id' => Auth::id(),
+                'created_at' => now(),
             ]);
 
             $customerRefundVoucher->chequable()->create([
@@ -103,11 +103,11 @@ class CustomerRefundVoucherRepository implements CustomerRefundVoucherRepository
                 'updated_by_id' => Auth::id(),
             ]);
 
-            if (!empty(request()->attachment)) {
-                $uploader = new Base64FileUploader();
+            if (! empty(request()->attachment)) {
+                $uploader = new Base64FileUploader;
                 $file = $uploader->upload(request()->attachment, 'sales/customer-refund-vouchers');
 
-              $customerRefundVoucher->attachment()->create([
+                $customerRefundVoucher->attachment()->create([
                     'name' => $file['name'],
                     'url' => $file['url'],
                 ]);
@@ -120,9 +120,10 @@ class CustomerRefundVoucherRepository implements CustomerRefundVoucherRepository
             ]);
 
             DB::commit();
+
             return [
                 'success' => true,
-                'customerRefundVoucher' => $customerRefundVoucher
+                'customerRefundVoucher' => $customerRefundVoucher,
             ];
         } catch (\Exception $e) {
             DB::rollBack();
@@ -134,17 +135,17 @@ class CustomerRefundVoucherRepository implements CustomerRefundVoucherRepository
     {
         $customerRefundVoucher = $this->model->findOrFail($id);
         $customerCreditNote = CustomerCreditNote::where('id', $data['customer_credit_note_id'])->first();
-         if (!$customerCreditNote) {
+        if (! $customerCreditNote) {
             return [
 
                 'success' => false,
-                'message' => "Customer Credit Note not found."
+                'message' => 'Customer Credit Note not found.',
             ];
         }
         try {
             DB::beginTransaction();
 
-            $existing_amount = $customerCreditNote->paid_amount - $customerRefundVoucher->amount ;
+            $existing_amount = $customerCreditNote->paid_amount - $customerRefundVoucher->amount;
 
             $customerCreditNote->update([
                 'paid_amount' => $data['cheque_amount'] + $existing_amount,
@@ -152,16 +153,15 @@ class CustomerRefundVoucherRepository implements CustomerRefundVoucherRepository
                 'updated_at' => now(),
             ]);
 
-            
             // Update Customer Refund Voucher
             $customerRefundVoucher->update([
                 'bank_account_id' => $data['bank_account_id'],
                 'date' => formatDateYmd($data['date']),
                 'cheque_number' => $data['cheque_number'],
                 'amount' => $data['cheque_amount'],
-                'description'          => $data['description'],
-                'updated_by_id'    => Auth::id(),
-                'updated_at'       => now(),
+                'description' => $data['description'],
+                'updated_by_id' => Auth::id(),
+                'updated_at' => now(),
             ]);
 
             $customerRefundVoucher->chequable()->update([
@@ -172,11 +172,11 @@ class CustomerRefundVoucherRepository implements CustomerRefundVoucherRepository
                 'updated_by_id' => Auth::id(),
             ]);
 
-            if (!empty(request()->attachment)) {
-                $uploader = new Base64FileUploader();
+            if (! empty(request()->attachment)) {
+                $uploader = new Base64FileUploader;
                 $file = $uploader->upload(request()->attachment, 'sales/customer-refund-vouchers');
 
-              // Check if attachment exists
+                // Check if attachment exists
                 if ($customerRefundVoucher->attachment) {
                     // update existing attachment
                     $customerRefundVoucher->attachment()->update([
@@ -193,20 +193,22 @@ class CustomerRefundVoucherRepository implements CustomerRefundVoucherRepository
             }
 
             DB::commit();
+
             return [
                 'success' => true,
-                'customerRefundVoucher' => $customerRefundVoucher
+                'customerRefundVoucher' => $customerRefundVoucher,
             ];
         } catch (\Exception $e) {
             DB::rollBack();
             throw $e;
         }
     }
-    
+
     public function delete($id)
     {
         $model = $this->model->findOrFail($id);
         $model->delete();
+
         return $model;
     }
 
@@ -228,8 +230,8 @@ class CustomerRefundVoucherRepository implements CustomerRefundVoucherRepository
                 'transactionable_id' => $customerRefundVoucher->id,
                 'transactionable_type' => CustomerRefundVoucher::class,
                 'date' => $customerRefundVoucher->date,
-                'created_by_id'    => Auth::id(),
-                'updated_by_id'    => Auth::id(),
+                'created_by_id' => Auth::id(),
+                'updated_by_id' => Auth::id(),
             ]);
 
             // customer transaction
@@ -241,7 +243,7 @@ class CustomerRefundVoucherRepository implements CustomerRefundVoucherRepository
                 'description' => $customerRefundVoucher->description,
                 'reference' => $customerRefundVoucher->code,
             ]);
-            
+
             // bank transaction
             TransactionDetail::create([
                 'transaction_id' => $transaction->id,
@@ -251,7 +253,7 @@ class CustomerRefundVoucherRepository implements CustomerRefundVoucherRepository
                 'description' => $customerRefundVoucher->description,
                 'reference' => $customerRefundVoucher->code,
             ]);
-            
+
             $customerRefundVoucher->update([
                 'status' => 'POSTED',
                 'approved_by_id' => Auth::id(),
@@ -259,9 +261,10 @@ class CustomerRefundVoucherRepository implements CustomerRefundVoucherRepository
             ]);
 
             DB::commit();
+
             return [
                 'success' => true,
-                'customerRefundVoucher' => $customerRefundVoucher
+                'customerRefundVoucher' => $customerRefundVoucher,
             ];
         } catch (\Exception $e) {
             DB::rollBack();
@@ -269,14 +272,42 @@ class CustomerRefundVoucherRepository implements CustomerRefundVoucherRepository
         }
     }
 
-    public function getCustomerRefundVouchers(){
-        $customerRefundVouchers = $this->model->CompanyFilter()->where('status','POSTED')->get();
-        if(!$customerRefundVouchers){
+    public function getCustomerRefundVouchers()
+    {
+        $customerRefundVouchers = $this->model->CompanyFilter()->where('status', 'POSTED')->get();
+        if (! $customerRefundVouchers) {
             return [
-            'success' => false,
-            'message' => 'Customer Refund Voucher not found.'
+                'success' => false,
+                'message' => 'Customer Refund Voucher not found.',
             ];
         }
+
+        return [
+            'success' => true,
+            'data' => $customerRefundVouchers,
+        ];
+    }
+
+    public function getCustomerRefundVoucherJournal(?array $data)
+    {
+        $filters = collect($data);
+
+        $customerRefundVouchers = Transaction::where(function ($query) use ($filters) {
+            $query->filterByDate($filters, 'date');
+            $query->where('transactionable_type', CustomerRefundVoucher::class);
+
+        })->with([
+            'transactionable',
+            'transaction_detail.chartOfAccount',
+        ])->get();
+
+        if (! $customerRefundVouchers) {
+            return [
+                'success' => false,
+                'message' => 'Customer Refund Voucher not found.',
+            ];
+        }
+
         return [
             'success' => true,
             'data' => $customerRefundVouchers,
