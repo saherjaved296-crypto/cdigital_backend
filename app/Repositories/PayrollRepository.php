@@ -2,14 +2,14 @@
 
 namespace App\Repositories;
 
+use App\Models\Allowance;
 use App\Models\Employee;
 use App\Models\Payroll;
 use App\Models\PayrollItem;
-use App\Models\PettyCashItem;
-use Illuminate\Support\Facades\DB;
-use App\Services\Base64FileUploader;
-use Illuminate\Support\Facades\Auth;
 use App\Repositories\Interfaces\PayrollRepositoryInterface;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class PayrollRepository implements PayrollRepositoryInterface
 {
@@ -22,7 +22,8 @@ class PayrollRepository implements PayrollRepositoryInterface
 
     public function all($itemsPerPage = 10, $search = '')
     {
-        $status =  request()->get('status', '');
+        $status = request()->get('status', '');
+
         return $this->model
             ->CompanyFilter()
             ->when($search, function ($query) use ($search) {
@@ -36,7 +37,25 @@ class PayrollRepository implements PayrollRepositoryInterface
 
     public function find($id)
     {
-        return $this->model->with('company', 'department', 'payrollItems.employee.employeeDetail.jobTitle', 'payrollItems.employee.employeeDetail.department', 'payrollItems.employee.employeeAllowances.allowanceDetail', 'payrollItems.employee.employeeDeductions.allowanceDetail')->findOrFail($id);
+        // Get List of Allowances
+        $allowances = Allowance::whereType('ALLOWANCE')->select('id', 'name', 'code')->get();
+        $deductions = Allowance::whereType('DEDUCTION')->select('id', 'name', 'code')->get();
+
+        $payroll = $this->model->with([
+            'company',
+            'department',
+            'payrollItems.employee.employeeDetail.jobTitle',
+            'payrollItems.employee.employeeDetail.department',
+            'payrollItems.employee.employeeAllowances.allowanceDetail',
+            'payrollItems.employee.employeeDeductions.allowanceDetail',
+        ])->findOrFail($id);
+
+        return [
+            'success' => true,
+            'payroll' => $payroll,
+            'allowance_headings' => $allowances,
+            'deduction_headings' => $deductions,
+        ];
     }
 
     public function create(array $data)
@@ -59,14 +78,11 @@ class PayrollRepository implements PayrollRepositoryInterface
                 'created_at' => now(),
                 'updated_at' => now(),
             ]);
-
-            $items = [];
-
-            if (!empty($data['employees'])) {
+            if (! empty($data['employees'])) {
                 foreach ($data['employees'] as $item) {
-                    $items[] = [
+                    PayrollItem::create([
                         'payroll_id' => $payroll->id,
-                        'employee_id' => $item['employee_id'],
+                        'employee_id' => $item['id'],
                         'basic_pay' => $item['basic_pay'],
                         'imprest' => $item['imprest'],
                         'advance' => $item['advance'],
@@ -75,19 +91,20 @@ class PayrollRepository implements PayrollRepositoryInterface
                         'leave_without_pay_days' => $item['leave_without_pay_days'],
                         'leave_without_pay_amount' => $item['leave_without_pay_amount'],
                         'allowances' => $item['total_allowances_amount'],
+                        'allowances_other' => $item['allowances_other'],
                         'deductions' => $item['total_deductions_amount'],
                         'contributions' => $item['contributions'] ?? 0,
+                        'allowances_json' => $item['employee_allowances'] ?? [],
+                        'deductions_json' => $item['employee_deductions'] ?? [],
                         'created_by_id' => Auth::id(),
                         'updated_by_id' => Auth::id(),
                         'created_at' => now(),
                         'updated_at' => now(),
-                    ];
+                    ]);
                 }
-
-                PayrollItem::insert($items);
             }
-
             DB::commit();
+
             return $payroll;
         } catch (\Exception $e) {
             DB::rollBack();
@@ -95,12 +112,11 @@ class PayrollRepository implements PayrollRepositoryInterface
         }
     }
 
-
     public function update($id, array $data)
     {
 
         $payroll = $this->model->findOrFail($id);
-
+        Log::info($data['payroll']['payroll_items']);
         try {
             DB::beginTransaction();
 
@@ -112,36 +128,37 @@ class PayrollRepository implements PayrollRepositoryInterface
                 'updated_at' => now(),
             ]);
 
-            if (!empty($data['employees'])) {
-                PayrollItem::where('payroll_id', $id)->delete();
+            $payroll_items = $data['payroll']['payroll_items'];
 
-                $items = [];
-
-                foreach ($data['employees'] as $item) {
-                    $items[] = [
-                        'payroll_id' => $id,
-                        'employee_id' => $item['employee_id'],
-                        'basic_pay' => $item['basic_pay'],
-                        'imprest' => $item['imprest'],
-                        'advance' => $item['advance'],
-                        'tax' => $item['tax'],
-                        'other' => $item['other'],
-                        'leave_without_pay_days' => $item['leave_without_pay_days'],
-                        'leave_without_pay_amount' => $item['leave_without_pay_amount'],
-                        'allowances' => $item['total_allowances_amount'],
-                        'deductions' => $item['total_deductions_amount'],
-                        'contributions' => $item['contributions'],
-                        'created_by_id' => Auth::id(),
-                        'updated_by_id' => Auth::id(),
-                        'created_at' => now(),
-                        'updated_at' => now(),
-                    ];
-                }
-
-                PayrollItem::insert($items);
+            foreach ($payroll_items as $item) {
+                PayrollItem::updateOrCreate([
+                    'payroll_id' => $item['payroll_id'],
+                    'employee_id' => $item['employee_id'],
+                ], [
+                    'payroll_id' => $id,
+                    'employee_id' => $item['employee_id'],
+                    'basic_pay' => $item['basic_pay'],
+                    'imprest' => $item['imprest'],
+                    'advance' => $item['advance'],
+                    'tax' => $item['tax'],
+                    'other' => $item['other'],
+                    'leave_without_pay_days' => $item['leave_without_pay_days'],
+                    'leave_without_pay_amount' => $item['leave_without_pay_amount'],
+                    'allowances' => $item['total_allowances_amount'],
+                    'allowances_other' => $item['allowances_other'],
+                    'deductions' => $item['total_deductions_amount'],
+                    'contributions' => $item['contributions'],
+                    'allowances_json' => $item['employee_allowances'] ?? [],
+                    'deductions_json' => $item['employee_deductions'] ?? [],
+                    'created_by_id' => Auth::id(),
+                    'updated_by_id' => Auth::id(),
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
             }
 
             DB::commit();
+
             return $payroll;
         } catch (\Exception $e) {
             DB::rollBack();
@@ -149,34 +166,47 @@ class PayrollRepository implements PayrollRepositoryInterface
         }
     }
 
-
     public function delete($id)
     {
         $model = $this->model->findOrFail($id);
         $model->delete();
+
         return $model;
     }
 
     public function calculatePayroll()
     {
         $payroll = $this->model->where('period', request('period'))
-        ->where('department_id', request('department_id'))
-        ->first();
+            ->where('department_id', request('department_id'))
+            ->first();
+
+        // Get List of Allowances
+        $allowances = Allowance::whereType('ALLOWANCE')->select('id', 'name', 'code')->get();
+        $deductions = Allowance::whereType('DEDUCTION')->select('id', 'name', 'code')->get();
 
         if ($payroll) {
             return [
                 'success' => false,
-                'message' => 'Payroll already exists'
+                'message' => 'Payroll already exists',
             ];
         }
 
         $employees = Employee::whereHas('employeeDetail', function ($query) {
             $query->where('department_id', request('department_id'));
-        })->with('employeeDetail.jobTitle', 'employeeDetail.department', 'employeeAllowances.allowanceDetail', 'employeeDeductions.allowanceDetail')->get();
+        })->with([
+            'employeeDetail.jobTitle',
+            'employeeDetail.department',
+            'employeeAllowances.allowanceDetail',
+            'employeeDeductions.allowanceDetail',
+        ])->get();
 
         return [
             'success' => true,
-            'data' => $employees
+            'data' => [
+                'employees_list' => $employees,
+                'allowance_headings' => $allowances,
+                'deduction_headings' => $deductions,
+            ],
         ];
     }
 }
