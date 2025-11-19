@@ -38,21 +38,34 @@ class PayrollRepository implements PayrollRepositoryInterface
     public function find($id)
     {
         // Get List of Allowances
-        $allowances = Allowance::whereType('ALLOWANCE')->select('id', 'name', 'code')->get();
-        $deductions = Allowance::whereType('DEDUCTION')->select('id', 'name', 'code')->get();
+        $allowances = Allowance::whereType('ALLOWANCE')->whereHas('employeeAllowances')->select('id', 'name', 'code')->get();
+        $deductions = Allowance::whereType('DEDUCTION')->whereHas('employeeAllowances')->select('id', 'name', 'code')->get();
 
         $payroll = $this->model->with([
             'company',
             'department',
             'payrollItems.employee.employeeDetail.jobTitle',
-            'payrollItems.employee.employeeDetail.department',
-            'payrollItems.employee.employeeAllowances.allowanceDetail',
-            'payrollItems.employee.employeeDeductions.allowanceDetail',
         ])->findOrFail($id);
+
+        $payroll_items = null;
+        foreach ($payroll->payrollItems as $payroll_item) {
+
+            $payroll_items[] = [
+                'id' => null,
+                'employee_name' => $payroll_item->employee->name,
+                'designation' => $payroll_item->employee->employeeDetail->jobTitle->name,
+                ...$payroll_item->toArray(),
+            ];
+        }
 
         return [
             'success' => true,
-            'payroll' => $payroll,
+            'payroll' => [
+                'department_id' => $payroll->department_id,
+                'period' => $payroll->period,
+                'date' => $payroll->date,
+                'payroll_items' => $payroll_items,
+            ],
             'allowance_headings' => $allowances,
             'deduction_headings' => $deductions,
         ];
@@ -78,11 +91,11 @@ class PayrollRepository implements PayrollRepositoryInterface
                 'created_at' => now(),
                 'updated_at' => now(),
             ]);
-            if (! empty($data['employees'])) {
-                foreach ($data['employees'] as $item) {
+            if (! empty($data['payroll'])) {
+                foreach ($data['payroll']['payroll_items'] as $item) {
                     PayrollItem::create([
                         'payroll_id' => $payroll->id,
-                        'employee_id' => $item['id'],
+                        'employee_id' => $item['employee_id'],
                         'basic_pay' => $item['basic_pay'],
                         'imprest' => $item['imprest'],
                         'advance' => $item['advance'],
@@ -90,12 +103,16 @@ class PayrollRepository implements PayrollRepositoryInterface
                         'other' => $item['other'],
                         'leave_without_pay_days' => $item['leave_without_pay_days'],
                         'leave_without_pay_amount' => $item['leave_without_pay_amount'],
-                        'allowances' => $item['total_allowances_amount'],
+                        'allowances' => $item['allowances'],
                         'allowances_other' => $item['allowances_other'],
-                        'deductions' => $item['total_deductions_amount'],
+                        'deductions' => $item['deductions'],
                         'contributions' => $item['contributions'] ?? 0,
-                        'allowances_json' => $item['employee_allowances'] ?? [],
-                        'deductions_json' => $item['employee_deductions'] ?? [],
+                        'allowances_json' => $item['allowances_json'] ?? [],
+                        'deductions_json' => $item['deductions_json'] ?? [],
+                        'overtime' => $item['overtime'],
+                        'gross_salary' => $item['gross_salary'],
+                        'net_salary' => $item['net_salary'],
+                        'net_pay' => $item['net_pay'],
                         'created_by_id' => Auth::id(),
                         'updated_by_id' => Auth::id(),
                         'created_at' => now(),
@@ -144,12 +161,16 @@ class PayrollRepository implements PayrollRepositoryInterface
                     'other' => $item['other'],
                     'leave_without_pay_days' => $item['leave_without_pay_days'],
                     'leave_without_pay_amount' => $item['leave_without_pay_amount'],
-                    'allowances' => $item['total_allowances_amount'],
+                    'allowances' => $item['allowances'],
                     'allowances_other' => $item['allowances_other'],
-                    'deductions' => $item['total_deductions_amount'],
+                    'deductions' => $item['deductions'],
                     'contributions' => $item['contributions'],
-                    'allowances_json' => $item['employee_allowances'] ?? [],
-                    'deductions_json' => $item['employee_deductions'] ?? [],
+                    'allowances_json' => $item['allowances_json'] ?? [],
+                    'deductions_json' => $item['deductions_json'] ?? [],
+                    'overtime' => $item['overtime'],
+                    'gross_salary' => $item['gross_salary'],
+                    'net_salary' => $item['net_salary'],
+                    'net_pay' => $item['net_pay'],
                     'created_by_id' => Auth::id(),
                     'updated_by_id' => Auth::id(),
                     'created_at' => now(),
@@ -181,8 +202,8 @@ class PayrollRepository implements PayrollRepositoryInterface
             ->first();
 
         // Get List of Allowances
-        $allowances = Allowance::whereType('ALLOWANCE')->select('id', 'name', 'code')->get();
-        $deductions = Allowance::whereType('DEDUCTION')->select('id', 'name', 'code')->get();
+        $allowances = Allowance::whereType('ALLOWANCE')->whereHas('employeeAllowances')->select('id', 'name', 'code')->get();
+        $deductions = Allowance::whereType('DEDUCTION')->whereHas('employeeAllowances')->select('id', 'name', 'code')->get();
 
         if ($payroll) {
             return [
@@ -200,12 +221,51 @@ class PayrollRepository implements PayrollRepositoryInterface
             'employeeDeductions.allowanceDetail',
         ])->get();
 
+        $payroll_items = [];
+        foreach ($employees as $employee) {
+            $gross_salary = $employee->employeeDetail->basic_pay + $employee->employeeAllowances->sum('allowance_amount');
+            $net_payable = $net_salary = $gross_salary - $employee->employeeDeductions->sum('allowance_amount');
+
+            $payroll_items[] = [
+                'id' => null,
+                'employee_name' => $employee->name,
+                'designation' => $employee->employeeDetail->jobTitle->name,
+                'payroll_id' => null,
+                'employee_id' => $employee->id,
+                'basic_pay' => $employee->employeeDetail->basic_pay,
+                'imprest' => 0,
+                'advance' => 0,
+                'tax' => 0,
+                'other' => 0,
+                'overtime' => 0,
+                'leave_without_pay_days' => 0,
+                'leave_without_pay_amount' => 0,
+                'allowances' => $employee->employeeAllowances->sum('allowance_amount'),
+                'allowances_other' => 0,
+                'allowances_json' => $employee->employeeAllowances,
+                'deductions' => $employee->employeeDeductions->sum('allowance_amount'),
+                'deductions_json' => $employee->employeeDeductions,
+                'contributions' => 0,
+                'gross_salary' => $gross_salary,
+                'net_salary' => $gross_salary - $employee->employeeDeductions->sum('allowance_amount'),
+                'over_time' => 0,
+                'net_pay' => $net_payable,
+            ];
+        }
+
         return [
             'success' => true,
             'data' => [
                 'employees_list' => $employees,
                 'allowance_headings' => $allowances,
                 'deduction_headings' => $deductions,
+                'payroll' => [
+                    'company_id' => null,
+                    'department_id' => request('department_id'),
+                    'period' => request('period'),
+                    'date' => null,
+                    'payroll_items' => $payroll_items,
+                ],
             ],
         ];
     }

@@ -28,6 +28,9 @@ class PayrollItem extends Model
         'deductions',
         'deductions_json',
         'contributions',
+        'gross_salary',
+        'net_salary',
+        'net_pay',
         'created_by_id',
         'updated_by_id',
     ];
