@@ -300,11 +300,17 @@ Route::group(['prefix' => 'v1', 'middleware' => ['auth:sanctum']], function () {
 
     Route::get('get-tax-rules', [TaxruleController::class, 'getTaxRules']);
 
+    // Payroll Routes
     Route::resource('payroll', PayrollController::class);
-
-    Route::get('calculate-payroll', [PayrollController::class, 'calculatePayroll']);
+    Route::controller(PayrollController::class)->group(function () {
+        Route::get('calculate-payroll', 'calculatePayroll');
+        Route::post('post-payroll/{id}', 'postPayroll');
+        Route::post('unpost-payroll/{id}', 'unPostPayroll');
+        Route::post('reject-payroll/{id}', 'rejectPayroll');
+    });
 
     Route::resource('asset-desposal', AssetDesposalController::class);
+
     Route::post('post-asset-desposal/{assetDesposalId}/{categoryAccountId}', [AssetDesposalController::class, 'postAssetDesposal']);
 
     // Journal Voucher

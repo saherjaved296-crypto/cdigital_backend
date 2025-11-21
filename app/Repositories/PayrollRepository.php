@@ -3,9 +3,12 @@
 namespace App\Repositories;
 
 use App\Models\Allowance;
+use App\Models\ChartOfAccount;
 use App\Models\Employee;
 use App\Models\Payroll;
 use App\Models\PayrollItem;
+use App\Models\Transaction;
+use App\Models\TransactionDetail;
 use App\Repositories\Interfaces\PayrollRepositoryInterface;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -27,12 +30,15 @@ class PayrollRepository implements PayrollRepositoryInterface
         return $this->model
             ->CompanyFilter()
             ->when($search, function ($query) use ($search) {
-                $query->where('code', 'LIKE', "%{$search}%");
+                $query->where('code', 'LIKE', "%{$search}%")->orWhere('status', 'LIKE', "%{$search}%");
             })
             ->when($status, function ($query) use ($status) {
                 $query->where('status', $status);
             })
-            ->with('reason')->latest()->paginate($itemsPerPage);
+            ->with([
+                'reason:id,reasonable_id,reasonable_type,reason',
+                'department:id,name',
+            ])->latest()->paginate($itemsPerPage);
     }
 
     public function find($id)
@@ -61,10 +67,16 @@ class PayrollRepository implements PayrollRepositoryInterface
         return [
             'success' => true,
             'payroll' => [
+                'company_name' => $payroll->company?->full_name,
+                'department' => $payroll->department,
+                'code' => $payroll->code,
+                'status' => $payroll->status,
                 'department_id' => $payroll->department_id,
                 'period' => $payroll->period,
                 'date' => $payroll->date,
                 'payroll_items' => $payroll_items,
+                'preparedBy' => $payroll->creator?->name,
+                'approvedBy' => $payroll->approvedBy?->name,
             ],
             'allowance_headings' => $allowances,
             'deduction_headings' => $deductions,
@@ -268,5 +280,222 @@ class PayrollRepository implements PayrollRepositoryInterface
                 ],
             ],
         ];
+    }
+
+    public function post($id)
+    {
+        try {
+            $payroll = $this->model->findOrFail($id);
+            if (! $payroll) {
+                return [
+                    'success' => false,
+                    'message' => 'Payroll not found with ID : '.$id.'.',
+                ];
+            }
+            if ($payroll->status == 'POSTED') {
+                return [
+                    'success' => false,
+                    'message' => 'Payroll  already posted.',
+                ];
+            }
+            $grossSalaryAccount = ChartOfAccount::whereHas('accountCategory', function ($q) {
+                $q->whereName('Staff Salary');
+            })->first();
+
+            if (! $grossSalaryAccount) {
+                return [
+                    'success' => false,
+                    'message' => 'No chart of account found for debiting the Gross salary ',
+                ];
+            }
+
+            // Accumulated deductions of Payroll
+            $deductionsAccount = ChartOfAccount::whereHas('accountCategory', function ($q) {
+                $q->whereName('Salary Deduction');
+            })->first();
+
+            if (! $deductionsAccount) {
+                return [
+                    'success' => false,
+                    'message' => 'No chart of account found for crediting of salary deduction',
+                ];
+            }
+            // Accumulated Net Pay of Payroll
+            $netPayAccount = ChartOfAccount::whereHas('accountCategory', function ($q) {
+                $q->whereName('Salary Net Pay');
+            })->first();
+
+            if (! $netPayAccount) {
+                return [
+                    'success' => false,
+                    'message' => 'No chart of account found for crediting of accumulated net pay',
+                ];
+            }
+
+            $payroll->load(['payrollItems.employee.employeeDetail']);
+
+            $result = DB::transaction(function () use ($payroll, $grossSalaryAccount, $deductionsAccount) {
+                $totalGrossSalary = (float) $payroll->payrollItems->sum('gross_salary');
+                $totalDeduction = (float) $payroll->payrollItems->sum('deductions');
+                $totalNetPay = (float) $payroll->payrollItems->sum('net_pay');
+
+                if ($totalGrossSalary != ($totalDeduction + $totalNetPay)) {
+                    return [
+                        'success' => false,
+                        'message' => 'Debit and Credit amounts must be equal.',
+                    ];
+                }
+
+                $transaction = Transaction::create([
+                    'company_id' => Auth::user()->company_id,
+                    'transactionable_id' => $payroll->id,
+                    'transactionable_type' => Payroll::class,
+                    'date' => $payroll->date,
+                ]);
+
+                // Payroll -> Gross Salary Transaction
+                TransactionDetail::create([
+                    'transaction_id' => $transaction->id,
+                    'chart_of_account_id' => $grossSalaryAccount->id,
+                    'amount' => $totalGrossSalary,
+                    'type' => 'DEBIT',
+                    'description' => 'Gross salary of Payroll ID : '.$payroll->id,
+                    'reference' => $payroll->code,
+                ]);
+
+                // Payroll -> Deductions Transaction
+                TransactionDetail::create([
+                    'transaction_id' => $transaction->id,
+                    'chart_of_account_id' => $deductionsAccount->id,
+                    'amount' => (float) $payroll->payrollItems->sum('deductions'),
+                    'type' => 'CREDIT',
+                    'description' => 'Deductions of Payroll ID : '.$payroll->id,
+                    'reference' => $payroll->code,
+                ]);
+
+                // Payroll -> NetPay Transaction
+                TransactionDetail::create([
+                    'transaction_id' => $transaction->id,
+                    'chart_of_account_id' => $deductionsAccount->id,
+                    'amount' => (float) $payroll->payrollItems->sum('net_pay'),
+                    'type' => 'CREDIT',
+                    'description' => 'NetPay of Payroll ID : '.$payroll->id,
+                    'reference' => $payroll->code,
+                ]);
+
+                $payroll->update([
+                    'status' => 'POSTED',
+                    'approved_by_id' => Auth::id(),
+                    'approved_date' => now(),
+                ]);
+
+                return [
+                    'success' => true,
+                    'message' => 'Payroll posted successfullyß',
+                    'data' => null,
+                ];
+            });
+
+            return $result;
+        } catch (\Exception $e) {
+            throw $e;
+        }
+    }
+
+    public function unpost($id)
+    {
+        $payroll = $this->model->findOrFail($id);
+
+        if (! $payroll) {
+            return [
+                'success' => false,
+                'message' => 'Payroll not found',
+            ];
+        }
+
+        if ($payroll->status !== 'POSTED') {
+            return [
+                'success' => false,
+                'message' => 'Payroll is not posted',
+            ];
+        }
+        try {
+            return DB::transaction(function () use ($payroll) {
+                // Find related transaction
+                $transaction = Transaction::where(function ($query) use ($payroll) {
+                    $query->where('transactionable_id', $payroll->id)
+                        ->where('transactionable_type', Payroll::class);
+                })->first();
+
+                if ($transaction) {
+                    TransactionDetail::where('transaction_id', $transaction->id)->delete();
+                    $transaction->delete();
+                }
+
+                // Update status of Payroll to PENDING
+                $payroll->update([
+                    'status' => 'PENDING',
+                    'updated_by_id' => Auth::id(),
+                ]);
+
+                return [
+                    'data' => null,
+                    'success' => true,
+                    'message' => 'Payroll successfully unposted and transactions removed',
+                ];
+            });
+
+        } catch (\Exception $e) {
+            return [
+                'success' => false,
+                'message' => 'Failed to unpost the Payroll',
+                'error' => $e->getMessage(),
+            ];
+        }
+    }
+
+    public function reject($id, $reason)
+    {
+        $payroll = $this->model->findOrFail($id);
+
+        if (! $payroll) {
+            return [
+                'success' => false,
+                'message' => 'Payroll not found',
+            ];
+        }
+
+        if ($payroll->status !== 'PENDING') {
+            return [
+                'success' => false,
+                'message' => 'Invalid Payroll status for reject action',
+            ];
+        }
+
+        try {
+            return DB::transaction(function () use ($payroll, $reason) {
+
+                $payroll->update([
+                    'status' => 'REJECTED',
+                    'updated_by_id' => Auth::id(),
+                ]);
+
+                $payroll->reason()->create([
+                    'reason' => $reason,
+                ]);
+
+                return [
+                    'data' => null,
+                    'success' => true,
+                    'message' => 'Payroll successfully rejected',
+                ];
+            });
+        } catch (\Exception $ex) {
+            return [
+                'success' => false,
+                'message' => 'Failed to reject the Payroll',
+                'error' => $ex->getMessage(),
+            ];
+        }
     }
 }

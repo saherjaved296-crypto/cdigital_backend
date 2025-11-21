@@ -61,4 +61,37 @@ class PayrollController extends Controller
 
         return ResponseHelper::error($payroll['message'], 400);
     }
+
+    public function postPayroll($id)
+    {
+        $result = $this->payrollRepository->post($id);
+
+        if ($result['success'] == true) {
+            return ResponseHelper::success($result['data'], 200);
+        }
+
+        return ResponseHelper::error($result['message'], 400);
+    }
+
+    public function unPostPayroll($id)
+    {
+        $result = $this->payrollRepository->unpost($id);
+
+        if ($result['success'] == true) {
+            return ResponseHelper::success($result['data'], 200);
+        }
+
+        return ResponseHelper::error($result['message'], 400);
+    }
+
+    public function rejectPayroll(Request $request, $id)
+    {
+        $result = $this->payrollRepository->reject($id, $request->get('description'));
+
+        if ($result['success'] == true) {
+            return ResponseHelper::success($result['data'], 200);
+        }
+
+        return ResponseHelper::error($result['message'], 400);
+    }
 }
