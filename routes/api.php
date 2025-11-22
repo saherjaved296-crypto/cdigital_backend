@@ -33,6 +33,7 @@ use App\Http\Controllers\OtherBankReceiptController;
 use App\Http\Controllers\OvertimerateController;
 use App\Http\Controllers\PaymentReportsController;
 use App\Http\Controllers\PayrollController;
+use App\Http\Controllers\PayrollSettingController;
 use App\Http\Controllers\PettyCashController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\PurchaseOrderController;
@@ -308,6 +309,7 @@ Route::group(['prefix' => 'v1', 'middleware' => ['auth:sanctum']], function () {
         Route::post('unpost-payroll/{id}', 'unPostPayroll');
         Route::post('reject-payroll/{id}', 'rejectPayroll');
     });
+    Route::resource('payroll-settings', PayrollSettingController::class);
 
     Route::resource('asset-desposal', AssetDesposalController::class);
 

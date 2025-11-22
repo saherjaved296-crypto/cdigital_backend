@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Payroll extends Model
 {
-    use Approver,CompanyFilterTrait,Creator,softDeletes;
+    use Approver, CompanyFilterTrait, Creator, softDeletes;
 
     protected $guarded = [];
 
