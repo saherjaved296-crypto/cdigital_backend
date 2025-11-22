@@ -213,16 +213,16 @@ class PayrollRepository implements PayrollRepositoryInterface
             ->where('department_id', request('department_id'))
             ->first();
 
-        // Get List of Allowances
-        $allowances = Allowance::whereType('ALLOWANCE')->whereHas('employeeAllowances')->select('id', 'name', 'code')->get();
-        $deductions = Allowance::whereType('DEDUCTION')->whereHas('employeeAllowances')->select('id', 'name', 'code')->get();
-
         if ($payroll) {
             return [
                 'success' => false,
                 'message' => 'Payroll already exists',
             ];
         }
+
+        // Get List of Allowances
+        $allowances = Allowance::whereType('ALLOWANCE')->whereHas('employeeAllowances')->select('id', 'name', 'code')->get();
+        $deductions = Allowance::whereType('DEDUCTION')->whereHas('employeeAllowances')->select('id', 'name', 'code')->get();
 
         $employees = Employee::whereHas('employeeDetail', function ($query) {
             $query->where('department_id', request('department_id'));
@@ -268,7 +268,7 @@ class PayrollRepository implements PayrollRepositoryInterface
         return [
             'success' => true,
             'data' => [
-                'employees_list' => $employees,
+                // 'employees_list' => $employees,
                 'allowance_headings' => $allowances,
                 'deduction_headings' => $deductions,
                 'payroll' => [
