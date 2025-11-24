@@ -17,7 +17,37 @@ class PayrollSettingRepository implements PayrollSettingRepositoryInterface
 
     public function all()
     {
-        return $this->model->all();
+        $settings = $this->model->all();
+        if ($settings) {
+            return $settings;
+        } else {
+            return [
+                [
+                    'id' => null,
+                    'company_id' => 1,
+                    'key' => 'allowances',
+                    'label' => 'Allowances',
+                    'type' => 'DEBIT',
+                    'chart_of_account_id' => null,
+                ],
+                [
+                    'id' => null,
+                    'company_id' => 1,
+                    'key' => 'contributions',
+                    'label' => 'Contributions',
+                    'type' => 'CREDIT',
+                    'chart_of_account_id' => null,
+                ],
+                [
+                    'id' => null,
+                    'company_id' => 1,
+                    'key' => 'deductions',
+                    'label' => 'Deductions',
+                    'type' => 'CREDIT',
+                    'chart_of_account_id' => null,
+                ],
+            ];
+        }
     }
 
     public function find($id)
