@@ -10,6 +10,7 @@ use App\Models\PayrollItem;
 use App\Models\Transaction;
 use App\Models\TransactionDetail;
 use App\Repositories\Interfaces\PayrollRepositoryInterface;
+use Exception;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -288,26 +289,17 @@ class PayrollRepository implements PayrollRepositoryInterface
             DB::beginTransaction();
             $payroll = $this->model->findOrFail($id);
             if (! $payroll) {
-                return [
-                    'success' => false,
-                    'message' => 'Payroll not found with ID : '.$id.'.',
-                ];
+                throw new Exception("No Payroll found with ID  : {$payroll->id}", 422);
             }
             if ($payroll->status == 'POSTED') {
-                return [
-                    'success' => false,
-                    'message' => 'Payroll  already posted.',
-                ];
+                throw new Exception('Payroll  already posted.', 422);
             }
             $grossSalaryAccount = ChartOfAccount::whereHas('accountCategory', function ($q) {
                 $q->whereName('Staff Salary');
             })->first();
 
             if (! $grossSalaryAccount) {
-                return [
-                    'success' => false,
-                    'message' => 'No A/c found to Debit the Gross salary and LWOP.',
-                ];
+                throw new Exception('No A/c found to Debit the Gross salary and LWOP.', 422);
             }
 
             $overtimeAccount = ChartOfAccount::whereHas('accountCategory', function ($q) {
@@ -315,10 +307,15 @@ class PayrollRepository implements PayrollRepositoryInterface
             })->first();
 
             if (! $overtimeAccount) {
-                return [
-                    'success' => false,
-                    'message' => 'No A/c found to Debit the Overtime.',
-                ];
+                throw new Exception('No A/c found to Debit the Overtime.', 422);
+            }
+
+            $incomeTaxAccount = ChartOfAccount::whereHas('accountCategory', function ($q) {
+                $q->whereName('Income Tax');
+            })->first();
+
+            if (! $incomeTaxAccount) {
+                throw new Exception('No A/c found to Credit the Income Tax.', 422);
             }
 
             // Accumulated deductions of Payroll
@@ -327,10 +324,7 @@ class PayrollRepository implements PayrollRepositoryInterface
             })->first();
 
             if (! $deductionsAccount) {
-                return [
-                    'success' => false,
-                    'message' => 'No A/c found to Credit the Salary deductions',
-                ];
+                throw new Exception('No A/c found to Credit the Salary deductions', 422);
             }
             // Accumulated Net Pay of Payroll
             $netPayableAccount = ChartOfAccount::whereHas('accountCategory', function ($q) {
@@ -338,10 +332,7 @@ class PayrollRepository implements PayrollRepositoryInterface
             })->first();
 
             if (! $netPayableAccount) {
-                return [
-                    'success' => false,
-                    'message' => 'No A/c found to Credit the Net Payable',
-                ];
+                throw new Exception('No A/c found to Credit the Net Payable', 422);
             }
 
             $payroll->load(['payrollItems.employee.employeeDetail']);
@@ -351,14 +342,11 @@ class PayrollRepository implements PayrollRepositoryInterface
             $totalOvertime = (float) $payroll->payrollItems->sum('overtime');
 
             // Transactions to credits
-            $totalDeductions = (float) $payroll->payrollItems->sum('deductions');
+            $totalDeductions = (float) $payroll->payrollItems->sum('deductions') - (float) $payroll->payrollItems->sum('leave_without_pay_amount');
             $totalNetPay = (float) $payroll->payrollItems->sum('net_pay');
 
             if (($totalGrossSalary + $totalOvertime) != ($totalDeductions + $totalNetPay)) {
-                return [
-                    'success' => false,
-                    'message' => 'Debit and Credit amounts must be equal.',
-                ];
+                throw new Exception('Debit and Credit amounts must be equal.', 422);
             }
 
             $transaction = Transaction::create([
@@ -377,25 +365,26 @@ class PayrollRepository implements PayrollRepositoryInterface
                 'description' => 'Accumulated Gross salary of Payroll ID : '.$payroll->id,
                 'reference' => $payroll->code,
             ]);
-            TransactionDetail::create([
-                'transaction_id' => $transaction->id,
-                'chart_of_account_id' => $overtimeAccount->id,
-                'amount' => $totalOvertime,
-                'type' => 'DEBIT',
-                'description' => 'Accumulated Overtime of Payroll ID : '.$payroll->id,
-                'reference' => $payroll->code,
-            ]);
+            // Overtime transaction
+            if ($totalOvertime > 0) {
+                TransactionDetail::create([
+                    'transaction_id' => $transaction->id,
+                    'chart_of_account_id' => $overtimeAccount->id,
+                    'amount' => $totalOvertime,
+                    'type' => 'DEBIT',
+                    'description' => 'Accumulated Overtime of Payroll ID : '.$payroll->id,
+                    'reference' => $payroll->code,
+                ]);
+            }
 
             // Creating transactions for Imprest and Advance of each employee
             $payroll->payrollItems->each(function ($payrollItem) use ($transaction, $payroll) {
                 $imprestAmount = (float) $payrollItem->imprest;
                 if ($imprestAmount > 0) {
-                    $empImprestAccountId = $payrollItem->employee->employeeDetail->impresed_account;
-                    if (! $empImprestAccountId) {
-                        return [
-                            'success' => false,
-                            'message' => "No A/c found to Credit the Imprest amount : {$imprestAmount} for employee name : {$payrollItem->employee->name}",
-                        ];
+                    $empImprestAccountId = $payrollItem->employee->employeeDetail?->impresed_account;
+
+                    if (empty($empImprestAccountId)) {
+                        throw new Exception("No A/c found to Credit the Imprest amount : {$imprestAmount} for Employee : {$payrollItem->employee->name}", 422);
                     } else {
                         TransactionDetail::create([
                             'transaction_id' => $transaction->id,
@@ -409,36 +398,50 @@ class PayrollRepository implements PayrollRepositoryInterface
                 }
                 $advanceAmount = (float) $payrollItem->advance;
                 if ($advanceAmount > 0) {
-                    $empAdvAccountId = $payrollItem->employee->employeeDetail->adv_account;
-                    if (! $empAdvAccountId) {
-                        return [
-                            'success' => false,
-                            'message' => "No A/c found to Credit the Advance amount : {$advanceAmount} for employee name : {$payrollItem->employee->name}",
-                        ];
+                    $empAdvAccountId = $payrollItem->employee->employeeDetail?->adv_account;
+
+                    if (empty($empAdvAccountId)) {
+                        throw new Exception("No A/c found to Credit the Advance amount : {$advanceAmount} for Employee : {$payrollItem->employee->name}", 422);
                     } else {
                         TransactionDetail::create([
                             'transaction_id' => $transaction->id,
                             'chart_of_account_id' => $empAdvAccountId,
                             'amount' => $advanceAmount,
                             'type' => 'CREDIT',
-                            'description' => "Advance amount of Payroll ID : {$payroll->id} for Employee Name : {$payrollItem->employee->name}",
+                            'description' => "Advance amount of Payroll ID : {$payroll->id} for Employee : {$payrollItem->employee->name}",
                             'reference' => $payroll->code,
                         ]);
                     }
                 }
             });
 
-            $remainingDeductions = $totalDeductions - (float) $payroll->payrollItems->sum('imprest') - (float) $payroll->payrollItems->sum('advance');
+            $incomeTaxAmount = (float) $payroll->payrollItems->sum('tax');
 
             // Payroll -> Deductions Transaction
-            TransactionDetail::create([
-                'transaction_id' => $transaction->id,
-                'chart_of_account_id' => $deductionsAccount->id,
-                'amount' => (float) $remainingDeductions,
-                'type' => 'CREDIT',
-                'description' => 'Remaing deductions of Payroll ID : '.$payroll->id,
-                'reference' => $payroll->code,
-            ]);
+            if ($incomeTaxAmount > 0) {
+                TransactionDetail::create([
+                    'transaction_id' => $transaction->id,
+                    'chart_of_account_id' => $incomeTaxAccount->id,
+                    'amount' => $incomeTaxAmount,
+                    'type' => 'CREDIT',
+                    'description' => 'Income Tax of Payroll ID : '.$payroll->id,
+                    'reference' => $payroll->code,
+                ]);
+            }
+
+            $remainingDeductions = $totalDeductions - $incomeTaxAmount - (float) $payroll->payrollItems->sum('imprest') - (float) $payroll->payrollItems->sum('advance');
+
+            // Payroll -> Deductions Transaction
+            if ($remainingDeductions > 0) {
+                TransactionDetail::create([
+                    'transaction_id' => $transaction->id,
+                    'chart_of_account_id' => $deductionsAccount->id,
+                    'amount' => (float) $remainingDeductions,
+                    'type' => 'CREDIT',
+                    'description' => 'Remaining deductions of Payroll ID : '.$payroll->id,
+                    'reference' => $payroll->code,
+                ]);
+            }
 
             // Payroll -> NetPay Transaction
             TransactionDetail::create([
@@ -446,7 +449,7 @@ class PayrollRepository implements PayrollRepositoryInterface
                 'chart_of_account_id' => $netPayableAccount->id,
                 'amount' => (float) $payroll->payrollItems->sum('net_pay'),
                 'type' => 'CREDIT',
-                'description' => 'NetPay of Payroll ID : '.$payroll->id,
+                'description' => 'Net Payable of Payroll ID : '.$payroll->id,
                 'reference' => $payroll->code,
             ]);
 
@@ -459,7 +462,7 @@ class PayrollRepository implements PayrollRepositoryInterface
 
             return [
                 'success' => true,
-                'message' => 'Payroll posted successfullyß',
+                'message' => 'Payroll posted successfully.',
                 'data' => null,
             ];
         } catch (\Exception $e) {
@@ -467,7 +470,7 @@ class PayrollRepository implements PayrollRepositoryInterface
 
             return [
                 'success' => false,
-                'message' => 'Failed to post the Payroll',
+                'message' => $e->getMessage(),
                 'error' => $e->getMessage(),
             ];
         }
