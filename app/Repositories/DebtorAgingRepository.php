@@ -3,12 +3,12 @@
 namespace App\Repositories;
 
 use App\Models\ChartOfAccount;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\DB;
-use App\Repositories\Interfaces\DebtorAgingInterface;
-use App\Models\Sale;
 use App\Models\CustomerAndVendor;
+use App\Models\Sale;
+use App\Repositories\Interfaces\DebtorAgingInterface;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class DebtorAgingRepository implements DebtorAgingInterface
 {
@@ -19,106 +19,118 @@ class DebtorAgingRepository implements DebtorAgingInterface
         $this->model = $model;
     }
 
-    public function details(array $data = null)
+    public function details(?array $data = null)
     {
-            $filters = collect($data);
-            $today = now();
+        $filters = collect($data);
+        $today = now();
 
-            $customers = CustomerAndVendor::select('id', 'name', 'chart_of_account_id')
-                ->when($filters->get('customer_id'), fn($query, $customer_id) => $query->whereId($customer_id))
-                ->where('type', 'CUSTOMER')
-                ->with(['chartOfAccount', 'sales' => function ($salesQuery) use ($today, $filters) {
-                    $salesQuery->select('id','amount','total_amount','total_tax_amount','paid_amount','code','customer_id','status','date')
-                        ->filterByDate($filters, 'date')
-                        ->where('status', 'POSTED')
-                        ->with(['saleCustomerBankReceipts' => function ($receiptQuery) {
-                            $receiptQuery
-                                ->select(
-                                    'sale_customer_bank_receipts.sale_invoice_id',
-                                    'sale_customer_bank_receipts.customer_bank_receipt_id',
-                                    DB::raw('SUM(sale_customer_bank_receipts.amount) as total_amount')
-                                )
-                                ->join('customer_bank_receipts', 'customer_bank_receipts.id', '=', 'sale_customer_bank_receipts.customer_bank_receipt_id')
-                                ->where('customer_bank_receipts.status', 'POSTED')
-                                ->groupBy(
-                                    'sale_customer_bank_receipts.sale_invoice_id',
-                                    'sale_customer_bank_receipts.customer_bank_receipt_id'
-                                )
-                                ->with(['customerBankReceipt:id,code,date']);
-                        },'creditNotes'=>function($query){
-                            $query->select('id', 'code', 'date', 'total_amount', 'sale_id')->whereStatus('POSTED');
-                        }]);
-                }])
-                ->whereHas('sales')
-                ->orderBy('name')
-                ->get();
+        $customers = CustomerAndVendor::select('id', 'name', 'chart_of_account_id')
+            ->when($filters->get('customer_id'), fn ($query, $customer_id) => $query->whereId($customer_id))
+            ->where('type', 'CUSTOMER')
+            ->with(['chartOfAccount', 'sales' => function ($salesQuery) use ($filters) {
+                $salesQuery->select('id', 'amount', 'total_amount', 'total_tax_amount', 'paid_amount', 'code', 'customer_id', 'status', 'date')
+                    ->filterByDate($filters, 'date')
+                    ->where('status', 'POSTED')
+                    ->with(['saleCustomerBankReceipts' => function ($receiptQuery) {
+                        $receiptQuery
+                            ->select(
+                                'sale_customer_bank_receipts.sale_invoice_id',
+                                'sale_customer_bank_receipts.customer_bank_receipt_id',
+                                DB::raw('SUM(sale_customer_bank_receipts.amount) as total_amount')
+                            )
+                            ->join('customer_bank_receipts', 'customer_bank_receipts.id', '=', 'sale_customer_bank_receipts.customer_bank_receipt_id')
+                            ->where('customer_bank_receipts.status', 'POSTED')
+                            ->groupBy(
+                                'sale_customer_bank_receipts.sale_invoice_id',
+                                'sale_customer_bank_receipts.customer_bank_receipt_id'
+                            )
+                            ->with(['customerBankReceipt:id,code,date']);
+                    }, 'creditNotes' => function ($query) {
+                        $query->select('id', 'code', 'date', 'total_amount', 'sale_id')->whereStatus('POSTED');
+                    }]);
+            }])
+            ->whereHas('sales')
+            ->orderBy('name')
+            ->get();
 
-            $customers->each(function ($customer) use ($today) {
-                $customer_remaining_balance = 0;
-                $creditDays = intval($customer->chartOfAccount->credit_days ?? 0);
-                $creditLimit = floatval( $customer->chartOfAccount->credit_limit ?? 0);
-                $customer->sales = $customer->sales->filter(function ($sale) use ($today, $creditDays, $creditLimit) {
+        $customers->each(function ($customer) use ($today) {
+            $customer_remaining_balance = 0;
+            $creditDays = intval($customer->chartOfAccount->credit_days ?? 0);
+            $creditLimit = floatval($customer->chartOfAccount->credit_limit ?? 0);
+            $customer->sales = $customer->sales->filter(function ($sale) use ($today, $creditDays, $creditLimit) {
 
-                    //Total Amount paid via Customer Bank receipts
-                    $totalPaid = $sale->saleCustomerBankReceipts->sum('total_amount') ?? 0;
+                // Total Amount paid via Customer Bank receipts
+                $totalPaid = $sale->saleCustomerBankReceipts->sum('total_amount') ?? 0;
 
-                    //Total Amount of credit notes issued
-                    $totalCreditNotes = $sale->creditNotes->sum('total_amount') ?? 0;
+                // Total Amount of credit notes issued
+                $totalCreditNotes = $sale->creditNotes->sum('total_amount') ?? 0;
 
-                    //Calculate remaining Balance of Sale Invoice
-                    $remainingBalance = $sale->total_amount - $totalPaid - $totalCreditNotes;
+                // Calculate remaining Balance of Sale Invoice
+                $remainingBalance = $sale->total_amount - $totalPaid - $totalCreditNotes;
 
-                    if ($remainingBalance <= 0) return false;
+                if ($remainingBalance <= 0) {
+                    return false;
+                }
 
-                    // filter out sales within credit limit of Chart of account
-                    if($remainingBalance <= $creditLimit) return false;
+                // filter out sales within credit limit of Chart of account
+                if ($remainingBalance <= $creditLimit) {
+                    return false;
+                }
 
-                    $saleDate = Carbon::parse($sale->date)->startOfDay();
-                    $todayDate = $today->startOfDay();
-                    $saleAge = intval( $saleDate->diffInDays($todayDate, false));
+                $saleDate = Carbon::parse($sale->date)->startOfDay();
+                $todayDate = $today->startOfDay();
+                $saleAge = intval($saleDate->diffInDays($todayDate, false));
 
-                    //filter out sales within credit days of Chart of Account
-                    if ($saleAge < $creditDays) {
-                        Log::info('removing sale id '.$sale->id.' due to within credit days. saleAge :'.$saleAge.' credit days :'.$creditDays);
-                        return false;
-                    }
+                // filter out sales within credit days of Chart of Account
+                if ($saleAge < $creditDays) {
+                    Log::info('removing sale id '.$sale->id.' due to within credit days. saleAge :'.$saleAge.' credit days :'.$creditDays);
 
-                    $aging = [
-                        'current' => 0,
-                        '1_30' => 0,
-                        '31_45' => 0,
-                        '46_60' => 0,
-                        'over_60' => 0,
-                    ];
+                    return false;
+                }
 
-                    if ($saleAge == 0) $aging['current'] = $remainingBalance;
-                    elseif ($saleAge >= 1 && $saleAge <= 30) $aging['1_30'] = $remainingBalance;
-                    elseif ($saleAge >= 31 && $saleAge <= 45) $aging['31_45'] = $remainingBalance;
-                    elseif ($saleAge >= 46 && $saleAge <= 60) $aging['46_60'] = $remainingBalance;
-                    elseif ($saleAge > 60) $aging['over_60'] = $remainingBalance;
+                $aging = [
+                    'current' => 0,
+                    '1_30' => 0,
+                    '31_45' => 0,
+                    '46_60' => 0,
+                    'over_60' => 0,
+                ];
 
-                    $sale->setAttribute('remaining_balance', $remainingBalance);
-                    $sale->setAttribute('aging', $aging);
+                if ($saleAge == 0) {
+                    $aging['current'] = $remainingBalance;
+                } elseif ($saleAge >= 1 && $saleAge <= 30) {
+                    $aging['1_30'] = $remainingBalance;
+                } elseif ($saleAge >= 31 && $saleAge <= 45) {
+                    $aging['31_45'] = $remainingBalance;
+                } elseif ($saleAge >= 46 && $saleAge <= 60) {
+                    $aging['46_60'] = $remainingBalance;
+                } elseif ($saleAge > 60) {
+                    $aging['over_60'] = $remainingBalance;
+                }
 
-                    return true;
-                })->values();
+                $sale->setAttribute('remaining_balance', $remainingBalance);
+                $sale->setAttribute('aging', $aging);
 
-                //Set accumulated remaining balance of each customer
-                $customer->sales->map(function($sale) use(&$customer_remaining_balance){
-                    $customer_remaining_balance += $sale->remaining_balance;
-                });
+                return true;
+            })->values();
 
-                $customer->setAttribute('customer_remaining_balace', $customer_remaining_balance);
+            // Set accumulated remaining balance of each customer
+            $customer->sales->map(function ($sale) use (&$customer_remaining_balance) {
+                $customer_remaining_balance += $sale->remaining_balance;
             });
-            return $customers;
+
+            $customer->setAttribute('customer_remaining_balace', $customer_remaining_balance);
+        });
+
+        return $customers;
     }
 
-    public function summary(array $data = null)
+    public function summary(?array $data = null)
     {
         $today = Carbon::now();
         $filters = collect($data);
 
-        $unpaidExpr = <<<SQL
+        $unpaidExpr = <<<'SQL'
             (
                 sales.total_amount
                 - COALESCE((
@@ -139,14 +151,14 @@ class DebtorAgingRepository implements DebtorAgingInterface
         SQL;
 
         // Correlated subquery to get credit_days for current customer’s chartOfAccount
-        $creditDaysExpr = <<<SQL
+        $creditDaysExpr = <<<'SQL'
             (SELECT chart_of_accounts.credit_days
             FROM chart_of_accounts
             WHERE chart_of_accounts.id = customer_and_vendors.chart_of_account_id)
         SQL;
 
         // Correlated subquery to get credit_limit for current customer’s chartOfAccount
-        $creditLimitExpr = <<<SQL
+        $creditLimitExpr = <<<'SQL'
             (SELECT chart_of_accounts.credit_limit
             FROM chart_of_accounts
             WHERE chart_of_accounts.id = customer_and_vendors.chart_of_account_id)
@@ -156,9 +168,9 @@ class DebtorAgingRepository implements DebtorAgingInterface
             ->with(['chartOfAccount:id,credit_limit,credit_days'])
             ->where('type', 'CUSTOMER')
 
-            ->withSum(['sales as total_sales_amount' => function ($query) use($filters) {
+            ->withSum(['sales as total_sales_amount' => function ($query) use ($filters) {
                 $query->where('status', 'POSTED')
-                ->filterByDate($filters, 'date');
+                    ->filterByDate($filters, 'date');
             }], 'total_amount')
 
             // Total unpaid (pending or partially paid, and overdue beyond credit_days)
@@ -215,7 +227,7 @@ class DebtorAgingRepository implements DebtorAgingInterface
             }], DB::raw($unpaidExpr))
 
             // Append Total Credit Note Amount with Sale
-            ->withSum(['sales as total_credit_note_amount' => function ($query) use($filters){
+            ->withSum(['sales as total_credit_note_amount' => function ($query) use ($filters) {
                 $query->where('sales.status', 'POSTED')
                     ->filterByDate($filters, 'date')
                     ->join('customer_credit_notes', 'customer_credit_notes.sale_id', '=', 'sales.id')
@@ -232,5 +244,4 @@ class DebtorAgingRepository implements DebtorAgingInterface
 
         return $customers;
     }
-
 }

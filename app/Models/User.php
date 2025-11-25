@@ -7,17 +7,13 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use Spatie\Permission\Traits\HasRoles;
-use App\Traits\CreatedByModel;
-use App\Traits\Creator;
-use App\Traits\UpdatedByModel;
-use App\Traits\Updator;
 use Laravel\Sanctum\HasApiTokens;
+use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
-    use HasFactory, Notifiable,SoftDeletes,HasRoles,HasApiTokens;
+    use HasApiTokens, HasFactory,HasRoles,Notifiable,SoftDeletes;
 
     /**
      * The attributes that are mass assignable.
@@ -55,7 +51,6 @@ class User extends Authenticatable
         ];
     }
 
-
     public function hasRole($role)
     {
         return $this->roles->contains('name', $role);
@@ -63,20 +58,24 @@ class User extends Authenticatable
 
     public function hasPermission($permission)
     {
-        return ($this->hasRole('Super Admin') ? true : $this->roles->flatMap->permissions->contains('name', $permission));
-        
+        return $this->hasRole('Super Admin') ? true : $this->roles->flatMap->permissions->contains('name', $permission);
+
     }
 
     public function scopeFilter($query, array $filters)
     {
         $query->when($filters['search'] ?? false, function ($query, $search) {
-            return $query->where('name', 'like', '%' . $search . '%');
+            return $query->where('name', 'like', '%'.$search.'%');
         });
     }
 
     public function company()
     {
-        return $this->belongsTo(Company::class, 'company_id','id');
+        return $this->belongsTo(Company::class, 'company_id', 'id');
     }
 
+    public function transactions()
+    {
+        return $this->hasMany(Transaction::class);
+    }
 }
