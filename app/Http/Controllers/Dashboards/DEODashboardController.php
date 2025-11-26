@@ -41,7 +41,7 @@ class DEODashboardController extends Controller
     public function getRecentEnteries()
     {
         $userId = Auth::id();
-        $requisition = PurchaseRequisition::whereCreatedById($userId)->latest()->first();
+        // $requisition = PurchaseRequisition::whereCreatedById($userId)->latest()->first();
         $purchaseVoucher = PurchaseVoucher::whereCreatedById($userId)->latest()->first();
         $vendorBankPayment = VendorBankPayment::whereCreatedById($userId)->latest()->first();
         $customerBankReceipt = CustomerBankReceipt::whereCreatedById($userId)->latest()->first();
@@ -52,5 +52,34 @@ class DEODashboardController extends Controller
         $creditNote = CustomerCreditNote::whereCreatedById($userId)->latest()->first();
         $customerRefund = CustomerRefundVoucher::whereCreatedById($userId)->latest()->first();
 
+        // JournalVoucher, VendorDebitNote,OtherBankReceipt, PettyCashVoucher.
+
+        return [
+            // 'requisition' => $requisition,
+            'purchaseVoucher' => $purchaseVoucher,
+            'vendorBankPayment' => $vendorBankPayment,
+            'customerBankReceipt' => $customerBankReceipt,
+            'otherBankVoucher' => $otherBankVoucher,
+            'customerReceipt' => $customerReceipt,
+            'taxPayment' => $taxPayment,
+            'bankTransfer' => $bankTransfer,
+            'creditNote' => $creditNote,
+            'customerRefund' => $customerRefund,
+        ];
+    }
+
+    public function getPendingVsCompletedChartData()
+    {
+        $userId = Auth::id();
+        $requisition = PurchaseRequisition::whereCreatedById($userId)->whereStatus('APPROVE')->count();
+        $purchaseVoucher = PurchaseVoucher::whereCreatedById($userId)->latest()->first();
+        $vendorBankPayment = VendorBankPayment::whereCreatedById($userId)->latest()->first();
+        $customerBankReceipt = CustomerBankReceipt::whereCreatedById($userId)->latest()->first();
+        $otherBankVoucher = OtherBankPayment::whereCreatedById($userId)->latest()->first();
+        $customerReceipt = Sale::whereCreatedById($userId)->latest()->first();
+        $taxPayment = TaxPayment::whereCreatedById($userId)->latest()->first();
+        $bankTransfer = BankTransferVoucher::whereCreatedById($userId)->latest()->first();
+        $creditNote = CustomerCreditNote::whereCreatedById($userId)->latest()->first();
+        $customerRefund = CustomerRefundVoucher::whereCreatedById($userId)->latest()->first();
     }
 }
