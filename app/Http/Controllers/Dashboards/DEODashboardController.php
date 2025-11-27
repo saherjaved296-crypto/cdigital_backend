@@ -68,19 +68,19 @@ class DEODashboardController extends Controller
     {
         $userId = Auth::id();
         $labels = [
-            'purchaseVoucher',
-            'vendorBankPayment',
-            'customerBankReceipt',
-            'otherBankPayment',
-            'Sale',
-            'taxPayment',
-            'bankTransferVoucher',
-            'customerCreditNote',
-            'customerRefund',
-            'journalVoucher',
-            'vendorDebitNote',
-            'otherBankReceipt',
-            'pettingCashVoucher',
+            'Purchase Voucher',
+            'Vendor Bank Payment',
+            'Customer Bank Receipt',
+            'Other Bank Payment',
+            'Sale Invoice',
+            'Tax Payment',
+            'Bank Transfer Voucher',
+            'Customer Credit Note',
+            'Customer Refund',
+            'Journal Voucher',
+            'Vendor Debit Note',
+            'Other Bank Receipt',
+            'Petting Cash Voucher',
         ];
 
         $data = [
@@ -101,7 +101,7 @@ class DEODashboardController extends Controller
 
         return [
             'labels' => $labels,
-            'data' => $data,
+            'values' => $data,
         ];
     }
 
