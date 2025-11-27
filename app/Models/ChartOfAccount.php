@@ -2,36 +2,44 @@
 
 namespace App\Models;
 
+use App\Traits\CompanyFilterTrait;
 use App\Traits\Creator;
 use App\Traits\Updator;
-use App\Traits\CompanyFilterTrait;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class ChartOfAccount extends Model
 {
-    use SoftDeletes, Creator, Updator, CompanyFilterTrait;
+    use CompanyFilterTrait, Creator, SoftDeletes, Updator;
+
     protected $guarded = [];
+
+    protected $with = ['childAccounts'];
+
     protected $cast = [
-        'credit_limit'=>'float'
+        'credit_limit' => 'float',
     ];
+
     public function parent()
     {
         return $this->belongsTo(Type::class, 'parent_id', 'id');
     }
 
-    public function parentAccount(){
-        return $this->belongsTo(ChartOfAccount::class,'parent_id','id');
+    public function parentAccount()
+    {
+        return $this->belongsTo(ChartOfAccount::class, 'parent_id', 'id');
     }
 
-     public function childAccounts(){
-        return $this->hasMany(ChartOfAccount::class,'parent_id','id');
+    public function childAccounts()
+    {
+        return $this->hasMany(ChartOfAccount::class, 'parent_id', 'id');
     }
 
     public function type()
     {
         return $this->belongsTo(Type::class, 'type_id', 'id');
     }
+
     public function nature()
     {
         return $this->belongsTo(Type::class, 'nature_id', 'id');
@@ -56,6 +64,7 @@ class ChartOfAccount extends Model
     {
         return $this->hasOne(Tax::class, 'company_tax_account_id', 'id');
     }
+
     public function vendorTax()
     {
         return $this->hasOne(Tax::class, 'vendor_tax_account_id', 'id');
@@ -70,9 +79,12 @@ class ChartOfAccount extends Model
     {
         return $this->hasMany(Asset::class, 'asset_account_id', 'id');
     }
-    public function createdBy(){
-        return $this->belongsTo(User::class,'created_by_id','id');
+
+    public function createdBy()
+    {
+        return $this->belongsTo(User::class, 'created_by_id', 'id');
     }
+
     public function transactionDetails()
     {
         return $this->hasMany(TransactionDetail::class, 'chart_of_account_id', 'id');
