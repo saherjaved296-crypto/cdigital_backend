@@ -20,6 +20,5 @@ Route::group(['prefix' => 'v1/deo', 'middleware' => ['auth:sanctum']], function 
         Route::get('get-recent-entries-by-user', 'getRecentEnteries');
         Route::get('get-pending-vs-completed-chart-data', 'getPendingVsCompletedChartData');
         Route::get('get-module-wise-counting-chart-data', 'getModuleWiseCountingData');
-
     });
 });

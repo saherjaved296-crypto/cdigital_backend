@@ -23,21 +23,8 @@ class DEODashboardController extends Controller
 {
     public function getPendingVouchersCount()
     {
-        $requisitions = PurchaseRequisition::doesntHave('purchaseVoucher')->count();
-        $purchaseVouchers = PurchaseVoucher::whereStatus('PENDING')->count();
-        $vendorBankPayments = VendorBankPayment::whereStatus('PENDING')->count();
-        $customerBankReceipts = CustomerBankReceipt::whereStatus('PENDING')->count();
-        $otherBankVouchers = OtherBankPayment::whereStatus('PENDING')->count();
-        $customerReceipts = Sale::whereStatus('POSTED')->doesntHave('saleCustomerBankReceipts')->count();
-
         return [
-            'requisitions' => $requisitions,
-            'purchaseVouchers' => $purchaseVouchers,
-            'vendorBankPayments' => $vendorBankPayments,
-            'customerBankReceipts' => $customerBankReceipts,
-            'otherBankVouchers' => $otherBankVouchers,
-            'customerReceipts' => $customerReceipts,
-            'total' => $requisitions + $purchaseVouchers + $vendorBankPayments + $customerBankReceipts + $otherBankVouchers + $customerReceipts,
+            ...$this->getPendingVsCompletedChartData(),
         ];
 
     }
@@ -80,26 +67,83 @@ class DEODashboardController extends Controller
     public function getModuleWiseCountingData()
     {
         $userId = Auth::id();
+        $labels = [
+            'purchaseVoucher',
+            'vendorBankPayment',
+            'customerBankReceipt',
+            'otherBankPayment',
+            'Sale',
+            'taxPayment',
+            'bankTransferVoucher',
+            'customerCreditNote',
+            'customerRefund',
+            'journalVoucher',
+            'vendorDebitNote',
+            'otherBankReceipt',
+            'pettingCashVoucher',
+        ];
+
+        $data = [
+            PurchaseVoucher::whereCreatedById($userId)->count(),
+            VendorBankPayment::whereCreatedById($userId)->count(),
+            CustomerBankReceipt::whereCreatedById($userId)->count(),
+            OtherBankPayment::whereCreatedById($userId)->count(),
+            Sale::whereCreatedById($userId)->latest()->count(),
+            TaxPayment::whereCreatedById($userId)->latest()->count(),
+            BankTransferVoucher::whereCreatedById($userId)->count(),
+            CustomerCreditNote::whereCreatedById($userId)->count(),
+            CustomerRefundVoucher::whereCreatedById($userId)->count(),
+            JournalVoucher::whereCreatedById($userId)->count(),
+            VendorDebitNote::whereCreatedById($userId)->count(),
+            OtherBankReceipt::whereCreatedById($userId)->count(),
+            PettyCash::whereCreatedById($userId)->count(),
+        ];
 
         return [
-            'purchaseVoucher' => PurchaseVoucher::whereCreatedById($userId)->count(),
-            'vendorBankPayment' => VendorBankPayment::whereCreatedById($userId)->count(),
-            'customerBankReceipt' => CustomerBankReceipt::whereCreatedById($userId)->count(),
-            'otherBankVoucher' => OtherBankPayment::whereCreatedById($userId)->count(),
-            'customerReceipt' => Sale::whereCreatedById($userId)->latest()->count(),
-            'taxPayment' => TaxPayment::whereCreatedById($userId)->latest()->count(),
-            'bankTransfer' => BankTransferVoucher::whereCreatedById($userId)->count(),
-            'creditNote' => CustomerCreditNote::whereCreatedById($userId)->count(),
-            'customerRefund' => CustomerRefundVoucher::whereCreatedById($userId)->count(),
-            'journalVoucher' => JournalVoucher::whereCreatedById($userId)->count(),
-            'vendorDebitNote' => VendorDebitNote::whereCreatedById($userId)->count(),
-            'otherBankReceipt' => OtherBankReceipt::whereCreatedById($userId)->count(),
-            'pettingCashVoucher' => PettyCash::whereCreatedById($userId)->count(),
+            'labels' => $labels,
+            'data' => $data,
         ];
     }
 
     public function getPendingVsCompletedChartData()
     {
-        //
+        $pending = 0;
+        $completed = 0;
+        $userId = Auth::id();
+
+        // Check Purchase Requisitions where Type name Bank Transfer Voucher
+        $baseQuery = PurchaseRequisition::whereCreatedById($userId)->whereHas('type', fn ($q) => $q->whereName('Bank Transfer Voucher'));
+        $completed += $baseQuery->whereHas('bankTransferVouchers')->count();
+        $pending += $baseQuery->doesntHave('bankTransferVouchers')->count();
+
+        // Check Purchase Requisitions where Type name Project BOQ
+        $baseQuery = PurchaseRequisition::whereCreatedById($userId)->whereHas('type', fn ($q) => $q->whereName('Project BOQs'));
+        $completed += $baseQuery->whereHas('purchaseVoucher')->count();
+        $pending += $baseQuery->doesntHave('purchaseVoucher')->count();
+
+        // Check Purchase Requisitions where Type name Project Other
+        $baseQuery = PurchaseRequisition::whereCreatedById($userId)->whereHas('type', fn ($q) => $q->whereName('Project Others'));
+        $completed += $baseQuery->whereHas('otherBankPaymentVoucher')->count();
+        $pending += $baseQuery->doesntHave('otherBankPaymentVoucher')->count();
+
+        // Check Purchase Requisitions where Type name Vendor Project Others
+        $baseQuery = PurchaseRequisition::whereCreatedById($userId)->whereHas('type', fn ($q) => $q->whereName('Vendor Project Others'));
+        $completed += $baseQuery->whereHas('purchaseVoucher', fn ($q) => $q->whereHas('pvVbpvs'))->count();
+        $pending += $baseQuery->whereDoesntHave('purchaseVoucher', fn ($q) => $q->doesntHave('pvVbpvs'))->count();
+
+        // Check Purchase Requisitions where Type name Vendor Others
+        $baseQuery = PurchaseRequisition::whereCreatedById($userId)->whereHas('type', fn ($q) => $q->whereName('Vendor Others'));
+        $completed += $baseQuery->whereHas('purchaseVoucher', fn ($q) => $q->whereHas('pvVbpvs'))->count();
+        $pending += $baseQuery->whereDoesntHave('purchaseVoucher', fn ($q) => $q->doesntHave('pvVbpvs'))->count();
+
+        // Check Purchase Requisitions where Type name Others
+        $baseQuery = PurchaseRequisition::whereCreatedById($userId)->whereHas('type', fn ($q) => $q->whereName('Others'));
+        $completed += $baseQuery->whereHas('otherBankPaymentVoucher')->count();
+        $pending += $baseQuery->doesntHave('otherBankPaymentVoucher')->count();
+
+        return [
+            'completed' => $completed,
+            'pending' => $pending,
+        ];
     }
 }

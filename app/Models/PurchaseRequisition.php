@@ -2,15 +2,15 @@
 
 namespace App\Models;
 
+use App\Traits\CompanyFilterTrait;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use App\Traits\CompanyFilterTrait;
 
 class PurchaseRequisition extends Model
 {
-    use softDeletes,CompanyFilterTrait;
-    
-    protected $guarded=[];
+    use CompanyFilterTrait,softDeletes;
+
+    protected $guarded = [];
 
     public function project()
     {
@@ -29,39 +29,49 @@ class PurchaseRequisition extends Model
 
     public function purchaseRequisitionItems()
     {
-        return $this->hasMany(PurchaseRequisitionItem::class, 'purchase_requisition_id','id');
+        return $this->hasMany(PurchaseRequisitionItem::class, 'purchase_requisition_id', 'id');
     }
 
     public function purchaseRequisitionSites()
     {
-        return $this->hasMany(PurchaseRequisitionSite::class, 'purchase_requisition_id','id');
+        return $this->hasMany(PurchaseRequisitionSite::class, 'purchase_requisition_id', 'id');
     }
-
 
     public function purchaseVoucher()
     {
         return $this->hasOne(PurchaseVoucher::class, 'purchase_requisition_id', 'id');
     }
 
-    public function otherBankPaymentVoucher(){
+    public function otherBankPaymentVoucher()
+    {
         return $this->hasOne(OtherBankPayment::class, 'purchase_requisition_id', 'id');
+    }
+
+    public function bankTransferVouchers()
+    {
+        return $this->hasMany(BankTransferVoucher::class, 'purchase_requisition_id', 'id');
     }
 
     public function purchaseOrder()
     {
-        return $this->belongsTo(PurchaseOrder::class, 'purchase_order_id','id');
+        return $this->belongsTo(PurchaseOrder::class, 'purchase_order_id', 'id');
     }
+
     public function approvedBy()
     {
-        return $this->belongsTo(User::class,'approved_by_id','id');
+        return $this->belongsTo(User::class, 'approved_by_id', 'id');
     }
+
     public function createdBy()
     {
-        return $this->belongsTo(User::class,'created_by_id','id');
+        return $this->belongsTo(User::class, 'created_by_id', 'id');
     }
-    public function attachment(){
-        return $this->morphOne(Image::class,'imageable');
+
+    public function attachment()
+    {
+        return $this->morphOne(Image::class, 'imageable');
     }
+
     public function reason()
     {
         return $this->morphOne(Reason::class, 'reasonable');
