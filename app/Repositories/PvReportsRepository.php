@@ -229,7 +229,6 @@ class PvReportsRepository implements PvReportsRepositoryInterface
 
     public function accountPayableOverDueInvoices(array $data): mixed
     {
-        // Define the common filter for overdue vouchers
         $overdueFilter = function ($query) {
             $query->where('status', 'POSTED')
                 ->whereColumn('total_amount', '!=', 'paid_amount')
@@ -237,25 +236,22 @@ class PvReportsRepository implements PvReportsRepositoryInterface
                     $q->where(function ($subQuery) {
                         $subQuery->whereHas('vendor', function ($vendorQuery) {
                             $vendorQuery->where('credit_days', '>', 0);
-                        })
-                            ->whereRaw('DATE_ADD(purchase_vouchers.date, INTERVAL (SELECT credit_days FROM chart_of_accounts WHERE id = purchase_vouchers.vendor_account_id) DAY) < CURDATE()');
+                        })->whereRaw('DATE_ADD(purchase_vouchers.date, INTERVAL (SELECT credit_days FROM chart_of_accounts WHERE id = purchase_vouchers.vendor_account_id) DAY) < CURDATE()');
                     })->orWhere(function ($subQuery) {
                         $subQuery->whereHas('vendor', function ($vendorQuery) {
                             $vendorQuery->where('credit_days', '<=', 0)
                                 ->orWhereNull('credit_days');
-                        })
-                            ->whereDate('date', '<', now()->format('Y-m-d'));
+                        })->whereDate('date', '<', now()->format('Y-m-d'));
                     });
                 });
         };
 
         $records = ChartOfAccount::CompanyFilter()
             ->where('account_type', 'PAYABLE_ACCOUNT')
-            ->when(! empty($data['vendor_account_id']), function ($query) use ($data) {
-                $query->where('id', $data['vendor_account_id']);
+            ->when(! empty($data['vendor_account_ids']), function ($query) use ($data) {
+                $query->where('id', $data['vendor_account_ids']);
             })
             ->whereHas('purchaseVoucher', $overdueFilter)
-            // Correct withSum syntax without aliasing in the column parameter
             ->withSum(['purchaseVoucher' => $overdueFilter], 'total_amount')
             ->withSum(['purchaseVoucher' => $overdueFilter], 'paid_amount')
             ->with([
