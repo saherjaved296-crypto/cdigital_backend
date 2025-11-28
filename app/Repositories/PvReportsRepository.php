@@ -131,8 +131,8 @@ class PvReportsRepository implements PvReportsRepositoryInterface
 
         $records = ChartOfAccount::CompanyFilter()
             ->where('account_type', 'PAYABLE_ACCOUNT')
-            ->when(! empty($data['vendor_account_id']), function ($query) use ($data) {
-                $query->where('id', $data['vendor_account_id']);
+            ->when(! empty($data['vendor_account_ids']), function ($query) use ($data) {
+                $query->whereIn('id', $data['vendor_account_ids']);
             })
             ->whereHas('purchaseVoucher', $purchaseVoucherFilter)
             ->with([
