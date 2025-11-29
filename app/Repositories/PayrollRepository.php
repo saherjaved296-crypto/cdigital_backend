@@ -341,11 +341,16 @@ class PayrollRepository implements PayrollRepositoryInterface
             $totalGrossSalary = (float) $payroll->payrollItems->sum('gross_salary') - (float) $payroll->payrollItems->sum('leave_without_pay_amount');
             $totalOvertime = (float) $payroll->payrollItems->sum('overtime');
 
-            // Transactions to credits
+            // Transactions to be credited
             $totalDeductions = (float) $payroll->payrollItems->sum('deductions') - (float) $payroll->payrollItems->sum('leave_without_pay_amount');
             $totalNetPay = (float) $payroll->payrollItems->sum('net_pay');
 
-            if (($totalGrossSalary + $totalOvertime) != ($totalDeductions + $totalNetPay)) {
+            // Rounding float values to two decimal, otherwise comparision may
+            // fail sometime due to long percision of float values
+            $debits = round($totalGrossSalary + $totalOvertime, 2);
+            $credits = round($totalDeductions + $totalNetPay, 2);
+
+            if ($debits !== $credits) {
                 throw new Exception('Debit and Credit amounts must be equal.', 422);
             }
 
