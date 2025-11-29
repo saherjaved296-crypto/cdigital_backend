@@ -22,9 +22,10 @@ class PurchaseVoucherJournalRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'type'=>'required',
-            'from_date'=>'nullable',
-            'to_date'=>'nullable',
+            'type' => 'required',
+            'from_date' => 'nullable',
+            'to_date' => 'nullable',
+            'purchase_voucher_ids' => ['nullable', 'array'],
         ];
     }
 }

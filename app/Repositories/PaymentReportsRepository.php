@@ -60,7 +60,7 @@ class PaymentReportsRepository implements PaymentReportsRepositoryInterface
                 $query->whereBankAccountId($filters['bank_account_id']);
             })
             ->when($filters['filterBy'] === 'Supplier', function ($query) use ($filters) {
-                $query->whereVendorAccountId($filters['vendor_account_id']);
+                $query->whereIn('vendor_account_id', $filters['vendor_account_ids']);
             })
             ->with(['bankChartOfAccount:id,name', 'transaction' => function ($query) {
                 $query->with(['transaction_detail' => function ($q) {
@@ -129,7 +129,6 @@ class PaymentReportsRepository implements PaymentReportsRepositoryInterface
     {
         $filters = ['filterBy' => 'Supplier', ...$data];
         $vendorBankPayments = $this->getVendorBankPayments($filters);
-        // $otherBankPayments = $this->getOtherBankPayments($filters);
 
         $reportData = collect([
             'vendorBankPayments' => $vendorBankPayments,
