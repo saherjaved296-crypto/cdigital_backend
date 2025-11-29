@@ -22,10 +22,10 @@ class PaymentReportSupplierWise extends FormRequest
     public function rules(): array
     {
         return [
-            'type'=>'required',
-            'from_date'=>'nullable',
-            'to_date'=>'nullable',
-            'vendor_account_id'=>'required|numeric',
+            'type' => 'required',
+            'from_date' => 'nullable',
+            'to_date' => 'nullable',
+            'vendor_account_ids' => 'required|array',
         ];
     }
 }
