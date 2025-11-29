@@ -8,14 +8,15 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Allowance extends Model
 {
-    use softDeletes,CompanyFilterTrait;
-    protected $guarded=[];
+    use CompanyFilterTrait,softDeletes;
 
-    //
+    protected $guarded = [];
+
+    protected $casts = ['exclude_from_income_tax' => 'boolean'];
 
     public function frequancy()
     {
-        return $this->belongsTo(Type::class, 'frequancy_id','id')->whereNotNull('parent_id');
+        return $this->belongsTo(Type::class, 'frequancy_id', 'id')->whereNotNull('parent_id');
     }
 
     public function employeeAllowances()
