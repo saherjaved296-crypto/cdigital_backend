@@ -5,6 +5,8 @@ namespace App\Repositories;
 use App\Models\Role;
 use App\Models\User;
 use App\Repositories\Interfaces\UserRepositoryInterface;
+use App\Services\Base64FileUploader;
+use Illuminate\Support\Facades\Hash;
 
 class UserRepository implements UserRepositoryInterface
 {
@@ -18,9 +20,9 @@ class UserRepository implements UserRepositoryInterface
     public function all($itemsPerPage = 10, $search = '')
     {
         return $this->model
-        ->when($search, function ($query) use ($search) {
-            $query->where('name', 'LIKE', "%{$search}%");
-        })->with('roles','company')->latest()->paginate($itemsPerPage);
+            ->when($search, function ($query) use ($search) {
+                $query->where('name', 'LIKE', "%{$search}%");
+            })->with('roles', 'company')->latest()->paginate($itemsPerPage);
     }
 
     public function find($id)
@@ -33,6 +35,7 @@ class UserRepository implements UserRepositoryInterface
         $role = Role::find($data['role_id']);
         $user = $this->model->create($data);
         $user->assignRole($role->name);
+
         return $user;
     }
 
@@ -40,6 +43,7 @@ class UserRepository implements UserRepositoryInterface
     {
         $model = $this->model->findOrFail($id);
         $model->update($data);
+
         return $model;
     }
 
@@ -47,6 +51,39 @@ class UserRepository implements UserRepositoryInterface
     {
         $model = $this->model->findOrFail($id);
         $model->delete();
+
         return $model;
+    }
+
+    public function updateAccount(User $user, array $data)
+    {
+        $user->update([
+            'name' => $data['name'],
+            'phone' => $data['phone'],
+        ]);
+
+        return $user;
+    }
+
+    public function updateAvatar(User $user, array $data)
+    {
+        // if (! empty(request()->attachment)) {
+        //     $uploader = new Base64FileUploader;
+        //     $file = $uploader->upload(request()->attachment, 'purchases/requisitions');
+
+        //     $purchaseRequisition->attachment()->create([
+        //         'name' => $file['name'],
+        //         'url' => $file['url'],
+        //     ]);
+        // }
+    }
+
+    public function updatePassword(User $user, array $data)
+    {
+        $user->update([
+            'password' => Hash::make($data['password']),
+        ]);
+
+        return $user;
     }
 }
