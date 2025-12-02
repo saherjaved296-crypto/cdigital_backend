@@ -26,6 +26,9 @@ class User extends Authenticatable
         'password',
         'username',
         'company_id',
+        'first_name',
+        'last_name',
+        'phone',
     ];
 
     /**
@@ -77,5 +80,23 @@ class User extends Authenticatable
     public function transactions()
     {
         return $this->hasMany(Transaction::class);
+    }
+
+    public function attachment()
+    {
+        return $this->morphOne(Image::class, 'imageable');
+    }
+
+    protected static function boot()
+    {
+        parent::boot();
+
+        static::creating(function ($model) {
+            $model->name = $model->first_name.' '.$model->last_name;
+        });
+
+        static::updating(function ($model) {
+            $model->name = $model->first_name.' '.$model->last_name;
+        });
     }
 }

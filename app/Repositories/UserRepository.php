@@ -58,7 +58,8 @@ class UserRepository implements UserRepositoryInterface
     public function updateAccount(User $user, array $data)
     {
         $user->update([
-            'name' => $data['name'],
+            'first_name' => $data['first_name'],
+            'last_name' => $data['last_name'],
             'phone' => $data['phone'],
         ]);
 
@@ -67,15 +68,15 @@ class UserRepository implements UserRepositoryInterface
 
     public function updateAvatar(User $user, array $data)
     {
-        // if (! empty(request()->attachment)) {
-        //     $uploader = new Base64FileUploader;
-        //     $file = $uploader->upload(request()->attachment, 'purchases/requisitions');
+        if (! empty(request()->attachment)) {
+            $uploader = new Base64FileUploader;
+            $file = $uploader->upload(request()->attachment, 'user-avatars');
 
-        //     $purchaseRequisition->attachment()->create([
-        //         'name' => $file['name'],
-        //         'url' => $file['url'],
-        //     ]);
-        // }
+            $user->attachment()->create([
+                'name' => $file['name'],
+                'url' => $file['url'],
+            ]);
+        }
     }
 
     public function updatePassword(User $user, array $data)

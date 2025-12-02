@@ -74,7 +74,8 @@ class UserController extends Controller
     public function updateAccount(User $user, Request $request)
     {
         $request->validate([
-            'name' => ['required', 'max:255'],
+            'first_name' => ['required', 'max:255'],
+            'last_name' => ['required', 'max:255'],
             'phone' => ['nullable', 'max:35'],
         ]);
         $result = $this->userRepository->updateAccount($user, $request->all());
@@ -86,11 +87,11 @@ class UserController extends Controller
     {
         $request->validate([
             'current_password' => ['required'],
-            'password' => ['required', 'confirmed'],
+            'password' => ['required', 'confirmed', 'min:8'],
         ]);
 
-        if (Hash::check($user->password, $request->current_password)) {
-            $result = $this->userRepository->updatePassword($user, $request->validated());
+        if (Hash::check($request->current_password, $user->password)) {
+            $result = $this->userRepository->updatePassword($user, $request->all());
 
             return ResponseHelper::success($result);
         } else {
