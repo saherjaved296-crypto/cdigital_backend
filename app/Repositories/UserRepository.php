@@ -6,7 +6,10 @@ use App\Models\Role;
 use App\Models\User;
 use App\Repositories\Interfaces\UserRepositoryInterface;
 use App\Services\Base64FileUploader;
+use Exception;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 
 class UserRepository implements UserRepositoryInterface
 {
@@ -57,13 +60,46 @@ class UserRepository implements UserRepositoryInterface
 
     public function updateAccount(User $user, array $data)
     {
-        $user->update([
-            'first_name' => $data['first_name'],
-            'last_name' => $data['last_name'],
-            'phone' => $data['phone'],
-        ]);
+        try {
+            DB::beginTransaction();
+            $user->update([
+                'first_name' => $data['first_name'],
+                'last_name' => $data['last_name'],
+                'phone' => $data['phone'],
+            ]);
 
-        return $user;
+            $base64 = request()->avatarImg;
+            $base64 = trim($base64);
+
+            if (! empty($base64)) {
+                $uploader = new Base64FileUploader;
+                $file = $uploader->upload($base64, 'user-avatars');
+
+                // Check if attachment exists
+                if ($user->attachment) {
+                    Storage::disk('public')->delete($user->attachment->name);
+
+                    // update existing attachment
+                    $user->attachment()->update([
+                        'name' => $file['name'],
+                        'url' => $file['url'],
+                    ]);
+                } else {
+                    // create new attachment
+                    $user->attachment()->create([
+                        'name' => $file['name'],
+                        'url' => $file['url'],
+                    ]);
+                }
+            }
+            DB::commit();
+
+            return $user;
+        } catch (Exception $ex) {
+            DB::rollBack();
+
+            throw $ex;
+        }
     }
 
     public function updateAvatar(User $user, array $data)

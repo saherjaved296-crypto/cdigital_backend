@@ -7,6 +7,7 @@ use App\Models\Company;
 use App\Models\Role;
 use App\Models\User;
 use App\Repositories\Interfaces\UserRepositoryInterface;
+use App\Rules\Base64Image;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 
@@ -77,6 +78,7 @@ class UserController extends Controller
             'first_name' => ['required', 'max:255'],
             'last_name' => ['required', 'max:255'],
             'phone' => ['nullable', 'max:35'],
+            'avatarImg' => ['nullable', new Base64Image(800)],
         ]);
         $result = $this->userRepository->updateAccount($user, $request->all());
 
@@ -97,16 +99,5 @@ class UserController extends Controller
         } else {
             return ResponseHelper::error('Current Password does not match', 500);
         }
-    }
-
-    public function updateAvatar(User $user, Request $request)
-    {
-        $request->validate([
-            'name' => ['required', 'max:255'],
-            'phone' => ['nullable', 'max:35'],
-        ]);
-        $result = $this->userRepository->updateAvatar($user, $request->validated());
-
-        return ResponseHelper::success($result);
     }
 }

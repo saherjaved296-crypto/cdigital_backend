@@ -394,7 +394,6 @@ Route::group(['prefix' => 'v1', 'middleware' => ['auth:sanctum']], function () {
     Route::controller(UserController::class)->group(function () {
         Route::post('update-password/{user}', 'updatePassword');
         Route::post('update-account/{user}', 'updateAccount');
-        Route::post('update-avatar/{user}', 'updateAvatar');
     });
 });
 

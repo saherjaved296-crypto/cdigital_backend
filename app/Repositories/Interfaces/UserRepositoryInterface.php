@@ -19,6 +19,4 @@ interface UserRepositoryInterface
     public function updatePassword(User $user, array $data);
 
     public function updateAccount(User $user, array $data);
-
-    public function updateAvatar(User $user, array $data);
 }
