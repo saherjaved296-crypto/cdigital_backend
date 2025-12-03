@@ -102,19 +102,6 @@ class UserRepository implements UserRepositoryInterface
         }
     }
 
-    public function updateAvatar(User $user, array $data)
-    {
-        if (! empty(request()->attachment)) {
-            $uploader = new Base64FileUploader;
-            $file = $uploader->upload(request()->attachment, 'user-avatars');
-
-            $user->attachment()->create([
-                'name' => $file['name'],
-                'url' => $file['url'],
-            ]);
-        }
-    }
-
     public function updatePassword(User $user, array $data)
     {
         $user->update([

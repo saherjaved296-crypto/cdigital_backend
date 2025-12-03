@@ -78,7 +78,7 @@ class UserController extends Controller
             'first_name' => ['required', 'max:255'],
             'last_name' => ['required', 'max:255'],
             'phone' => ['nullable', 'max:35'],
-            'avatarImg' => ['nullable', new Base64Image(800)],
+            'avatarImg' => ['nullable', new Base64Image(800)],  // file size in KB
         ]);
         $result = $this->userRepository->updateAccount($user, $request->all());
 
