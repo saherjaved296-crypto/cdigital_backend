@@ -4,6 +4,7 @@ namespace App\Repositories;
 
 use App\Models\Allowance;
 use App\Repositories\Interfaces\AllowanceRepositoryInterface;
+use Illuminate\Support\Facades\Log;
 
 class AllowanceRepository implements AllowanceRepositoryInterface
 {
@@ -16,8 +17,8 @@ class AllowanceRepository implements AllowanceRepositoryInterface
 
     public function all($itemsPerPage = 10, $search = '')
     {
-        // return ($search);
-        $status =  request()->get('status', '');
+        $status = request()->get('status', '');
+
         return $this->model
             ->CompanyFilter()
             ->when($search, function ($query) use ($search) {
@@ -25,16 +26,15 @@ class AllowanceRepository implements AllowanceRepositoryInterface
             })
             ->when($status, function ($query) use ($status) {
                 $query->where('status', $status);
-            })
-            ->with('frequancy')->latest()->paginate($itemsPerPage);
+            })->with('frequancy')->latest()->paginate($itemsPerPage);
     }
 
     public function find($id)
     {
         return [
-                'success' => true,
-                'data' =>$this->model->findOrFail($id)
-            ];
+            'success' => true,
+            'data' => $this->model->findOrFail($id),
+        ];
     }
 
     public function create(array $data)
@@ -55,6 +55,7 @@ class AllowanceRepository implements AllowanceRepositoryInterface
                 'salary_limit' => $data['salary_limit'],
                 'age_limit' => $data['age_limit'],
                 'amount_based_on' => $data['amount_based_on'],
+                'exclude_from_income_tax' => $data['exclude_from_income_tax'],
             ]);
 
             return [
@@ -72,8 +73,8 @@ class AllowanceRepository implements AllowanceRepositoryInterface
     public function update($id, array $data)
     {
         $allowance = $this->model->findOrFail($id);
-
-         try {
+        Log::info($data);
+        try {
             $allowance->update([
                 'frequancy_id' => $data['frequancy_id'],
                 'code' => $data['code'],
@@ -88,6 +89,7 @@ class AllowanceRepository implements AllowanceRepositoryInterface
                 'salary_limit' => $data['salary_limit'],
                 'age_limit' => $data['age_limit'],
                 'amount_based_on' => $data['amount_based_on'],
+                'exclude_from_income_tax' => $data['exclude_from_income_tax'],
             ]);
 
             return [
@@ -106,11 +108,14 @@ class AllowanceRepository implements AllowanceRepositoryInterface
     {
         $model = $this->model->findOrFail($id);
         $model->delete();
+
         return $model;
     }
 
-    public function getAllowances(){
+    public function getAllowances()
+    {
         $allowances = $this->model->CompanyFilter()->get();
+
         return [
             'success' => true,
             'data' => $allowances,
