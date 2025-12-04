@@ -5,12 +5,12 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Models\GlobalSetting;
+use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
-use App\Models\User;
-use Carbon\Carbon;
 
 class AuthenticatedSessionController extends Controller
 {
@@ -25,34 +25,35 @@ class AuthenticatedSessionController extends Controller
     /**
      * Handle an incoming authentication request.
      */
-    public function store(LoginRequest $request): RedirectResponse
+    public function store(LoginRequest $request)
     {
         $request->authenticate();
 
         $request->session()->regenerate();
 
-        return response()->json(['login successfully'],200);
+        return response()->json(['login successfully'], 200);
 
     }
 
-    public function getUser(Request $request){
-        // $user = $request->user()->with('company');
+    public function getUser(Request $request)
+    {
         $user = $request->user();
+        $user->load('attachment');
+
         $roles = $user->getRoleNames();
         $permissions = $user->getAllPermissions();
 
-        $globalSetting=GlobalSetting::first();
+        $globalSetting = GlobalSetting::first();
         $currentDate = now();
         $dateBeforeAccountingDays = $currentDate->copy()->subDays($globalSetting->accounting_days);
 
-        if($user && $user->company_id){
+        if ($user && $user->company_id) {
             $globalSetting = GlobalSetting::where('company_id', $user->company_id)->first();
             $dateBeforeAccountingDays = $currentDate->copy()->subDays($globalSetting->accounting_days);
         }
 
-
         // Transform permissions into abilityRules
-        if($user->hasRole('Super Admin') || $user->hasRole('Admin') || $user->hasRole('Company Admin')){
+        if ($user->hasRole('Super Admin') || $user->hasRole('Admin') || $user->hasRole('Company Admin')) {
             $abilityRules = [
                 [
                     'action' => 'manage',
@@ -60,9 +61,10 @@ class AuthenticatedSessionController extends Controller
                 ],
 
             ];
-        }else{
+        } else {
             $abilityRules = collect($permissions)->map(function ($permission) {
                 $parts = explode('-', $permission->name, 2);
+
                 return [
                     'action' => $parts[0] ?? '',
                     'subject' => ucfirst($parts[1] ?? ''),
@@ -72,22 +74,12 @@ class AuthenticatedSessionController extends Controller
         $user->globalSetting = $globalSetting;
         $user->dateBeforeAccountingDays = $dateBeforeAccountingDays;
 
-        // $abilityRules = [
-        //     [
-        //         'action' => 'manage',
-        //         'subject' => 'all',
-        //     ],
-
-        // ];
-
-
         return response()->json([
             'user' => $user,
             'roles' => $roles,
-            'companyData'=>$user->company,
+            'companyData' => $user->company,
             'abilityRules' => $abilityRules,
         ], 200);
-
 
     }
 
@@ -99,7 +91,7 @@ class AuthenticatedSessionController extends Controller
         ]);
 
         if (Auth::attempt($credentials)) {
-            $user = User::where('email',$request->email)->first();
+            $user = User::where('email', $request->email)->first();
             if (! $token = Auth::attempt($credentials, ['exp' => Carbon::now()->addDays(365)->timestamp])) {
                 return response()->json(['error' => 'Unauthorized'], 401);
             }
@@ -107,12 +99,13 @@ class AuthenticatedSessionController extends Controller
             $permissions = $user->getAllPermissions();
 
             $token = $user->createToken('cdigital_accounts')->plainTextToken;
+
             return response()->json([
-                'token'=>$token,
-                'user'=>$user,
-                'roles'=>$roles,
-                'permissionss'=>$permissions,
-            ],200);
+                'token' => $token,
+                'user' => $user,
+                'roles' => $roles,
+                'permissionss' => $permissions,
+            ], 200);
         }
 
         return response()->json(['message' => 'Invalid credentials'], 401);
@@ -135,6 +128,7 @@ class AuthenticatedSessionController extends Controller
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
+
         return response()->json(['message' => 'Logged out successfully']);
     }
 }

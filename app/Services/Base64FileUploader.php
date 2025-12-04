@@ -1,8 +1,9 @@
 <?php
+
 namespace App\Services;
 
-use Illuminate\Support\Facades\Storage;
 use Exception;
+use Illuminate\Support\Facades\Storage;
 
 class Base64FileUploader
 {
@@ -17,32 +18,45 @@ class Base64FileUploader
     public function upload(?string $base64, string $directory = 'uploads'): array
     {
         if (empty($base64)) {
-            throw new Exception("No file data provided.");
+            throw new Exception('No file data provided.');
         }
 
-        if (!preg_match('/^data:(.*);base64,/', $base64, $matches)) {
-            throw new Exception("Invalid base64 format");
+        // Original
+        // if (! preg_match('/^data:(.*);base64,/', $base64, $matches)) {
+        //     throw new Exception('Invalid base64 format');
+        // }
+
+        // changed but failed
+        // if (! preg_match('/^data:[a-zA-Z0-9\/.+-]+;base64,/', trim($base64), $matches)) {
+        //     throw new Exception('Invalid base64 format');
+        // }
+
+        // this is working now
+        if (preg_match('/^data:([^;]+);base64,/', $base64, $matches)) {
+            $fileType = $matches[1];
+        } else {
+            throw new Exception('Invalid base64 format');
         }
 
-        $mime = $matches[1];
+        $mime = $fileType;
         $base64Data = substr($base64, strpos($base64, ',') + 1);
         $decodedData = base64_decode($base64Data);
 
         if ($decodedData === false) {
-            throw new Exception("Base64 decode failed");
+            throw new Exception('Base64 decode failed');
         }
 
-        if (!array_key_exists($mime, $this->mimeToExtension)) {
+        if (! array_key_exists($mime, $this->mimeToExtension)) {
             throw new Exception("Unsupported file type: $mime");
         }
 
         $extension = $this->mimeToExtension[$mime];
-        $filename = uniqid() . '.' . $extension;
+        $filename = uniqid().'.'.$extension;
 
         $filePath = "$directory/$filename";
         Storage::disk('public')->put($filePath, $decodedData);
 
-        $url = request()->getSchemeAndHttpHost() . "/storage/$filePath";
+        $url = request()->getSchemeAndHttpHost()."/storage/$filePath";
 
         return [
             'name' => $filePath,
