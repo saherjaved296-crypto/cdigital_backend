@@ -67,12 +67,6 @@ Route::resource('user', UserController::class);
 Route::get('/get-companies', [UserController::class, 'getCompanies']);
 Route::get('/get-roles', [UserController::class, 'getRoles']);
 
-// Purchase Requisition
-// Route::get('/purchase-requisition', [PurchaseRequisitionController::class, 'index'])->name('purchase-requisition.index');
-// Route::get('/purchase-requisition/{id}', [PurchaseRequisitionController::class, 'show'])->name('purchase-requisition.show');
-// Route::post('/purchase-requisition/store', [PurchaseRequisitionController::class, 'store'])->name('purchase-requisition.store');
-// Route::put('/purchase-requisition/{id}/update', [PurchaseRequisitionController::class, 'update'])->name('purchase-requisition.update');
-// Route::delete('/purchase-requisition/{id}/delete', [PurchaseRequisitionController::class, 'destroy'])->name('purchase-requisition.destroy');
 Route::get('get_child_types/{parent_type_name}', [TypeController::class, 'getChildType']);
 Route::resource('tax', TaxController::class);
 
@@ -395,6 +389,12 @@ Route::group(['prefix' => 'v1', 'middleware' => ['auth:sanctum']], function () {
     Route::get('get-top-ten-custommer-invoice-over-credit-limit', [CustomerInvoicesReportController::class, 'getTopTenCustomerOverCreditLimmitInvoices']);
 
     Route::get('get-bank-payment-journal', [CustomerInvoicesReportController::class, 'getBankPaymentJournal']);
+
+    // User Profile routes
+    Route::controller(UserController::class)->group(function () {
+        Route::post('update-password/{user}', 'updatePassword');
+        Route::post('update-account/{user}', 'updateAccount');
+    });
 });
 
 require __DIR__.'/dashboard.php';
