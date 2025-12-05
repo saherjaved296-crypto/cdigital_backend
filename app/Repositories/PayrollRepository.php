@@ -614,7 +614,7 @@ class PayrollRepository implements PayrollRepositoryInterface
                 ->whereDepartmentId($data['department_id']);
         })->with('payrollItems', function ($subQuery) use ($data) {
             $subQuery->whereIn('employee_id', $data['employee_ids']);
-        })->get();
+        })->first();
 
         return [
             'data' => $payrolls,
