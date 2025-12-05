@@ -94,4 +94,21 @@ class PayrollController extends Controller
 
         return ResponseHelper::error($result['message'], 400);
     }
+
+    public function getPayslips(Request $request)
+    {
+        $request->validate([
+            'period' => ['required'],
+            'department_id' => ['required'],
+            'employee_ids' => ['required', 'array', 'min:1'],
+        ]);
+
+        $result = $this->payrollRepository->payslips($request->all());
+
+        if ($result['success'] == true) {
+            return ResponseHelper::success($result['data'], 200);
+        }
+
+        return ResponseHelper::error($result['message'], 400);
+    }
 }

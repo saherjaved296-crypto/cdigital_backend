@@ -21,4 +21,6 @@ interface PayrollRepositoryInterface
     public function unpost($id);
 
     public function reject($id, $reason);
+
+    public function payslips(array $data);
 }

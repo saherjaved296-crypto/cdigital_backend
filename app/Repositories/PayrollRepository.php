@@ -445,7 +445,6 @@ class PayrollRepository implements PayrollRepositoryInterface
                 ];
             }
 
-            Log::info($payrollDeductions);
             collect($payrollDeductions)->each(function ($deduction, $key) use (&$jvData) {
                 if ($deduction['sum'] > 0) {
 
@@ -606,5 +605,21 @@ class PayrollRepository implements PayrollRepositoryInterface
                 'error' => $ex->getMessage(),
             ];
         }
+    }
+
+    public function payslips(array $data)
+    {
+        $payrolls = Payroll::where(function ($query) use ($data) {
+            $query->wherePeriod($data['period'])
+                ->whereDepartmentId($data['department_id']);
+        })->with('payrollItems', function ($subQuery) use ($data) {
+            $subQuery->whereIn('employee_id', $data['employee_ids']);
+        })->get();
+
+        return [
+            'data' => $payrolls,
+            'success' => true,
+            'message' => 'Payslip data received',
+        ];
     }
 }
