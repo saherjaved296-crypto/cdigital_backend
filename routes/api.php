@@ -308,6 +308,7 @@ Route::group(['prefix' => 'v1', 'middleware' => ['auth:sanctum']], function () {
         Route::post('post-payroll/{id}', 'postPayroll');
         Route::post('unpost-payroll/{id}', 'unPostPayroll');
         Route::post('reject-payroll/{id}', 'rejectPayroll');
+        Route::get('get-payslips', 'getPayslips');
     });
     Route::resource('payroll-settings', PayrollSettingController::class);
 

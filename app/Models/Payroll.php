@@ -35,4 +35,9 @@ class Payroll extends Model
     {
         return $this->hasMany(PayrollItem::class, 'payroll_id', 'id');
     }
+
+    public function journalVoucher()
+    {
+        return $this->belongsTo(JournalVoucher::class);
+    }
 }

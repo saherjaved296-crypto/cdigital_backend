@@ -2,15 +2,15 @@
 
 namespace App\Repositories;
 
-use App\Models\Transaction;
 use App\Models\JournalVoucher;
-use App\Models\TransactionDetail;
 use App\Models\JournalVoucherItem;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
+use App\Models\Transaction;
+use App\Models\TransactionDetail;
+use App\Repositories\Interfaces\JournalVoucherRepositoryInterface;
 use App\Services\Base64FileUploader;
 use Illuminate\Support\Facades\Auth;
-use App\Repositories\Interfaces\JournalVoucherRepositoryInterface;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class JournalVoucherRepository implements JournalVoucherRepositoryInterface
 {
@@ -23,7 +23,8 @@ class JournalVoucherRepository implements JournalVoucherRepositoryInterface
 
     public function all($type, $itemsPerPage, $search)
     {
-        $status =  request()->get('status', '');
+        $status = request()->get('status', '');
+
         return $this->model
             ->CompanyFilter()
             ->where('type', $type)
@@ -31,7 +32,7 @@ class JournalVoucherRepository implements JournalVoucherRepositoryInterface
                 $query->where('code', 'LIKE', "%{$search}%");
             })
             ->when($status, function ($query) use ($status) {
-                    $query->where('status', $status);
+                $query->where('status', $status);
             })
             ->with('attachment', 'reason')->latest()->paginate($itemsPerPage);
     }
@@ -44,28 +45,55 @@ class JournalVoucherRepository implements JournalVoucherRepositoryInterface
                 'journalVoucherItems.chartOfAccount',
                 'attachment',
                 'createdBy',
-                'approvedBy'
+                'approvedBy',
             ]
         )
-        ->when(is_numeric($id), function ($query) use ($id) {
-            $query->where('id', $id);
-        })
-        ->when($searchCode, function ($query) use ($searchCode) {
-            $query->where('code', $searchCode);
-        })
-        ->first();
-        
-        if(!$journalVoucher){
+            ->when(is_numeric($id), function ($query) use ($id) {
+                $query->where('id', $id);
+            })
+            ->when($searchCode, function ($query) use ($searchCode) {
+                $query->where('code', $searchCode);
+            })
+            ->first();
+
+        if ($journalVoucher) {
+
+            $groupedVoucherItems = [];
+
+            $groupedItemsByType = $journalVoucher->journalVoucherItems->groupBy('type');    // CREDIT or DEBIT
+
+            foreach ($groupedItemsByType as $type => $items) {
+
+                $grouped = $items
+                    ->groupBy(function ($item) {
+                        return optional($item->chartOfAccount->parent)->name;
+                    })
+                    ->map(function ($itemsGroupedByParent, $parentName) {
+                        return [
+                            'account_name' => $parentName,
+                            'account_number' => $itemsGroupedByParent->first()->chartOfAccount?->parent?->account_number,
+                            'amount' => $itemsGroupedByParent->sum('amount'),
+                            'items' => $itemsGroupedByParent,
+                        ];
+                    })
+                    ->values();
+
+                $groupedVoucherItems[$type] = $grouped;
+            }
+            $journalVoucher->groupedVoucherItems = $groupedVoucherItems;
+        }
+
+        if (! $journalVoucher) {
             return [
-            'success' => false,
-            'message' => 'Journal Voucher not found.'
+                'success' => false,
+                'message' => 'Journal Voucher not found.',
             ];
         }
+
         return [
-                'success' => true,
-                'data' => $journalVoucher
+            'success' => true,
+            'data' => $journalVoucher,
         ];
-        
     }
 
     public function create($type, array $data)
@@ -82,47 +110,46 @@ class JournalVoucherRepository implements JournalVoucherRepositoryInterface
                 'date' => formatDateYmd($data['date']),
                 'refrence_number' => $data['refrence_number'],
                 'type' => $data['type'],
-                'description'          => $data['description'],
-                'project_id'          => $data['project_id'],
-                'created_by_id'    => Auth::id(),
-                'updated_by_id'    => Auth::id(),
-                'created_at'       => now(),
-                'updated_at'       => now(),
+                'description' => $data['description'],
+                'project_id' => $data['project_id'],
+                'created_by_id' => Auth::id(),
+                'updated_by_id' => Auth::id(),
+                'created_at' => now(),
+                'updated_at' => now(),
             ]);
 
-            if (!empty(request()->attachment)) {
-                $uploader = new Base64FileUploader();
+            if (! empty(request()->attachment)) {
+                $uploader = new Base64FileUploader;
                 $file = $uploader->upload(request()->attachment, 'gl/journal-vouchers');
 
-              $JournalVoucher->attachment()->create([
+                $JournalVoucher->attachment()->create([
                     'name' => $file['name'],
                     'url' => $file['url'],
                 ]);
             }
 
-
             // Prepare Journal Voucher Items for Bulk Insert
             $items = [];
 
-            if (!empty($data['accounts'])) {
+            if (! empty($data['accounts'])) {
                 foreach ($data['accounts'] as $item) {
-                    if (!empty($item['debit_amount'])) {
+                    if (! empty($item['debit_amount'])) {
                         $items[] = [
                             'journal_voucher_id' => $JournalVoucher->id,
-                            'account_id'         => $item['account_id'],
-                            'amount'             => $item['debit_amount'],
-                            'type'               => 'DEBIT',
-                            'created_by_id'      => Auth::id(),
-                            'updated_by_id'      => Auth::id(),
+                            'account_id' => $item['account_id'],
+                            'amount' => $item['debit_amount'],
+                            'type' => 'DEBIT',
+                            'created_by_id' => Auth::id(),
+                            'updated_by_id' => Auth::id(),
                         ];
-                    } elseif (!empty($item['credit_amount'])) {
+                    } elseif (! empty($item['credit_amount'])) {
                         $items[] = [
                             'journal_voucher_id' => $JournalVoucher->id,
-                            'account_id'         => $item['account_id'],
-                            'amount'             => $item['credit_amount'],
-                            'type'               => 'CREDIT',
-                            'created_by_id'      => Auth::id(),
-                            'updated_by_id'      => Auth::id(),
+                            'account_id' => $item['account_id'],
+                            'amount' => $item['credit_amount'],
+                            'type' => 'CREDIT',
+                            'created_by_id' => Auth::id(),
+                            'updated_by_id' => Auth::id(),
                         ];
                     }
                 }
@@ -130,11 +157,11 @@ class JournalVoucherRepository implements JournalVoucherRepositoryInterface
                 JournalVoucherItem::insert($items);
             }
 
-
             DB::commit();
+
             return [
                 'success' => true,
-                'journalVoucher' => $JournalVoucher
+                'journalVoucher' => $JournalVoucher,
             ];
         } catch (\Exception $e) {
             DB::rollBack();
@@ -154,17 +181,17 @@ class JournalVoucherRepository implements JournalVoucherRepositoryInterface
                 'date' => formatDateYmd($data['date']),
                 'refrence_number' => $data['refrence_number'],
                 'type' => $data['type'],
-                'description'          => $data['description'],
-                'project_id'          => $data['project_id'],
-                'updated_by_id'    => Auth::id(),
-                'updated_at'       => now(),
+                'description' => $data['description'],
+                'project_id' => $data['project_id'],
+                'updated_by_id' => Auth::id(),
+                'updated_at' => now(),
             ]);
 
-            if (!empty(request()->attachment)) {
-                $uploader = new Base64FileUploader();
+            if (! empty(request()->attachment)) {
+                $uploader = new Base64FileUploader;
                 $file = $uploader->upload(request()->attachment, 'gl/journal-vouchers');
 
-              // Check if attachment exists
+                // Check if attachment exists
                 if ($journalVoucher->attachment) {
                     // update existing attachment
                     $journalVoucher->attachment()->update([
@@ -183,28 +210,28 @@ class JournalVoucherRepository implements JournalVoucherRepositoryInterface
             // Prepare Journal Voucher Items for Bulk Insert
             $items = [];
 
-            if (!empty($data['accounts'])) {
+            if (! empty($data['accounts'])) {
 
                 JournalVoucherItem::where('journal_voucher_id', $journalVoucher->id)->delete();
 
                 foreach ($data['accounts'] as $item) {
-                    if (!empty($item['debit_amount'])) {
+                    if (! empty($item['debit_amount'])) {
                         $items[] = [
                             'journal_voucher_id' => $journalVoucher->id,
-                            'account_id'         => $item['account_id'],
-                            'amount'             => $item['debit_amount'],
-                            'type'               => 'DEBIT',
-                            'created_by_id'      => Auth::id(),
-                            'updated_by_id'      => Auth::id(),
+                            'account_id' => $item['account_id'],
+                            'amount' => $item['debit_amount'],
+                            'type' => 'DEBIT',
+                            'created_by_id' => Auth::id(),
+                            'updated_by_id' => Auth::id(),
                         ];
-                    } elseif (!empty($item['credit_amount'])) {
+                    } elseif (! empty($item['credit_amount'])) {
                         $items[] = [
                             'journal_voucher_id' => $journalVoucher->id,
-                            'account_id'         => $item['account_id'],
-                            'amount'             => $item['credit_amount'],
-                            'type'               => 'CREDIT',
-                            'created_by_id'      => Auth::id(),
-                            'updated_by_id'      => Auth::id(),
+                            'account_id' => $item['account_id'],
+                            'amount' => $item['credit_amount'],
+                            'type' => 'CREDIT',
+                            'created_by_id' => Auth::id(),
+                            'updated_by_id' => Auth::id(),
                         ];
                     }
                 }
@@ -213,9 +240,10 @@ class JournalVoucherRepository implements JournalVoucherRepositoryInterface
             }
 
             DB::commit();
+
             return [
                 'success' => true,
-                'journalVoucher' => $journalVoucher
+                'journalVoucher' => $journalVoucher,
             ];
         } catch (\Exception $e) {
             DB::rollBack();
@@ -225,9 +253,10 @@ class JournalVoucherRepository implements JournalVoucherRepositoryInterface
 
     public function delete($type, $id)
     {
-        Log::info($type . $id);
+        Log::info($type.$id);
         $model = $this->model->findOrFail($id);
         $model->delete();
+
         return $model;
     }
 
@@ -237,19 +266,21 @@ class JournalVoucherRepository implements JournalVoucherRepositoryInterface
 
             $journalVoucher = $this->model->where('id', $id)->with(['journalVoucherItems'])->first();
 
-            $total_debit = (float) collect($journalVoucher->journalVoucherItems)
+            $total_debit = collect($journalVoucher->journalVoucherItems)
                 ->where('type', 'DEBIT')
                 ->sum('amount');
 
-            $total_credit = (float) collect($journalVoucher->journalVoucherItems)
+            $total_credit = collect($journalVoucher->journalVoucherItems)
                 ->where('type', 'CREDIT')
                 ->sum('amount');
 
+            if (round($total_debit, 2) !== round($total_credit, 2)) {
+                Log::info(sprintf('%.20F', $total_debit));
+                Log::info(sprintf('%.20F', $total_credit));
 
-            if ($total_debit != $total_credit) {
                 return [
                     'success' => false,
-                    'message' => "Debit amount and Credit amount must be equal."
+                    'message' => 'Debit amount and Credit amount must be equal.',
                 ];
             }
             DB::beginTransaction();
@@ -265,10 +296,9 @@ class JournalVoucherRepository implements JournalVoucherRepositoryInterface
                 'transactionable_id' => $journalVoucher->id,
                 'transactionable_type' => JournalVoucher::class,
                 'date' => $journalVoucher->date,
-                'created_by_id'    => Auth::id(),
-                'updated_by_id'    => Auth::id(),
+                'created_by_id' => Auth::id(),
+                'updated_by_id' => Auth::id(),
             ]);
-
 
             // items transaction
             foreach ($journalVoucher->journalVoucherItems as $item) {
@@ -282,11 +312,11 @@ class JournalVoucherRepository implements JournalVoucherRepositoryInterface
                 ]);
             }
 
-
             DB::commit();
+
             return [
                 'success' => true,
-                'journalVoucher' => $journalVoucher
+                'journalVoucher' => $journalVoucher,
             ];
         } catch (\Exception $e) {
             DB::rollBack();
@@ -294,14 +324,16 @@ class JournalVoucherRepository implements JournalVoucherRepositoryInterface
         }
     }
 
-    public function getJournalVouchers(){
-        $journalVouchers = $this->model->CompanyFilter()->where('status','POSTED')->get();
-        if(!$journalVouchers){
+    public function getJournalVouchers()
+    {
+        $journalVouchers = $this->model->CompanyFilter()->where('status', 'POSTED')->get();
+        if (! $journalVouchers) {
             return [
-            'success' => false,
-            'message' => 'Journal Vouchers not found.'
+                'success' => false,
+                'message' => 'Journal Vouchers not found.',
             ];
         }
+
         return [
             'success' => true,
             'data' => $journalVouchers,

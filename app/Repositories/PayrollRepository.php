@@ -5,10 +5,11 @@ namespace App\Repositories;
 use App\Models\Allowance;
 use App\Models\ChartOfAccount;
 use App\Models\Employee;
+use App\Models\JournalVoucher;
 use App\Models\Payroll;
 use App\Models\PayrollItem;
+use App\Models\Projects;
 use App\Models\Transaction;
-use App\Models\TransactionDetail;
 use App\Repositories\Interfaces\PayrollRepositoryInterface;
 use Exception;
 use Illuminate\Support\Facades\Auth;
@@ -39,6 +40,7 @@ class PayrollRepository implements PayrollRepositoryInterface
             ->with([
                 'reason:id,reasonable_id,reasonable_type,reason',
                 'department:id,name',
+                'journalVoucher:id,code',
             ])->latest()->paginate($itemsPerPage);
     }
 
@@ -51,6 +53,7 @@ class PayrollRepository implements PayrollRepositoryInterface
         $payroll = $this->model->with([
             'company',
             'department',
+            'journalVoucher:id,code',
             'payrollItems.employee.employeeDetail.jobTitle',
         ])->findOrFail($id);
 
@@ -70,6 +73,7 @@ class PayrollRepository implements PayrollRepositoryInterface
             'payroll' => [
                 'company_name' => $payroll->company?->full_name,
                 'department' => $payroll->department,
+                'journalVoucher' => $payroll->journalVoucher,
                 'code' => $payroll->code,
                 'status' => $payroll->status,
                 'department_id' => $payroll->department_id,
@@ -269,7 +273,6 @@ class PayrollRepository implements PayrollRepositoryInterface
         return [
             'success' => true,
             'data' => [
-                // 'employees_list' => $employees,
                 'allowance_headings' => $allowances,
                 'deduction_headings' => $deductions,
                 'payroll' => [
@@ -299,7 +302,7 @@ class PayrollRepository implements PayrollRepositoryInterface
             })->first();
 
             if (! $grossSalaryAccount) {
-                throw new Exception('No A/c found to Debit the Gross salary and LWOP.', 422);
+                throw new Exception('No A/c found with category name [Staff Salary].', 422);
             }
 
             $overtimeAccount = ChartOfAccount::whereHas('accountCategory', function ($q) {
@@ -307,7 +310,7 @@ class PayrollRepository implements PayrollRepositoryInterface
             })->first();
 
             if (! $overtimeAccount) {
-                throw new Exception('No A/c found to Debit the Overtime.', 422);
+                throw new Exception('No A/c found with category name [Overtime].', 422);
             }
 
             $incomeTaxAccount = ChartOfAccount::whereHas('accountCategory', function ($q) {
@@ -315,7 +318,7 @@ class PayrollRepository implements PayrollRepositoryInterface
             })->first();
 
             if (! $incomeTaxAccount) {
-                throw new Exception('No A/c found to Credit the Income Tax.', 422);
+                throw new Exception('No A/c found with category name [Income Tax].', 422);
             }
 
             // Accumulated deductions of Payroll
@@ -324,7 +327,7 @@ class PayrollRepository implements PayrollRepositoryInterface
             })->first();
 
             if (! $deductionsAccount) {
-                throw new Exception('No A/c found to Credit the Salary deductions', 422);
+                throw new Exception('No A/c found with category name [Deductions].', 422);
             }
             // Accumulated Net Pay of Payroll
             $netPayableAccount = ChartOfAccount::whereHas('accountCategory', function ($q) {
@@ -332,21 +335,21 @@ class PayrollRepository implements PayrollRepositoryInterface
             })->first();
 
             if (! $netPayableAccount) {
-                throw new Exception('No A/c found to Credit the Net Payable', 422);
+                throw new Exception('No A/c found with category name [Net Payable].', 422);
             }
 
-            $payroll->load(['payrollItems.employee.employeeDetail']);
+            $payroll->load(['department:id,name', 'payrollItems.employee.employeeDetail']);
 
-            // Transactions to be debited
+            // JV Items to be debited
             $totalGrossSalary = (float) $payroll->payrollItems->sum('gross_salary') - (float) $payroll->payrollItems->sum('leave_without_pay_amount');
             $totalOvertime = (float) $payroll->payrollItems->sum('overtime');
 
-            // Transactions to be credited
+            // JV Items to be credited
             $totalDeductions = (float) $payroll->payrollItems->sum('deductions') - (float) $payroll->payrollItems->sum('leave_without_pay_amount');
             $totalNetPay = (float) $payroll->payrollItems->sum('net_pay');
 
             // Rounding float values to two decimal, otherwise comparision may
-            // fail sometime due to long percision of float values
+            // sometime fail due to long percision of float values
             $debits = round($totalGrossSalary + $totalOvertime, 2);
             $credits = round($totalDeductions + $totalNetPay, 2);
 
@@ -354,51 +357,44 @@ class PayrollRepository implements PayrollRepositoryInterface
                 throw new Exception('Debit and Credit amounts must be equal.', 422);
             }
 
-            $transaction = Transaction::create([
-                'company_id' => Auth::user()->company_id,
-                'transactionable_id' => $payroll->id,
-                'transactionable_type' => Payroll::class,
-                'date' => $payroll->date,
-            ]);
+            $jvRepository = new JournalVoucherRepository(new JournalVoucher);
+            // JV Data
+            $jvData = [
+                'type' => 'JOURNAL_VOUCHER',
+                'date' => getLastDateOfPeriod($payroll->period),
+                'refrence_number' => "Payroll ID : {$payroll->id}",
+                'description' => "Payroll JV for Period : {$payroll->period} Department Name : {$payroll->department->name}",
+                'project_id' => Projects::firstOrFail()->id,
+                'accounts' => [],   // JV Items will be added separately
+            ];
 
-            // Payroll -> Gross Salary and Overtime Transactions
-            TransactionDetail::create([
-                'transaction_id' => $transaction->id,
-                'chart_of_account_id' => $grossSalaryAccount->id,
-                'amount' => $totalGrossSalary,
-                'type' => 'DEBIT',
-                'description' => 'Accumulated Gross salary of Payroll ID : '.$payroll->id,
-                'reference' => $payroll->code,
-            ]);
-            // Overtime transaction
+            // JV Item : Gross Salary
+            $jvData['accounts'][] = [
+                'account_id' => $grossSalaryAccount->id,
+                'debit_amount' => round($totalGrossSalary, 2),
+            ];
+
+            // JV Item : Overtime
             if ($totalOvertime > 0) {
-                TransactionDetail::create([
-                    'transaction_id' => $transaction->id,
-                    'chart_of_account_id' => $overtimeAccount->id,
-                    'amount' => $totalOvertime,
-                    'type' => 'DEBIT',
-                    'description' => 'Accumulated Overtime of Payroll ID : '.$payroll->id,
-                    'reference' => $payroll->code,
-                ]);
+                $jvData['accounts'][] = [
+                    'account_id' => $overtimeAccount->id,
+                    'debit_amount' => round($totalOvertime, 2),
+                ];
             }
 
-            // Creating transactions for Imprest and Advance of each employee
-            $payroll->payrollItems->each(function ($payrollItem) use ($transaction, $payroll) {
+            // JV items : Imprest and Advance of each employee
+            $payroll->payrollItems->each(function ($payrollItem) use (&$jvData) {
                 $imprestAmount = (float) $payrollItem->imprest;
                 if ($imprestAmount > 0) {
                     $empImprestAccountId = $payrollItem->employee->employeeDetail?->impresed_account;
 
                     if (empty($empImprestAccountId)) {
-                        throw new Exception("No A/c found to Credit the Imprest amount : {$imprestAmount} for Employee : {$payrollItem->employee->name}", 422);
+                        throw new Exception("No A/c found to credit the Imprest amount : {$imprestAmount} for Employee : {$payrollItem->employee->name}", 422);
                     } else {
-                        TransactionDetail::create([
-                            'transaction_id' => $transaction->id,
-                            'chart_of_account_id' => $empImprestAccountId,
-                            'amount' => $imprestAmount,
-                            'type' => 'CREDIT',
-                            'description' => "Imprest amount of Payroll ID : {$payroll->id} for Employee Name : {$payrollItem->employee->name}",
-                            'reference' => $payroll->code,
-                        ]);
+                        $jvData['accounts'][] = [
+                            'account_id' => $empImprestAccountId,
+                            'credit_amount' => round($imprestAmount, 2),
+                        ];
                     }
                 }
                 $advanceAmount = (float) $payrollItem->advance;
@@ -406,62 +402,98 @@ class PayrollRepository implements PayrollRepositoryInterface
                     $empAdvAccountId = $payrollItem->employee->employeeDetail?->adv_account;
 
                     if (empty($empAdvAccountId)) {
-                        throw new Exception("No A/c found to Credit the Advance amount : {$advanceAmount} for Employee : {$payrollItem->employee->name}", 422);
+                        throw new Exception("No A/c found to credit the Advance amount : {$advanceAmount} for Employee : {$payrollItem->employee->name}", 422);
                     } else {
-                        TransactionDetail::create([
-                            'transaction_id' => $transaction->id,
-                            'chart_of_account_id' => $empAdvAccountId,
-                            'amount' => $advanceAmount,
-                            'type' => 'CREDIT',
-                            'description' => "Advance amount of Payroll ID : {$payroll->id} for Employee : {$payrollItem->employee->name}",
-                            'reference' => $payroll->code,
-                        ]);
+                        $jvData['accounts'][] = [
+                            'account_id' => $empAdvAccountId,
+                            'credit_amount' => round($advanceAmount, 2),
+                        ];
                     }
                 }
             });
 
-            $incomeTaxAmount = (float) $payroll->payrollItems->sum('tax');
-
-            // Payroll -> Deductions Transaction
+            // JV Item -> Income Tax Deductions
+            $incomeTaxAmount = $payroll->payrollItems->sum('tax');
             if ($incomeTaxAmount > 0) {
-                TransactionDetail::create([
-                    'transaction_id' => $transaction->id,
-                    'chart_of_account_id' => $incomeTaxAccount->id,
-                    'amount' => $incomeTaxAmount,
-                    'type' => 'CREDIT',
-                    'description' => 'Income Tax of Payroll ID : '.$payroll->id,
-                    'reference' => $payroll->code,
-                ]);
+                $jvData['accounts'][] = [
+                    'account_id' => $incomeTaxAccount->id,
+                    'credit_amount' => round($incomeTaxAmount, 2),
+                ];
             }
 
-            $remainingDeductions = $totalDeductions - $incomeTaxAmount - (float) $payroll->payrollItems->sum('imprest') - (float) $payroll->payrollItems->sum('advance');
+            $listOfDeductions = Allowance::whereType('DEDUCTION')->whereHas('employeeAllowances')->select('id', 'name', 'code')->get();
+            $payrollDeductions = [];
+            foreach ($listOfDeductions as $deduction) {
+                $deductionId = $deduction->id;
+                $total = $payroll->payrollItems->sum(function ($item) use ($deductionId) {
+                    $deductions = $item->deductions_json ?? [];
 
-            // Payroll -> Deductions Transaction
-            if ($remainingDeductions > 0) {
-                TransactionDetail::create([
-                    'transaction_id' => $transaction->id,
-                    'chart_of_account_id' => $deductionsAccount->id,
-                    'amount' => (float) $remainingDeductions,
-                    'type' => 'CREDIT',
-                    'description' => 'Remaining deductions of Payroll ID : '.$payroll->id,
-                    'reference' => $payroll->code,
-                ]);
+                    // Ensuring it's actually an array
+                    if (! is_array($deductions)) {
+                        return 0;
+                    }
+
+                    $deduction = collect($deductions)
+                        ->firstWhere('allowance_id', $deductionId);
+
+                    return $deduction['allowance_amount'] ?? 0;
+                });
+                $payrollDeductions[] = [
+                    'id' => $deductionId,
+                    'code' => $deduction->code,
+                    'sum' => $total,
+                ];
             }
 
-            // Payroll -> NetPay Transaction
-            TransactionDetail::create([
-                'transaction_id' => $transaction->id,
-                'chart_of_account_id' => $netPayableAccount->id,
-                'amount' => (float) $payroll->payrollItems->sum('net_pay'),
-                'type' => 'CREDIT',
-                'description' => 'Net Payable of Payroll ID : '.$payroll->id,
-                'reference' => $payroll->code,
-            ]);
+            collect($payrollDeductions)->each(function ($deduction, $key) use (&$jvData) {
+                if ($deduction['sum'] > 0) {
 
+                    $accountCategoryName = $deduction['code'].' Deductions';
+
+                    $accountId = ChartOfAccount::whereHas('accountCategory', function ($q) use ($deduction) {
+                        $q->whereName($deduction['code'].' Deductions');
+                    })->first()?->id;
+
+                    if (! $accountId) {
+                        throw new Exception("No A/c found with category name [{$accountCategoryName}].", 422);
+                    }
+
+                    $jvData['accounts'][] = [
+                        'account_id' => $accountId,
+                        'credit_amount' => round($deduction['sum'], 2),
+                    ];
+                }
+            });
+
+            $otherDeductions = round($payroll->payrollItems->sum('other'), 2);
+
+            // JV Item -> other Deductions
+            if ($otherDeductions > 0) {
+                $jvData['accounts'][] = [
+                    'account_id' => $deductionsAccount->id,
+                    'credit_amount' => round($otherDeductions, 2),
+                ];
+            }
+
+            // JV Item: NetPay Transaction
+            $jvData['accounts'][] = [
+                'account_id' => $netPayableAccount->id,
+                'credit_amount' => round($payroll->payrollItems->sum('net_pay'), 2),
+            ];
+
+            // save JV in DB
+            $result = $jvRepository->create('type', $jvData);
+
+            // Post JV
+            $result = $jvRepository->postjournalVoucher('type', $result['journalVoucher']->id, $jvData);
+
+            // Update Payroll status
             $payroll->update([
                 'status' => 'POSTED',
                 'approved_by_id' => Auth::id(),
+                'posted_by_id' => Auth::id(),
                 'approved_date' => now(),
+                'journal_voucher_id' => $result['journalVoucher']->id,
             ]);
             DB::commit();
 
@@ -498,21 +530,16 @@ class PayrollRepository implements PayrollRepositoryInterface
                 'message' => 'Payroll is not posted',
             ];
         }
+
         try {
             DB::beginTransaction();
-            // Find related transaction
-            $transaction = Transaction::where(function ($query) use ($payroll) {
-                $query->where('transactionable_id', $payroll->id)
-                    ->where('transactionable_type', Payroll::class);
-            })->first();
+            // $payroll->load('journalVoucher');
 
-            if ($transaction) {
-                TransactionDetail::where('transaction_id', $transaction->id)->delete();
-                $transaction->delete();
-            }
-
+            $payroll->journalVoucher?->forceDelete();
             // Update status of Payroll to PENDING
             $payroll->update([
+                'journal_voucher_id' => null,
+                'posted_by_id' => null,
                 'status' => 'PENDING',
                 'updated_by_id' => Auth::id(),
             ]);
@@ -578,5 +605,22 @@ class PayrollRepository implements PayrollRepositoryInterface
                 'error' => $ex->getMessage(),
             ];
         }
+    }
+
+    public function payslips(array $data)
+    {
+        $payrolls = Payroll::where(function ($query) use ($data) {
+            $query->wherePeriod($data['period'])
+                ->whereDepartmentId($data['department_id']);
+        })->with('payrollItems', function ($subQuery) use ($data) {
+            $subQuery->whereIn('employee_id', $data['employee_ids'])
+                ->with(['employee.employeeDetail.jobTitle']);
+        })->with(['company'])->first();
+
+        return [
+            'data' => $payrolls,
+            'success' => true,
+            'message' => 'Payslip data received',
+        ];
     }
 }
