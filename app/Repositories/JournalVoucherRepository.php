@@ -56,6 +56,33 @@ class JournalVoucherRepository implements JournalVoucherRepositoryInterface
             })
             ->first();
 
+        if ($journalVoucher) {
+
+            $groupedVoucherItems = [];
+
+            $groupedItemsByType = $journalVoucher->journalVoucherItems->groupBy('type');    // CREDIT or DEBIT
+
+            foreach ($groupedItemsByType as $type => $items) {
+
+                $grouped = $items
+                    ->groupBy(function ($item) {
+                        return optional($item->chartOfAccount->parent)->name;
+                    })
+                    ->map(function ($itemsGroupedByParent, $parentName) {
+                        return [
+                            'account_name' => $parentName,
+                            'account_number' => $itemsGroupedByParent->first()->chartOfAccount?->parent?->account_number,
+                            'amount' => $itemsGroupedByParent->sum('amount'),
+                            'items' => $itemsGroupedByParent,
+                        ];
+                    })
+                    ->values();
+
+                $groupedVoucherItems[$type] = $grouped;
+            }
+            $journalVoucher->groupedVoucherItems = $groupedVoucherItems;
+        }
+
         if (! $journalVoucher) {
             return [
                 'success' => false,
@@ -67,7 +94,6 @@ class JournalVoucherRepository implements JournalVoucherRepositoryInterface
             'success' => true,
             'data' => $journalVoucher,
         ];
-
     }
 
     public function create($type, array $data)

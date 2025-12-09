@@ -2,23 +2,31 @@
 
 namespace App\Models;
 
+use App\Traits\CompanyFilterTrait;
 use App\Traits\Creator;
 use App\Traits\Updator;
-use App\Traits\CompanyFilterTrait;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class ChartOfAccount extends Model
 {
-    use SoftDeletes,Creator,Updator,CompanyFilterTrait;
-    protected $guarded=[];
-    public function parent(){
-        return $this->belongsTo(Type::class,'parent_id','id');
+    use CompanyFilterTrait,Creator,SoftDeletes,Updator;
+
+    protected $guarded = [];
+
+    protected $with = ['parent'];
+
+    public function parent()
+    {
+        return $this->belongsTo(ChartOfAccount::class, 'parent_id', 'id')
+            ->select('id', 'name', 'account_number', 'parent_id');
     }
+
     public function type()
     {
         return $this->belongsTo(Type::class, 'type_id', 'id');
     }
+
     public function nature()
     {
         return $this->belongsTo(Type::class, 'nature_id', 'id');
@@ -33,22 +41,25 @@ class ChartOfAccount extends Model
     {
         return $this->hasOne(CustomerAndVendor::class, 'chart_of_account_id', 'id');
     }
+
     public function bank_payment()
     {
         return $this->hasOne(BankPayment::class, 'bank_account_id', 'id');
     }
-
 
     public function accountCategory()
     {
         return $this->belongsTo(AccountCategory::class, 'account_category_id', 'id');
     }
 
-    public function companyTax(){
-        return $this->hasOne(Tax::class,'company_tax_account_id','id');
+    public function companyTax()
+    {
+        return $this->hasOne(Tax::class, 'company_tax_account_id', 'id');
     }
-    public function vendorTax(){
-        return $this->hasOne(Tax::class,'vendor_tax_account_id','id');
+
+    public function vendorTax()
+    {
+        return $this->hasOne(Tax::class, 'vendor_tax_account_id', 'id');
     }
 
     public function purchaseVoucher()
@@ -56,8 +67,8 @@ class ChartOfAccount extends Model
         return $this->hasMany(PurchaseVoucher::class, 'vendor_account_id', 'id');
     }
 
-    public function asset(){
-        return $this->hasMany(Asset::class,'asset_account_id','id');
+    public function asset()
+    {
+        return $this->hasMany(Asset::class, 'asset_account_id', 'id');
     }
-
 }
