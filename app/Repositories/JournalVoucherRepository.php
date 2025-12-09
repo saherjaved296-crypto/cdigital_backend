@@ -61,15 +61,15 @@ class JournalVoucherRepository implements JournalVoucherRepositoryInterface
             $groupedVoucherItems = [];
 
             $groupedItemsByType = $journalVoucher->journalVoucherItems->groupBy('type');    // CREDIT or DEBIT
-
+            $id = 0;
             foreach ($groupedItemsByType as $type => $items) {
-
                 $grouped = $items
                     ->groupBy(function ($item) {
                         return optional($item->chartOfAccount->parent)->name;
                     })
-                    ->map(function ($itemsGroupedByParent, $parentName) {
+                    ->map(function ($itemsGroupedByParent, $parentName) use (&$id) {
                         return [
+                            'id' => $id++,  // Required for Row Expansion
                             'account_name' => $parentName,
                             'account_number' => $itemsGroupedByParent->first()->chartOfAccount?->parent?->account_number,
                             'amount' => $itemsGroupedByParent->sum('amount'),
