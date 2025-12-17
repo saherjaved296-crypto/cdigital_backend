@@ -444,7 +444,8 @@ class PayrollRepository implements PayrollRepositoryInterface
                     'sum' => $total,
                 ];
             }
-
+            // Deductions of IMPREST and ADVANCE will be credited to accounts confingured for each Empolyee
+            // Deduction pertaining to Income Tax will be credited to account category "Income Tax"
             // Each deduction other then (IMPREST, ADVANCE and INCOME TAX) will go to their respective
             // account. For this accounts must exist with category "[dudection_code] Deduction"
             collect($payrollDeductions)->each(function ($deduction, $key) use (&$jvData) {
