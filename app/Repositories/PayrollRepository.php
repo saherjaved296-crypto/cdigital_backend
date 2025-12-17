@@ -445,6 +445,8 @@ class PayrollRepository implements PayrollRepositoryInterface
                 ];
             }
 
+            // Each deduction other then (IMPREST, ADVANCE and INCOME TAX) will go to their respective
+            // account. For this accounts must exist with category "[dudection_code] Deduction"
             collect($payrollDeductions)->each(function ($deduction, $key) use (&$jvData) {
                 if ($deduction['sum'] > 0) {
 
