@@ -12,7 +12,10 @@ class Allowance extends Model
 
     protected $guarded = [];
 
-    protected $casts = ['exclude_from_income_tax' => 'boolean'];
+    protected $casts = [
+        'exclude_from_income_tax' => 'boolean',
+        'is_editable' => 'boolean',
+    ];
 
     public function frequancy()
     {

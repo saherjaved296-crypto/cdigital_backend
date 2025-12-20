@@ -47,8 +47,8 @@ class PayrollRepository implements PayrollRepositoryInterface
     public function find($id)
     {
         // Get List of Allowances
-        $allowances = Allowance::whereType('ALLOWANCE')->whereHas('employeeAllowances')->select('id', 'name', 'code')->get();
-        $deductions = Allowance::whereType('DEDUCTION')->whereHas('employeeAllowances')->select('id', 'name', 'code')->get();
+        $allowances = Allowance::whereType('ALLOWANCE')->whereHas('employeeAllowances')->select('id', 'name', 'code', 'is_editable')->get();
+        $deductions = Allowance::whereType('DEDUCTION')->whereHas('employeeAllowances')->select('id', 'name', 'code', 'is_editable')->get();
 
         $payroll = $this->model->with([
             'company',
@@ -226,8 +226,8 @@ class PayrollRepository implements PayrollRepositoryInterface
         }
 
         // Get List of Allowances
-        $allowances = Allowance::whereType('ALLOWANCE')->whereHas('employeeAllowances')->select('id', 'name', 'code')->get();
-        $deductions = Allowance::whereType('DEDUCTION')->whereHas('employeeAllowances')->select('id', 'name', 'code')->get();
+        $allowances = Allowance::whereType('ALLOWANCE')->whereHas('employeeAllowances')->select('id', 'name', 'code', 'is_editable')->get();
+        $deductions = Allowance::whereType('DEDUCTION')->whereHas('employeeAllowances')->select('id', 'name', 'code', 'is_editable')->get();
 
         $employees = Employee::whereHas('employeeDetail', function ($query) {
             $query->where('department_id', request('department_id'));

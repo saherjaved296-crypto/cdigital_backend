@@ -56,6 +56,7 @@ class AllowanceRepository implements AllowanceRepositoryInterface
                 'age_limit' => $data['age_limit'],
                 'amount_based_on' => $data['amount_based_on'],
                 'exclude_from_income_tax' => $data['exclude_from_income_tax'],
+                'is_editable' => $data['is_editable'],
             ]);
 
             return [
@@ -90,6 +91,7 @@ class AllowanceRepository implements AllowanceRepositoryInterface
                 'age_limit' => $data['age_limit'],
                 'amount_based_on' => $data['amount_based_on'],
                 'exclude_from_income_tax' => $data['exclude_from_income_tax'],
+                'is_editable' => $data['is_editable'],
             ]);
 
             return [
