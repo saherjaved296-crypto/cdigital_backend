@@ -423,6 +423,7 @@ class PayrollRepository implements PayrollRepositoryInterface
 
             $listOfDeductions = Allowance::whereType('DEDUCTION')->whereHas('employeeAllowances')->select('id', 'name', 'code')->get();
             $payrollDeductions = [];
+
             foreach ($listOfDeductions as $deduction) {
                 $deductionId = $deduction->id;
                 $total = $payroll->payrollItems->sum(function ($item) use ($deductionId) {
@@ -435,8 +436,21 @@ class PayrollRepository implements PayrollRepositoryInterface
 
                     $deduction = collect($deductions)
                         ->firstWhere('allowance_id', $deductionId);
+                    if ($deduction) {
+                        if ($deduction['allowance_detail']['amount_based_on'] === 'GROSS_SALARY' && $deduction['allowance_detail']['amount_type'] === 'PERCENTAGE') {
+                            $grosSalary = $item['gross_salary'];
+                            Log::info($grosSalary);
+                            $amount = (float) ($item['gross_salary'] * (float) ($deduction['allowance_detail']['percentage'] / 100));
+                            $amount = round($amount, 2);
+                            Log::info($deduction['allowance_detail']['name'].' : '.$amount);
 
-                    return $deduction['allowance_amount'] ?? 0;
+                            return $amount;
+                        } else {
+                            return $deduction['allowance_amount'];
+                        }
+                    } else {
+                        return 0;
+                    }
                 });
                 $payrollDeductions[] = [
                     'id' => $deductionId,
@@ -484,21 +498,26 @@ class PayrollRepository implements PayrollRepositoryInterface
                 'credit_amount' => round($payroll->payrollItems->sum('net_pay'), 2),
             ];
 
+            Log::info($jvData);
+
             // save JV in DB
-            $result = $jvRepository->create('type', $jvData);
+            // $result = $jvRepository->create('type', $jvData);
 
-            // Post JV
-            $result = $jvRepository->postjournalVoucher('type', $result['journalVoucher']->id, $jvData);
+            // // Post JV
+            // $result = $jvRepository->postjournalVoucher('type', $result['journalVoucher']->id, $jvData);
 
-            // Update Payroll status
-            $payroll->update([
-                'status' => 'POSTED',
-                'approved_by_id' => Auth::id(),
-                'posted_by_id' => Auth::id(),
-                'approved_date' => now(),
-                'journal_voucher_id' => $result['journalVoucher']->id,
-            ]);
-            DB::commit();
+            // if ($result['success'] === false) {
+            //     throw new Exception('JV Error : '.$result['message']);
+            // }
+            // // Update Payroll status
+            // $payroll->update([
+            //     'status' => 'POSTED',
+            //     'approved_by_id' => Auth::id(),
+            //     'posted_by_id' => Auth::id(),
+            //     'approved_date' => now(),
+            //     'journal_voucher_id' => $result['journalVoucher']->id,
+            // ]);
+            // DB::commit();
 
             return [
                 'success' => true,
