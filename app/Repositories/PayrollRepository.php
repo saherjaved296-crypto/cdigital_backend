@@ -548,6 +548,7 @@ class PayrollRepository implements PayrollRepositoryInterface
             // $payroll->load('journalVoucher');
 
             $payroll->journalVoucher?->forceDelete();
+
             // Update status of Payroll to PENDING
             $payroll->update([
                 'journal_voucher_id' => null,
