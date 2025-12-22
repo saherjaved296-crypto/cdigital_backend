@@ -484,16 +484,21 @@ class PayrollRepository implements PayrollRepositoryInterface
                 'account_id' => $netPayableAccount->id,
                 'credit_amount' => round($payroll->payrollItems->sum('net_pay'), 2),
             ];
-            
+
             // save JV in DB
             $result = $jvRepository->create('type', $jvData);
+
+            if ($result['success'] === false) {
+                throw new Exception('JV Creation Error : '.$result['message']);
+            }
 
             // Post JV
             $result = $jvRepository->postjournalVoucher('type', $result['journalVoucher']->id, $jvData);
 
             if ($result['success'] === false) {
-                throw new Exception('JV Error : '.$result['message']);
+                throw new Exception('JV Posting Error : '.$result['message']);
             }
+
             // Update Payroll status
             $payroll->update([
                 'status' => 'POSTED',
