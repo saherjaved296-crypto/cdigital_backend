@@ -47,8 +47,8 @@ class PayrollRepository implements PayrollRepositoryInterface
     public function find($id)
     {
         // Get List of Allowances
-        $allowances = Allowance::whereType('ALLOWANCE')->whereHas('employeeAllowances')->select('id', 'name', 'code')->get();
-        $deductions = Allowance::whereType('DEDUCTION')->whereHas('employeeAllowances')->select('id', 'name', 'code')->get();
+        $allowances = Allowance::whereType('ALLOWANCE')->whereHas('employeeAllowances')->select('id', 'name', 'code', 'is_editable')->get();
+        $deductions = Allowance::whereType('DEDUCTION')->whereHas('employeeAllowances')->select('id', 'name', 'code', 'is_editable')->get();
 
         $payroll = $this->model->with([
             'company',
@@ -226,8 +226,8 @@ class PayrollRepository implements PayrollRepositoryInterface
         }
 
         // Get List of Allowances
-        $allowances = Allowance::whereType('ALLOWANCE')->whereHas('employeeAllowances')->select('id', 'name', 'code')->get();
-        $deductions = Allowance::whereType('DEDUCTION')->whereHas('employeeAllowances')->select('id', 'name', 'code')->get();
+        $allowances = Allowance::whereType('ALLOWANCE')->whereHas('employeeAllowances')->select('id', 'name', 'code', 'is_editable')->get();
+        $deductions = Allowance::whereType('DEDUCTION')->whereHas('employeeAllowances')->select('id', 'name', 'code', 'is_editable')->get();
 
         $employees = Employee::whereHas('employeeDetail', function ($query) {
             $query->where('department_id', request('department_id'));
@@ -423,6 +423,7 @@ class PayrollRepository implements PayrollRepositoryInterface
 
             $listOfDeductions = Allowance::whereType('DEDUCTION')->whereHas('employeeAllowances')->select('id', 'name', 'code')->get();
             $payrollDeductions = [];
+
             foreach ($listOfDeductions as $deduction) {
                 $deductionId = $deduction->id;
                 $total = $payroll->payrollItems->sum(function ($item) use ($deductionId) {
@@ -444,7 +445,10 @@ class PayrollRepository implements PayrollRepositoryInterface
                     'sum' => $total,
                 ];
             }
-
+            // Deductions of IMPREST and ADVANCE will be credited to accounts confingured for each Empolyee
+            // Deduction pertaining to Income Tax will be credited to account category "Income Tax"
+            // Each deduction other then (IMPREST, ADVANCE and INCOME TAX) will go to their respective
+            // account. For this accounts must exist with category "[dudection_code] Deduction"
             collect($payrollDeductions)->each(function ($deduction, $key) use (&$jvData) {
                 if ($deduction['sum'] > 0) {
 
@@ -484,8 +488,16 @@ class PayrollRepository implements PayrollRepositoryInterface
             // save JV in DB
             $result = $jvRepository->create('type', $jvData);
 
+            if ($result['success'] === false) {
+                throw new Exception('JV Creation Error : '.$result['message']);
+            }
+
             // Post JV
             $result = $jvRepository->postjournalVoucher('type', $result['journalVoucher']->id, $jvData);
+
+            if ($result['success'] === false) {
+                throw new Exception('JV Posting Error : '.$result['message']);
+            }
 
             // Update Payroll status
             $payroll->update([
@@ -536,6 +548,7 @@ class PayrollRepository implements PayrollRepositoryInterface
             // $payroll->load('journalVoucher');
 
             $payroll->journalVoucher?->forceDelete();
+
             // Update status of Payroll to PENDING
             $payroll->update([
                 'journal_voucher_id' => null,

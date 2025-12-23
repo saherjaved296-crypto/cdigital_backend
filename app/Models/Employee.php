@@ -2,14 +2,14 @@
 
 namespace App\Models;
 
+use App\Traits\CompanyFilterTrait;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use App\Traits\CompanyFilterTrait;
-
 
 class Employee extends Model
 {
-    use softDeletes, CompanyFilterTrait;
+    use CompanyFilterTrait, softDeletes;
+
     protected $guarded = [];
 
     public function attachment()
@@ -57,7 +57,7 @@ class Employee extends Model
         return $this->hasMany(EmployeeAllowance::class, 'employee_id', 'id')
             ->whereHas('allowanceDetail', function ($q) {
                 $q->where('type', 'ALLOWANCE');
-            });
+            })->select('id', 'employee_id', 'allowance_id', 'allowance_amount');
     }
 
     public function employeeDeductions()
@@ -65,6 +65,6 @@ class Employee extends Model
         return $this->hasMany(EmployeeAllowance::class, 'employee_id', 'id')
             ->whereHas('allowanceDetail', function ($q) {
                 $q->where('type', 'DEDUCTION');
-            });
+            })->select('id', 'employee_id', 'allowance_id', 'allowance_amount');
     }
 }

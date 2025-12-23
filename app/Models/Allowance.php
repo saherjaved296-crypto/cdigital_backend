@@ -12,7 +12,19 @@ class Allowance extends Model
 
     protected $guarded = [];
 
-    protected $casts = ['exclude_from_income_tax' => 'boolean'];
+    protected $casts = [
+        'exclude_from_income_tax' => 'boolean',
+        'is_editable' => 'boolean',
+        'age_limit' => 'float',
+        'percentage' => 'float',
+        'fixed' => 'float',
+        'total_amount' => 'float',
+        'max_amount' => 'float',
+        'min_amount' => 'float',
+        'salary_limit' => 'float',
+        'salary_limit' => 'float',
+        'salary_limit' => 'float',
+    ];
 
     public function frequancy()
     {
