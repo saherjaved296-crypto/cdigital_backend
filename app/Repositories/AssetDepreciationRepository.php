@@ -8,6 +8,7 @@ use App\Models\AssetDepreciationItem;
 use App\Models\Transaction;
 use App\Models\TransactionDetail;
 use App\Repositories\Interfaces\AssetDepreciationRepositoryInterface;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
@@ -53,11 +54,12 @@ class AssetDepreciationRepository implements AssetDepreciationRepositoryInterfac
 
             $assetDepreciation = $this->model->create([
                 'company_id' => auth()->user()->company_id,
-                'code' => $code_response['code'],
                 'number' => $code_response['number'],
+                'code' => $code_response['code'],
+                'financial_year' => $data['financial_year'],
                 'asset_account_id' => $data['asset_account_id'] ?? null,
                 'description' => $data['description'],
-                'date' => formatDateYmd($data['date']),
+                'date' => now(),
                 'from_date' => formatDateYmd($data['from_date']),
                 'to_date' => formatDateYmd($data['to_date']),
                 'asset_type' => $data['asset_type'],
@@ -66,7 +68,7 @@ class AssetDepreciationRepository implements AssetDepreciationRepositoryInterfac
 
             $assetItems = [];
 
-            foreach ($data['deprecation_assets'] as $item) {
+            foreach ($data['asset_depreciation_items'] as $item) {
                 $assetItems[] = [
                     'asset_depreciation_id' => $assetDepreciation->id,
                     'asset_id' => $item['id'],
@@ -238,6 +240,7 @@ class AssetDepreciationRepository implements AssetDepreciationRepositoryInterfac
         $depreciation = [
             'code' => generateCode('asset_depreciations', 'ADV')['code'],
             'date' => '',
+            'financial_year' => request('financial_year'),
             'from_date' => request('from_date'),
             'to_date' => request('to_date'),
             'asset_type' => request('asset_type'),
@@ -296,5 +299,42 @@ class AssetDepreciationRepository implements AssetDepreciationRepositoryInterfac
         ];
 
         return ['depreciation' => $depreciation];
+    }
+
+    public function getFYs()
+    {
+        $fys = $this->model
+            ->distinct()
+            ->orderBy('financial_year')
+            ->pluck('financial_year')
+            ->toArray();
+
+        // prepare current FY
+        $fyStartMonth = 7;
+        $today = Carbon::today();
+
+        $startYear = $today->month < $fyStartMonth
+            ? $today->year - 1
+            : $today->year;
+
+        $currentFy = "{$startYear}-".($startYear + 1);
+
+        // Add currengt if not in data
+        if (! in_array($currentFy, $fys)) {
+            $fys[] = $currentFy;
+        }
+
+        // Sort FYs (chronologically)
+        sort($fys);
+        $data = collect($fys)->map(fn ($fy) => [
+            'value' => $fy,
+            'title' => $fy,
+        ]);
+
+        return [
+            'success' => true,
+            'message' => '',
+            'data' => $data,
+        ];
     }
 }

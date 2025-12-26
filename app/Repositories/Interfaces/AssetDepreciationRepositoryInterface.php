@@ -15,4 +15,6 @@ interface AssetDepreciationRepositoryInterface
     public function delete($id);
 
     public function calculateDepreciation();
+
+    public function getFYs();
 }

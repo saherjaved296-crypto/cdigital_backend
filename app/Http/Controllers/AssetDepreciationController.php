@@ -69,4 +69,11 @@ class AssetDepreciationController extends Controller
 
         return ResponseHelper::success($assets);
     }
+
+    public function getFYs()
+    {
+        $response = $this->assetDepreciationRepository->getFYs();
+
+        return ResponseHelper::success($response['data'], 201);
+    }
 }
