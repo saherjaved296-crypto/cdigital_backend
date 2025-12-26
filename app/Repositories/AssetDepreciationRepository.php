@@ -103,52 +103,49 @@ class AssetDepreciationRepository implements AssetDepreciationRepositoryInterfac
 
     public function update($id, array $data)
     {
+        DB::beginTransaction();
 
         try {
-            DB::beginTransaction();
-            $this->model->where('id', $id)->update([
+            $dep = $this->model->findOrFail($id);
+
+            $dep->update([
                 'asset_account_id' => $data['asset_account_id'] ?? null,
                 'description' => $data['description'],
                 'date' => formatDateYmd($data['date']),
                 'from_date' => formatDateYmd($data['from_date']),
                 'to_date' => formatDateYmd($data['to_date']),
                 'asset_type' => $data['asset_type'],
-                'created_by_id' => auth()->id(),
+                'updated_by_id' => auth()->id(),
             ]);
 
-            AssetDepreciationItem::where('asset_depreciation_id', $id)->delete();
-
-            $assetItems = [];
-
-            foreach ($data['deprecation_assets'] as $item) {
-                $assetItems[] = [
-                    'asset_depreciation_id' => $id,
-                    'asset_id' => $item['asset_id'],
-                    'written_down_value' => $item['written_down_value'],
-                    'accumulated_depreciation' => $item['accumulated_depreciation'],
-                    'current_depreciation' => $item['current_depreciation'],
-                    'depreciation_rate' => $item['depreciation_rate'],
-                    'created_by_id' => auth()->id(),
-                    'updated_by_id' => auth()->id(),
-                    'created_at' => now(),
-                    'updated_at' => now(),
-                ];
+            foreach ($data['asset_depreciation_items'] as $assetItem) {
+                AssetDepreciationItem::updateOrCreate(
+                    ['id' => $assetItem['id'] ?? null],
+                    [
+                        'asset_depreciation_id' => $id,
+                        'asset_id' => $assetItem['asset_id'],
+                        'written_down_value' => $assetItem['written_down_value'],
+                        'accumulated_depreciation' => $assetItem['accumulated_depreciation'],
+                        'current_depreciation' => $assetItem['current_depreciation'],
+                        'depreciation_rate' => $assetItem['depreciation_rate'],
+                        'updated_by_id' => auth()->id(),
+                    ]
+                );
             }
-
-            AssetDepreciationItem::insert($assetItems);
 
             DB::commit();
 
             return [
                 'success' => true,
-                'data' => $this->model->findOrFail($id),
+                'data' => $this->model->with('assetDepreciationItems')->findOrFail($id),
             ];
+
         } catch (\Throwable $th) {
             DB::rollBack();
 
             return [
                 'success' => false,
-                'message' => $th->getMessage() ?: 'Asset not found.',
+                'message' => $th->getMessage(),
             ];
         }
     }
@@ -261,10 +258,10 @@ class AssetDepreciationRepository implements AssetDepreciationRepositoryInterfac
                     });
                 })
                 ->get()
-                ->map(function ($asset) {
+                ->map(function ($assetItem) {
                     $fromDate = date_create(formatDateYmd(request('from_date')));
                     $toDate = date_create(formatDateYmd(request('to_date')));
-                    $inServiceDate = date_create($asset->in_service_date);
+                    $inServiceDate = date_create($assetItem->in_service_date);
 
                     if ($inServiceDate > $toDate) {
                         $months = 0;
@@ -278,21 +275,21 @@ class AssetDepreciationRepository implements AssetDepreciationRepositoryInterfac
                             $months += 1;
                         }
                     }
-                    $writtenDownValue = $asset->cost - $asset->accumulated_depreciation;
+                    $writtenDownValue = $assetItem->cost - $assetItem->accumulated_depreciation;
 
                     return [
-                        'asset' => $asset,
-                        'id' => $asset->id,
-                        'code' => $asset->code,
-                        'description' => $asset->description,
-                        'serial_number' => $asset->serial_number,
+                        'asset' => $assetItem,
+                        'id' => $assetItem->id,
+                        'code' => $assetItem->code,
+                        'description' => $assetItem->description,
+                        'serial_number' => $assetItem->serial_number,
                         'asset_depreciation_id' => null,
-                        'asset_id' => $asset->id,
-                        'cost' => $asset->cost,
+                        'asset_id' => $assetItem->id,
+                        'cost' => $assetItem->cost,
                         'written_down_value' => $writtenDownValue,
-                        'current_depreciation' => (($writtenDownValue * ($asset->depreciation_rate / 100)) * ($months / 12)),
-                        'accumulated_depreciation' => $asset->accumulated_depreciation,
-                        'depreciation_rate' => $asset->depreciation_rate,
+                        'current_depreciation' => (($writtenDownValue * ($assetItem->depreciation_rate / 100)) * ($months / 12)),
+                        'accumulated_depreciation' => $assetItem->accumulated_depreciation,
+                        'depreciation_rate' => $assetItem->depreciation_rate,
                     ];
                 })
                 ->all(),
