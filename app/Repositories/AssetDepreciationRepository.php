@@ -6,10 +6,10 @@ use App\Models\Asset;
 use App\Models\AssetDepreciation;
 use App\Models\AssetDepreciationItem;
 use App\Models\ChartOfAccount;
-use App\Models\Transaction;
-use App\Models\TransactionDetail;
+use App\Models\JournalVoucher;
 use App\Repositories\Interfaces\AssetDepreciationRepositoryInterface;
 use Carbon\Carbon;
+use Exception;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
@@ -44,7 +44,11 @@ class AssetDepreciationRepository implements AssetDepreciationRepositoryInterfac
 
     public function find($id)
     {
-        return $this->model->with('assetDepreciationItems.asset.assetExpenseAccount', 'assetDepreciationItems.asset.asseetAccumulatedDepreciationAccount')->findOrFail($id);
+        return $this->model->with([
+            'assetDepreciationItems.asset.assetExpenseAccount',
+            'assetDepreciationItems.journalVoucher:id,code,date',
+            'assetDepreciationItems.asset.asseetAccumulatedDepreciationAccount',
+        ])->findOrFail($id);
     }
 
     public function create(array $data)
@@ -151,7 +155,7 @@ class AssetDepreciationRepository implements AssetDepreciationRepositoryInterfac
         }
     }
 
-    public function postAssetDepreciation($id)
+    public function post($id)
     {
         try {
             $assetDepreciation = $this->find($id);
@@ -164,47 +168,72 @@ class AssetDepreciationRepository implements AssetDepreciationRepositoryInterfac
 
             DB::beginTransaction();
 
+            $jvRepo = new JournalVoucherRepository(new JournalVoucher);
+
+            // category transaction
+            foreach ($assetDepreciation->assetDepreciationItems as $assetDepreciationItem) {
+                $asset = $assetDepreciationItem->asset;
+                // throw error if depreciation acoount not exists oon item
+                if (is_null($asset->depreciation_account_id)) {
+                    throw new Exception("Depreciation account missing on Asset ID {$asset->id} Name {$asset->name}");
+                }
+                // throw error if expense account not exists on item
+                if (is_null($asset->expense_account_id)) {
+                    throw new Exception("Expensence account missing on Asset ID {$asset->id} Name {$asset->name}");
+                }
+                $jvData = [
+                    'date' => now(),
+                    'refrence_number' => $assetDepreciationItem->id,
+                    'type' => 'JOURNAL_VOUCHER',
+                    'description' => "Depreciation posted for Asset ID {$asset->id} Name {$asset->name}",
+                    'accounts' => [
+                        [
+                            'account_id' => $asset->depreciation_account_id,
+                            'credit_amount' => $assetDepreciationItem->accumulated_depreciation,
+                            'debit_amount' => null,
+                            'type' => 'CREDIT',
+                        ],
+                        [
+                            'account_id' => $asset->expense_account_id,
+                            'credit_amount' => null,
+                            'debit_amount' => $assetDepreciationItem->accumulated_depreciation,
+                            'type' => 'DEBIT',
+                        ],
+                    ],
+                ];
+
+                // create JV (throw error if failed)
+                $result = $jvRepo->create('JOURNAL_VOUCHER', $jvData);
+                if (! $result['success']) {
+                    throw new Exception(
+                        $result['message']
+                    );
+                }
+                // Get newly created JV and Post using jvRepositorys
+                $jv = $result['journalVoucher'];
+                $result = $jvRepo->postjournalVoucher('JOURNAL_VOUCHER', $jv->id, []);
+
+                // Through error if failed
+                if (! $result['success']) {
+                    throw new Exception(
+                        $result['message']
+                    );
+                }
+
+                $asset->update([
+                    'accumulated_depreciation' => $asset->accumulated_depreciation + $assetDepreciationItem->current_depreciation,
+                ]);
+                $assetDepreciationItem->update([
+                    'journal_voucher_id' => $jv->id,
+                ]);
+            }
+
             $assetDepreciation->update([
                 'status' => 'POSTED',
                 'approvel_date' => now(),
                 'approved_by_id' => Auth::id(),
                 'updated_by_id' => Auth::id(),
-                'updated_at' => now(),
             ]);
-
-            $transaction = Transaction::create([
-                'company_id' => Auth::user()->company_id,
-                'transactionable_id' => $assetDepreciation->id,
-                'transactionable_type' => AssetDepreciation::class,
-                'date' => $assetDepreciation->date,
-                'created_by_id' => Auth::id(),
-                'updated_by_id' => Auth::id(),
-            ]);
-
-            // category transaction
-            foreach ($assetDepreciation->assetDepreciationItems as $assetDepreciationItem) {
-                TransactionDetail::create([
-                    'transaction_id' => $transaction->id,
-                    'chart_of_account_id' => $assetDepreciationItem->asset->expense_account_id,
-                    'amount' => $assetDepreciationItem->current_depreciation,
-                    'type' => 'DEBIT',
-                    'description' => $assetDepreciation->description,
-                    'reference' => $assetDepreciation->code,
-                ]);
-                TransactionDetail::create([
-                    'transaction_id' => $transaction->id,
-                    'chart_of_account_id' => $assetDepreciationItem->asset->depreciation_account_id,
-                    'amount' => $assetDepreciationItem->current_depreciation,
-                    'type' => 'CREDIT',
-                    'description' => $assetDepreciation->description,
-                    'reference' => $assetDepreciation->code,
-                ]);
-
-                $asset = $assetDepreciationItem->asset;
-                $asset->update([
-                    'accumulated_depreciation' => $asset->accumulated_depreciation + $assetDepreciationItem->current_depreciation,
-                ]);
-            }
 
             DB::commit();
 
@@ -218,7 +247,61 @@ class AssetDepreciationRepository implements AssetDepreciationRepositoryInterfac
 
             return [
                 'success' => false,
-                'message' => $e->getMessage() ?: 'Error posting asset depreciation.',
+                'message' => $e->getMessage().' at line '.$e->getLine(),
+            ];
+        }
+
+        return $assetDepreciation;
+    }
+
+    public function unpost($id)
+    {
+        try {
+            $assetDepreciation = $this->findOrFail($id);
+            if ($assetDepreciation->status !== 'POSTED') {
+                return [
+                    'success' => false,
+                    'message' => 'Asset Depreciation is not posted.',
+                ];
+            }
+
+            DB::beginTransaction();
+
+            // category transaction
+            foreach ($assetDepreciation->assetDepreciationItems as $assetDepreciationItem) {
+                $asset = $assetDepreciationItem->asset;
+                $assetDepreciationItem->load('journalVoucher');
+                $assetItemJv = $assetDepreciationItem->journalVoucher;
+                $assetItemJv->delete();
+
+                $asset->update([
+                    'accumulated_depreciation' => $asset->accumulated_depreciation - $assetDepreciationItem->current_depreciation,
+                ]);
+                $assetDepreciationItem->update([
+                    'journal_voucher_id' => null,
+                ]);
+            }
+
+            $assetDepreciation->update([
+                'status' => 'PENDING',
+                'approvel_date' => now(),
+                'approved_by_id' => Auth::id(),
+                'updated_by_id' => Auth::id(),
+            ]);
+
+            DB::commit();
+
+            return [
+                'success' => true,
+                'message' => 'Asset Depreciation un posted successfully.',
+                'data' => $assetDepreciation,
+            ];
+        } catch (\Exception $e) {
+            DB::rollBack();
+
+            return [
+                'success' => false,
+                'message' => $e->getMessage().' at line '.$e->getLine(),
             ];
         }
 

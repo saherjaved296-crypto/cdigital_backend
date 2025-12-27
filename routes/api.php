@@ -268,6 +268,7 @@ Route::group(['prefix' => 'v1', 'middleware' => ['auth:sanctum']], function () {
     Route::resource('asset-depreciation', AssetDepreciationController::class);
 
     Route::get('post-assets-depreciation/{id}', [AssetDepreciationController::class, 'postAssetDepreciation']);
+    Route::get('unpost-assets-depreciation/{id}', [AssetDepreciationController::class, 'unpostAssetDepreciation']);
     Route::get('calculate-assets-depreciation', [AssetDepreciationController::class, 'calculateDepreciation']);
     Route::get('get-assets-depreciation-fys', [AssetDepreciationController::class, 'getFYs']);
     Route::get('get-other-asset-accounts', [AssetDepreciationController::class, 'getOtherAssetAccounts']);

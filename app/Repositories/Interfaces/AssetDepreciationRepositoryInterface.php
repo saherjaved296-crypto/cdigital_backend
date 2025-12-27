@@ -16,6 +16,10 @@ interface AssetDepreciationRepositoryInterface
 
     public function calculateDepreciation();
 
+    public function post($id);
+
+    public function unpost($id);
+
     public function getFYs();
 
     public function getOtherAssetAccounts();

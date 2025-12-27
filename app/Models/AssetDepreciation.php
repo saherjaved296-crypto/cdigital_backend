@@ -25,6 +25,7 @@ class AssetDepreciation extends Model
         'asset_type',
         'created_by_id',
         'updated_by_id',
+        'status',
     ];
 
     //

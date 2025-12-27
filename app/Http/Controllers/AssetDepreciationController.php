@@ -48,7 +48,19 @@ class AssetDepreciationController extends Controller
 
     public function postAssetDepreciation($id)
     {
-        $response = $this->assetDepreciationRepository->postAssetDepreciation($id);
+        $response = $this->assetDepreciationRepository->post($id);
+
+        if (! $response['success']) {
+            return ResponseHelper::error($response['message'], 400);
+        }
+
+        return ResponseHelper::success($response['data'], 201);
+    }
+
+    public function unpostAssetDepreciation($id)
+    {
+        $response = $this->assetDepreciationRepository->unpost($id);
+
         if (! $response['success']) {
             return ResponseHelper::error($response['message'], 400);
         }

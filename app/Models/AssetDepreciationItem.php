@@ -12,7 +12,12 @@ class AssetDepreciationItem extends Model
 
     protected $guarded = [];
 
-    protected $appends = ['code', 'description', 'serial_number', 'cost'];
+    protected $appends = [
+        'code',
+        'description',
+        'serial_number',
+        'cost',
+    ];
 
     public function asset()
     {
@@ -22,6 +27,11 @@ class AssetDepreciationItem extends Model
     public function assetDepreciation()
     {
         return $this->belongsTo(AssetDepreciation::class, 'asset_depreciation_id', 'id');
+    }
+
+    public function journalVoucher()
+    {
+        return $this->belongsTo(JournalVoucher::class);
     }
 
     protected function code(): Attribute
