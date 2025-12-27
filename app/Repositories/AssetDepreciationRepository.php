@@ -45,6 +45,8 @@ class AssetDepreciationRepository implements AssetDepreciationRepositoryInterfac
     public function find($id)
     {
         return $this->model->with([
+            'creator',
+            'approver',
             'assetDepreciationItems.asset.assetExpenseAccount',
             'assetDepreciationItems.journalVoucher:id,code,date',
             'assetDepreciationItems.asset.asseetAccumulatedDepreciationAccount',
@@ -183,20 +185,20 @@ class AssetDepreciationRepository implements AssetDepreciationRepositoryInterfac
                 }
                 $jvData = [
                     'date' => now(),
-                    'refrence_number' => $assetDepreciationItem->id,
+                    'refrence_number' => $assetDepreciation->code." ({$assetDepreciationItem->id})",
                     'type' => 'JOURNAL_VOUCHER',
                     'description' => "Depreciation posted for Asset ID {$asset->id} Name {$asset->name}",
                     'accounts' => [
                         [
                             'account_id' => $asset->depreciation_account_id,
-                            'credit_amount' => $assetDepreciationItem->accumulated_depreciation,
+                            'credit_amount' => $assetDepreciationItem->current_depreciation,
                             'debit_amount' => null,
                             'type' => 'CREDIT',
                         ],
                         [
                             'account_id' => $asset->expense_account_id,
                             'credit_amount' => null,
-                            'debit_amount' => $assetDepreciationItem->accumulated_depreciation,
+                            'debit_amount' => $assetDepreciationItem->current_depreciation,
                             'type' => 'DEBIT',
                         ],
                     ],
@@ -257,7 +259,7 @@ class AssetDepreciationRepository implements AssetDepreciationRepositoryInterfac
     public function unpost($id)
     {
         try {
-            $assetDepreciation = $this->findOrFail($id);
+            $assetDepreciation = $this->model->findOrFail($id);
             if ($assetDepreciation->status !== 'POSTED') {
                 return [
                     'success' => false,

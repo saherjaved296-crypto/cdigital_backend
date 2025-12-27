@@ -2,13 +2,15 @@
 
 namespace App\Models;
 
+use App\Traits\Approver;
 use App\Traits\CompanyFilterTrait;
+use App\Traits\Creator;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class AssetDepreciation extends Model
 {
-    use CompanyFilterTrait,softDeletes;
+    use Approver, CompanyFilterTrait, Creator, softDeletes;
 
     protected $guarded = [];
 
@@ -23,6 +25,8 @@ class AssetDepreciation extends Model
         'from_date',
         'to_date',
         'asset_type',
+        'approvel_date',
+        'approved_by_id',
         'created_by_id',
         'updated_by_id',
         'status',
