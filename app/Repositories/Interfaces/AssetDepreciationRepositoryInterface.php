@@ -17,4 +17,6 @@ interface AssetDepreciationRepositoryInterface
     public function calculateDepreciation();
 
     public function getFYs();
+
+    public function getOtherAssetAccounts();
 }

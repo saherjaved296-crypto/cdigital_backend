@@ -42,7 +42,7 @@ class AssetDepreciationController extends Controller
     public function update(Request $request, $id)
     {
         $assetAccumulatedDepreciation = $this->assetDepreciationRepository->update($id, $request->all());
-        
+
         return ResponseHelper::success($assetAccumulatedDepreciation);
     }
 
@@ -73,6 +73,13 @@ class AssetDepreciationController extends Controller
     public function getFYs()
     {
         $response = $this->assetDepreciationRepository->getFYs();
+
+        return ResponseHelper::success($response['data'], 201);
+    }
+
+    public function getOtherAssetAccounts()
+    {
+        $response = $this->assetDepreciationRepository->getOtherAssetAccounts();
 
         return ResponseHelper::success($response['data'], 201);
     }

@@ -5,6 +5,7 @@ namespace App\Repositories;
 use App\Models\Asset;
 use App\Models\AssetDepreciation;
 use App\Models\AssetDepreciationItem;
+use App\Models\ChartOfAccount;
 use App\Models\Transaction;
 use App\Models\TransactionDetail;
 use App\Repositories\Interfaces\AssetDepreciationRepositoryInterface;
@@ -332,6 +333,20 @@ class AssetDepreciationRepository implements AssetDepreciationRepositoryInterfac
             'success' => true,
             'message' => '',
             'data' => $data,
+        ];
+    }
+
+    public function getOtherAssetAccounts()
+    {
+        $asset_accounts = ChartOfAccount::CompanyFilter()
+            ->whereHas('asset', function ($query) {
+                $query->whereAssetType('OTHER');
+            })->get();
+
+        return [
+            'success' => true,
+            'message' => '',
+            'data' => $asset_accounts,
         ];
     }
 }
