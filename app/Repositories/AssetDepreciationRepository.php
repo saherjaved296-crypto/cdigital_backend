@@ -341,7 +341,12 @@ class AssetDepreciationRepository implements AssetDepreciationRepositoryInterfac
         $asset_accounts = ChartOfAccount::CompanyFilter()
             ->whereHas('asset', function ($query) {
                 $query->whereAssetType('OTHER');
-            })->get();
+            })->get()->map(function ($account) {
+                return [
+                    'value' => $account->id,
+                    'title' => $account->name.' | '.$account->account_number,
+                ];
+            });
 
         return [
             'success' => true,
