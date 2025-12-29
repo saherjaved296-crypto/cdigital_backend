@@ -28,6 +28,7 @@ class AssetRepository implements AssetRepositoryInterface
         }
         $assets = $this->model::CompanyFilter()
             ->with('attachment', 'reason')
+            ->with(['latestDepreciation'])
             ->latest()
             ->filter(request(['search']))
             ->when($status, function ($query) use ($status) {

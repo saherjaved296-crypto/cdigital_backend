@@ -101,4 +101,40 @@ class Asset extends Model
     {
         return $this->hasMany(AssetDepreciationItem::class, 'asset_id', 'id');
     }
+
+    public function latestAssetDepreciationItem()
+    {
+        return $this->hasOne(AssetDepreciationItem::class)->latest();
+    }
+
+    public function latestDepreciation()
+    {
+        return $this->hasOneThrough(
+            AssetDepreciation::class,
+            AssetDepreciationItem::class,
+            'asset_id',       // Foreign key on DepreciationItem table
+            'id',             // Foreign key on AssetDepreciation table
+            'id',             // Local key on Asset table
+            'asset_depreciation_id' // Local key on AssetDepreciation table
+        )->latest('asset_depreciation_items.created_at')
+            ->select([
+                'asset_depreciations.id as depreciation_id',
+                'asset_depreciations.code as depreciation_code',
+                // Add other columns you need from asset_depreciations
+                'asset_depreciation_items.asset_id',
+                'asset_depreciation_items.created_at as pivot_created_at',
+            ]);
+    }
+
+    public function latestJournalVoucher()
+    {
+        return $this->hasOneThrough(
+            JournalVoucher::class,
+            AssetDepreciationItem::class,
+            'asset_id',       // Foreign key on DepreciationItem table
+            'id',             // Foreign key on JournalVoucher table
+            'id',             // Local key on Asset table
+            'journal_voucher_id' // Local key on DepreciationItem table
+        )->latest('asset_depreciation_items.created_at');
+    }
 }
