@@ -260,7 +260,8 @@ Route::group(['prefix' => 'v1', 'middleware' => ['auth:sanctum']], function () {
     Route::post('post-customer-refund-voucher/{id}', [CustomerRefundVoucherController::class, 'postCustomerRefundVoucher']);
 
     Route::resource('asset', AssetController::class);
-
+    Route::get('get-class-wise-assets', [AssetController::class, 'getClassWiseAssets']);
+    Route::get('get-account-wise-assets', [AssetController::class, 'getAccountWiseAssets']);
     Route::post('approve-asset/{id}', [AssetController::class, 'approveAsset']);
 
     Route::get('get-assets', [AssetController::class, 'getAssets']);

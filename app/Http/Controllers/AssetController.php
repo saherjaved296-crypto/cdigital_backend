@@ -18,49 +18,66 @@ class AssetController extends Controller
     public function index()
     {
         $assets = $this->assetRepository->all();
+
         return ResponseHelper::success($assets);
     }
 
     public function show($id)
     {
         $asset = $this->assetRepository->find($id);
+
         return ResponseHelper::success($asset);
     }
 
     public function store(Request $request)
     {
         $asset = $this->assetRepository->create($request->all());
-        return ResponseHelper::success($asset,201);
+
+        return ResponseHelper::success($asset, 201);
     }
 
     public function update(Request $request, $id)
     {
         $asset = $this->assetRepository->update($id, $request->all());
+
         return ResponseHelper::success($asset);
     }
 
     public function destroy($id)
     {
         $this->assetRepository->delete($id);
+
         return ResponseHelper::success(null);
     }
 
     public function getAssets()
     {
         $assets = $this->assetRepository->getAssets();
+
         return ResponseHelper::success($assets);
     }
 
     public function approveAsset($id)
     {
         $reponse = $this->assetRepository->approveAsset($id);
-        if($reponse['success'] == true){
-            return ResponseHelper::success($reponse['asset'],200);
+        if ($reponse['success'] == true) {
+            return ResponseHelper::success($reponse['asset'], 200);
         }
 
-        return ResponseHelper::error($reponse['message'],400);
+        return ResponseHelper::error($reponse['message'], 400);
     }
 
+    public function getClassWiseAssets()
+    {
+        $assets = $this->assetRepository->getClassWiseAssets();
 
-    
+        return ResponseHelper::success($assets);
+    }
+
+    public function getAccountWiseAssets()
+    {
+        $assets = $this->assetRepository->getAccountWiseAssets();
+
+        return ResponseHelper::success($assets);
+    }
 }
