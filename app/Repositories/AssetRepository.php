@@ -224,7 +224,9 @@ class AssetRepository implements AssetRepositoryInterface
     public function getClassWiseAssets()
     {
         $class_ids = request()->class_ids;
-        $assets = Asset::whereIn('class_id', $class_ids)->get();
+        $assets = Asset::whereIn('class_id', $class_ids)
+            ->with('desposal')
+            ->get();
 
         return $assets;
     }
@@ -232,7 +234,9 @@ class AssetRepository implements AssetRepositoryInterface
     public function getAccountWiseAssets()
     {
         $account_ids = request()->account_ids;
-        $assets = Asset::whereIn('asset_account_id', $account_ids)->get();
+        $assets = Asset::whereIn('asset_account_id', $account_ids)
+            ->with('desposal')
+            ->get();
 
         return $assets;
     }
