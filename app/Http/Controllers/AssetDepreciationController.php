@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Helpers\ResponseHelper;
+use App\Models\AssetDepreciation;
 use App\Repositories\Interfaces\AssetDepreciationRepositoryInterface;
 use Illuminate\Http\Request;
 
@@ -94,5 +95,15 @@ class AssetDepreciationController extends Controller
         $response = $this->assetDepreciationRepository->getOtherAssetAccounts();
 
         return ResponseHelper::success($response['data'], 201);
+    }
+
+    public function getDepreciationOptions()
+    {
+        return AssetDepreciation::get()->map(function ($item) {
+            return [
+                'title' => "{$item->code} | {$item->financial_year} | {$item->asset_type}",
+                'value' => $item->id,
+            ];
+        });
     }
 }
