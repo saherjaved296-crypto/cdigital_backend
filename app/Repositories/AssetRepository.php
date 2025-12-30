@@ -224,7 +224,8 @@ class AssetRepository implements AssetRepositoryInterface
     public function getClassWiseAssets()
     {
         $class_ids = request()->class_ids;
-        $assets = Asset::whereIn('class_id', $class_ids)
+        $assets = Asset::filterByDate(request()->all(), 'registration_date')
+            ->whereIn('class_id', $class_ids)
             ->with('desposal')
             ->get();
 
@@ -234,7 +235,8 @@ class AssetRepository implements AssetRepositoryInterface
     public function getAccountWiseAssets()
     {
         $account_ids = request()->account_ids;
-        $assets = Asset::whereIn('asset_account_id', $account_ids)
+        $assets = Asset::filterByDate(request()->all(), 'registration_date')
+            ->whereIn('asset_account_id', $account_ids)
             ->with('desposal')
             ->get();
 

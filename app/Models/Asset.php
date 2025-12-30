@@ -3,12 +3,13 @@
 namespace App\Models;
 
 use App\Traits\CompanyFilterTrait;
+use App\Traits\HasDateFilter;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Asset extends Model
 {
-    use CompanyFilterTrait, softDeletes;
+    use CompanyFilterTrait, HasDateFilter, softDeletes;
 
     protected $guarded = [];
 
