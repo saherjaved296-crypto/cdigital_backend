@@ -243,6 +243,36 @@ class AssetRepository implements AssetRepositoryInterface
         return $assets;
     }
 
+    public function getAssetsOnCombinedCriteria()
+    {
+        $account_ids = request()->account_ids;
+        $class_ids = request()->class_ids;
+        $custodian_ids = request()->custodian_ids;
+        $deparment_ids = request()->deparment_ids;
+        $location_ids = request()->location_ids;
+
+        $assets = Asset::filterByDate(request()->all(), 'registration_date')
+            ->when($account_ids, function ($query) use ($account_ids) {
+                $query->whereIn('asset_account_id', $account_ids);
+            })
+            ->when($class_ids, function ($query) use ($class_ids) {
+                $query->whereIn('class_id', $class_ids);
+            })
+            ->when($custodian_ids, function ($query) use ($custodian_ids) {
+                $query->whereIn('custodian_id', $custodian_ids);
+            })
+            ->when($deparment_ids, function ($query) use ($deparment_ids) {
+                $query->whereIn('department_id', $deparment_ids);
+            })
+            ->when($location_ids, function ($query) use ($location_ids) {
+                $query->whereIn('location_id', $location_ids);
+            })
+            ->with('desposal')
+            ->get();
+
+        return $assets;
+    }
+
     public function approveAsset($id)
     {
         try {

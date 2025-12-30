@@ -80,4 +80,11 @@ class AssetController extends Controller
 
         return ResponseHelper::success($assets);
     }
+
+    public function getAssetsOnCombinedCriteria()
+    {
+        $assets = $this->assetRepository->getAssetsOnCombinedCriteria();
+
+        return ResponseHelper::success($assets);
+    }
 }

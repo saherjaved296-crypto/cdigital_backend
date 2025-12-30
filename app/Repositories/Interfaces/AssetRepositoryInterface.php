@@ -21,4 +21,6 @@ interface AssetRepositoryInterface
     public function getClassWiseAssets();
 
     public function getAccountWiseAssets();
+
+    public function getAssetsOnCombinedCriteria();
 }
