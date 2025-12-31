@@ -28,6 +28,7 @@ class AssetRepository implements AssetRepositoryInterface
         }
         $assets = $this->model::CompanyFilter()
             ->with('attachment', 'reason')
+            ->with(['latestDepreciation'])
             ->latest()
             ->filter(request(['search']))
             ->when($status, function ($query) use ($status) {
@@ -220,11 +221,83 @@ class AssetRepository implements AssetRepositoryInterface
 
     }
 
+    public function getClassWiseAssets()
+    {
+        $class_ids = request()->class_ids;
+        $assets = Asset::filterByDate(request()->all(), 'acquisition_date')
+            ->whereIn('class_id', $class_ids)
+            ->with('desposal')
+            ->get();
+
+        return $assets;
+    }
+
+    public function getAccountWiseAssets()
+    {
+        $account_ids = request()->account_ids;
+        $assets = Asset::filterByDate(request()->all(), 'acquisition_date')
+            ->whereIn('asset_account_id', $account_ids)
+            ->with('desposal')
+            ->get();
+
+        return $assets;
+    }
+
+    public function getVehicleAssetsAging()
+    {
+        $assets = Asset::filterByDate(request()->all(), 'acquisition_date')
+            ->where('Asset_type', 'VEHICLE')
+            ->with(['vehicleMake:id,name', 'vehicleModel:id,name'])
+            ->get();
+
+        return $assets;
+    }
+
+    public function getDisposedAssets()
+    {
+        // TODO : To be changed later on
+        $class_ids = request()->class_ids;
+        $assets = Asset::filterByDate(request()->all(), 'acquisition_date')
+            ->whereIn('class_id', $class_ids)
+            ->with('desposal')
+            ->get();
+
+        return $assets;
+    }
+
+    public function getAssetsOnCombinedCriteria()
+    {
+        $account_ids = request()->account_ids;
+        $class_ids = request()->class_ids;
+        $custodian_ids = request()->custodian_ids;
+        $deparment_ids = request()->deparment_ids;
+        $location_ids = request()->location_ids;
+
+        $assets = Asset::filterByDate(request()->all(), 'acquisition_date')
+            ->when($account_ids, function ($query) use ($account_ids) {
+                $query->whereIn('asset_account_id', $account_ids);
+            })
+            ->when($class_ids, function ($query) use ($class_ids) {
+                $query->whereIn('class_id', $class_ids);
+            })
+            ->when($custodian_ids, function ($query) use ($custodian_ids) {
+                $query->whereIn('custodian_id', $custodian_ids);
+            })
+            ->when($deparment_ids, function ($query) use ($deparment_ids) {
+                $query->whereIn('department_id', $deparment_ids);
+            })
+            ->when($location_ids, function ($query) use ($location_ids) {
+                $query->whereIn('location_id', $location_ids);
+            })
+            ->with('desposal')
+            ->get();
+
+        return $assets;
+    }
+
     public function approveAsset($id)
     {
-
         try {
-
             $asset = $this->model->where('id', $id)->first();
 
             DB::beginTransaction();

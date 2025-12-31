@@ -260,15 +260,24 @@ Route::group(['prefix' => 'v1', 'middleware' => ['auth:sanctum']], function () {
     Route::post('post-customer-refund-voucher/{id}', [CustomerRefundVoucherController::class, 'postCustomerRefundVoucher']);
 
     Route::resource('asset', AssetController::class);
-
+    Route::get('get-class-wise-assets', [AssetController::class, 'getClassWiseAssets']);
+    Route::get('get-account-wise-assets', [AssetController::class, 'getAccountWiseAssets']);
+    Route::get('get-vehicle-assets-aging', [AssetController::class, 'getVehicleAssetsAging']);
+    Route::get('get-disposed-assets', [AssetController::class, 'getDisposedAssets']);
+    Route::get('get-assets-on-combined-criteria', [AssetController::class, 'getAssetsOnCombinedCriteria']);
     Route::post('approve-asset/{id}', [AssetController::class, 'approveAsset']);
 
     Route::get('get-assets', [AssetController::class, 'getAssets']);
 
     Route::resource('asset-depreciation', AssetDepreciationController::class);
+    Route::get('get-depreciation-options', [AssetDepreciationController::class, 'getDepreciationOptions']);
+    Route::get('get-depreciation-schedule', [AssetDepreciationController::class, 'getDepreciationScheduleReport']);
 
     Route::get('post-assets-depreciation/{id}', [AssetDepreciationController::class, 'postAssetDepreciation']);
-    Route::get('calculate-assets-accumulated-depreciation', [AssetDepreciationController::class, 'calculateDepreciation']);
+    Route::get('unpost-assets-depreciation/{id}', [AssetDepreciationController::class, 'unpostAssetDepreciation']);
+    Route::get('calculate-assets-depreciation', [AssetDepreciationController::class, 'calculateDepreciation']);
+    Route::get('get-assets-depreciation-fys', [AssetDepreciationController::class, 'getFYs']);
+    Route::get('get-other-asset-accounts', [AssetDepreciationController::class, 'getOtherAssetAccounts']);
 
     Route::resource('employee', EmployeeController::class);
     Route::get('get-employees', [EmployeeController::class, 'getEmployees']);
