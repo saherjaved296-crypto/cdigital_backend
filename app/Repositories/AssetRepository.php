@@ -255,6 +255,7 @@ class AssetRepository implements AssetRepositoryInterface
 
     public function getDisposedAssets()
     {
+        // TODO : To be changed later on
         $class_ids = request()->class_ids;
         $assets = Asset::filterByDate(request()->all(), 'acquisition_date')
             ->whereIn('class_id', $class_ids)

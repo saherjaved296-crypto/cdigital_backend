@@ -97,7 +97,7 @@ class AssetController extends Controller
 
     public function getDisposedAssets()
     {
-        $assets = $this->assetRepository->getVehicleAssetsAging();
+        $assets = $this->assetRepository->getDisposedAssets();
 
         return ResponseHelper::success($assets);
     }

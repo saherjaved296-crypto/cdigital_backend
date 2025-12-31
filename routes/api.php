@@ -263,6 +263,7 @@ Route::group(['prefix' => 'v1', 'middleware' => ['auth:sanctum']], function () {
     Route::get('get-class-wise-assets', [AssetController::class, 'getClassWiseAssets']);
     Route::get('get-account-wise-assets', [AssetController::class, 'getAccountWiseAssets']);
     Route::get('get-vehicle-assets-aging', [AssetController::class, 'getVehicleAssetsAging']);
+    Route::get('get-disposed-assets', [AssetController::class, 'getDisposedAssets']);
     Route::get('get-assets-on-combined-criteria', [AssetController::class, 'getAssetsOnCombinedCriteria']);
     Route::post('approve-asset/{id}', [AssetController::class, 'approveAsset']);
 
