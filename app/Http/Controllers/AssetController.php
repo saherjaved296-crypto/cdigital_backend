@@ -87,4 +87,18 @@ class AssetController extends Controller
 
         return ResponseHelper::success($assets);
     }
+
+    public function getVehicleAssetsAging()
+    {
+        $assets = $this->assetRepository->getVehicleAssetsAging();
+
+        return ResponseHelper::success($assets);
+    }
+
+    public function getDisposedAssets()
+    {
+        $assets = $this->assetRepository->getVehicleAssetsAging();
+
+        return ResponseHelper::success($assets);
+    }
 }

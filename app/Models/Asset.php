@@ -4,6 +4,8 @@ namespace App\Models;
 
 use App\Traits\CompanyFilterTrait;
 use App\Traits\HasDateFilter;
+use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
@@ -13,6 +15,9 @@ class Asset extends Model
 
     protected $guarded = [];
 
+    protected $appends = [
+        'age',
+    ];
     //
 
     public function scopeFilter($query, array $filters)
@@ -137,5 +142,22 @@ class Asset extends Model
             'id',             // Local key on Asset table
             'journal_voucher_id' // Local key on DepreciationItem table
         )->latest('asset_depreciation_items.created_at');
+    }
+
+    protected function age(): Attribute
+    {
+        return Attribute::get(function () {
+            if (! $this->acquisition_date) {
+                return null;
+            }
+
+            $interval = Carbon::parse($this->acquisition_date)->diff(now());
+
+            return [
+                'years' => $interval->y,
+                'months' => $interval->m,
+                'days' => $interval->d,
+            ];
+        });
     }
 }

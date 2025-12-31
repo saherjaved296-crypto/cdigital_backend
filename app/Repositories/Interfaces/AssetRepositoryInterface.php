@@ -23,4 +23,8 @@ interface AssetRepositoryInterface
     public function getAccountWiseAssets();
 
     public function getAssetsOnCombinedCriteria();
+
+    public function getVehicleAssetsAging();
+
+    public function getDisposedAssets();
 }
