@@ -97,6 +97,13 @@ class AssetDepreciationController extends Controller
         return ResponseHelper::success($response['data'], 201);
     }
 
+    public function getDepreciationScheduleReport()
+    {
+        $response = $this->assetDepreciationRepository->getDepreciationScheduleReport();
+
+        return ResponseHelper::success($response['data'], 201);
+    }
+
     public function getDepreciationOptions()
     {
         return AssetDepreciation::get()->map(function ($item) {

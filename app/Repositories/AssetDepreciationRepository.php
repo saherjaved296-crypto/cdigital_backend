@@ -79,6 +79,7 @@ class AssetDepreciationRepository implements AssetDepreciationRepositoryInterfac
                 $assetItems[] = [
                     'asset_depreciation_id' => $assetDepreciation->id,
                     'asset_id' => $item['id'],
+                    'current_asset_cost' => $item['current_asset_cost'],
                     'written_down_value' => $item['written_down_value'],
                     'accumulated_depreciation' => $item['accumulated_depreciation'],
                     'current_depreciation' => $item['current_depreciation'],
@@ -131,6 +132,7 @@ class AssetDepreciationRepository implements AssetDepreciationRepositoryInterfac
                     [
                         'asset_depreciation_id' => $id,
                         'asset_id' => $assetItem['asset_id'],
+                        'current_asset_cost' => $assetItem['current_asset_cost'],
                         'written_down_value' => $assetItem['written_down_value'],
                         'accumulated_depreciation' => $assetItem['accumulated_depreciation'],
                         'current_depreciation' => $assetItem['current_depreciation'],
@@ -372,6 +374,7 @@ class AssetDepreciationRepository implements AssetDepreciationRepositoryInterfac
                         'asset_depreciation_id' => null,
                         'asset_id' => $assetItem->id,
                         'cost' => $assetItem->cost,
+                        'current_asset_cost' => $assetItem->cost,
                         'written_down_value' => $writtenDownValue,
                         'current_depreciation' => (($writtenDownValue * ($assetItem->depreciation_rate / 100)) * ($months / 12)),
                         'accumulated_depreciation' => $assetItem->accumulated_depreciation,
@@ -437,6 +440,21 @@ class AssetDepreciationRepository implements AssetDepreciationRepositoryInterfac
             'success' => true,
             'message' => '',
             'data' => $asset_accounts,
+        ];
+    }
+
+    public function getDepreciationScheduleReport()
+    {
+        $depreciationIds = request()->get('depreciation_ids');
+
+        $data = AssetDepreciationItem::when($depreciationIds, function ($query) use ($depreciationIds) {
+            $query->whereIn('asset_depreciation_id', $depreciationIds);
+        })->with(['asset'])->get();
+
+        return [
+            'success' => true,
+            'message' => 'Depreeciation schedule data.',
+            'data' => $data,
         ];
     }
 }
