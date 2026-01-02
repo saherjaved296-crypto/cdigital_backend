@@ -18,6 +18,7 @@ class AssetDesposalController extends Controller
     public function index()
     {
         $assetDesposals = $this->assetDesposalRepository->all();
+
         return ResponseHelper::success($assetDesposals);
     }
 
@@ -27,7 +28,8 @@ class AssetDesposalController extends Controller
         if ($response['success'] !== true) {
             return ResponseHelper::error($response['message'], 404);
         }
-        return ResponseHelper::success($response['data'],200);
+
+        return ResponseHelper::success($response['data'], 200);
     }
 
     public function store(Request $request)
@@ -36,31 +38,39 @@ class AssetDesposalController extends Controller
         if ($response['success'] !== true) {
             return ResponseHelper::error($response['message'], 404);
         }
-        return ResponseHelper::success($response['data'],201);
+
+        return ResponseHelper::success($response['data'], 201);
     }
 
     public function update(Request $request, $id)
     {
-        $response = $this->assetDesposalRepository->update($id,$request->all());
+        $response = $this->assetDesposalRepository->update($id, $request->all());
         if ($response['success'] !== true) {
             return ResponseHelper::error($response['message'], 404);
         }
-        return ResponseHelper::success($response['data'],201);
+
+        return ResponseHelper::success($response['data'], 201);
     }
 
     public function destroy($id)
     {
         $this->assetDesposalRepository->delete($id);
+
         return ResponseHelper::success(null);
     }
 
     public function postAssetDesposal($assetDesposalId, $categoryAccountId)
     {
         $reponse = $this->assetDesposalRepository->postAssetDesposal($assetDesposalId, $categoryAccountId);
-        if($reponse['success'] == true){
-            return ResponseHelper::success($reponse['assetDesposal'],200);
+        if ($reponse['success'] == true) {
+            return ResponseHelper::success($reponse['assetDesposal'], 200);
         }
 
-        return ResponseHelper::error($reponse['message'],400);
+        return ResponseHelper::error($reponse['message'], 400);
+    }
+
+    public function getNexDisposalCode()
+    {
+        return generateCode('asset_desposals', 'ADV');
     }
 }
