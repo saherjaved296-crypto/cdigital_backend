@@ -59,14 +59,24 @@ class AssetDesposalController extends Controller
         return ResponseHelper::success(null);
     }
 
-    public function postAssetDesposal($assetDesposalId, $categoryAccountId)
+    public function postAssetDesposal($assetDesposalId)
     {
-        $reponse = $this->assetDesposalRepository->postAssetDesposal($assetDesposalId, $categoryAccountId);
+        $reponse = $this->assetDesposalRepository->postAssetDesposal($assetDesposalId);
         if ($reponse['success'] == true) {
-            return ResponseHelper::success($reponse['assetDesposal'], 200);
+            return ResponseHelper::success($reponse['assetDisposal'], 200, $reponse['message']);
         }
 
-        return ResponseHelper::error($reponse['message'], 400);
+        return ResponseHelper::error($reponse['message'], 500);
+    }
+
+    public function unpostAssetDisposal($assetDisposalId)
+    {
+        $reponse = $this->assetDesposalRepository->unpostAssetDisposal($assetDisposalId);
+        if ($reponse['success'] == true) {
+            return ResponseHelper::success($reponse['assetDisposal'], 200, $reponse['message']);
+        }
+
+        return ResponseHelper::error($reponse['message'], 500);
     }
 
     public function getNexDisposalCode()

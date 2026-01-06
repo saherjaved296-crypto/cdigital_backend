@@ -55,7 +55,7 @@ class AssetRepository implements AssetRepositoryInterface
             'vehicleModel',
             'vehicleType',
             'assetAccount',
-            'asseetAccumulatedDepreciationAccount',
+            'assetAccumulatedDepreciationAccount',
             'assetExpenseAccount',
             'assetDepreciationItems.assetDepreciation',
 

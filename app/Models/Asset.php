@@ -48,7 +48,7 @@ class Asset extends Model
         return $this->belongsTo(ChartOfAccount::class, 'expense_account_id', 'id')->where('type', 'DETAIL');
     }
 
-    public function asseetAccumulatedDepreciationAccount()
+    public function assetAccumulatedDepreciationAccount()
     {
         return $this->belongsTo(ChartOfAccount::class, 'depreciation_account_id', 'id')->where('type', 'DETAIL');
     }

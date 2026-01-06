@@ -26,6 +26,7 @@ class AssetDesposal extends Model
         'bank_account_id',
         'cheque_amount',
         'cheque_number',
+        'journal_voucher_id',
     ];
 
     protected $casts = [
@@ -86,5 +87,10 @@ class AssetDesposal extends Model
     public function approved_by()
     {
         return $this->belongsTo(User::class, 'approved_by_id', 'id');
+    }
+
+    public function journalVoucher()
+    {
+        return $this->belongsTo(JournalVoucher::class);
     }
 }
