@@ -130,27 +130,54 @@ function periodFilter($data)
 }
 
 if (! function_exists('generateCode')) {
-    function generateCode($table, $prefix)
+    function generateCode(string $table, string $prefix): array
     {
-        $lastCode = DB::table($table)->where('company_id', Auth::user()->company_id)->orderBy('number', 'desc')->first();
+        $companyId = Auth::user()->company_id;
 
-        $current_year = date('y');
-        if (! $lastCode) {
+        return DB::transaction(function () use ($table, $prefix, $companyId) {
+
+            $year = date('y');
+
+            $last = DB::table($table)
+                ->where('company_id', $companyId)
+                ->where('code', 'like', "{$prefix}-{$year}-%")
+                ->lockForUpdate()
+                ->orderByDesc('number')
+                ->first();
+
+            $nextNumber = $last ? $last->number + 1 : 1;
+
             return [
-                'code' => "$prefix-{$current_year}-0001",
-                'number' => 1,
+                'code' => sprintf('%s-%s-%04d', $prefix, $year, $nextNumber),
+                'number' => $nextNumber,
             ];
-        }
-
-        $nextNumber = $lastCode->number + 1;
-        $leadingZeros = str_pad('', 4 - strlen($nextNumber), '0'); // Ensure 3 digits
-
-        return [
-            'code' => "$prefix-{$current_year}-{$leadingZeros}{$nextNumber}",
-            'number' => $nextNumber,
-        ];
-
+        });
     }
+
+    // version : 2
+    // function generateCode($table, $prefix)
+    // {
+    //     $lastCode = DB::table($table)->where('company_id', Auth::user()->company_id)->orderBy('number', 'desc')->first();
+
+    //     $current_year = date('y');
+    //     if (! $lastCode) {
+    //         return [
+    //             'code' => "$prefix-{$current_year}-0001",
+    //             'number' => 1,
+    //         ];
+    //     }
+
+    //     $nextNumber = $lastCode->number + 1;
+    //     $leadingZeros = str_pad('', 4 - strlen($nextNumber), '0'); // Ensure 3 digits
+
+    //     return [
+    //         'code' => "$prefix-{$current_year}-{$leadingZeros}{$nextNumber}",
+    //         'number' => $nextNumber,
+    //     ];
+
+    // }
+
+    // version : 1
     //     function generateCode($table, $prefix)
     // {
     //     $currentYear = date('y');

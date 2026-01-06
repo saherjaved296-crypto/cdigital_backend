@@ -283,8 +283,9 @@ Route::group(['prefix' => 'v1', 'middleware' => ['auth:sanctum']], function () {
     Route::get('get-employees', [EmployeeController::class, 'getEmployees']);
 
     Route::resource('asset-desposal', AssetDesposalController::class);
-
-    Route::post('post-asset-desposal/{assetDesposalId}/{categoryAccountId}', [AssetDesposalController::class, 'postAssetDesposal']);
+    Route::get('get-next-disposal-code', [AssetDesposalController::class, 'getNexDisposalCode']);
+    Route::post('post-asset-desposal/{assetDesposalId}', [AssetDesposalController::class, 'postAssetDesposal']);
+    Route::post('unpost-asset-disposal/{assetDisposalId}', [AssetDesposalController::class, 'unpostAssetDisposal']);
 
     // Journal Voucher
     // Route::resource('journal-voucher', JournalVoucherController::class);
