@@ -49,7 +49,7 @@ class AssetDepreciationRepository implements AssetDepreciationRepositoryInterfac
             'approver',
             'assetDepreciationItems.asset.assetExpenseAccount',
             'assetDepreciationItems.journalVoucher:id,code,date',
-            'assetDepreciationItems.asset.asseetAccumulatedDepreciationAccount',
+            'assetDepreciationItems.asset.assetAccumulatedDepreciationAccount',
         ])->findOrFail($id);
     }
 
