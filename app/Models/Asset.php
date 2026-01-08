@@ -18,7 +18,6 @@ class Asset extends Model
     protected $appends = [
         'age',
     ];
-    //
 
     public function scopeFilter($query, array $filters)
     {
