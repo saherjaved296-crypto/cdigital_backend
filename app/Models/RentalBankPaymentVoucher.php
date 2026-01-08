@@ -1,0 +1,52 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+class RentalBankPaymentVoucher extends Model
+{
+    use softDeletes;
+
+    protected $guarded = [];
+
+    protected $fillable = [
+        'code',
+        'number',
+        'date',
+        'cheque_number',
+        'description',
+        'total_amount',
+        'tax_amount',
+        'invester_expense',
+        'cheque_amount',
+        'status',
+        'bank_account_id',
+        'vendor_account_id',
+        'created_by_id',
+        'updated_by_id',
+        'journal_voucher_id',
+        'company_id',
+    ];
+
+    public function company()
+    {
+        return $this->belongsTo(Company::class, 'company_id', 'id');
+    }
+
+    public function updatedBy()
+    {
+        return $this->belongsTo(User::class, 'updated_by_id', 'id');
+    }
+
+    public function approvedBy()
+    {
+        return $this->belongsTo(User::class, 'approved_by_id', 'id');
+    }
+
+    public function createdBy()
+    {
+        return $this->belongsTo(User::class, 'created_by_id', 'id');
+    }
+}
