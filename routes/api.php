@@ -29,6 +29,7 @@ use App\Http\Controllers\JournalVoucherController;
 use App\Http\Controllers\JvReportsController;
 use App\Http\Controllers\MiscReportController;
 use App\Http\Controllers\ModuleController;
+use App\Http\Controllers\OperatingAgreementController;
 use App\Http\Controllers\OtherBankPaymentController;
 use App\Http\Controllers\OtherBankReceiptController;
 use App\Http\Controllers\PaymentReportsController;
@@ -278,6 +279,11 @@ Route::group(['prefix' => 'v1', 'middleware' => ['auth:sanctum']], function () {
     Route::get('calculate-assets-depreciation', [AssetDepreciationController::class, 'calculateDepreciation']);
     Route::get('get-assets-depreciation-fys', [AssetDepreciationController::class, 'getFYs']);
     Route::get('get-other-asset-accounts', [AssetDepreciationController::class, 'getOtherAssetAccounts']);
+
+    // /Operating Agreement
+    Route::resource('operating-agreement', OperatingAgreementController::class);
+    Route::get('get-agreement-dropdown-data', [OperatingAgreementController::class, 'getDropdowndata']);
+    Route::post('prepare-agreement-schedule', [OperatingAgreementController::class, 'prepareAgreementSchedule']);
 
     Route::resource('employee', EmployeeController::class);
     Route::get('get-employees', [EmployeeController::class, 'getEmployees']);

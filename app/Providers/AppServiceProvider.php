@@ -53,6 +53,7 @@ use App\Repositories\Interfaces\JournalVoucherRepositoryInterface;
 use App\Repositories\Interfaces\JvReportsRepositoryInterface;
 use App\Repositories\Interfaces\MiscReportRepositoryInterface;
 use App\Repositories\Interfaces\ModuleRepositoryInterface;
+use App\Repositories\Interfaces\OperatingAgreementRepositoryInterface;
 use App\Repositories\Interfaces\OtherBankPaymentRepositoryInterface;
 use App\Repositories\Interfaces\OtherBankReceiptRepositoryInterface;
 use App\Repositories\Interfaces\PaymentReportsRepositoryInterface;
@@ -83,6 +84,7 @@ use App\Repositories\JournalVoucherRepository;
 use App\Repositories\JvReportsRepository;
 use App\Repositories\MiscReportRepository;
 use App\Repositories\ModuleRepository;
+use App\Repositories\OperatingAgreementRepository;
 use App\Repositories\OtherBankPaymentRepository;
 use App\Repositories\OtherBankReceiptRepository;
 use App\Repositories\PaymentReportsRepository;
@@ -171,6 +173,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(ExtentionReportRepositoryInterface::class, ExtentionReportRepository::class);
         $this->app->bind(DebtorAgingInterface::class, DebtorAgingRepository::class);
         $this->app->bind(CustomerInvoicesReportRepositoryInterface::class, CustomerInvoicesReportRepository::class);
+        $this->app->bind(OperatingAgreementRepositoryInterface::class, OperatingAgreementRepository::class);
     }
 
     /*

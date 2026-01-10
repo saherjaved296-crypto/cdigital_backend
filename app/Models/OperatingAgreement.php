@@ -56,7 +56,7 @@ class OperatingAgreement extends Model
         return $this->belongsTo(User::class, 'created_by_id', 'id');
     }
 
-    public function installments()
+    public function rentals()
     {
         return $this->hasMany(OperatingAgreementInstallment::class);
     }
