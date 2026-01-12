@@ -7,6 +7,7 @@ use App\Models\ChartOfAccount;
 use App\Models\OperatingAgreement;
 use App\Repositories\Interfaces\OperatingAgreementRepositoryInterface;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Log;
 
 class OperatingAgreementRepository implements OperatingAgreementRepositoryInterface
 {
@@ -60,45 +61,83 @@ class OperatingAgreementRepository implements OperatingAgreementRepositoryInterf
         $rentals = [];
         $agreementAmount = $data['total_amount'];
         $installments = $data['installments'];
-        $type = $data['paymentType'];
+        $type = $data['payment_type'];
+        $step = $this->rentalStep($type);
+
+        $rentalNumber = 1;
         $dateOfAgreement = Carbon::create($data['date']);
-        $month = $dateOfAgreement->month;
+
         $startDay = $dateOfAgreement->day;
         $daysOfMonth = $dateOfAgreement->daysInMonth;
         $rentalAmount = round($agreementAmount / $installments, 2);
-        $firstMonthRentalAmount = round(($rentalAmount / $daysOfMonth) * ($daysOfMonth - $startDay));
-        $firstRentalDifference = 0;
-        switch ($type) {
-            case 'MONTHLY':
-                $firstRentalDifference = $rentalAmount - $firstMonthRentalAmount;
-                break;
-            case 'QUARTELY':
-                $firstRentalDifference = $rentalAmount - ($firstMonthRentalAmount + ($rentalAmount / 3) * 2);
-            case 'SIX_MONTHLY':
-                $firstRentalDifference = $rentalAmount - ($firstMonthRentalAmount + ($rentalAmount / 6) * 5);
-            case 'YEARLY':
-                $firstRentalDifference = $rentalAmount - ($firstMonthRentalAmount + ($rentalAmount / 12) * 11);
-        }
+        $firstMonthRentalAmount = round(($rentalAmount / $daysOfMonth) * ($daysOfMonth - $startDay + 1));
+
+        $firstRentalDifference = $rentalAmount - $firstMonthRentalAmount;
+        $progressiveTotal = 0;
+
         $rentals[] = [
-            'installment_no' => 1,
-            'due_date' => $dateOfAgreement->endOfMonth(),
-            'period' => $dateOfAgreement->startOfMonth(),
+            'installment_no' => $rentalNumber,
+            'due_date' => $dateOfAgreement->addMonth($step - 1)->endOfMonth()->format('Y-m-d'),
+            'period' => $dateOfAgreement->startOfMonth()->format('Y-m-d'),
             'total_agreement_amount' => $agreementAmount,
-            'installment_amount' => $rentalAmount - $firstRentalDifference,
+            'installment_amount' => $firstMonthRentalAmount,
             'status' => 'PENDING',
             'payment_type' => $type,
         ];
-        for ($i = 2; $i < $installments; $i++) {
+
+        $progressiveTotal = $firstMonthRentalAmount;
+        for ($i = 2; $i <= $installments; $i++) {
             $rentals[] = [
-                'installment_no' => 1,
-                'due_date' => $dateOfAgreement->endOfMonth(),
-                'period' => $dateOfAgreement->startOfMonth(),
-                'total_agreement_amount' => $agreementAmount,
-                'installment_amount' => $rentalAmount - $firstRentalDifference,
+                'installment_no' => ++$rentalNumber,
+                'due_date' => $dateOfAgreement->addMonth($step)->endOfMonth()->format('Y-m-d'),
+                'period' => $dateOfAgreement->startOfMonth()->format('Y-m-d'),
+                'total_agreement_amount' => $agreementAmount - $progressiveTotal,
+                'installment_amount' => $rentalAmount,
                 'status' => 'PENDING',
                 'payment_type' => $type,
             ];
+            $progressiveTotal += $rentalAmount;
         }
+
+        if ($firstRentalDifference > 0) {
+            $rentals[] = [
+                'installment_no' => ++$rentalNumber,
+                'due_date' => $dateOfAgreement->addMonth($step)->endOfMonth()->format('Y-m-d'),
+                'period' => $dateOfAgreement->startOfMonth()->format('Y-m-d'),
+                'total_agreement_amount' => $agreementAmount - $progressiveTotal,
+                'installment_amount' => $firstRentalDifference,
+                'status' => 'PENDING',
+                'payment_type' => $type,
+            ];
+            $progressiveTotal += $firstRentalDifference;
+        }
+
+        return [
+            'success' => true,
+            'data' => $rentals,
+        ];
+    }
+
+    private function rentalStep($type)
+    {
+        $step = 1;
+        switch ($type) {
+            case 'MONTHLY':
+                $step = 1;
+                break;
+            case 'QUATERLY':
+                $step = 3;
+                break;
+            case 'SIX_MONTHLY':
+                $step = 6;
+                break;
+            case 'YEARLY':
+                $step = 12;
+                break;
+        }
+        Log::info("type $type step $step");
+
+        return $step;
     }
 
     public function all()

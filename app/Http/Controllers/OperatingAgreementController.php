@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Helpers\ResponseHelper;
 use App\Repositories\Interfaces\OperatingAgreementRepositoryInterface;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 class OperatingAgreementController extends Controller
 {
@@ -60,6 +61,7 @@ class OperatingAgreementController extends Controller
     public function prepareAgreementSchedule(Request $request)
     {
         $result = $this->operatingAgreementRepositoryRepository->prepareAgreementSchedule($request->all());
+        // Log::info($result);
 
         return ResponseHelper::success($result);
     }
