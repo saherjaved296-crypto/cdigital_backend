@@ -179,6 +179,7 @@ class OperatingAgreementRepository implements OperatingAgreementRepositoryInterf
             $data['number'] = $code['number'];
             $temp = Carbon::create($data['date']);
             $temp->addMonth($this->rentalStep($data['payment_type']) - 1);
+            $data['date'] = $temp->format('Y-m-d');
             $data['first_installment_date'] = $temp->endOfMonth();
             $agreement = $this->model->create($data);
             foreach ($data['rentals'] as $rental) {
