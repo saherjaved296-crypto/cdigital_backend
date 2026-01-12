@@ -62,7 +62,10 @@ class OperatingAgreementController extends Controller
     {
         $result = $this->operatingAgreementRepositoryRepository->prepareAgreementSchedule($request->all());
         // Log::info($result);
+        if ($result['success']) {
+            return ResponseHelper::success($result['data'], 201);
+        }
 
-        return ResponseHelper::success($result);
+        return ResponseHelper::error($result['data'], 500);
     }
 }
