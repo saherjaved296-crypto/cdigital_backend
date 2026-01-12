@@ -32,16 +32,25 @@ class OperatingAgreementController extends Controller
 
     public function store(Request $request)
     {
+        Log::info($request->all());
         $result = $this->operatingAgreementRepositoryRepository->create($request->all());
 
-        return ResponseHelper::success($result, 201);
+        if ($result['success']) {
+            return ResponseHelper::success($result['data'], 201);
+        }
+
+        return ResponseHelper::error($result['message'], 501);
     }
 
     public function update(Request $request, $id)
     {
         $result = $this->operatingAgreementRepositoryRepository->update($id, $request->all());
 
-        return ResponseHelper::success($result);
+        if ($result['success']) {
+            return ResponseHelper::success($result['data'], 201);
+        }
+
+        return ResponseHelper::error($result['message'], 501);
     }
 
     public function destroy($id)
@@ -66,6 +75,6 @@ class OperatingAgreementController extends Controller
             return ResponseHelper::success($result['data'], 201);
         }
 
-        return ResponseHelper::error($result['data'], 500);
+        return ResponseHelper::error($result['message'], 501);
     }
 }

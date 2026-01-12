@@ -23,7 +23,7 @@ class OperatingAgreement extends Model
         'total_amount',
         'installment_amount',
         'security_amount',
-        'istallments',
+        'installments',
         'first_installment_date',
         'payment_type',
         'status',
@@ -34,6 +34,11 @@ class OperatingAgreement extends Model
         'created_by_id',
         'updated_by_id',
         'approved_by_id',
+    ];
+
+    protected $casts = [
+        'date' => 'date:d-m-Y',
+        'first_installment_date' => 'date:d-m-Y',
     ];
 
     public function company()
@@ -74,6 +79,7 @@ class OperatingAgreement extends Model
     protected static function booted()
     {
         static::creating(function ($model) {
+            $model->company_id = Auth::check() ? Auth::user()->company_id : null;
             $model->created_by_id = Auth::check() ? Auth::id() : null;
         });
 

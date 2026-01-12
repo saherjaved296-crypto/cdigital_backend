@@ -22,7 +22,7 @@ return new class extends Migration
             $table->decimal('total_amount', 20, 2)->default(0);
             $table->decimal('installment_amount', 20, 2)->default(0);
             $table->decimal('security_amount', 20, 2)->default(0);
-            $table->integer('istallments');
+            $table->integer('installments');
             $table->date('first_installment_date');
 
             $table->enum('payment_type', ['MONTHLY', 'QUATERLY', 'SIX_MONTHLY', 'YEARLY'])->default('MONTHLY');

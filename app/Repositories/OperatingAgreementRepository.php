@@ -5,8 +5,11 @@ namespace App\Repositories;
 use App\Models\AccountCategory;
 use App\Models\ChartOfAccount;
 use App\Models\OperatingAgreement;
+use App\Models\OperatingAgreementInstallment;
 use App\Repositories\Interfaces\OperatingAgreementRepositoryInterface;
 use Carbon\Carbon;
+use Exception;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 class OperatingAgreementRepository implements OperatingAgreementRepositoryInterface
@@ -91,7 +94,7 @@ class OperatingAgreementRepository implements OperatingAgreementRepositoryInterf
                 'installment_no' => ++$rentalNumber,
                 'due_date' => $dateOfAgreement->addMonth($step)->endOfMonth()->format('Y-m-d'),
                 'period' => $dateOfAgreement->startOfMonth()->format('Y-m-d'),
-                'total_agreement_amount' => $agreementAmount - $progressiveTotal,
+                'total_agreement_amount' => round($agreementAmount - $progressiveTotal, 2),
                 'installment_amount' => $rentalAmount,
                 'status' => 'PENDING',
                 'payment_type' => $type,
@@ -104,7 +107,7 @@ class OperatingAgreementRepository implements OperatingAgreementRepositoryInterf
                 'installment_no' => ++$rentalNumber,
                 'due_date' => $dateOfAgreement->addMonth($step)->endOfMonth()->format('Y-m-d'),
                 'period' => $dateOfAgreement->startOfMonth()->format('Y-m-d'),
-                'total_agreement_amount' => $agreementAmount - $progressiveTotal,
+                'total_agreement_amount' => round($agreementAmount - $progressiveTotal, 2),
                 'installment_amount' => $firstRentalDifference,
                 'status' => 'PENDING',
                 'payment_type' => $type,
@@ -142,23 +145,95 @@ class OperatingAgreementRepository implements OperatingAgreementRepositoryInterf
 
     public function all()
     {
-        return $this->model->all();
+        $status = request()->get('status', '');
+        $row = (int) request('row', 10);
+
+        if ($row < 1 || $row > 100) {
+            abort(400, 'The per-page parameter must be an integer between 1 and 100.');
+        }
+        $agreements = $this->model::CompanyFilter()
+            ->when($status, function ($query) use ($status) {
+                $query->where('status', $status);
+            })
+            ->latest()->paginate($row)->appends(request()->query());
+
+        return $agreements;
     }
 
     public function find($id)
     {
-        return $this->model->findOrFail($id);
+        $agreement = $this->model
+            ->with(['rentals'])
+            ->findOrFail($id);
+        $agreement->mode = 'edit';
+
+        return $agreement;
     }
 
     public function create(array $data)
     {
-        return $this->model->create($data);
+        try {
+            $code = generateCode('operating_agreements', 'OAGR');
+            DB::beginTransaction();
+            $data['code'] = $code['code'];
+            $data['number'] = $code['number'];
+            $temp = Carbon::create($data['date']);
+            $temp->addMonth($this->rentalStep($data['payment_type']) - 1);
+            $data['first_installment_date'] = $temp->endOfMonth();
+            $agreement = $this->model->create($data);
+            foreach ($data['rentals'] as $rental) {
+                $agreement->rentals()->create($rental);
+            }
+
+            DB::commit();
+
+            return [
+                'success' => true,
+                'data' => $agreement,
+                'message' => 'Agreement saved successfully',
+            ];
+        } catch (Exception $ex) {
+            DB::rollBack();
+
+            return [
+                'success' => false,
+                'data' => null,
+                'message' => $ex->getMessage().' at line '.$ex->getLine(),
+            ];
+        }
     }
 
     public function update($id, array $data)
     {
-        $model = $this->model->findOrFail($id);
-        $model->update($data);
+        $agreement = $this->model->findOrFail($id);
+        try {
+            DB::beginTransaction();
+            $data['date'] = Carbon::createFromFormat('d-m-Y', $data['date']);
+            $data['first_installment_date'] = Carbon::createFromFormat('d-m-Y', $data['first_installment_date']);
+
+            $agreement->update($data);
+            foreach ($data['rentals'] as $rental) {
+                OperatingAgreementInstallment::updateOrCreate([
+                    'id' => $rental,
+                ], $rental);
+            }
+            DB::commit();
+
+            return [
+                'success' => true,
+                'data' => $agreement,
+                'message' => 'Agreement updated successfully',
+            ];
+
+        } catch (Exception $ex) {
+            DB::rollBack();
+
+            return [
+                'success' => false,
+                'data' => null,
+                'message' => $ex->getMessage().' at line '.$ex->getLine(),
+            ];
+        }
 
         return $model;
     }
