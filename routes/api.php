@@ -282,6 +282,8 @@ Route::group(['prefix' => 'v1', 'middleware' => ['auth:sanctum']], function () {
 
     // /Operating Agreement
     Route::resource('operating-agreement', OperatingAgreementController::class);
+    Route::post('post-operating-agreement/{id}', [OperatingAgreementController::class, 'postAgreement']);
+    Route::post('unpost-operating-agreement/{id}', [OperatingAgreementController::class, 'unpostAgreement']);
     Route::get('get-agreement-dropdown-data', [OperatingAgreementController::class, 'getDropdowndata']);
     Route::post('prepare-agreement-schedule', [OperatingAgreementController::class, 'prepareAgreementSchedule']);
 

@@ -84,6 +84,16 @@ class OperatingAgreement extends Model
         return ! $this->rentals()->whereStatus('POSTED')->first();
     }
 
+    public function attachment()
+    {
+        return $this->morphOne(Image::class, 'imageable');
+    }
+
+    public function reason()
+    {
+        return $this->morphOne(Reason::class, 'reasonable');
+    }
+
     protected static function booted()
     {
         static::creating(function ($model) {

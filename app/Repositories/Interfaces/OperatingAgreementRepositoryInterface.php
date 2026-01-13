@@ -17,4 +17,8 @@ interface OperatingAgreementRepositoryInterface
     public function getDropdownData($newCode = false);
 
     public function prepareAgreementSchedule($data);
+
+    public function postAgreement($id);
+
+    public function unpostAgreement($id);
 }

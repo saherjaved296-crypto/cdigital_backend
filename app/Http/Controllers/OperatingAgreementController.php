@@ -77,4 +77,24 @@ class OperatingAgreementController extends Controller
 
         return ResponseHelper::error($result['message'], 501);
     }
+
+    public function postAgreement($id)
+    {
+        $result = $this->operatingAgreementRepositoryRepository->postAgreement($id);
+        if ($result['success']) {
+            return ResponseHelper::success($result['data'], 201);
+        }
+
+        return ResponseHelper::error($result['message'], 501);
+    }
+
+    public function unpostAgreement($id)
+    {
+        $result = $this->operatingAgreementRepositoryRepository->unpostAgreement($id);
+        if ($result['success']) {
+            return ResponseHelper::success($result['data'], 201);
+        }
+
+        return ResponseHelper::error($result['message'], 501);
+    }
 }

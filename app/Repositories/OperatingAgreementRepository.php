@@ -157,8 +157,8 @@ class OperatingAgreementRepository implements OperatingAgreementRepositoryInterf
         $agreements = $this->model::CompanyFilter()
             ->when($status, function ($query) use ($status) {
                 $query->where('status', $status);
-            })
-            ->latest()->paginate($row)->appends(request()->query());
+            })->with('reason')->latest()->paginate($row)
+            ->appends(request()->query());
 
         return $agreements;
     }
@@ -166,7 +166,14 @@ class OperatingAgreementRepository implements OperatingAgreementRepositoryInterf
     public function find($id)
     {
         $agreement = $this->model
-            ->with(['rentals'])
+            ->with([
+                'rentals',
+                'account_category:id,name',
+                'vendor:id,account_number,name',
+                'updatedBy',
+                'createdBy',
+                'reason',
+            ])
             ->findOrFail($id);
         $agreement->mode = 'edit';
 
@@ -254,5 +261,59 @@ class OperatingAgreementRepository implements OperatingAgreementRepositoryInterf
         $model->delete();
 
         return $model;
+    }
+
+    public function postAgreement($id)
+    {
+        try {
+            $agreement = OperatingAgreement::findOrFail($id);
+            if (! ($agreement->status === 'PENDING' || $agreement->status === 'REJECTED')) {
+                return [
+                    'success' => false,
+                    'message' => 'Invalid status for Posting.',
+                ];
+            }
+            $agreement->status = 'POSTED';
+            $agreement->save();
+
+            return [
+                'success' => true,
+                'data' => null,
+                'message' => 'Status of agreement changed successfully.',
+            ];
+        } catch (Exception $ex) {
+            return [
+                'success' => false,
+                'data' => null,
+                'message' => $ex->getMessage().' at line '.$ex->getLine(),
+            ];
+        }
+    }
+
+    public function unpostAgreement($id)
+    {
+        try {
+            $agreement = OperatingAgreement::findOrFail($id);
+            if ($agreement->status !== 'POSTED') {
+                return [
+                    'success' => false,
+                    'message' => 'Invalid status for unposting.',
+                ];
+            }
+            $agreement->status = 'PENDING';
+            $agreement->save();
+
+            return [
+                'success' => true,
+                'data' => null,
+                'message' => 'Status of agreement changed successfully.',
+            ];
+        } catch (Exception $ex) {
+            return [
+                'success' => false,
+                'data' => null,
+                'message' => $ex->getMessage().' at line '.$ex->getLine(),
+            ];
+        }
     }
 }
