@@ -29,6 +29,7 @@ class OperatingAgreement extends Model
         'status',
         'agreement_status',
         'company_id',
+        'schedule_version',
         'account_category_id',
         'vendor_account_id',
         'created_by_id',
@@ -40,6 +41,8 @@ class OperatingAgreement extends Model
         'date' => 'date:d-m-Y',
         'first_installment_date' => 'date:d-m-Y',
     ];
+
+    protected $appends = ['can_be_rescheduled'];
 
     public function company()
     {
@@ -74,6 +77,11 @@ class OperatingAgreement extends Model
     public function account_category()
     {
         return $this->belongsTo(AccountCategory::class, 'account_category_id', 'id');
+    }
+
+    public function getCanBeRescheduledAttribute()
+    {
+        return ! $this->rentals()->whereStatus('POSTED')->first();
     }
 
     protected static function booted()

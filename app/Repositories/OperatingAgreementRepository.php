@@ -75,10 +75,11 @@ class OperatingAgreementRepository implements OperatingAgreementRepositoryInterf
         $rentalAmount = round($agreementAmount / $installments, 2);
         $firstMonthRentalAmount = round(($rentalAmount / $daysOfMonth) * ($daysOfMonth - $startDay + 1));
 
-        $firstRentalDifference = $rentalAmount - $firstMonthRentalAmount;
+        $firstRentalDifference = round($rentalAmount - $firstMonthRentalAmount, 2);
         $progressiveTotal = 0;
 
         $rentals[] = [
+            'id' => null,
             'installment_no' => $rentalNumber,
             'due_date' => $dateOfAgreement->addMonth($step - 1)->endOfMonth()->format('Y-m-d'),
             'period' => $dateOfAgreement->startOfMonth()->format('Y-m-d'),
@@ -91,6 +92,7 @@ class OperatingAgreementRepository implements OperatingAgreementRepositoryInterf
         $progressiveTotal = $firstMonthRentalAmount;
         for ($i = 2; $i <= $installments; $i++) {
             $rentals[] = [
+                'id' => null,
                 'installment_no' => ++$rentalNumber,
                 'due_date' => $dateOfAgreement->addMonth($step)->endOfMonth()->format('Y-m-d'),
                 'period' => $dateOfAgreement->startOfMonth()->format('Y-m-d'),
@@ -104,6 +106,7 @@ class OperatingAgreementRepository implements OperatingAgreementRepositoryInterf
 
         if ($firstRentalDifference > 0) {
             $rentals[] = [
+                'id' => null,
                 'installment_no' => ++$rentalNumber,
                 'due_date' => $dateOfAgreement->addMonth($step)->endOfMonth()->format('Y-m-d'),
                 'period' => $dateOfAgreement->startOfMonth()->format('Y-m-d'),
@@ -212,10 +215,16 @@ class OperatingAgreementRepository implements OperatingAgreementRepositoryInterf
             $data['date'] = Carbon::createFromFormat('d-m-Y', $data['date']);
             $data['first_installment_date'] = Carbon::createFromFormat('d-m-Y', $data['first_installment_date']);
 
+            if ($agreement->schedule_version !== $data['schedule_version']) {
+                $agreement->rentals()->delete();
+                $data['agreement_status'] = 'RESCHEDULED';
+            }
             $agreement->update($data);
             foreach ($data['rentals'] as $rental) {
+                $rental['operating_agreement_id'] = $agreement->id;
                 OperatingAgreementInstallment::updateOrCreate([
-                    'id' => $rental,
+                    'id' => $rental['id'],
+                    'installment_no' => $rental['installment_no'],
                 ], $rental);
             }
             DB::commit();

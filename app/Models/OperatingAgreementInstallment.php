@@ -24,6 +24,7 @@ class OperatingAgreementInstallment extends Model
         'updated_by_id',
         'approved_by_id',
         'journal_voucher_id',
+        'operating_agreement_id',
     ];
 
     public function agreement()
