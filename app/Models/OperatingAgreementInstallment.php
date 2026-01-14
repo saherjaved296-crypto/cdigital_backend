@@ -23,6 +23,7 @@ class OperatingAgreementInstallment extends Model
         'created_by_id',
         'updated_by_id',
         'approved_by_id',
+        'rental_expense_voucher_id',
         'journal_voucher_id',
         'operating_agreement_id',
     ];
