@@ -30,7 +30,7 @@ class OperatingAgreementInstallment extends Model
 
     public function agreement()
     {
-        $this->belongsTo(OperatingAgreement::class);
+        return $this->belongsTo(OperatingAgreement::class, 'operating_agreement_id');
     }
 
     public function updatedBy()

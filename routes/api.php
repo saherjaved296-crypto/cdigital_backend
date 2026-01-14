@@ -42,6 +42,7 @@ use App\Http\Controllers\PurchaseVoucherController;
 // Reports
 use App\Http\Controllers\PvReportsController;
 use App\Http\Controllers\ReceiptsReportsController;
+use App\Http\Controllers\RentalExpenseVoucherController;
 // Reports
 use App\Http\Controllers\ReportCompleteTrialBalanceController;
 use App\Http\Controllers\ReportGeneralLedgerController;
@@ -286,6 +287,8 @@ Route::group(['prefix' => 'v1', 'middleware' => ['auth:sanctum']], function () {
     Route::post('unpost-operating-agreement/{id}', [OperatingAgreementController::class, 'unpostAgreement']);
     Route::get('get-agreement-dropdown-data', [OperatingAgreementController::class, 'getDropdowndata']);
     Route::post('prepare-agreement-schedule', [OperatingAgreementController::class, 'prepareAgreementSchedule']);
+
+    Route::get('fetch-operating-rentals', [RentalExpenseVoucherController::class, 'getDueInstallments']);
 
     Route::resource('employee', EmployeeController::class);
     Route::get('get-employees', [EmployeeController::class, 'getEmployees']);

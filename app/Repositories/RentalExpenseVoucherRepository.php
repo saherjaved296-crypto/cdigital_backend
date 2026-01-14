@@ -18,9 +18,9 @@ class RentalExpenseVoucherRepository implements RentalExpenseVoucherRepositoryIn
     public function getDueInstallments($due_date)
     {
         $dueInstallments = OperatingAgreementInstallment::where(function ($query) use ($due_date) {
-            $query->whereHave('agreement', function ($sq) {
+            $query->whereHas('agreement', function ($sq) {
                 $sq->whereStatus('POSTED');
-            })->where('due_date', '>=', $due_date);
+            })->whereDate('due_date', '>=', $due_date);
         })->with('agreement.vendor')->get();
 
         return $dueInstallments;
