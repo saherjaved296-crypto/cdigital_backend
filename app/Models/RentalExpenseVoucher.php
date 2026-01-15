@@ -11,6 +11,10 @@ class RentalExpenseVoucher extends Model
 
     protected $guarded = [];
 
+    protected $cast = [
+        'date' => 'date',
+    ];
+
     protected $fillable = [
         'company_id',
         'date',

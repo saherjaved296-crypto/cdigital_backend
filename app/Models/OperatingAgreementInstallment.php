@@ -13,6 +13,7 @@ class OperatingAgreementInstallment extends Model
 
     protected $fillable = [
         'installment_no',
+        'days',
         'due_date',
         'period',
         'total_agreement_amount',

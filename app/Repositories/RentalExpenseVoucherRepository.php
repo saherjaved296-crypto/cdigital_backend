@@ -5,6 +5,11 @@ namespace App\Repositories;
 use App\Models\OperatingAgreementInstallment;
 use App\Models\RentalExpenseVoucher;
 use App\Repositories\Interfaces\RentalExpenseVoucherRepositoryInterface;
+use Carbon\Carbon;
+use Exception;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class RentalExpenseVoucherRepository implements RentalExpenseVoucherRepositoryInterface
 {
@@ -15,12 +20,18 @@ class RentalExpenseVoucherRepository implements RentalExpenseVoucherRepositoryIn
         $this->model = $model;
     }
 
-    public function getDueInstallments($due_date)
+    public function getDueInstallments($period)
     {
-        $dueInstallments = OperatingAgreementInstallment::where(function ($query) use ($due_date) {
+        Log::info($period);
+        Log::info(today());
+
+        
+        $dueInstallments = OperatingAgreementInstallment::where(function ($query) use ($period) {
             $query->whereHas('agreement', function ($sq) {
                 $sq->whereStatus('POSTED');
-            })->whereDate('due_date', '>=', $due_date);
+            })->whereDate('period', '==', $period)
+                ->whereDate('due_date', '<=', today())
+                ->whereStatus('PENDING');
         })->with('agreement.vendor')->get();
 
         return $dueInstallments;
@@ -45,7 +56,40 @@ class RentalExpenseVoucherRepository implements RentalExpenseVoucherRepositoryIn
 
     public function create($data)
     {
-        //
+        try {
+            $code = generateCode('rental_expense_vouchers', 'REV');
+            $data['code'] = $code['code'];
+            $data['number'] = $code['number'];
+            $data['company_id'] = Auth::user()->company_id ?? null;
+            $data['date'] = Carbon::now();
+
+            Log::info($data);
+
+            DB::beginTransaction();
+            $rev = RentalExpenseVoucher::create($data);
+            foreach ($data['installments'] as $rentalId) {
+
+                $rental = OperatingAgreementInstallment::findOrFail($rentalId);
+                $rental->update([
+                    'rental_expense_voucher_id' => $rev->id,
+                    'status' => 'EXPENSEd',
+                ]);
+            }
+            DB::commit();
+
+            return [
+                'success' => true,
+                'data' => null,
+                'message' => 'Success',
+            ];
+        } catch (Exception $ex) {
+            DB::rollBack();
+
+            return [
+                'success' => false,
+                'message' => $ex->getMessage().' at line '.$ex->getLine(),
+            ];
+        }
     }
 
     public function find($period)

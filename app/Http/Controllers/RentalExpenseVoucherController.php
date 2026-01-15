@@ -39,9 +39,13 @@ class RentalExpenseVoucherController extends Controller
 
     public function store(Request $request)
     {
-        $rentalExpenseVoucher = $this->rentalExpenseVoucherRepository->create($request->all());
+        $result = $this->rentalExpenseVoucherRepository->create($request->all());
 
-        return ResponseHelper::success($rentalExpenseVoucher, 201);
+        if ($result['success']) {
+            return ResponseHelper::success($result['data'], 201, $result['message']);
+        }
+
+        return ResponseHelper::error($result['message'], 501);
     }
 
     public function update(Request $request, $id)

@@ -289,6 +289,9 @@ Route::group(['prefix' => 'v1', 'middleware' => ['auth:sanctum']], function () {
     Route::post('prepare-agreement-schedule', [OperatingAgreementController::class, 'prepareAgreementSchedule']);
 
     Route::get('fetch-operating-rentals', [RentalExpenseVoucherController::class, 'getDueInstallments']);
+    // Rental Expense Voucher
+
+    Route::resource('rental-expense-vouchers', RentalExpenseVoucherController::class);
 
     Route::resource('employee', EmployeeController::class);
     Route::get('get-employees', [EmployeeController::class, 'getEmployees']);
