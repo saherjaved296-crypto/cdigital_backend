@@ -42,6 +42,7 @@ use App\Http\Controllers\PurchaseVoucherController;
 // Reports
 use App\Http\Controllers\PvReportsController;
 use App\Http\Controllers\ReceiptsReportsController;
+use App\Http\Controllers\RentalBankPaymentVoucherController;
 use App\Http\Controllers\RentalExpenseVoucherController;
 // Reports
 use App\Http\Controllers\ReportCompleteTrialBalanceController;
@@ -292,6 +293,11 @@ Route::group(['prefix' => 'v1', 'middleware' => ['auth:sanctum']], function () {
     // Rental Expense Voucher
 
     Route::resource('rental-expense-vouchers', RentalExpenseVoucherController::class);
+
+    // Rental Bank Payment Vouchers
+    Route::resource('rental-bank-payment-vouchers', RentalBankPaymentVoucherController::class);
+    Route::get('get-vendor-expensed-rentals/{vendor_id}', [RentalBankPaymentVoucherController::class, 'getVendorExpensedPayments']);
+    Route::get('get-next-rbpv-code', [RentalBankPaymentVoucherController::class, 'getNextCode']);
 
     Route::resource('employee', EmployeeController::class);
     Route::get('get-employees', [EmployeeController::class, 'getEmployees']);

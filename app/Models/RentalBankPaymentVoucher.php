@@ -19,7 +19,7 @@ class RentalBankPaymentVoucher extends Model
         'description',
         'total_amount',
         'tax_amount',
-        'invester_expense',
+        'investor_expense',
         'cheque_amount',
         'status',
         'bank_account_id',
@@ -29,6 +29,20 @@ class RentalBankPaymentVoucher extends Model
         'journal_voucher_id',
         'company_id',
     ];
+
+    protected $casts = [
+        'date' => 'date:Y-m-d',
+    ];
+
+    public function vendor()
+    {
+        return $this->belongsTo(ChartOfAccount::class, 'vendor_account_id');
+    }
+
+    public function bank()
+    {
+        return $this->belongsTo(ChartOfAccount::class, 'bank_account_id');
+    }
 
     public function company()
     {

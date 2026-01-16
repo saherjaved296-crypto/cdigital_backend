@@ -65,6 +65,7 @@ use App\Repositories\Interfaces\PurchaseRequisitionRepositoryInterface;
 use App\Repositories\Interfaces\PurchaseVoucherRepositoryInterface;
 use App\Repositories\Interfaces\PvReportsRepositoryInterface;
 use App\Repositories\Interfaces\ReceiptsReportsRepositoryInterface;
+use App\Repositories\Interfaces\RentalBankPaymentVoucherRepositoryInterface;
 use App\Repositories\Interfaces\RentalExpenseVoucherRepositoryInterface;
 use App\Repositories\Interfaces\ReportCompleteTrialBalanceRepositoryInterface;
 use App\Repositories\Interfaces\ReportGeneralLedgerRepositoryInterface;
@@ -97,6 +98,7 @@ use App\Repositories\PurchaseRequisitionRepository;
 use App\Repositories\PurchaseVoucherRepository;
 use App\Repositories\PvReportsRepository;
 use App\Repositories\ReceiptsReportsRepository;
+use App\Repositories\RentalBankPaymentVoucherRepository;
 use App\Repositories\RentalExpenseVoucherRepository;
 use App\Repositories\ReportCompleteTrialBalanceRepository;
 use App\Repositories\ReportGeneralLedgerRepository;
@@ -177,6 +179,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(CustomerInvoicesReportRepositoryInterface::class, CustomerInvoicesReportRepository::class);
         $this->app->bind(OperatingAgreementRepositoryInterface::class, OperatingAgreementRepository::class);
         $this->app->bind(RentalExpenseVoucherRepositoryInterface::class, RentalExpenseVoucherRepository::class);
+        $this->app->bind(RentalBankPaymentVoucherRepositoryInterface::class, RentalBankPaymentVoucherRepository::class);
     }
 
     /*

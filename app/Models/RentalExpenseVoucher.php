@@ -11,7 +11,7 @@ class RentalExpenseVoucher extends Model
 
     protected $guarded = [];
 
-    protected $cast = [
+    protected $casts = [
         'date' => 'date',
     ];
 

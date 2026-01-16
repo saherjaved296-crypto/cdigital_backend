@@ -21,7 +21,7 @@ return new class extends Migration
             $table->longText('description')->nullable();
             $table->decimal('total_amount', 20, 2)->default(0);
             $table->decimal('tax_amount', 20, 2)->default(0);
-            $table->decimal('invester_expense', 20, 2)->default(0);
+            $table->decimal('investor_expense', 20, 2)->default(0);
             $table->decimal('cheque_amount', 20, 2)->default(0);
             $table->enum('status', ['PENDING', 'POSTED', 'REJECTED'])->default('PENDING');
 
