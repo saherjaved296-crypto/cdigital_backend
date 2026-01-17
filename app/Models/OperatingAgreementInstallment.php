@@ -18,6 +18,8 @@ class OperatingAgreementInstallment extends Model
         'period',
         'total_agreement_amount',
         'installment_amount',
+        'tax_amount',
+        'net_payable',
         'status',
         'payment_type',     // Monthly, Quarterly, Six Monthly and Yearly
         'agreement_id',
@@ -27,6 +29,7 @@ class OperatingAgreementInstallment extends Model
         'rental_expense_voucher_id',
         'journal_voucher_id',
         'operating_agreement_id',
+        'rbpv_id',
     ];
 
     public function agreement()

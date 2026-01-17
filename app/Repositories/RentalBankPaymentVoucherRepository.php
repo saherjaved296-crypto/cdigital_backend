@@ -35,6 +35,7 @@ class RentalBankPaymentVoucherRepository implements RentalBankPaymentVoucherRepo
             $query->where('status', 'POSTED');
             $query->whereNotNull('journal_voucher_id');
             $query->whereNotNull('rental_expense_voucher_id');
+            $query->whereNull('rbpv_id');
         })->with('agreement.vendor')->get()->map(function ($rental) {
             return [
                 ...$rental->toArray(),
@@ -53,26 +54,58 @@ class RentalBankPaymentVoucherRepository implements RentalBankPaymentVoucherRepo
 
     public function all()
     {
-        return $this->model->all();
+        $status = request()->get('status', '');
+        $itemsPerPage = (int) request('itemsPerPage', 10);
+        $search = request('search');
+
+        if ($itemsPerPage < 1 || $itemsPerPage > 100) {
+            abort(400, 'The per-page parameter must be an integer between 1 and 100.');
+        }
+
+        $rbpvs = $this->model->when($status, function ($query) use ($status) {
+            $query->where('status', $status);
+        })->when($search, function ($query) use ($search) {
+            $query->where('code', 'LIKE', "%{$search}%");
+            // $query->orWhere('reference_number', 'LIKE', "%{$search}%");
+            $query->orWhere('description', 'LIKE', "%{$search}%");
+        })->with(['bank:id,name'])->paginate($itemsPerPage)->appends(request()->query());
+
+        return [
+            'data' => $rbpvs,
+            'success' => true,
+            'message' => '',
+        ];
     }
 
     public function find($id)
     {
-        return $this->model->findOrFail($id);
+        $rbpv = $this->model->findOrFail($id);
+        $rbpv->load(['installments.agreement']);
+
+        return [
+            'data' => $rbpv,
+            'message' => '',
+            'success' => true,
+        ];
     }
 
     public function create(array $data)
     {
-        Log::info($data);
+        // Log::info($data);
         try {
             DB::beginTransaction();
+            $code = generateCode('rental_bank_payment_vouchers', 'RBPV');
+            $data['code'] = $code['code'];
+            $data['number'] = $code['number'];
             $data['company_id'] = Auth::user()?->company_id;
             $data['date'] = Carbon::parse($data['date']);
             $rbpv = $this->model->create($data);
             foreach ($data['installments'] as $rental) {
                 if (in_array($rental['id'], $data['selected'])) {
-                    $obj = OperatingAgreementInstallment::findOrFail($data['id']);
+                    $obj = OperatingAgreementInstallment::findOrFail($rental['id']);
                     $obj->update([
+                        'tax_amount' => $rental['tax_amount'],
+                        'net_payable' => $rental['net_payable'],
                         'rbpv_id' => $rbpv->id,
                         'updated_by_id' => Auth::id(),
                     ]);
@@ -81,8 +114,8 @@ class RentalBankPaymentVoucherRepository implements RentalBankPaymentVoucherRepo
             DB::commit();
 
             return [
-                'data' => null,
-                'success' => false,
+                'data' => $rbpv,
+                'success' => true,
                 'message' => 'Rental Bank Payment voucher created successfuly.',
             ];
         } catch (Exception $ex) {
@@ -91,17 +124,45 @@ class RentalBankPaymentVoucherRepository implements RentalBankPaymentVoucherRepo
             return [
                 'data' => null,
                 'success' => false,
-                'message' => $ex->getMessage().' at line '.$ex->getLine(),
+                'message' => $ex->getMessage().' at line'.$ex->getLine(),
             ];
         }
     }
 
     public function update($id, array $data)
     {
-        $model = $this->model->findOrFail($id);
-        $model->update($data);
+        try {
+            DB::beginTransaction();
+            $data['date'] = Carbon::parse($data['date']);
+            $rbpv = $this->model->findOrFail($id);
+            $rbpv->update($data);
+            foreach ($data['installments'] as $rental) {
+                if (in_array($rental['id'], $data['selected'])) {
+                    $obj = OperatingAgreementInstallment::findOrFail($rental['id']);
+                    $obj->update([
+                        'tax_amount' => $rental['tax_amount'],
+                        'net_payable' => $rental['net_payable'],
+                        'rbpv_id' => $rbpv->id,
+                        'updated_by_id' => Auth::id(),
+                    ]);
+                }
+            }
+            DB::commit();
 
-        return $model;
+            return [
+                'data' => $rbpv,
+                'success' => true,
+                'message' => 'Rental Bank Payment voucher updated successfuly.',
+            ];
+        } catch (Exception $ex) {
+            DB::rollback();
+
+            return [
+                'data' => null,
+                'success' => false,
+                'message' => $ex->getMessage().' at line'.$ex->getLine(),
+            ];
+        }
     }
 
     public function delete($id)
@@ -109,6 +170,10 @@ class RentalBankPaymentVoucherRepository implements RentalBankPaymentVoucherRepo
         $model = $this->model->findOrFail($id);
         $model->delete();
 
-        return $model;
+        return [
+            'data' => null,
+            'success' => false,
+            'message' => 'Rental Payment voucher deleted successfuly.',
+        ];
     }
 }

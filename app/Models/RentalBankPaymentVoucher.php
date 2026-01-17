@@ -32,6 +32,13 @@ class RentalBankPaymentVoucher extends Model
 
     protected $casts = [
         'date' => 'date:Y-m-d',
+        'total_amount' => 'decimal:2',
+        'tax_amount' => 'decimal:2',
+        'cheque_amount' => 'decimal:2',
+    ];
+
+    protected $appends = [
+        'selected',
     ];
 
     public function vendor()
@@ -62,5 +69,17 @@ class RentalBankPaymentVoucher extends Model
     public function createdBy()
     {
         return $this->belongsTo(User::class, 'created_by_id', 'id');
+    }
+
+    public function installments()
+    {
+        return $this->hasMany(OperatingAgreementInstallment::class, 'rbpv_id', 'id');
+    }
+
+    public function getSelectedAttribute()
+    {
+        return $this->installments->map(function ($rental) {
+            return $rental['id'];
+        });
     }
 }
