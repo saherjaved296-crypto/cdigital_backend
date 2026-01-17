@@ -3,7 +3,7 @@
 namespace App\Repositories;
 
 use App\Models\AccountCategory;
-use App\Models\ChartOfAccount;
+use App\Models\CustomerAndVendor;
 use App\Models\OperatingAgreement;
 use App\Models\OperatingAgreementInstallment;
 use App\Repositories\Interfaces\OperatingAgreementRepositoryInterface;
@@ -30,12 +30,13 @@ class OperatingAgreementRepository implements OperatingAgreementRepositoryInterf
                 'value' => $category->id,
             ];
         });
-        $vendorAccounts = ChartOfAccount::where(function ($query) {
-            $query->where('type', 'DETAIL')->where('account_type', 'NORMAL_ACCOUNT');
+
+        $vendorAccounts = CustomerAndVendor::where(function ($query) {
+            $query->where('type', 'VENDOR')->whereNotNull('chart_of_account_id');
         })->get()->map(function ($account) {
             return [
-                'title' => $account->account_number.' | '.$account->name,
-                'value' => $account->id,
+                'title' => $account->name,
+                'value' => $account->chart_of_account_id,
             ];
         });
         $paymentTypes = [
