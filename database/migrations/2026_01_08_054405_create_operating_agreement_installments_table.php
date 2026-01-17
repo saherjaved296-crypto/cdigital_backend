@@ -20,10 +20,10 @@ return new class extends Migration
             $table->decimal('installment_amount', 20, 2);
             $table->enum('status', ['PENDING', 'POSTED', 'REJECTED'])->default('PENDING');
             $table->enum('payment_type', ['MONTHLY', 'QUATERLY', 'SIX_MONTHLY', 'YEARLY'])->default('MONTHLY');
-            $table->foreignId('operating_agreement_id')->constrained('operating_agreements');
-            $table->foreignId('created_by_id')->nullable()->constrained('users', 'id');
-            $table->foreignId('updated_by_id')->nullable()->constrained('users', 'id');
-            $table->foreignId('approved_by_id')->nullable()->constrained('users', 'id');
+            $table->foreignId('operating_agreement_id')->constrained('operating_agreements')->cascadeOnDelete();
+            $table->foreignId('created_by_id')->nullable()->constrained('users', 'id')->nullOnDelete();
+            $table->foreignId('updated_by_id')->nullable()->constrained('users', 'id')->nullOnDelete();
+            $table->foreignId('approved_by_id')->nullable()->constrained('users', 'id')->nullOnDelete();
             $table->foreignId('journal_voucher_id')->nullable()->constrained()->nullOnDelete();
             $table->softDeletes();
             $table->timestamps();

@@ -25,11 +25,11 @@ return new class extends Migration
             $table->decimal('cheque_amount', 20, 2)->default(0);
             $table->enum('status', ['PENDING', 'POSTED', 'REJECTED'])->default('PENDING');
 
-            $table->foreignId('company_id')->constrained('companies', 'id');
-            $table->foreignId('bank_account_id')->constrained('chart_of_accounts', 'id');
-            $table->foreignId('vendor_account_id')->constrained('chart_of_accounts', 'id');
-            $table->foreignId('created_by_id')->nullable()->constrained('users', 'id');
-            $table->foreignId('updated_by_id')->nullable()->constrained('users', 'id');
+            $table->foreignId('company_id')->constrained('companies', 'id')->cascadeOnDelete();
+            $table->foreignId('bank_account_id')->nullable()->constrained('chart_of_accounts', 'id')->nullOnDelete();
+            $table->foreignId('vendor_id')->nullable()->constrained('customer_and_vendors', 'id')->nullOnDelete();
+            $table->foreignId('created_by_id')->nullable()->constrained('users', 'id')->nullOnDelete();
+            $table->foreignId('updated_by_id')->nullable()->constrained('users', 'id')->nullOnDelete();
             $table->foreignId('journal_voucher_id')->nullable()->constrained()->nullOnDelete();
 
             $table->softDeletes();

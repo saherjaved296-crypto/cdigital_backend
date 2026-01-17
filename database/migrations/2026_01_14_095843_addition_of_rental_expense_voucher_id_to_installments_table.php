@@ -11,8 +11,9 @@ return new class extends Migration
      */
     public function up(): void
     {
+        // oa_installments_expense_voucher_id --> required for shorter index name
         Schema::table('operating_agreement_installments', function (Blueprint $table) {
-            $table->foreignId('rental_expense_voucher_id')->nullable()->after('updated_at')->constrained('rental_expense_vouchers', 'id', 'oa_installments_expense_voucher_id');
+            $table->foreignId('rental_expense_voucher_id')->nullable()->after('updated_at')->constrained('rental_expense_vouchers', 'id', 'oa_installments_expense_voucher_id')->nullOnDelete();
         });
     }
 

@@ -23,7 +23,7 @@ class RentalBankPaymentVoucher extends Model
         'cheque_amount',
         'status',
         'bank_account_id',
-        'vendor_account_id',
+        'vendor_id',
         'created_by_id',
         'updated_by_id',
         'journal_voucher_id',
@@ -43,7 +43,7 @@ class RentalBankPaymentVoucher extends Model
 
     public function vendor()
     {
-        return $this->belongsTo(ChartOfAccount::class, 'vendor_account_id');
+        return $this->belongsTo(CustomerAndVendor::class, 'vendor_id');
     }
 
     public function bank()

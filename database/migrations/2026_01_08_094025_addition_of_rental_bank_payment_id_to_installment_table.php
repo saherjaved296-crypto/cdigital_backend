@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('operating_agreement_installments', function (Blueprint $table) {
-            $table->foreignId('rbpv_id')->comment('rental bank payment voucher id')->nullable()->constrained('rental_bank_payment_vouchers');
+            $table->foreignId('rbpv_id')->comment('rental bank payment voucher id')->nullable()->constrained('rental_bank_payment_vouchers')->nullOnDelete();
         });
     }
 

@@ -175,7 +175,7 @@ class OperatingAgreementRepository implements OperatingAgreementRepositoryInterf
             ->with([
                 'rentals',
                 'account_category:id,name',
-                'vendor:id,account_number,name',
+                'vendor:id,name',
                 'updatedBy',
                 'createdBy',
                 'reason',

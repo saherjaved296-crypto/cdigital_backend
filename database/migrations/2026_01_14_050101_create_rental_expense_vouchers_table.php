@@ -23,10 +23,10 @@ return new class extends Migration
 
             $table->decimal('total_amount', 20, 2)->default(0);
 
-            $table->foreignId('created_by_id')->nullable()->constrained('users', 'id');
-            $table->foreignId('updated_by_id')->nullable()->constrained('users', 'id');
-            $table->foreignId('approved_by_id')->nullable()->constrained('users', 'id');
-            $table->foreignId('company_id')->constrained('companies');
+            $table->foreignId('created_by_id')->nullable()->constrained('users', 'id')->nullOnDelete();
+            $table->foreignId('updated_by_id')->nullable()->constrained('users', 'id')->nullOnDelete();
+            $table->foreignId('approved_by_id')->nullable()->constrained('users', 'id')->nullOnDelete();
+            $table->foreignId('company_id')->constrained('companies')->cascadeOnDelete();
             $table->softDeletes();
             $table->timestamps();
         });

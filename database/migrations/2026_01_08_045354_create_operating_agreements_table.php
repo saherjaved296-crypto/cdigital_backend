@@ -29,13 +29,13 @@ return new class extends Migration
             $table->enum('status', ['PENDING', 'POSTED', 'REJECTED'])->default('PENDING');
             $table->enum('agreement_status', ['NORMAL', 'RESCHEDULED', 'CLOSED'])->default('NORMAL');
 
-            $table->foreignId('company_id')->constrained('companies', 'id');
-            $table->foreignId('account_category_id')->constrained('account_categories', 'id');
-            $table->foreignId('vendor_account_id')->constrained('chart_of_accounts', 'id');
+            $table->foreignId('company_id')->constrained('companies', 'id')->cascadeOnDelete();
+            $table->foreignId('account_category_id')->nullable()->constrained('account_categories', 'id')->nullOnDelete();
+            $table->foreignId('vendor_id')->constrained('customer_and_vendors', 'id')->cascadeOnDelete();
 
-            $table->foreignId('created_by_id')->nullable()->constrained('users', 'id');
-            $table->foreignId('updated_by_id')->nullable()->constrained('users', 'id');
-            $table->foreignId('approved_by_id')->nullable()->constrained('users', 'id');
+            $table->foreignId('created_by_id')->nullable()->constrained('users', 'id')->nullOnDelete();
+            $table->foreignId('updated_by_id')->nullable()->constrained('users', 'id')->nullOnDelete();
+            $table->foreignId('approved_by_id')->nullable()->constrained('users', 'id')->nullOnDelete();
 
             $table->softDeletes();
             $table->timestamps();

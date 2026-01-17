@@ -83,7 +83,7 @@ class RentalExpenseVoucherRepository implements RentalExpenseVoucherRepositoryIn
             $rev = RentalExpenseVoucher::create($data);
             foreach ($data['installments'] as $rentalId) {
 
-                Log::info($rentalId);
+                // Log::info($rentalId);
                 $rental = OperatingAgreementInstallment::findOrFail($rentalId);
                 $rental->load(['agreement.vendor']);
                 $category = AccountCategory::firstOrFail('id', $rental->agreement->account_category_id);
@@ -93,9 +93,9 @@ class RentalExpenseVoucherRepository implements RentalExpenseVoucherRepositoryIn
                     throw new Exception("No Account found with Category Name : {$category->name}");
                 }
 
-                $vendorAccount = ChartOfAccount::findOrFail($rental->agreement->vendor_account_id);
+                $vendorAccount = ChartOfAccount::findOrFail($rental->agreement->vendor->chart_of_account_id);
                 if (! $vendorAccount) {
-                    throw new Exception("No vendor Account found with ID : {$rental->agreement->vendor_account_id}");
+                    throw new Exception("No C/A found vendor ID : {$rental->agreement->vendor_id}");
                 }
 
                 $jvData = [

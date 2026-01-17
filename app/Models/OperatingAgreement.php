@@ -31,7 +31,7 @@ class OperatingAgreement extends Model
         'company_id',
         'schedule_version',
         'account_category_id',
-        'vendor_account_id',
+        'vendor_id',
         'created_by_id',
         'updated_by_id',
         'approved_by_id',
@@ -71,7 +71,7 @@ class OperatingAgreement extends Model
 
     public function vendor()
     {
-        return $this->belongsTo(ChartOfAccount::class, 'vendor_account_id', 'id');
+        return $this->belongsTo(CustomerAndVendor::class, 'vendor_id', 'id');
     }
 
     public function account_category()

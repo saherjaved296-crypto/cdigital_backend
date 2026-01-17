@@ -80,7 +80,14 @@ class RentalBankPaymentVoucherRepository implements RentalBankPaymentVoucherRepo
     public function find($id)
     {
         $rbpv = $this->model->findOrFail($id);
-        $rbpv->load(['installments.agreement']);
+        $rbpv->load([
+            'createdBy',
+            'updatedBy',
+            'approvedBy',
+            'vendor',
+            'bank',
+            'installments.agreement',
+        ]);
 
         return [
             'data' => $rbpv,
