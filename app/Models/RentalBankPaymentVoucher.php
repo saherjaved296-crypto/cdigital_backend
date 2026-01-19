@@ -76,6 +76,16 @@ class RentalBankPaymentVoucher extends Model
         return $this->hasMany(OperatingAgreementInstallment::class, 'rbpv_id', 'id');
     }
 
+    public function attachment()
+    {
+        return $this->morphOne(Image::class, 'imageable');
+    }
+
+    public function reason()
+    {
+        return $this->morphOne(Reason::class, 'reasonable');
+    }
+
     public function getSelectedAttribute()
     {
         return $this->installments->map(function ($rental) {

@@ -36,7 +36,7 @@ class OperatingAgreementRepository implements OperatingAgreementRepositoryInterf
         })->get()->map(function ($account) {
             return [
                 'title' => $account->name,
-                'value' => $account->chart_of_account_id,
+                'value' => $account->id,
             ];
         });
         $paymentTypes = [

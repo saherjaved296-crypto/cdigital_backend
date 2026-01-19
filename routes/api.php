@@ -129,6 +129,7 @@ Route::group(['prefix' => 'v1', 'middleware' => ['auth:sanctum']], function () {
     Route::get('/get-parent-chart-of-account', [ChartOfAccountController::class, 'getParent']);
 
     Route::get('get-single-account', [ChartOfAccountController::class, 'getSingleAccount']);
+    Route::get('get-chart-of-account-by-category-name', [ChartOfAccountController::class, 'getChartOfAccountByCategoryName']);
 
     // Tax
     Route::get('/get-taxes', [CustomerAndVendorController::class, 'getTaxes']);
@@ -298,7 +299,9 @@ Route::group(['prefix' => 'v1', 'middleware' => ['auth:sanctum']], function () {
     Route::resource('rental-bank-payment-vouchers', RentalBankPaymentVoucherController::class);
     Route::get('get-vendor-expensed-rentals/{vendor_id}', [RentalBankPaymentVoucherController::class, 'getVendorExpensedPayments']);
     Route::get('get-next-rbpv-code', [RentalBankPaymentVoucherController::class, 'getNextCode']);
+    Route::get('get-rbpv-jv-accounts', [RentalBankPaymentVoucherController::class, 'getJvAcccounts']);
 
+    // Employees
     Route::resource('employee', EmployeeController::class);
     Route::get('get-employees', [EmployeeController::class, 'getEmployees']);
 

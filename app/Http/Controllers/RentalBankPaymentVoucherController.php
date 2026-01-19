@@ -77,6 +77,11 @@ class RentalBankPaymentVoucherController extends Controller
         return ResponseHelper::error(null, 501, $result['message']);
     }
 
+    public function getJvAcccounts()
+    {
+        return $this->rentalBankPaymentVoucherRepository->getJvAccounts();
+    }
+
     public function destroy($id)
     {
         $result = $this->rentalBankPaymentVoucherRepository->delete($id);

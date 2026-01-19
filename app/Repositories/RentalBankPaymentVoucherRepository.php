@@ -2,14 +2,15 @@
 
 namespace App\Repositories;
 
+use App\Models\ChartOfAccount;
 use App\Models\OperatingAgreementInstallment;
 use App\Models\RentalBankPaymentVoucher;
 use App\Repositories\Interfaces\RentalBankPaymentVoucherRepositoryInterface;
+use App\Services\Base64FileUploader;
 use Carbon\Carbon;
 use Exception;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
 
 class RentalBankPaymentVoucherRepository implements RentalBankPaymentVoucherRepositoryInterface
 {
@@ -29,19 +30,22 @@ class RentalBankPaymentVoucherRepository implements RentalBankPaymentVoucherRepo
     {
         $rentals = OperatingAgreementInstallment::where(function ($query) use ($vendorId) {
             $query->whereHas('agreement', function ($subQuery) use ($vendorId) {
-                $subQuery->where('vendor_account_id', $vendorId);
+                $subQuery->where('vendor_id', $vendorId);
             });
         })->where(function ($query) {
             $query->where('status', 'POSTED');
             $query->whereNotNull('journal_voucher_id');
             $query->whereNotNull('rental_expense_voucher_id');
             $query->whereNull('rbpv_id');
-        })->with('agreement.vendor')->get()->map(function ($rental) {
+        })->with('agreement.vendor.chartOfAccount')->get()->map(function ($rental) {
+            $tax_rate = $rental->agreement?->vendor?->chartOfAccount?->rate ?? 0;
+            $tax_amount = round($rental->installment_amount * $tax_rate / 100, 2);
+
             return [
                 ...$rental->toArray(),
                 'installment_amount' => round($rental->installment_amount, 2),
-                'tax_amount' => 0,
-                'net_payable' => round($rental->installment_amount, 2),
+                'tax_amount' => $tax_amount,
+                'net_payable' => round($rental->installment_amount - $tax_amount, 2),
             ];
         });
 
@@ -87,6 +91,7 @@ class RentalBankPaymentVoucherRepository implements RentalBankPaymentVoucherRepo
             'vendor',
             'bank',
             'installments.agreement',
+            'attachment',
         ]);
 
         return [
@@ -96,9 +101,20 @@ class RentalBankPaymentVoucherRepository implements RentalBankPaymentVoucherRepo
         ];
     }
 
+    public function getJvAccounts()
+    {
+        return [
+            'rentalSupplierExpenseAccount' => ChartOfAccount::whereHas('accountCategory', function ($query) {
+                $query->whereName('Rental Supplier Tax');
+            })->first(),
+            'investorExpense' => ChartOfAccount::whereHas('accountCategory', function ($query) {
+                $query->whereName('Investor Expense');
+            })->first(),
+        ];
+    }
+
     public function create(array $data)
     {
-        // Log::info($data);
         try {
             DB::beginTransaction();
             $code = generateCode('rental_bank_payment_vouchers', 'RBPV');
@@ -117,6 +133,16 @@ class RentalBankPaymentVoucherRepository implements RentalBankPaymentVoucherRepo
                         'updated_by_id' => Auth::id(),
                     ]);
                 }
+            }
+
+            if (! empty(request()->attachment)) {
+                $uploader = new Base64FileUploader;
+                $file = $uploader->upload(request()->attachment, 'rbpv');
+
+                $rbpv->attachment()->create([
+                    'name' => $file['name'],
+                    'url' => $file['url'],
+                ]);
             }
             DB::commit();
 
@@ -153,6 +179,15 @@ class RentalBankPaymentVoucherRepository implements RentalBankPaymentVoucherRepo
                         'updated_by_id' => Auth::id(),
                     ]);
                 }
+            }
+            if (! empty(request()->attachment)) {
+                $uploader = new Base64FileUploader;
+                $file = $uploader->upload(request()->attachment, 'rbpv');
+
+                $rbpv->attachment()->create([
+                    'name' => $file['name'],
+                    'url' => $file['url'],
+                ]);
             }
             DB::commit();
 
