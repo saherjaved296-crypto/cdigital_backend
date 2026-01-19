@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Auth;
 
 class RentalBankPaymentVoucher extends Model
 {
@@ -26,6 +27,7 @@ class RentalBankPaymentVoucher extends Model
         'vendor_id',
         'created_by_id',
         'updated_by_id',
+        'approved_by_id',
         'journal_voucher_id',
         'company_id',
     ];
@@ -90,6 +92,26 @@ class RentalBankPaymentVoucher extends Model
     {
         return $this->installments->map(function ($rental) {
             return $rental['id'];
+        });
+    }
+
+    public function journalVoucher()
+    {
+        return $this->belongsTo(JournalVoucher::class);
+    }
+
+    protected static function booted()
+    {
+        $user = Auth::user();
+        static::creating(function ($model) use ($user) {
+            $model->company_id = $user?->company_id;
+            $model->created_by_id = $user?->id;
+            $model->approved_by_id = $model['status'] === 'POSTED' ? $user?->id : null;
+        });
+
+        static::updating(function ($model) use ($user) {
+            $model->updated_by_id = $user?->id;
+            $model->approved_by_id = $model['status'] === 'POSTED' ? $user?->id : null;
         });
     }
 }

@@ -26,77 +26,49 @@ class RentalBankPaymentVoucherController extends Controller
     {
         $result = $this->rentalBankPaymentVoucherRepository->getVendorExpensedPayments($vendor_id);
 
-        if ($result['success']) {
-            return ResponseHelper::success($result['data'], 201);
-        }
-
-        return ResponseHelper::error(null, 501, $result['message']);
+        return $this->respond($result, 201);
     }
 
     public function index()
     {
         $result = $this->rentalBankPaymentVoucherRepository->all();
 
-        if ($result['success']) {
-            return ResponseHelper::success($result['data'], 201);
-        }
-
-        return ResponseHelper::error(null, 501, $result['message']);
+        return $this->respond($result, 201);
     }
 
     public function show($id)
     {
         $result = $this->rentalBankPaymentVoucherRepository->find($id);
 
-        if ($result['success']) {
-            return ResponseHelper::success($result['data'], 201);
-        }
-
-        return ResponseHelper::error(null, 501, $result['message']);
+        return $this->respond($result, 201);
     }
 
     public function store(Request $request)
     {
         $result = $this->rentalBankPaymentVoucherRepository->create($request->all());
 
-        if ($result['success']) {
-            return ResponseHelper::success($result['data'], 201);
-        }
-
-        return ResponseHelper::error(null, 501, $result['message']);
+        return $this->respond($result, 201);
     }
 
     public function update(Request $request, $id)
     {
         $result = $this->rentalBankPaymentVoucherRepository->update($id, $request->all());
 
-        if ($result['success']) {
-            return ResponseHelper::success($result['data'], 201);
-        }
-
-        return ResponseHelper::error(null, 501, $result['message']);
+        return $this->respond($result, 201);
     }
 
     public function postVoucher($id)
     {
         $result = $this->rentalBankPaymentVoucherRepository->postVoucher($id);
 
-        if ($result['success']) {
-            return ResponseHelper::success($result['data'], 201);
-        }
-
-        return ResponseHelper::error(null, 501, $result['message']);
+        return $this->respond($result, 201);
     }
 
     public function unpostVoucher($id)
     {
         $result = $this->rentalBankPaymentVoucherRepository->unpostVoucher($id);
 
-        if ($result['success']) {
-            return ResponseHelper::success($result['data'], 201);
-        }
-
-        return ResponseHelper::error(null, 501, $result['message']);
+        return $this->respond($result, 201);
     }
 
     public function getJvAcccounts()
@@ -108,10 +80,6 @@ class RentalBankPaymentVoucherController extends Controller
     {
         $result = $this->rentalBankPaymentVoucherRepository->delete($id);
 
-        if ($result['success']) {
-            return ResponseHelper::success($result['data'], 201);
-        }
-
-        return ResponseHelper::error(null, 501, $result['message']);
+        return $this->respond($result, 201);
     }
 }

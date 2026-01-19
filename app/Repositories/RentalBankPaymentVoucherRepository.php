@@ -73,7 +73,11 @@ class RentalBankPaymentVoucherRepository implements RentalBankPaymentVoucherRepo
             $query->where('code', 'LIKE', "%{$search}%");
             // $query->orWhere('reference_number', 'LIKE', "%{$search}%");
             $query->orWhere('description', 'LIKE', "%{$search}%");
-        })->with(['bank:id,name'])->paginate($itemsPerPage)->appends(request()->query());
+        })->with([
+            'bank:id,name',
+            'attachment',
+            'reason:id,reasonable_id,reasonable_id,reason',
+        ])->paginate($itemsPerPage)->appends(request()->query());
 
         return [
             'data' => $rbpvs,
@@ -310,7 +314,7 @@ class RentalBankPaymentVoucherRepository implements RentalBankPaymentVoucherRepo
             return [
                 'data' => $rbpv,
                 'success' => true,
-                'message' => 'Rental Bank Payment voucher updated successfuly.',
+                'message' => 'Rental Bank Payment voucher posted successfuly.',
             ];
         } catch (Exception $ex) {
             DB::rollback();
@@ -329,13 +333,20 @@ class RentalBankPaymentVoucherRepository implements RentalBankPaymentVoucherRepo
             DB::beginTransaction();
 
             $rbpv = $this->model->findOrFail($id);
+            $rbpv->load('journalVoucher');
+            $jv = $rbpv->journalVoucher;
+            $jv->delete();
 
+            $rbpv->update([
+                'status' => 'PENDING',
+                'journal_voucher_id' => null,
+            ]);
             DB::commit();
 
             return [
                 'data' => $rbpv,
                 'success' => true,
-                'message' => 'Rental Bank Payment voucher updated successfuly.',
+                'message' => 'Rental Bank Payment voucher unposted successfuly.',
             ];
         } catch (Exception $ex) {
             DB::rollback();
