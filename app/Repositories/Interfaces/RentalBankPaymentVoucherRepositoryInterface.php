@@ -16,6 +16,10 @@ interface RentalBankPaymentVoucherRepositoryInterface
 
     public function update($id, array $data);
 
+    public function postVoucher($id);
+
+    public function unpostVoucher($id);
+
     public function delete($id);
 
     public function getJvAccounts();

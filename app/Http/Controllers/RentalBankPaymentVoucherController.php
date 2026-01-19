@@ -77,6 +77,28 @@ class RentalBankPaymentVoucherController extends Controller
         return ResponseHelper::error(null, 501, $result['message']);
     }
 
+    public function postVoucher($id)
+    {
+        $result = $this->rentalBankPaymentVoucherRepository->postVoucher($id);
+
+        if ($result['success']) {
+            return ResponseHelper::success($result['data'], 201);
+        }
+
+        return ResponseHelper::error(null, 501, $result['message']);
+    }
+
+    public function unpostVoucher($id)
+    {
+        $result = $this->rentalBankPaymentVoucherRepository->unpostVoucher($id);
+
+        if ($result['success']) {
+            return ResponseHelper::success($result['data'], 201);
+        }
+
+        return ResponseHelper::error(null, 501, $result['message']);
+    }
+
     public function getJvAcccounts()
     {
         return $this->rentalBankPaymentVoucherRepository->getJvAccounts();

@@ -297,6 +297,8 @@ Route::group(['prefix' => 'v1', 'middleware' => ['auth:sanctum']], function () {
 
     // Rental Bank Payment Vouchers
     Route::resource('rental-bank-payment-vouchers', RentalBankPaymentVoucherController::class);
+    Route::post('post-rental-bank-payment-voucher', [RentalBankPaymentVoucherController::class, 'postVoucher']);
+    Route::post('unpost-rental-bank-payment-voucher', [RentalBankPaymentVoucherController::class, 'unpostVoucher']);
     Route::get('get-vendor-expensed-rentals/{vendor_id}', [RentalBankPaymentVoucherController::class, 'getVendorExpensedPayments']);
     Route::get('get-next-rbpv-code', [RentalBankPaymentVoucherController::class, 'getNextCode']);
     Route::get('get-rbpv-jv-accounts', [RentalBankPaymentVoucherController::class, 'getJvAcccounts']);

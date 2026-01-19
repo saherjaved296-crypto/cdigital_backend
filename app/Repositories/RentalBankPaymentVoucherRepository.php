@@ -3,6 +3,7 @@
 namespace App\Repositories;
 
 use App\Models\ChartOfAccount;
+use App\Models\JournalVoucher;
 use App\Models\OperatingAgreementInstallment;
 use App\Models\RentalBankPaymentVoucher;
 use App\Repositories\Interfaces\RentalBankPaymentVoucherRepositoryInterface;
@@ -88,8 +89,13 @@ class RentalBankPaymentVoucherRepository implements RentalBankPaymentVoucherRepo
             'createdBy',
             'updatedBy',
             'approvedBy',
-            'vendor',
-            'bank',
+            'vendor' => function ($query) {
+                $query->select('id', 'name', 'chart_of_account_id');
+                $query->with(['chartOfAccount' => function ($subQuery) {
+                    $subQuery->select('id', 'name', 'account_number');
+                }]);
+            },
+            'bank:id,name,account_number',
             'installments.agreement',
             'attachment',
         ]);
@@ -104,10 +110,10 @@ class RentalBankPaymentVoucherRepository implements RentalBankPaymentVoucherRepo
     public function getJvAccounts()
     {
         return [
-            'rentalSupplierExpenseAccount' => ChartOfAccount::whereHas('accountCategory', function ($query) {
+            'rentalSupplierTaxAccount' => ChartOfAccount::whereHas('accountCategory', function ($query) {
                 $query->whereName('Rental Supplier Tax');
             })->first(),
-            'investorExpense' => ChartOfAccount::whereHas('accountCategory', function ($query) {
+            'investorExpenseAccount' => ChartOfAccount::whereHas('accountCategory', function ($query) {
                 $query->whereName('Investor Expense');
             })->first(),
         ];
@@ -217,5 +223,128 @@ class RentalBankPaymentVoucherRepository implements RentalBankPaymentVoucherRepo
             'success' => false,
             'message' => 'Rental Payment voucher deleted successfuly.',
         ];
+    }
+
+    public function postVoucher($id)
+    {
+        try {
+            DB::beginTransaction();
+
+            $rbpv = $this->model->findOrFail($id);
+            $accounts = $this->getJvAccounts();
+            if (! $accounts['rentalSupplierTaxAccount']) {
+                throw new Exception("No Account found with category name: 'Rental Supplier Tax'");
+            }
+
+            if (! $accounts['investorExpenseAccount']) {
+                throw new Exception("No Account found with category name: 'Investor Expense'");
+            }
+
+            $jvRepo = new JournalVoucherRepository(new JournalVoucher);
+            $jvData = [
+                'date' => now()->format('Y-m-d'),
+                'refrence_number' => $rbpv->code,
+                'type' => 'JOURNAL_VOUCHER',
+                'description' => 'Posting of Rental Bank Payment Voucher',
+                'accounts' => [
+                    // Vendor Account
+                    [
+                        'account_id' => $rbpv->vendor->chart_of_account_id,
+                        'credit_amount' => null,
+                        'debit_amount' => $rbpv->total_amount,
+                        'type' => 'DEBIT',
+                    ],
+                    // Bank Account
+                    [
+                        'account_id' => $rbpv->bank_account_id,
+                        'credit_amount' => $rbpv->cheque_amount,
+                        'debit_amount' => null,
+                        'type' => 'CREDIT',
+                    ],
+                ],
+            ];
+            // Rental Supplier Tax Account
+            if ($rbpv->tax_amount > 0) {
+                $jvData['accounts'][] = [
+                    'account_id' => $accounts['rentalSupplierTaxAccount']['id'],
+                    'credit_amount' => $rbpv->tax_amount,
+                    'debit_amount' => null,
+                    'type' => 'CREDIT',
+                ];
+            }
+            // Investor Expense Account
+            if ($rbpv->investor_expense > 0) {
+                $jvData['accounts'][] = [
+                    'account_id' => $accounts['investorExpenseAccount']['id'],
+                    'credit_amount' => $rbpv->investor_expense,
+                    'debit_amount' => null,
+                    'type' => 'CREDIT',
+                ];
+            }
+
+            $result = $jvRepo->create('JOURNAL_VOUCHER', $jvData);
+            if (! $result['success']) {
+                throw new Exception(
+                    $result['message']
+                );
+            }
+            // Get newly created JV and Post using jvRepository
+            $jv = $result['journalVoucher'];
+            $result = $jvRepo->postjournalVoucher('JOURNAL_VOUCHER', $jv->id, []);
+
+            // Through error if failed
+            if (! $result['success']) {
+                throw new Exception(
+                    $result['message']
+                );
+            }
+
+            $rbpv->update([
+                'status' => 'POSTED',
+                'journal_voucher_id' => $jv->id,
+                'updated_by_id' => Auth::id(),
+            ]);
+
+            DB::commit();
+
+            return [
+                'data' => $rbpv,
+                'success' => true,
+                'message' => 'Rental Bank Payment voucher updated successfuly.',
+            ];
+        } catch (Exception $ex) {
+            DB::rollback();
+
+            return [
+                'data' => null,
+                'success' => false,
+                'message' => $ex->getMessage().' at line '.$ex->getLine(),
+            ];
+        }
+    }
+
+    public function unpostVoucher($id)
+    {
+        try {
+            DB::beginTransaction();
+
+            $rbpv = $this->model->findOrFail($id);
+
+            DB::commit();
+
+            return [
+                'data' => $rbpv,
+                'success' => true,
+                'message' => 'Rental Bank Payment voucher updated successfuly.',
+            ];
+        } catch (Exception $ex) {
+            DB::rollback();
+
+            return [
+                'data' => null,
+                'success' => false,
+                'message' => $ex->getMessage().' at line'.$ex->getLine(),
+            ];
+        }
     }
 }
