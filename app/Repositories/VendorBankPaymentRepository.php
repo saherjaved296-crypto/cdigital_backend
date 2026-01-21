@@ -221,6 +221,7 @@ class VendorBankPaymentRepository implements VendorBankPaymentRepositoryInterfac
 
     public function update($id, array $data)
     {
+
         $vendorBankPayment = $this->model->findOrFail($id);
         $vendor = CustomerAndVendor::where('id', $data['vendor_id'])->first();
         if (! $vendorBankPayment) {
@@ -247,6 +248,7 @@ class VendorBankPaymentRepository implements VendorBankPaymentRepositoryInterfac
                 'description' => $data['description'],
                 'total_amount' => $data['total_voucher_amount'],
                 'cheque_amount' => $data['total_cheque_amount'],
+                'on_account' => $data['on_account'],
                 'created_by_id' => Auth::id(),
                 'updated_by_id' => Auth::id(),
                 'created_at' => now(),
@@ -260,6 +262,17 @@ class VendorBankPaymentRepository implements VendorBankPaymentRepositoryInterfac
                 // 'presenting_date' => formatDateYmd($data['presenting_date']),
                 'updated_by_id' => Auth::id(),
             ]);
+
+            if ($data['on_account']) {
+                //
+                $vendorBankPayment->pvVbpvs->map(fn ($item) => $item->delete());
+                DB::commit();
+
+                return [
+                    'success' => true,
+                    'vendorBankPayment' => $vendorBankPayment,
+                ];
+            }
 
             if (! empty(request()->attachment)) {
                 $uploader = new Base64FileUploader;
@@ -329,12 +342,21 @@ class VendorBankPaymentRepository implements VendorBankPaymentRepositoryInterfac
             }
 
             if (! empty($data['purchase_vouchers'])) {
-
                 foreach ($data['purchase_vouchers'] as $key => $voucher) {
 
-                    $purchaseVoucher = PurchaseVoucher::find($voucher['voucher_id']);
-                    $pvVbpv = PvVbpv::where('id', $voucher['pv_vbpv_id'])->first();
                     if ($voucher['is_selected'] == true) {
+                        $purchaseVoucher = PurchaseVoucher::find($voucher['voucher_id']);
+                        if ($voucher['pv_vbpv_id'] > 0) {
+                            $pvVbpv = PvVbpv::where('id', $voucher['pv_vbpv_id'])->first();
+                        } else {
+                            $pvVbpv = PvVbpv::create([
+                                'vendor_bank_payment_id' => $vendorBankPayment->id,
+                                'purchase_voucher_id' => $voucher['voucher_id'],
+                                'amount' => $voucher['current_voucher_amount'],
+                                'created_by_id' => Auth::id(),
+                                'updated_by_id' => Auth::id(),
+                            ]);
+                        }
 
                         $newPaidAmount = ($purchaseVoucher->paid_amount - $pvVbpv->amount) + $voucher['current_voucher_amount'];
 
@@ -343,7 +365,7 @@ class VendorBankPaymentRepository implements VendorBankPaymentRepositoryInterfac
                         ]);
 
                         // update PvVbpv
-                        PvVbpv::where('id', $voucher['pv_vbpv_id'])->update([
+                        $pvVbpv->update([
                             'amount' => $voucher['current_voucher_amount'],
                             'updated_by_id' => Auth::id(),
                         ]);
