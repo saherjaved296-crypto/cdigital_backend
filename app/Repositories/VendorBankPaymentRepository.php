@@ -46,7 +46,14 @@ class VendorBankPaymentRepository implements VendorBankPaymentRepositoryInterfac
         $vendorBankPayment = $this->model->with([
             'pvVbpvs.pvVbpvTaxs.tax',
             'chequable',
-            'pvVbpvs.purchaseVoucher.purchaseVoucherTaxes.tax',
+            // 'pvVbpvs.purchaseVoucher.purchaseVoucherTaxes.tax',
+            'pvVbpvs' => function ($query) {
+                $query->with(['purchaseVoucher' => function ($subQuery) {
+                    //
+                    $subQuery->withTotalPaidAndRemaining();
+                    $subQuery->with(['purchaseVoucherTaxes.tax']);
+                }]);
+            },
             'chartOfAccount.customerAndVendors',
             'bankChartOfAccount',
             'vbpvTaxes.tax.vendorTaxAccount',
@@ -221,7 +228,6 @@ class VendorBankPaymentRepository implements VendorBankPaymentRepositoryInterfac
 
     public function update($id, array $data)
     {
-
         $vendorBankPayment = $this->model->findOrFail($id);
         $vendor = CustomerAndVendor::where('id', $data['vendor_id'])->first();
         if (! $vendorBankPayment) {
@@ -265,7 +271,7 @@ class VendorBankPaymentRepository implements VendorBankPaymentRepositoryInterfac
 
             if ($data['on_account']) {
                 //
-                $vendorBankPayment->pvVbpvs->map(fn ($item) => $item->delete());
+                $vendorBankPayment->pvVbpvs->map(fn ($item) => $item->forceDelete());
                 DB::commit();
 
                 return [
@@ -343,7 +349,6 @@ class VendorBankPaymentRepository implements VendorBankPaymentRepositoryInterfac
 
             if (! empty($data['purchase_vouchers'])) {
                 foreach ($data['purchase_vouchers'] as $key => $voucher) {
-
                     if ($voucher['is_selected'] == true) {
                         $purchaseVoucher = PurchaseVoucher::find($voucher['voucher_id']);
                         if ($voucher['pv_vbpv_id'] > 0) {
@@ -542,16 +547,18 @@ class VendorBankPaymentRepository implements VendorBankPaymentRepositoryInterfac
     {
         $vendor = CustomerAndVendor::where('id', $vendor_id)->first();
 
-        $data['purchaseVouchers'] = PurchaseVoucher::where('vendor_account_id', $vendor->chart_of_account_id)->where('status', 'POSTED')
-            ->whereColumn('paid_amount', '<', 'total_amount')
+        $data['purchaseVouchers'] = $vouchers = PurchaseVoucher::query()
+            ->where('vendor_account_id', $vendor->chart_of_account_id)
+            ->where('status', 'POSTED')
             ->with([
                 'purchaseVoucherItems.account',
                 'purchaseVoucherTaxes',
-                'debitNotes:id,purchase_voucher_id,total_amount',
-            ])->get();
+            ])
+            ->withTotalPaidAndRemaining()   // scope function on Purchase Voucher
+            ->havingRaw('total_paid < total_amount')
+            ->get();
 
-        $purchaseVoucher_ids = PurchaseVoucher::where('vendor_account_id', $vendor->chart_of_account_id)->where('status', 'POSTED')
-            ->whereColumn('paid_amount', '<', 'total_amount')->pluck('id');
+        $purchaseVoucher_ids = $vouchers->pluck('id');
 
         $data['taxes'] = Tax::whereHas('purchaseVoucherTaxes', function ($query) use ($purchaseVoucher_ids) {
             $query->whereIn('purchase_voucher_id', $purchaseVoucher_ids);

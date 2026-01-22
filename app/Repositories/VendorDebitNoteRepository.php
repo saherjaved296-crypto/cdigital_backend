@@ -271,12 +271,6 @@ class VendorDebitNoteRepository implements VendorDebitNoteRepositoryInterface
                 ]);
             }
 
-            // Update paid_debit_note_amount field on purchase voucher instance
-            $previous_paid_debit_note_amount = $vendorDebitNote->purchaseVoucher->paid_debit_note_amount;
-            $vendorDebitNote->purchaseVoucher->update([
-                'paid_debit_note_amount' => round($previous_paid_debit_note_amount + $total_debit, 2),
-            ]);
-
             $vendorDebitNote->update([
                 'status' => 'POSTED',
                 'approved_by_id' => Auth::id(),
@@ -308,18 +302,6 @@ class VendorDebitNoteRepository implements VendorDebitNoteRepositoryInterface
             DB::beginTransaction();
 
             $vendorDebitNote->transaction?->delete();
-
-            $total_debit_note_amount = $vendorDebitNote->total_amount;
-
-            // Update paid_debit_note_amount field on purchase voucher instance
-            $previous_paid_debit_note_amount = $vendorDebitNote->purchaseVoucher->paid_debit_note_amount;
-
-            // To avoid negative value for previosally posted note
-            if (round($previous_paid_debit_note_amount - $total_debit_note_amount, 2) >= 0) {
-                $vendorDebitNote->purchaseVoucher->update([
-                    'paid_debit_note_amount' => round($previous_paid_debit_note_amount - $total_debit_note_amount, 2),
-                ]);
-            }
 
             $vendorDebitNote->update([
                 'status' => 'PENDING',

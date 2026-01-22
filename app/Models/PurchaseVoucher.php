@@ -94,4 +94,49 @@ class PurchaseVoucher extends Model
     {
         return $this->hasMany(PvVbpv::class, 'purchase_voucher_id', 'id');
     }
+
+    public function scopeWithTotalPaidAndRemaining($query)
+    {
+        return $query->selectRaw('
+        purchase_vouchers.*,
+
+        (
+            COALESCE(
+                (SELECT SUM(amount)
+                 FROM pv_vbpvs
+                 WHERE pv_vbpvs.purchase_voucher_id = purchase_vouchers.id),
+                0
+            )
+            +
+            COALESCE(
+                (SELECT SUM(total_amount)
+                 FROM vendor_debit_notes
+                 WHERE vendor_debit_notes.purchase_voucher_id = purchase_vouchers.id
+                   AND vendor_debit_notes.status = "POSTED"),
+                0
+            )
+        ) AS total_paid,
+
+        (
+            purchase_vouchers.total_amount
+            -
+            (
+                COALESCE(
+                    (SELECT SUM(amount)
+                     FROM pv_vbpvs
+                     WHERE pv_vbpvs.purchase_voucher_id = purchase_vouchers.id),
+                    0
+                )
+                +
+                COALESCE(
+                    (SELECT SUM(total_amount)
+                     FROM vendor_debit_notes
+                     WHERE vendor_debit_notes.purchase_voucher_id = purchase_vouchers.id
+                       AND vendor_debit_notes.status = "POSTED"),
+                    0
+                )
+            )
+        ) AS remaining_amount
+    ');
+    }
 }
