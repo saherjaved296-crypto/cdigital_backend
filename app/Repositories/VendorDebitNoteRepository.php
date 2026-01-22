@@ -245,6 +245,7 @@ class VendorDebitNoteRepository implements VendorDebitNoteRepositoryInterface
                 'company_id' => Auth::user()->company_id,
                 'transactionable_id' => $vendorDebitNote->id,
                 'transactionable_type' => VendorDebitNote::class,
+                'date' => $vendorDebitNote->date,
                 'created_by_id' => Auth::id(),
                 'updated_by_id' => Auth::id(),
             ]);
