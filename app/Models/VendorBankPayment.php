@@ -74,4 +74,6 @@ class VendorBankPayment extends Model
     {
         return $this->morphOne(Reason::class, 'reasonable');
     }
+
+    
 }

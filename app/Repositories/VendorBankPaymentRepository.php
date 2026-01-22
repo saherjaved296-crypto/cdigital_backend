@@ -34,9 +34,15 @@ class VendorBankPaymentRepository implements VendorBankPaymentRepositoryInterfac
             ->CompanyFilter()
             ->when($status, function ($query) use ($status) {
                 $query->where('status', $status);
-            })
-            ->when($search, function ($query) use ($search) {
-                $query->where('code', 'LIKE', "%{$search}%");
+            })->when($search, function ($query) use ($search) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('code', 'LIKE', "%{$search}%")
+                        ->orWhereHas('chartOfAccount.customerAndVendors', function ($q) use ($search) {
+                            $q->where('name', 'LIKE', "%{$search}%");
+                        })->orWhereHas('bankChartOfAccount', function ($query) use ($search) {
+                            $query->where('name', 'LIKE', "%{$search}%");
+                        });
+                });
             })->with('attachment', 'reason')->latest()->paginate($itemsPerPage);
     }
 
