@@ -43,7 +43,12 @@ class VendorBankPaymentRepository implements VendorBankPaymentRepositoryInterfac
                             $query->where('name', 'LIKE', "%{$search}%");
                         });
                 });
-            })->with('attachment', 'reason')->latest()->paginate($itemsPerPage);
+            })->with([
+                'attachment',
+                'reason',
+                'chartOfAccount.customerAndVendors:id,chart_of_account_id,name',
+                'bankChartOfAccount:id,name',
+            ])->latest()->paginate($itemsPerPage);
     }
 
     public function find($id)
