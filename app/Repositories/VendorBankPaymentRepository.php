@@ -26,9 +26,11 @@ class VendorBankPaymentRepository implements VendorBankPaymentRepositoryInterfac
         $this->model = $model;
     }
 
-    public function all($itemsPerPage = 10, $search = '')
+    public function all($data)
     {
-        $status = request()->get('status', '');
+        $itemsPerPage = $data['itemsPerPage'] ?? 10;
+        $search = $data['search'] ?? '';
+        $status = $data['status'] ?? '';
 
         return $this->model
             ->CompanyFilter()
