@@ -15,14 +15,27 @@ class ItemRepository implements ItemRepositoryInterface
         $this->model = $model;
     }
 
-    public function all($itemsPerPage = 10, $search = '')
+    public function all($data)
     {
+        $itemsPerPage = $data['itemsPerPage'] ?? 10;
+        $search = $data['search'] ?? '';
+
         return $this->model
         // ->CompanyFilter()
             ->when($search, function ($query) use ($search) {
                 $query->where('name', 'LIKE', "%{$search}%");
+                $query->orWhereHas('parentcategory', function ($subQuery) use ($search) {
+                    $subQuery->where('name', 'LIKE', "%{$search}%");
+                });
+                $query->orWhereHas('subcategory', function ($subQuery) use ($search) {
+                    $subQuery->where('name', 'LIKE', "%{$search}%");
+                });
             })
-            ->with(['unit', 'parentcategory', 'subcategory'])->latest()->paginate($itemsPerPage);
+            ->with([
+                'unit',
+                'parentcategory',
+                'subcategory',
+            ])->latest()->paginate($itemsPerPage);
     }
 
     public function find($id)
