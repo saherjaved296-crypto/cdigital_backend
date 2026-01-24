@@ -53,6 +53,7 @@ use App\Repositories\Interfaces\JournalVoucherRepositoryInterface;
 use App\Repositories\Interfaces\JvReportsRepositoryInterface;
 use App\Repositories\Interfaces\MiscReportRepositoryInterface;
 use App\Repositories\Interfaces\ModuleRepositoryInterface;
+use App\Repositories\Interfaces\OperatingAgreementRepositoryInterface;
 use App\Repositories\Interfaces\OtherBankPaymentRepositoryInterface;
 use App\Repositories\Interfaces\OtherBankReceiptRepositoryInterface;
 use App\Repositories\Interfaces\PaymentReportsRepositoryInterface;
@@ -64,6 +65,8 @@ use App\Repositories\Interfaces\PurchaseRequisitionRepositoryInterface;
 use App\Repositories\Interfaces\PurchaseVoucherRepositoryInterface;
 use App\Repositories\Interfaces\PvReportsRepositoryInterface;
 use App\Repositories\Interfaces\ReceiptsReportsRepositoryInterface;
+use App\Repositories\Interfaces\RentalBankPaymentVoucherRepositoryInterface;
+use App\Repositories\Interfaces\RentalExpenseVoucherRepositoryInterface;
 use App\Repositories\Interfaces\ReportCompleteTrialBalanceRepositoryInterface;
 use App\Repositories\Interfaces\ReportGeneralLedgerRepositoryInterface;
 use App\Repositories\Interfaces\ReportGLTrialBalanceRepositoryInterface;
@@ -83,6 +86,7 @@ use App\Repositories\JournalVoucherRepository;
 use App\Repositories\JvReportsRepository;
 use App\Repositories\MiscReportRepository;
 use App\Repositories\ModuleRepository;
+use App\Repositories\OperatingAgreementRepository;
 use App\Repositories\OtherBankPaymentRepository;
 use App\Repositories\OtherBankReceiptRepository;
 use App\Repositories\PaymentReportsRepository;
@@ -94,6 +98,8 @@ use App\Repositories\PurchaseRequisitionRepository;
 use App\Repositories\PurchaseVoucherRepository;
 use App\Repositories\PvReportsRepository;
 use App\Repositories\ReceiptsReportsRepository;
+use App\Repositories\RentalBankPaymentVoucherRepository;
+use App\Repositories\RentalExpenseVoucherRepository;
 use App\Repositories\ReportCompleteTrialBalanceRepository;
 use App\Repositories\ReportGeneralLedgerRepository;
 use App\Repositories\ReportGLTrialBalanceRepository;
@@ -171,6 +177,9 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(ExtentionReportRepositoryInterface::class, ExtentionReportRepository::class);
         $this->app->bind(DebtorAgingInterface::class, DebtorAgingRepository::class);
         $this->app->bind(CustomerInvoicesReportRepositoryInterface::class, CustomerInvoicesReportRepository::class);
+        $this->app->bind(OperatingAgreementRepositoryInterface::class, OperatingAgreementRepository::class);
+        $this->app->bind(RentalExpenseVoucherRepositoryInterface::class, RentalExpenseVoucherRepository::class);
+        $this->app->bind(RentalBankPaymentVoucherRepositoryInterface::class, RentalBankPaymentVoucherRepository::class);
     }
 
     /*

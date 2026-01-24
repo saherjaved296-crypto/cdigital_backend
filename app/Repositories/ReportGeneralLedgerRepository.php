@@ -2,8 +2,8 @@
 
 namespace App\Repositories;
 
-use App\Models\Transaction;
 use App\Models\ChartOfAccount;
+use App\Models\Transaction;
 use App\Models\TransactionDetail;
 use App\Repositories\Interfaces\ReportGeneralLedgerRepositoryInterface;
 
@@ -20,8 +20,8 @@ class ReportGeneralLedgerRepository implements ReportGeneralLedgerRepositoryInte
     {
 
         $reportGeneralLedger = ChartOfAccount::when(isset($data['account_id']), function ($q) use ($data) {
-                $q->where('parent_id', $data['account_id']);
-            })
+            $q->where('parent_id', $data['account_id']);
+        })
             ->whereHas('transactionDetails', function ($query) use ($data) {
                 $query->whereHas('transaction', function ($query) use ($data) {
                     $perdiodFilter = periodFilter($data);
@@ -45,7 +45,7 @@ class ReportGeneralLedgerRepository implements ReportGeneralLedgerRepositoryInte
     public function subSidiaryLedger(array $data)
     {
 
-        $reportGeneralLedger =  $this->model::with('transaction')
+        $reportGeneralLedger = $this->model::with('transaction')
             ->when(isset($data['account_id']), function ($q) use ($data) {
                 $q->where('chart_of_account_id', $data['account_id']);
             })->whereHas('transaction', function ($query) use ($data) {

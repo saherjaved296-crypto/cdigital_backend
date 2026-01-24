@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Helpers\ResponseHelper;
-use App\Models\AccountCategory;
 use App\Models\Category;
 use App\Models\Item;
 use App\Models\Type;
@@ -21,20 +20,18 @@ class ItemController extends Controller
 
     public function index(Request $request)
     {
-        $itemsPerPage = $request->input('itemsPerPage', 10);
-        $search = $request->input('search', '');
-        $items = $this->itemRepository->all($itemsPerPage, $search);
+        $items = $this->itemRepository->all($request->all());
 
         return response()->json([
             'success' => true,
-            'data' => $items, 
+            'data' => $items,
         ]);
     }
 
     public function show($id)
     {
         $item = $this->itemRepository->find($id);
-        if (!$item) {
+        if (! $item) {
             return response()->json([
                 'success' => false,
                 'message' => 'Item not found',
@@ -50,6 +47,7 @@ class ItemController extends Controller
     public function store(Request $request)
     {
         $item = $this->itemRepository->create($request->all());
+
         return response()->json([
             'success' => true,
             'message' => 'Item created successfully',
@@ -58,16 +56,16 @@ class ItemController extends Controller
     }
 
     public function update(Request $request, $id)
-    {        
+    {
         $item = $this->itemRepository->update($id, $request->all());
 
-        return ResponseHelper::success($item,200,'Item updated Succussfully.');
+        return ResponseHelper::success($item, 200, 'Item updated Succussfully.');
     }
 
     public function destroy($id)
     {
         $deleted = $this->itemRepository->delete($id);
-        if (!$deleted) {
+        if (! $deleted) {
             return response()->json([
                 'success' => false,
                 'message' => 'Item not found or delete failed',
@@ -83,24 +81,27 @@ class ItemController extends Controller
     public function getCategories()
     {
         $categories = Category::with('parent')->get();
+
         return response()->json([
             'success' => true,
             'data' => $categories,
         ]);
     }
 
-    public function getItems($sub_category_id=null)
+    public function getItems($sub_category_id = null)
     {
-        $items = Item::with('parentcategory','subcategory')
-        ->when($sub_category_id, function ($query, $sub_category_id) {
-            return $query->where('sub_category_id', $sub_category_id);
-        })->get();
+        $items = Item::with('parentcategory', 'subcategory')
+            ->when($sub_category_id, function ($query, $sub_category_id) {
+                return $query->where('sub_category_id', $sub_category_id);
+            })->get();
+
         return response()->json($items);
     }
 
     public function getUnits()
     {
         $units = Type::where('parent_id', 4)->select('id', 'name')->get();
+
         return response()->json($units);
     }
 }
