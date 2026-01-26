@@ -143,10 +143,10 @@ class VendorBankPaymentRepository implements VendorBankPaymentRepositoryInterfac
             }
 
             $vbpv_taxes = [];
-            $withHoldingTax = Tax::CompanyFilter()->where('is_withholding', 1)->first();
 
-            // insert total withholding tax
+            // insert total withholding tax if provided by user
             if ($data['total_with_holding_tax_amount'] != 0) {
+                $withHoldingTax = Tax::CompanyFilter()->where('is_withholding', 1)->first();
                 VbpvTax::create([
                     'vendor_bank_payment_id' => $vendorBankPayment->id,
                     'tax_id' => $withHoldingTax->id,
@@ -285,6 +285,22 @@ class VendorBankPaymentRepository implements VendorBankPaymentRepositoryInterfac
             if ($data['on_account']) {
                 //
                 $vendorBankPayment->pvVbpvs->map(fn ($item) => $item->forceDelete());
+
+                // Remove any previous withholding Tax record
+                $vendorBankPayment->vbpvTaxes->map(fn ($item) => $item->forceDelete());
+
+                // insert total withholding tax if provided by user
+                if ($data['total_with_holding_tax_amount'] != 0) {
+                    $withHoldingTax = Tax::CompanyFilter()->where('is_withholding', 1)->first();
+                    VbpvTax::create([
+                        'vendor_bank_payment_id' => $vendorBankPayment->id,
+                        'tax_id' => $withHoldingTax->id,
+                        'amount' => $data['total_with_holding_tax_amount'],
+                        'created_by_id' => Auth::id(),
+                        'updated_by_id' => Auth::id(),
+                    ]);
+                }
+
                 DB::commit();
 
                 return [
