@@ -97,7 +97,9 @@ class PurchaseVoucher extends Model
 
     public function scopeWithTotalPaidAndRemaining($query)
     {
-        return $query->selectRaw('
+        $vendorBankPaymentType = addslashes(VendorBankPayment::class);
+
+        return $query->selectRaw("
         purchase_vouchers.*,
 
         (
@@ -112,7 +114,16 @@ class PurchaseVoucher extends Model
                 (SELECT SUM(total_amount)
                  FROM vendor_debit_notes
                  WHERE vendor_debit_notes.purchase_voucher_id = purchase_vouchers.id
-                   AND vendor_debit_notes.status = "POSTED"),
+                   AND vendor_debit_notes.status = 'POSTED'),
+                0
+            )
+            +
+            COALESCE(
+                (SELECT SUM(amount)
+                 FROM adjustmentables
+                 WHERE adjustmentables.purchase_voucher_id = purchase_vouchers.id
+                   AND adjustmentables.adjustmentable_type = '{$vendorBankPaymentType}'
+                ),
                 0
             )
         ) AS total_paid,
@@ -132,11 +143,20 @@ class PurchaseVoucher extends Model
                     (SELECT SUM(total_amount)
                      FROM vendor_debit_notes
                      WHERE vendor_debit_notes.purchase_voucher_id = purchase_vouchers.id
-                       AND vendor_debit_notes.status = "POSTED"),
+                       AND vendor_debit_notes.status = 'POSTED'),
+                    0
+                )
+                +
+                COALESCE(
+                    (SELECT SUM(amount)
+                     FROM adjustmentables
+                     WHERE adjustmentables.purchase_voucher_id = purchase_vouchers.id
+                       AND adjustmentables.adjustmentable_type = '{$vendorBankPaymentType}'
+                    ),
                     0
                 )
             )
         ) AS remaining_amount
-    ');
+    ");
     }
 }

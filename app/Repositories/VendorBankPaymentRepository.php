@@ -59,7 +59,6 @@ class VendorBankPaymentRepository implements VendorBankPaymentRepositoryInterfac
         $vendorBankPayment = $this->model->with([
             'pvVbpvs.pvVbpvTaxs.tax',
             'chequable',
-            // 'pvVbpvs.purchaseVoucher.purchaseVoucherTaxes.tax',
             'pvVbpvs' => function ($query) {
                 $query->with(['purchaseVoucher' => function ($subQuery) {
                     //
