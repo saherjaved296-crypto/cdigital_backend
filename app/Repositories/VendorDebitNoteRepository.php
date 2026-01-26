@@ -3,13 +3,14 @@
 namespace App\Repositories;
 
 use App\Models\Transaction;
-use App\Models\VendorDebitNote;
 use App\Models\TransactionDetail;
-use Illuminate\Support\Facades\DB;
+use App\Models\VendorDebitNote;
 use App\Models\VendorDebitNoteItem;
-use App\Services\Base64FileUploader;
-use Illuminate\Support\Facades\Auth;
 use App\Repositories\Interfaces\VendorDebitNoteRepositoryInterface;
+use App\Services\Base64FileUploader;
+use Exception;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class VendorDebitNoteRepository implements VendorDebitNoteRepositoryInterface
 {
@@ -22,11 +23,12 @@ class VendorDebitNoteRepository implements VendorDebitNoteRepositoryInterface
 
     public function all($itemsPerPage = 10, $search = '')
     {
-        $status =  request()->get('status', '');
+        $status = request()->get('status', '');
+
         return $this->model->CompanyFilter()
-             ->when($status, function ($query) use ($status) {
-                    $query->where('status', $status);
-             })
+            ->when($status, function ($query) use ($status) {
+                $query->where('status', $status);
+            })
             ->when($search, function ($query) use ($search) {
                 $query->where('code', 'LIKE', "%{$search}%");
             })->with('attachment', 'reason')->latest()->paginate($itemsPerPage);
@@ -41,27 +43,28 @@ class VendorDebitNoteRepository implements VendorDebitNoteRepositoryInterface
             'vendorAccount',
             'attachment',
             'createdBy',
-            'approvedBy'
-            ])
-        ->when(is_numeric($id), function ($query) use ($id) {
-            $query->where('id', $id);
-        })
-        ->when($searchCode, function ($query) use ($searchCode) {
-            $query->orWhere('code', $searchCode);
-        })
-        ->first();
+            'approvedBy',
+        ])
+            ->when(is_numeric($id), function ($query) use ($id) {
+                $query->where('id', $id);
+            })
+            ->when($searchCode, function ($query) use ($searchCode) {
+                $query->orWhere('code', $searchCode);
+            })
+            ->first();
 
-        if(!$vendorDebitNote){
+        if (! $vendorDebitNote) {
             return [
-            'success' => false,
-            'message' => 'Vendor Debit Note not found.'
+                'success' => false,
+                'message' => 'Vendor Debit Note not found.',
             ];
         }
+
         return [
-                'success' => true,
-                'data' => $vendorDebitNote
+            'success' => true,
+            'data' => $vendorDebitNote,
         ];
-        
+
     }
 
     public function create(array $data)
@@ -79,16 +82,16 @@ class VendorDebitNoteRepository implements VendorDebitNoteRepositoryInterface
                 'number' => $code_response['number'],
                 'date' => formatDateYmd($data['date']),
                 'total_amount' => $data['current_dn_amount'],
-                'description'          => $data['description'],
-                'created_by_id'    => Auth::id(),
-                'created_at'       => now(),
+                'description' => $data['description'],
+                'created_by_id' => Auth::id(),
+                'created_at' => now(),
             ]);
 
-            if (!empty(request()->attachment)) {
-                $uploader = new Base64FileUploader();
+            if (! empty(request()->attachment)) {
+                $uploader = new Base64FileUploader;
                 $file = $uploader->upload(request()->attachment, 'payments/vendor-debit-notes');
 
-              $vendorDebitNote->attachment()->create([
+                $vendorDebitNote->attachment()->create([
                     'name' => $file['name'],
                     'url' => $file['url'],
                 ]);
@@ -96,27 +99,28 @@ class VendorDebitNoteRepository implements VendorDebitNoteRepositoryInterface
 
             // Prepare Vendor Debit Note Items for Bulk Insert
             $items = [];
-            if (!empty($data['vendor_debit_note_items'])){
+            if (! empty($data['vendor_debit_note_items'])) {
                 foreach ($data['vendor_debit_note_items'] as $item) {
                     $items[] = [
                         'vendor_debit_note_id' => $vendorDebitNote->id,
                         'purchase_voucher_item_id' => $item['purchase_voucher_item_id'],
                         'chart_of_account_id' => $item['account_id'],
-                        'amount'                => $item['adjust_amount'],
-                        'created_by_id'           => Auth::id(),
-                        'updated_by_id'           => Auth::id(),
-                        'created_at'       => now(),
-                        'updated_at'       => now(),
+                        'amount' => $item['adjust_amount'],
+                        'created_by_id' => Auth::id(),
+                        'updated_by_id' => Auth::id(),
+                        'created_at' => now(),
+                        'updated_at' => now(),
                     ];
                 }
-    
+
                 VendorDebitNoteItem::insert($items);
             }
 
             DB::commit();
+
             return [
                 'success' => true,
-                'vendorDebitNote' => $vendorDebitNote
+                'vendorDebitNote' => $vendorDebitNote,
             ];
         } catch (\Exception $e) {
             DB::rollBack();
@@ -127,51 +131,38 @@ class VendorDebitNoteRepository implements VendorDebitNoteRepositoryInterface
     public function update($id, array $data)
     {
         $model = $this->model->findOrFail($id);
-        if( !$model) {
+        if (! $model) {
             return response()->json([
                 'success' => false,
-                'message' => 'Vendor Debit Note not found.'
+                'message' => 'Vendor Debit Note not found.',
             ], 404); // Return 404 status
         }
         if ($model->status == 'POSTED') {
             return response()->json([
                 'success' => false,
-                'message' => "Vendor Debit Note already POSTED, cannot be updated."
+                'message' => 'Vendor Debit Note already POSTED, cannot be updated.',
             ], 422); // Return 422 (Unprocessable Entity) or 400 (Bad Request)
         }
-
-
 
         // return $data;
         try {
             DB::beginTransaction();
 
-            // Update Vendor Debit Note
-            // $vendorDebitNote = $model->update([
-            //     'date' => formatDateYmd($data['date']),
-            //     'total_amount' => $data['current_dn_amount'],
-            //     'description'          => $data['description'],
-            //     'updated_by_id'    => Auth::id(),
-            //     'created_at'       => now(),
-            //     'updated_at'       => now(),
-            // ]);
-
             $model->update([
                 'date' => formatDateYmd($data['date']),
                 'total_amount' => $data['current_dn_amount'],
-                'description'   => $data['description'],
+                'description' => $data['description'],
                 'updated_by_id' => Auth::id(),
                 // 'created_at'       => now(),
-                'updated_at'    => now(),
+                'updated_at' => now(),
             ]);
             $vendorDebitNote = $model->fresh(); // get updated model
 
-
-            if (!empty(request()->attachment)) {
-                $uploader = new Base64FileUploader();
+            if (! empty(request()->attachment)) {
+                $uploader = new Base64FileUploader;
                 $file = $uploader->upload(request()->attachment, 'payments/vendor-debit-notes');
 
-              // Check if attachment exists
+                // Check if attachment exists
                 if ($model->attachment) {
                     // update existing attachment
                     $model->attachment()->update([
@@ -190,7 +181,7 @@ class VendorDebitNoteRepository implements VendorDebitNoteRepositoryInterface
             // Prepare Vendor Debit Note Items for Bulk Insert
             $items = [];
 
-            if (!empty($data['vendor_debit_note_items'])) {
+            if (! empty($data['vendor_debit_note_items'])) {
 
                 VendorDebitNoteItem::where('vendor_debit_note_id', $id)->delete();
 
@@ -199,11 +190,11 @@ class VendorDebitNoteRepository implements VendorDebitNoteRepositoryInterface
                         'vendor_debit_note_id' => $id,
                         'purchase_voucher_item_id' => $item['purchase_voucher_item_id'],
                         'chart_of_account_id' => $item['account_id'],
-                        'amount'                => $item['adjust_amount'],
-                        'created_by_id'           => Auth::id(),
-                        'updated_by_id'           => Auth::id(),
-                        'created_at'       => now(),
-                        'updated_at'       => now(),
+                        'amount' => $item['adjust_amount'],
+                        'created_by_id' => Auth::id(),
+                        'updated_by_id' => Auth::id(),
+                        'created_at' => now(),
+                        'updated_at' => now(),
                     ];
                 }
 
@@ -211,9 +202,10 @@ class VendorDebitNoteRepository implements VendorDebitNoteRepositoryInterface
             }
 
             DB::commit();
+
             return [
                 'success' => true,
-                'vendorDebitNote' => $vendorDebitNote
+                'vendorDebitNote' => $vendorDebitNote,
             ];
         } catch (\Exception $e) {
             DB::rollBack();
@@ -225,6 +217,7 @@ class VendorDebitNoteRepository implements VendorDebitNoteRepositoryInterface
     {
         $model = $this->model->findOrFail($id);
         $model->delete();
+
         return $model;
     }
 
@@ -233,19 +226,18 @@ class VendorDebitNoteRepository implements VendorDebitNoteRepositoryInterface
         try {
 
             $vendorDebitNote = $this->model->where('id', $id)
-                ->with(['vendorDebitNoteItems'])
+                ->with(['vendorDebitNoteItems', 'purchaseVoucher'])
                 ->first();
-
 
             DB::beginTransaction();
 
-            $total_debit = (float) $vendorDebitNote->total_amount;
-            $total_credit = (float) collect($vendorDebitNote->vendorDebitNoteItems)->sum('amount');
+            $total_debit = round($vendorDebitNote->total_amount, 2);
+            $total_credit = round(collect($vendorDebitNote->vendorDebitNoteItems)->sum('amount'), 2);
 
             if ($total_debit !== $total_credit) {
                 return [
                     'success' => false,
-                    'message' => "Debit amount and Credit amount must be equal."
+                    'message' => 'Debit amount and Credit amount must be equal.',
                 ];
             }
 
@@ -253,8 +245,9 @@ class VendorDebitNoteRepository implements VendorDebitNoteRepositoryInterface
                 'company_id' => Auth::user()->company_id,
                 'transactionable_id' => $vendorDebitNote->id,
                 'transactionable_type' => VendorDebitNote::class,
-                'created_by_id'    => Auth::id(),
-                'updated_by_id'    => Auth::id(),
+                'date' => $vendorDebitNote->date,
+                'created_by_id' => Auth::id(),
+                'updated_by_id' => Auth::id(),
             ]);
 
             // vendor transaction
@@ -266,7 +259,7 @@ class VendorDebitNoteRepository implements VendorDebitNoteRepositoryInterface
                 'description' => $vendorDebitNote->description,
                 'reference' => $vendorDebitNote->code,
             ]);
-            
+
             // category transaction
             foreach ($vendorDebitNote->vendorDebitNoteItems as $vendorDebitNoteItem) {
                 TransactionDetail::create([
@@ -278,7 +271,7 @@ class VendorDebitNoteRepository implements VendorDebitNoteRepositoryInterface
                     'reference' => $vendorDebitNote->code,
                 ]);
             }
-            
+
             $vendorDebitNote->update([
                 'status' => 'POSTED',
                 'approved_by_id' => Auth::id(),
@@ -286,9 +279,43 @@ class VendorDebitNoteRepository implements VendorDebitNoteRepositoryInterface
             ]);
 
             DB::commit();
+
             return [
                 'success' => true,
-                'vendorDebitNote' => $vendorDebitNote
+                'vendorDebitNote' => $vendorDebitNote,
+            ];
+        } catch (\Exception $e) {
+            DB::rollBack();
+            throw $e;
+        }
+    }
+
+    public function unpostVendorDebitNote($id)
+    {
+        try {
+            $vendorDebitNote = $this->model->where('id', $id)
+                ->with(['vendorDebitNoteItems', 'purchaseVoucher'])
+                ->first();
+            if ($vendorDebitNote->status !== 'POSTED') {
+                throw new Exception('Invalid Debit Note status for Unposting');
+            }
+
+            DB::beginTransaction();
+
+            $vendorDebitNote->transaction?->delete();
+
+            $vendorDebitNote->update([
+                'status' => 'PENDING',
+                'updated_by_id' => Auth::id(),
+                'approved_by_id' => null,
+                'approval_date' => null,
+            ]);
+
+            DB::commit();
+
+            return [
+                'success' => true,
+                'vendorDebitNote' => $vendorDebitNote,
             ];
         } catch (\Exception $e) {
             DB::rollBack();
@@ -299,9 +326,8 @@ class VendorDebitNoteRepository implements VendorDebitNoteRepositoryInterface
     public function getVendorDebitNotes()
     {
         return $this->model->when(request()->has('vendor_account_id'), function ($query) {
-                return $query->where('vendor_account_id', request()->input('vendor_account_id'))
-                            ->where('is_adjusted', 0);
-            })
-            ->get();
+            return $query->where('vendor_account_id', request()->input('vendor_account_id'))
+                ->where('is_adjusted', 0);
+        })->get();
     }
 }

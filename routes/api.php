@@ -29,6 +29,7 @@ use App\Http\Controllers\JournalVoucherController;
 use App\Http\Controllers\JvReportsController;
 use App\Http\Controllers\MiscReportController;
 use App\Http\Controllers\ModuleController;
+use App\Http\Controllers\OperatingAgreementController;
 use App\Http\Controllers\OtherBankPaymentController;
 use App\Http\Controllers\OtherBankReceiptController;
 use App\Http\Controllers\PaymentReportsController;
@@ -41,6 +42,8 @@ use App\Http\Controllers\PurchaseVoucherController;
 // Reports
 use App\Http\Controllers\PvReportsController;
 use App\Http\Controllers\ReceiptsReportsController;
+use App\Http\Controllers\RentalBankPaymentVoucherController;
+use App\Http\Controllers\RentalExpenseVoucherController;
 // Reports
 use App\Http\Controllers\ReportCompleteTrialBalanceController;
 use App\Http\Controllers\ReportGeneralLedgerController;
@@ -126,6 +129,7 @@ Route::group(['prefix' => 'v1', 'middleware' => ['auth:sanctum']], function () {
     Route::get('/get-parent-chart-of-account', [ChartOfAccountController::class, 'getParent']);
 
     Route::get('get-single-account', [ChartOfAccountController::class, 'getSingleAccount']);
+    Route::get('get-chart-of-account-by-category-name', [ChartOfAccountController::class, 'getChartOfAccountByCategoryName']);
 
     // Tax
     Route::get('/get-taxes', [CustomerAndVendorController::class, 'getTaxes']);
@@ -249,8 +253,12 @@ Route::group(['prefix' => 'v1', 'middleware' => ['auth:sanctum']], function () {
 
     Route::post('post-vendor-debit-note/{id}', [VendorDebitNoteController::class, 'postVendorDebitNote']);
 
+    Route::post('unpost-vendor-debit-note/{id}', [VendorDebitNoteController::class, 'unpostVendorDebitNote']);
+
     Route::resource('customer-refund-voucher', CustomerRefundVoucherController::class);
 
+
+    //Customer Refund voucher
     Route::get('get-customer-refund-vouchers', [CustomerRefundVoucherController::class, 'getCustomerRefundVouchers']);
 
     Route::get('get-customer-refund-voucher-journal', [CustomerRefundVoucherController::class, 'getCustomerRefundVoucherJournal']);
@@ -279,6 +287,27 @@ Route::group(['prefix' => 'v1', 'middleware' => ['auth:sanctum']], function () {
     Route::get('get-assets-depreciation-fys', [AssetDepreciationController::class, 'getFYs']);
     Route::get('get-other-asset-accounts', [AssetDepreciationController::class, 'getOtherAssetAccounts']);
 
+    // /Operating Agreement
+    Route::resource('operating-agreement', OperatingAgreementController::class);
+    Route::post('post-operating-agreement/{id}', [OperatingAgreementController::class, 'postAgreement']);
+    Route::post('unpost-operating-agreement/{id}', [OperatingAgreementController::class, 'unpostAgreement']);
+    Route::get('get-agreement-dropdown-data', [OperatingAgreementController::class, 'getDropdowndata']);
+    Route::post('prepare-agreement-schedule', [OperatingAgreementController::class, 'prepareAgreementSchedule']);
+
+    Route::get('fetch-operating-rentals', [RentalExpenseVoucherController::class, 'getDueInstallments']);
+    // Rental Expense Voucher
+
+    Route::resource('rental-expense-vouchers', RentalExpenseVoucherController::class);
+
+    // Rental Bank Payment Vouchers
+    Route::resource('rental-bank-payment-vouchers', RentalBankPaymentVoucherController::class);
+    Route::post('post-rental-bank-payment-voucher/{id}', [RentalBankPaymentVoucherController::class, 'postVoucher']);
+    Route::post('unpost-rental-bank-payment-voucher/{id}', [RentalBankPaymentVoucherController::class, 'unpostVoucher']);
+    Route::get('get-vendor-expensed-rentals/{vendor_id}', [RentalBankPaymentVoucherController::class, 'getVendorExpensedPayments']);
+    Route::get('get-next-rbpv-code', [RentalBankPaymentVoucherController::class, 'getNextCode']);
+    Route::get('get-rbpv-jv-accounts', [RentalBankPaymentVoucherController::class, 'getJvAcccounts']);
+
+    // Employees
     Route::resource('employee', EmployeeController::class);
     Route::get('get-employees', [EmployeeController::class, 'getEmployees']);
 
