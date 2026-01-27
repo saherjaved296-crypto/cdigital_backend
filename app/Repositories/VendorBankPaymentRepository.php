@@ -16,6 +16,7 @@ use App\Repositories\Interfaces\VendorBankPaymentRepositoryInterface;
 use App\Services\Base64FileUploader;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class VendorBankPaymentRepository implements VendorBankPaymentRepositoryInterface
 {
@@ -240,6 +241,7 @@ class VendorBankPaymentRepository implements VendorBankPaymentRepositoryInterfac
 
     public function update($id, array $data)
     {
+        Log::info($data);
         $vendorBankPayment = $this->model->findOrFail($id);
         $vendor = CustomerAndVendor::where('id', $data['vendor_id'])->first();
         if (! $vendorBankPayment) {
@@ -354,6 +356,7 @@ class VendorBankPaymentRepository implements VendorBankPaymentRepositoryInterfac
             // update other total taxes
             if (! empty($data['total_pv_taxes'])) {
                 foreach ($data['total_pv_taxes'] as $tax) {
+                    Log::info($tax);
                     if ($tax['tax_amount'] > 0) {
                         if ($tax['vbpv_tax_id']) {
                             VbpvTax::where('id', $tax['vbpv_tax_id'])->update([
@@ -590,7 +593,12 @@ class VendorBankPaymentRepository implements VendorBankPaymentRepositoryInterfac
 
         $data['taxes'] = Tax::whereHas('purchaseVoucherTaxes', function ($query) use ($purchaseVoucher_ids) {
             $query->whereIn('purchase_voucher_id', $purchaseVoucher_ids);
-        })->get();
+        })->get()->map(function ($item) {
+            return [
+                'tax_id' => $item->id,      //Being used at frontend
+                ...$item->toArray(),
+            ];
+        });
 
         return $data;
     }
