@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Log;
 
 class PvVbpvTax extends Model
 {
@@ -20,5 +21,24 @@ class PvVbpvTax extends Model
     public function tax()
     {
         return $this->belongsTo(Tax::class, 'tax_id','id');
+    }
+
+    public function purchaseVoucherTax(){
+        return $this->belongsTo(PurchaseVoucherTax::class, 'purchase_voucher_tax_id', 'id');
+    }
+
+
+    public function syncPurchaseVoucherTax()
+    {
+
+        $this->load('purchaseVoucherTax');
+        $tax = $this->purchaseVoucherTax;
+        if (! $tax) {
+            return;
+        }
+
+        $tax->updateQuietly([
+            'paid_amount' => $tax->paidVbpvItems()->sum('amount'),
+        ]);
     }
 }

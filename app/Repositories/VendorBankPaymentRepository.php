@@ -62,7 +62,6 @@ class VendorBankPaymentRepository implements VendorBankPaymentRepositoryInterfac
             'chequable',
             'pvVbpvs' => function ($query) {
                 $query->with(['purchaseVoucher' => function ($subQuery) {
-                    //
                     $subQuery->withTotalPaidAndRemaining();
                     $subQuery->with(['purchaseVoucherTaxes.tax']);
                 }]);
@@ -102,6 +101,7 @@ class VendorBankPaymentRepository implements VendorBankPaymentRepositoryInterfac
         $code_response = generateCode('vendor_bank_payments', 'VBPV');
         $vendor = CustomerAndVendor::where('id', $data['vendor_id'])->first();
 
+        Log::info($data);
         try {
             DB::beginTransaction();
 
@@ -195,6 +195,7 @@ class VendorBankPaymentRepository implements VendorBankPaymentRepositoryInterfac
                         if ($voucher['with_holding_tax'] != 0) {
                             PvVbpvTax::create([
                                 'pv_vbpv_id' => $pvVbpv->id,
+                                'purchase_voucher_tax_id' => null,
                                 'tax_id' => $withHoldingTax->id,
                                 'amount' => $voucher['with_holding_tax'],
                                 'created_by_id' => Auth::id(),
@@ -206,13 +207,14 @@ class VendorBankPaymentRepository implements VendorBankPaymentRepositoryInterfac
                             foreach ($voucher['taxes'] as $tax) {
                                 if ($tax['current_tax_pay_amount'] != 0) {
 
-                                    $purchaseVoucherTax = PurchaseVoucherTax::where(['purchase_voucher_id' => $voucher['voucher_id'], 'tax_id' => $tax['tax_id']])->first();
-                                    $purchaseVoucherTax->update([
-                                        'paid_amount' => $purchaseVoucherTax->paid_amount + $tax['current_tax_pay_amount'],
-                                    ]);
+//                                    $purchaseVoucherTax = PurchaseVoucherTax::where(['purchase_voucher_id' => $voucher['voucher_id'], 'tax_id' => $tax['tax_id']])->first();
+//                                    $purchaseVoucherTax->update([
+//                                        'paid_amount' => $purchaseVoucherTax->paid_amount + $tax['current_tax_pay_amount'],
+//                                    ]);
 
                                     $taxes[] = [
                                         'pv_vbpv_id' => $pvVbpv->id,
+                                        'purchase_voucher_tax_id' => $tax['purchase_voucher_tax_id'],
                                         'tax_id' => $tax['tax_id'],
                                         'amount' => $tax['current_tax_pay_amount'],
                                         'created_by_id' => Auth::id(),
@@ -241,7 +243,6 @@ class VendorBankPaymentRepository implements VendorBankPaymentRepositoryInterfac
 
     public function update($id, array $data)
     {
-        Log::info($data);
         $vendorBankPayment = $this->model->findOrFail($id);
         $vendor = CustomerAndVendor::where('id', $data['vendor_id'])->first();
         if (! $vendorBankPayment) {
@@ -356,7 +357,6 @@ class VendorBankPaymentRepository implements VendorBankPaymentRepositoryInterfac
             // update other total taxes
             if (! empty($data['total_pv_taxes'])) {
                 foreach ($data['total_pv_taxes'] as $tax) {
-                    Log::info($tax);
                     if ($tax['tax_amount'] > 0) {
                         if ($tax['vbpv_tax_id']) {
                             VbpvTax::where('id', $tax['vbpv_tax_id'])->update([
@@ -382,6 +382,7 @@ class VendorBankPaymentRepository implements VendorBankPaymentRepositoryInterfac
                 foreach ($data['purchase_vouchers'] as $key => $voucher) {
                     if ($voucher['is_selected'] == true) {
                         $purchaseVoucher = PurchaseVoucher::find($voucher['voucher_id']);
+
                         if ($voucher['pv_vbpv_id'] > 0) {
                             $pvVbpv = PvVbpv::where('id', $voucher['pv_vbpv_id'])->first();
                         } else {
@@ -409,13 +410,15 @@ class VendorBankPaymentRepository implements VendorBankPaymentRepositoryInterfac
                         // update withholding tax
                         if ($voucher['with_holding_tax'] > 0) {
                             if ($voucher['with_holding_tax_id']) {
-                                PvVbpvTax::where('id', $voucher['with_holding_tax_id'])->update([
+                                $pvVbpvTax = PvVbpvTax::find($voucher['with_holding_tax_id']);
+                                $pvVbpvTax->update([
                                     'amount' => $voucher['with_holding_tax'],
                                     'updated_by_id' => Auth::id(),
                                 ]);
                             } else {
                                 PvVbpvTax::create([
                                     'pv_vbpv_id' => $pvVbpv->id,
+                                    'purchase_voucher_tax_id' => null,
                                     'tax_id' => $withHoldingTax->id,
                                     'amount' => $voucher['with_holding_tax'],
                                     'created_by_id' => Auth::id(),
@@ -428,41 +431,44 @@ class VendorBankPaymentRepository implements VendorBankPaymentRepositoryInterfac
 
                         if (! empty($voucher['taxes'])) {
                             foreach ($voucher['taxes'] as $tax) {
-                                $purchaseVoucherTax = PurchaseVoucherTax::where(['purchase_voucher_id' => $voucher['voucher_id'], 'tax_id' => $tax['tax_id']])->first();
-                                $pvVbpvTax = PvVbpvTax::where('id', $tax['pv_vbpv_tax_id'])->first();
-
-                                $newTaxPaidAmount = $purchaseVoucherTax->paid_amount - $pvVbpvTax->amount + $tax['current_tax_pay_amount'];
-
-                                $purchaseVoucherTax->update([
-                                    'paid_amount' => $newTaxPaidAmount,
-                                ]);
-
                                 if ($tax['current_tax_pay_amount'] > 0) {
                                     if ($tax['pv_vbpv_tax_id']) {
-                                        PvVbpvTax::where('id', $tax['pv_vbpv_tax_id'])->update([
+                                        $pvVbpvTax = PvVbpvTax::find($tax['pv_vbpv_tax_id']);
+                                        $pvVbpvTax->update([
                                             'amount' => $tax['current_tax_pay_amount'],
                                             'updated_by_id' => Auth::id(),
                                         ]);
+                                        $pvVbpvTax->syncPurchaseVoucherTax();
                                     } else {
-                                        PvVbpvTax::create([
+                                        $pvVbpvTax = PvVbpvTax::create([
                                             'pv_vbpv_id' => $pvVbpv->id,
+                                            'purchase_voucher_tax_id' => $tax['purchase_voucher_tax_id'],
                                             'tax_id' => $tax['tax_id'],
                                             'amount' => $tax['current_tax_pay_amount'],
                                             'created_by_id' => Auth::id(),
                                             'updated_by_id' => Auth::id(),
                                         ]);
+                                        $pvVbpvTax->syncPurchaseVoucherTax();
                                     }
                                 } else {
-                                    PvVbpvTax::where('id', $tax['pv_vbpv_tax_id'])->delete();
+                                    $pvVbpvTax = PvVbpvTax::find($tax['pv_vbpv_tax_id']);
+                                    if($pvVbpvTax){
+                                        $pvVbpvTax->delete();
+                                    }
                                 }
                             }
                         }
                     } else {
-                        $purchaseVoucher->update([
-                            'paid_amount' => $purchaseVoucher->paid_amount - $pvVbpv->amount,
-                        ]);
-                        PvVbpvTax::where('pv_vbpv_id', $pvVbpv->id)->delete();
-                        $pvVbpv->delete();
+                        $pvVbpv = PvVbpv::find($voucher['pv_vbpv_id']);
+                        $purchaseVoucher = PurchaseVoucher::find($voucher['voucher_id']);
+
+                        if($pvVbpv && $purchaseVoucher){
+                            $purchaseVoucher->update([
+                                'paid_amount' => $purchaseVoucher->paid_amount - $pvVbpv->amount,
+                            ]);
+                            PvVbpvTax::where('pv_vbpv_id', $pvVbpv->id)->delete();
+                            $pvVbpv->delete();
+                        }
                     }
                 }
             }
