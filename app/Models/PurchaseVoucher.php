@@ -6,6 +6,7 @@ use App\Traits\CompanyFilterTrait;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\DB;
 
 class PurchaseVoucher extends Model
 {
@@ -97,46 +98,45 @@ class PurchaseVoucher extends Model
 
     public function scopeWithTotalPaidAndRemaining($query)
     {
-        return $query->selectRaw('
-        purchase_vouchers.*,
+        $vendorBankPaymentType = addslashes(VendorBankPayment::class);
 
-        (
-            COALESCE(
-                (SELECT SUM(amount)
-                 FROM pv_vbpvs
-                 WHERE pv_vbpvs.purchase_voucher_id = purchase_vouchers.id),
-                0
-            )
-            +
-            COALESCE(
-                (SELECT SUM(total_amount)
-                 FROM vendor_debit_notes
-                 WHERE vendor_debit_notes.purchase_voucher_id = purchase_vouchers.id
-                   AND vendor_debit_notes.status = "POSTED"),
-                0
-            )
-        ) AS total_paid,
+        // Total Paid = Adjusted From VBPV (On Account) + Debit Note + VBPV (Normal)
+        // Total Remaining = Total Voucher Amount - (Adjusted From VBPV (On Account) + Debit Note + VBPV (Normal))
 
-        (
+        $pvVbpv = DB::table('pv_vbpvs')
+            ->selectRaw('purchase_voucher_id, SUM(amount) as total')
+            ->whereNull('deleted_at')
+            ->groupBy('purchase_voucher_id');
+
+        $debitNotes = DB::table('vendor_debit_notes')
+            ->selectRaw('purchase_voucher_id, SUM(total_amount) as total')
+            ->where('status', 'POSTED')
+            ->groupBy('purchase_voucher_id');
+
+        $adjustments = DB::table('adjustmentables')
+            ->selectRaw('purchase_voucher_id, SUM(amount) as total')
+            ->where('adjustmentable_type', $vendorBankPaymentType)
+            ->whereNull('deleted_at')
+            ->groupBy('purchase_voucher_id');
+
+        return $query
+            ->leftJoinSub($pvVbpv, 'pv', 'pv.purchase_voucher_id', '=', 'purchase_vouchers.id')
+            ->leftJoinSub($debitNotes, 'dn', 'dn.purchase_voucher_id', '=', 'purchase_vouchers.id')
+            ->leftJoinSub($adjustments, 'adj', 'adj.purchase_voucher_id', '=', 'purchase_vouchers.id')
+            ->selectRaw('
+            purchase_vouchers.*,
+            COALESCE(pv.total, 0)
+          + COALESCE(dn.total, 0)
+          + COALESCE(adj.total, 0)
+            AS total_paid,
             purchase_vouchers.total_amount
             -
             (
-                COALESCE(
-                    (SELECT SUM(amount)
-                     FROM pv_vbpvs
-                     WHERE pv_vbpvs.purchase_voucher_id = purchase_vouchers.id),
-                    0
-                )
-                +
-                COALESCE(
-                    (SELECT SUM(total_amount)
-                     FROM vendor_debit_notes
-                     WHERE vendor_debit_notes.purchase_voucher_id = purchase_vouchers.id
-                       AND vendor_debit_notes.status = "POSTED"),
-                    0
-                )
+                COALESCE(pv.total, 0)
+              + COALESCE(dn.total, 0)
+              + COALESCE(adj.total, 0)
             )
-        ) AS remaining_amount
-    ');
+            AS remaining_amount
+        ');
     }
 }

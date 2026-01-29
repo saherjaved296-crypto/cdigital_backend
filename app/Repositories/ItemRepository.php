@@ -30,6 +30,7 @@ class ItemRepository implements ItemRepositoryInterface
                 $query->orWhereHas('subcategory', function ($subQuery) use ($search) {
                     $subQuery->where('name', 'LIKE', "%{$search}%");
                 });
+                $query->orWhere('nature', 'LIKE', "%{$search}%");
             })
             ->with([
                 'unit',
