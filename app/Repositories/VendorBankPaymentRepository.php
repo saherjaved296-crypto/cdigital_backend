@@ -101,7 +101,6 @@ class VendorBankPaymentRepository implements VendorBankPaymentRepositoryInterfac
         $code_response = generateCode('vendor_bank_payments', 'VBPV');
         $vendor = CustomerAndVendor::where('id', $data['vendor_id'])->first();
 
-        Log::info($data);
         try {
             DB::beginTransaction();
 
@@ -171,17 +170,17 @@ class VendorBankPaymentRepository implements VendorBankPaymentRepositoryInterfac
                 VbpvTax::insert($vbpv_taxes);
             }
 
-            $taxes = [];
+
 
             if (! empty($data['purchase_vouchers'])) {
-
                 foreach ($data['purchase_vouchers'] as $voucher) {
-
                     if ($voucher['is_selected']) {
                         $purchaseVoucher = PurchaseVoucher::find($voucher['voucher_id']);
-                        $purchaseVoucher->update([
-                            'paid_amount' => $purchaseVoucher->paid_amount + $voucher['current_voucher_amount'],
-                        ]);
+
+                        //Sync Total paid amount of voucher after successful commit.
+                        DB::afterCommit(function () use ($purchaseVoucher) {
+                            optional($purchaseVoucher)->syncPaidAmount();
+                        });
 
                         $pvVbpv = PvVbpv::create([
                             'vendor_bank_payment_id' => $vendorBankPayment->id,
@@ -205,25 +204,22 @@ class VendorBankPaymentRepository implements VendorBankPaymentRepositoryInterfac
 
                         if (! empty($voucher['taxes'])) {
                             foreach ($voucher['taxes'] as $tax) {
-                                if ($tax['current_tax_pay_amount'] != 0) {
-
-//                                    $purchaseVoucherTax = PurchaseVoucherTax::where(['purchase_voucher_id' => $voucher['voucher_id'], 'tax_id' => $tax['tax_id']])->first();
-//                                    $purchaseVoucherTax->update([
-//                                        'paid_amount' => $purchaseVoucherTax->paid_amount + $tax['current_tax_pay_amount'],
-//                                    ]);
-
-                                    $taxes[] = [
+                                if ($tax['current_tax_pay_amount'] > 0) {
+                                    $pvVbpvTax = PvVbpvTax::create( [
                                         'pv_vbpv_id' => $pvVbpv->id,
                                         'purchase_voucher_tax_id' => $tax['purchase_voucher_tax_id'],
                                         'tax_id' => $tax['tax_id'],
                                         'amount' => $tax['current_tax_pay_amount'],
                                         'created_by_id' => Auth::id(),
                                         'updated_by_id' => Auth::id(),
-                                    ];
+                                    ]);
+
+                                    //Sync Tax paid amount after successful commit.
+                                    DB::afterCommit(function () use ($pvVbpvTax) {
+                                        $pvVbpvTax->syncPurchaseVoucherTax();
+                                    });
                                 }
                             }
-
-                            PvVbpvTax::insert($taxes);
                         }
                     }
                 }
@@ -285,14 +281,32 @@ class VendorBankPaymentRepository implements VendorBankPaymentRepositoryInterfac
             ]);
 
             if ($data['on_account']) {
-                //
-                $vendorBankPayment->pvVbpvs->map(fn ($item) => $item->forceDelete());
 
-                // Remove any previous withholding Tax record
-                $vendorBankPayment->vbpvTaxes->map(fn ($item) => $item->forceDelete());
+                $vendorBankPayment->pvVbpvs->map(function ($item) {
+                    //Sync Paid Amount of any previously attached purchase voucher
+                    DB::afterCommit(function () use ($item) {
+                        $item->purchaseVoucher->syncPaidAmount();
+                    });
+
+                    $item->pvVbpvTaxs->map(function ($pvVbpvTax) {
+                        //Sync paid amount of purchase voucher tax
+                        DB::afterCommit(function () use ($pvVbpvTax) {
+                            $pvVbpvTax->syncPurchaseVoucherTax();
+                        });
+                        //Remove linked purchase voucher Tax entry
+                        $pvVbpvTax->delete();
+                    });
+                    //Remove linked purchased voucher entry
+                    $item->delete();
+                });
+
+                // Remove any linked withholding Tax record
+                $vendorBankPayment->vbpvTaxes->map(function ($item){
+                    $item->delete();
+                });
 
                 // insert total withholding tax if provided by user
-                if ($data['total_with_holding_tax_amount'] != 0) {
+                if ($data['total_with_holding_tax_amount'] > 0) {
                     $withHoldingTax = Tax::CompanyFilter()->where('is_withholding', 1)->first();
                     VbpvTax::create([
                         'vendor_bank_payment_id' => $vendorBankPayment->id,
@@ -395,11 +409,14 @@ class VendorBankPaymentRepository implements VendorBankPaymentRepositoryInterfac
                             ]);
                         }
 
-                        $newPaidAmount = ($purchaseVoucher->paid_amount - $pvVbpv->amount) + $voucher['current_voucher_amount'];
-
-                        $purchaseVoucher->update([
-                            'paid_amount' => $newPaidAmount,
-                        ]);
+//                        $newPaidAmount = ($purchaseVoucher->paid_amount - $pvVbpv->amount) + $voucher['current_voucher_amount'];
+//
+//                        $purchaseVoucher->update([
+//                            'paid_amount' => $newPaidAmount,
+//                        ]);
+                        DB::afterCommit(function () use ($purchaseVoucher) {
+                            optional($purchaseVoucher)->syncPaidAmount();
+                        });
 
                         // update PvVbpv
                         $pvVbpv->update([
