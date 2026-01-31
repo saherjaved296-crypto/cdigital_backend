@@ -249,13 +249,13 @@ class CustomerBankReceiptRepository implements CustomerBankReceiptRepositoryInte
         if (!$customerBankReceipt) {
             return [
                 'success' => false,
-                'message' => 'Purchase Requisition not found.'
+                'message' => 'Customer Bank Receipt not found.'
             ];
         }
         if ($customerBankReceipt->status == 'POSTED') {
             return [
                 'success' => false,
-                'message' => "Customer Bank Receipt already POSTED, cannot be updated."
+                'message' => "Customer Bank Receipt has already been POSTED, cannot be updated."
             ];
         }
 
