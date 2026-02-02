@@ -19,6 +19,7 @@ use App\Models\CustomerBankReceiptItem;
 use App\Models\SaleCustomerBankReceipt;
 use App\Models\SaleCustomerBankReceiptTax;
 use App\Repositories\Interfaces\CustomerBankReceiptRepositoryInterface;
+use Illuminate\Support\Facades\Log;
 
 class CustomerBankReceiptRepository implements CustomerBankReceiptRepositoryInterface
 {
@@ -50,7 +51,8 @@ class CustomerBankReceiptRepository implements CustomerBankReceiptRepositoryInte
             'customerBankReceiptItems.sale',
             'customerBankReceiptItems.chartOfAccount',
             'customerBankReceiptTaxes.taxAccount.accountCategories',
-            'saleCustomerBankReceipts.saleCustomerBankReceiptTaxes.tax',
+            'saleCustomerBankReceipts.saleCustomerBankReceiptTaxes.tax:id,name,is_withholding',
+            'saleCustomerBankReceipts.saleCustomerBankReceiptTaxes.saleTax:id,amount,sale_id,tax_id',
             'saleCustomerBankReceipts.saleInvoice',
             'totalSaleTaxes.tax.companyTaxAccount',
             'bankChartOfAccount',
@@ -90,7 +92,8 @@ class CustomerBankReceiptRepository implements CustomerBankReceiptRepositoryInte
     public function create(array $data)
     {
         $code_response = generateCode('customer_bank_receipts', 'CBR');
-
+//        Log::info($data);
+//        return true;
         try {
             DB::beginTransaction();
 
@@ -185,6 +188,7 @@ class CustomerBankReceiptRepository implements CustomerBankReceiptRepositoryInte
                         if ($sale_invoice['with_holding_tax'] != 0) {
                             SaleCustomerBankReceiptTax::create([
                                 'sale_cbr_id' => $saleCustomerBankReceipt->id,
+                                'sale_tax_id' => null,
                                 'tax_id' => $withHoldingTax->id,
                                 'amount' => $sale_invoice['with_holding_tax'],
                                 'created_by_id' => Auth::id(),
@@ -196,23 +200,23 @@ class CustomerBankReceiptRepository implements CustomerBankReceiptRepositoryInte
                             foreach ($sale_invoice['taxes'] as $tax) {
                                 if ($tax['current_tax_pay_amount'] != 0) {
 
-                                    $saleInvoiceTax = SaleTax::where(['sale_id' => $sale_invoice['sale_invoice_id'], 'tax_id' => $tax['tax_id']])->first();
+                                    $saleTax = SaleTax::where(['sale_id' => $sale_invoice['sale_invoice_id'], 'tax_id' => $tax['tax_id']])->first();
 
-                                    $saleInvoiceTax->update([
-                                        'paid_amount' => $saleInvoiceTax->paid_amount + $tax['current_tax_pay_amount']
-                                    ]);
+                                    DB::afterCommit(function () use ($saleTax) {
+                                        $saleTax->syncPaidAmount();
+                                    });
 
-                                    $taxes[] = [
+                                    SaleCustomerBankReceiptTax::create([
                                         'sale_cbr_id' => $saleCustomerBankReceipt->id,
+                                        'sale_tax_id' => $saleTax->id,
                                         'tax_id' => $tax['tax_id'],
                                         'amount' => $tax['current_tax_pay_amount'],
+                                        'created_at' => now(),
                                         'created_by_id' => Auth::id(),
                                         'updated_by_id' => Auth::id(),
-                                    ];
+                                    ]);
                                 }
                             }
-
-                            SaleCustomerBankReceiptTax::insert($taxes);
                         }
                     }
                 }
@@ -308,72 +312,91 @@ class CustomerBankReceiptRepository implements CustomerBankReceiptRepositoryInte
                 }
             }
 
-            $taxes = [];
             $withHoldingTax = Tax::CompanyFilter()->where('is_withholding', 1)->first();
 
-            if (!empty($data['sale_invoices'])) {
-                foreach ($data['sale_invoices'] as $sale_invoice) {
-                    if ($sale_invoice['is_selected']) {
-                        $saleInvoice = Sale::find($sale_invoice['sale_invoice_id']);
-//                        $saleCbr = SaleCustomerBankReceipt::where('id', $sale_invoice['sale_customer_bank_receipt_id'])->first();
-                        $saleCbr = SaleCustomerBankReceipt::updateOrCreate([
-                            'id'=>$sale_invoice['sale_customer_bank_receipt_id']
-                        ], [
-                            'sale_invoice_id' => $sale_invoice['sale_invoice_id'],
-                            'customer_bank_receipt_id'=> $customerBankReceipt->id,
-                            'amount' => $sale_invoice['current_sale_invoice_amount'],
-                        ]);
-                        $newPaidAmount = $saleInvoice->paid_amount - $saleCbr->amount + $sale_invoice['current_sale_invoice_amount'];
+            if ($data['on_account']) {
+                $saleCustomerBankReceipts = SaleCustomerBankReceipt::where(['customer_bank_receipt_id' => $customerBankReceipt->id])->get();
+                foreach ($saleCustomerBankReceipts as $saleCustomerBankReceipt) {
+                    $saleInvoice = $saleCustomerBankReceipt->saleInvoice;
+                    if ($saleInvoice) {
+                        //Update paidAmount of all attached invoices after removal
+                        DB::afterCommit(function () use ($saleInvoice) {
+                            $saleInvoice->syncCbrPaidAmount();
+                        });
+                    }
+                    $saleCbrTaxes = $saleCustomerBankReceipt->saleCustomerBankReceiptTaxes;
+                    foreach ($saleCbrTaxes as $saleCbrTax) {
+                        $saleTax = $saleCbrTax->saleTax;
+                        //update PaidAmount of all SaleTaxes after removal
+                        if ($saleTax) {
+                            DB::afterCommit(function () use ($saleTax) {
+                                $saleTax->syncPaidAmount();
+                            });
+                        }
+                        $saleCbrTax->forceDelete();
+                    }
+                    $saleCustomerBankReceipt->forceDelete();
+                }
+                // Remove entries of TotalSaleTaxes for this Customer Bank Receipt
+                $totalSaleTaxes = $customerBankReceipt->totalSaleTaxes;
+                foreach ($totalSaleTaxes as $totalSaleTax) {
+                    $totalSaleTax->forceDelete();
+                }
+            } else {
+                //Attach all selected Invoices and update PaidAmount column of each Invoice
+                if (!empty($data['sale_invoices'])) {
+                    foreach ($data['sale_invoices'] as $sale_invoice) {
+                        if ($sale_invoice['is_selected']) {
+                            $saleInvoice = Sale::find($sale_invoice['sale_invoice_id']);
 
-                        $saleInvoice->update([
-                            'paid_amount' => $newPaidAmount,
-                        ]);
+                            $saleCbr = SaleCustomerBankReceipt::updateOrCreate([
+                                'id' => $sale_invoice['sale_customer_bank_receipt_id']
+                            ], [
+                                'sale_invoice_id' => $sale_invoice['sale_invoice_id'],
+                                'customer_bank_receipt_id' => $customerBankReceipt->id,
+                                'amount' => $sale_invoice['current_sale_invoice_amount'],
+                            ]);
 
-                        // Update or Create withholding tax $withHoldingTax
-                        if ($sale_invoice['with_holding_tax'] > 0) {
-                            if ($sale_invoice['with_holding_tax_id']) {
+                            $saleInvoice->syncCbrPaidAmount();
 
+                            // Update or Create withholding tax for attached SaleInvoice
+                            if ($sale_invoice['with_holding_tax'] > 0) {
                                 SaleCustomerBankReceiptTax::updateOrCreate([
-                                    'id'=>$sale_invoice['with_holding_tax_id'],
+                                    'id' => $sale_invoice['with_holding_tax_id'],
                                 ], [
-                                    'amount' => $sale_invoice['with_holding_tax'],
-                                    'created_by_id' => Auth::id(),
-                                ]);
-                            } else {
-                                SaleCustomerBankReceiptTax::create([
                                     'sale_cbr_id' => $saleCbr->id,
                                     'tax_id' => $withHoldingTax->id,
                                     'amount' => $sale_invoice['with_holding_tax'],
                                     'created_by_id' => Auth::id(),
                                 ]);
+                            } else {
+                                SaleCustomerBankReceiptTax::where('id', $sale_invoice['with_holding_tax_id'])->delete();
                             }
 
-                        } else {
-                            SaleCustomerBankReceiptTax::where('id', $sale_invoice['with_holding_tax_id'])->delete();
-                        }
+                            if (!empty($sale_invoice['taxes'])) {
+                                foreach ($sale_invoice['taxes'] as $tax) {
+                                    $saleCbrTax = null;
+                                    if ($tax['current_tax_pay_amount'] > 0) {
+                                        $saleCbrTax = SaleCustomerBankReceiptTax::updateOrCreate([
+                                            'id' => $tax['sale_cbr_tax_id']
+                                        ], [
+                                            'amount' => $tax['current_tax_pay_amount'],
+                                            'sale_tax_id' => $tax['sale_tax_id'],
+                                            'sale_cbr_id' => $saleCbr->id,
+                                            'tax_id' => $tax['tax_id'],
+                                            'created_by_id' => Auth::id(),
+                                        ]);
 
-                        if (!empty($sale_invoice['taxes'])) {
-                            foreach ($sale_invoice['taxes'] as $tax) {
-                                $saleInvoiceTax = SaleTax::where(['sale_id' => $sale_invoice['sale_invoice_id'], 'tax_id' => $tax['tax_id']])->first();
-
-                                if ($tax['current_tax_pay_amount'] > 0) {
-                                    $saleCbrTax = SaleCustomerBankReceiptTax::updateOrCreate([
-                                        'id'=> $tax['sale_cbr_tax_id']
-                                    ], [
-                                        'amount' => $tax['current_tax_pay_amount'],
-                                        'sale_cbr_id' => $saleCbr->id,
-                                        'tax_id' => $tax['tax_id'],
-                                        'created_by_id' => Auth::id(),
-                                    ]);
-
-                                    $newTaxPaidAmount = $saleInvoiceTax->paid_amount - $saleCbrTax->amount + $tax['current_tax_pay_amount'];
-
-                                    $saleInvoiceTax->update([
-                                        'paid_amount' => $newTaxPaidAmount,
-                                    ]);
-
-                                } else {
-                                    SaleCustomerBankReceiptTax::where('id', $tax['sale_cbr_tax_id'])->delete();
+                                    } else {
+                                        SaleCustomerBankReceiptTax::where('id', $tax['sale_cbr_tax_id'])->delete();
+                                    }
+                                    //Sync Paid Amount of SaleTax
+                                    if ($saleCbrTax) {
+                                        $saleCbrTax->load('saleTax');
+                                        DB::afterCommit(function () use ($saleCbrTax) {
+                                            $saleCbrTax->saleTax->syncPaidAmount();
+                                        });
+                                    }
                                 }
                             }
                         }
@@ -387,7 +410,7 @@ class CustomerBankReceiptRepository implements CustomerBankReceiptRepositoryInte
                     'id' => $data['total_with_holding_tax_id']
                 ], [
                     'tax_id' => $withHoldingTax->id,
-                    'customer_bank_receipt_id'=> $customerBankReceipt->id,
+                    'customer_bank_receipt_id' => $customerBankReceipt->id,
                     'amount' => $data['total_with_holding_tax_amount'],
                     'created_by_id' => Auth::id()
                 ]);
@@ -400,7 +423,12 @@ class CustomerBankReceiptRepository implements CustomerBankReceiptRepositoryInte
             if (!empty($data['total_sale_taxes'])) {
                 foreach ($data['total_sale_taxes'] as $tax) {
                     if ($tax['tax_amount'] > 0) {
-                        TotalSaleTax::where('id', $tax['total_sale_tax_id'])->update([
+                        TotalSaleTax::updateOrCreate([
+                            'tax_id'=> $tax['tax_id'],
+                            'customer_bank_receipt_id'=> $customerBankReceipt->id,
+                        ], [
+                            'customer_bank_receipt_id'=> $customerBankReceipt->id,
+                            'tax_id' => $tax['tax_id'],
                             'amount' => $tax['tax_amount'],
                             'updated_by_id' => Auth::id(),
                         ]);
@@ -446,7 +474,7 @@ class CustomerBankReceiptRepository implements CustomerBankReceiptRepositoryInte
         try {
 
             $customerBankReceipt = $this->model->where('id', $id)
-                ->with(['totalSaleTaxes', 'customerBankReceiptItems' ,'customer'])
+                ->with(['totalSaleTaxes', 'customerBankReceiptItems', 'customer'])
                 ->first();
 
             DB::beginTransaction();

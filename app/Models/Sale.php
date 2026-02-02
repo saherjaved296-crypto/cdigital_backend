@@ -72,10 +72,17 @@ class Sale extends Model
         return $this->morphOne(Projectable::class, 'projectable');
     }
 
+    public function syncCbrPaidAmount(){
+        $this->update([
+            'paid_amount' => $this->saleCustomerBankReceipts->sum('amount')
+        ]);
+    }
+
     public function getRemainingAmountAttribute()
     {
         return $this->total_amount
             - ($this->receipts ?? 0)
             - ($this->credit_notes_amount ?? 0);
     }
+
 }
