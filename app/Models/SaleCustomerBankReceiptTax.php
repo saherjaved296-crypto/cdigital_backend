@@ -14,4 +14,7 @@ class SaleCustomerBankReceiptTax extends Model
     {
         return $this->belongsTo(Tax::class,'tax_id','id');
     }
+    public function saleTax(){
+        return $this->belongsTo(SaleTax::class,'sale_tax_id','id');
+    }
 }

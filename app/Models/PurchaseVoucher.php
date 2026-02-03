@@ -139,4 +139,31 @@ class PurchaseVoucher extends Model
             AS remaining_amount
         ');
     }
+
+    public function syncPaidAmount(): void
+    {
+        $vendorBankPaymentType = addslashes(\App\Models\VendorBankPayment::class);
+
+        $pvTotal = DB::table('pv_vbpvs')
+            ->where('purchase_voucher_id', $this->id)
+            ->whereNull('deleted_at')
+            ->sum('amount');
+
+        $debitNoteTotal = DB::table('vendor_debit_notes')
+            ->where('purchase_voucher_id', $this->id)
+            ->where('status', 'POSTED')
+            ->sum('total_amount');
+
+        $adjustmentTotal = DB::table('adjustmentables')
+            ->where('purchase_voucher_id', $this->id)
+            ->where('adjustmentable_type', $vendorBankPaymentType)
+            ->whereNull('deleted_at')
+            ->sum('amount');
+
+        $totalPaid = $pvTotal + $debitNoteTotal + $adjustmentTotal;
+
+        $this->update([
+            'paid_amount' => $totalPaid,
+        ]);
+    }
 }
