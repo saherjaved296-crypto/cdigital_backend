@@ -29,6 +29,4 @@ class SaleCustomerBankReceipt extends Model
     {
         return $this->belongsTo(Sale::class,'sale_invoice_id','id');
     }
-
-
 }

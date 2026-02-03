@@ -20,4 +20,13 @@ class SaleTax extends Model
     {
         return $this->belongsTo(Tax::class,'tax_id','id');
     }
+    public function sale_cbr_taxes(){
+        return $this->hasMany(SaleCustomerBankReceiptTax::class,'sale_tax_id','id');
+    }
+
+    public function syncPaidAmount(){
+        $this->update([
+            'paid_amount' => $this->sale_cbr_taxes()->sum('amount')
+        ]);
+    }
 }
