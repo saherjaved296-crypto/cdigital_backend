@@ -92,8 +92,7 @@ class CustomerBankReceiptRepository implements CustomerBankReceiptRepositoryInte
     public function create(array $data)
     {
         $code_response = generateCode('customer_bank_receipts', 'CBR');
-//        Log::info($data);
-//        return true;
+
         try {
             DB::beginTransaction();
 
@@ -164,8 +163,6 @@ class CustomerBankReceiptRepository implements CustomerBankReceiptRepositoryInte
                 }
                 TotalSaleTax::insert($total_sale_taxes);
             }
-
-            $taxes = [];
 
             if (!empty($data['sale_invoices'])) {
 
@@ -346,8 +343,8 @@ class CustomerBankReceiptRepository implements CustomerBankReceiptRepositoryInte
                 //Attach all selected Invoices and update PaidAmount column of each Invoice
                 if (!empty($data['sale_invoices'])) {
                     foreach ($data['sale_invoices'] as $sale_invoice) {
+                        $saleInvoice = Sale::find($sale_invoice['sale_invoice_id']);
                         if ($sale_invoice['is_selected']) {
-                            $saleInvoice = Sale::find($sale_invoice['sale_invoice_id']);
 
                             $saleCbr = SaleCustomerBankReceipt::updateOrCreate([
                                 'id' => $sale_invoice['sale_customer_bank_receipt_id']
@@ -399,6 +396,22 @@ class CustomerBankReceiptRepository implements CustomerBankReceiptRepositoryInte
                                     }
                                 }
                             }
+                        }
+                        else{
+                            $saleCbr = SaleCustomerBankReceipt::find($sale_invoice['sale_customer_bank_receipt_id']);
+                            if($saleCbr){
+                                $saleCbrTaxes = $saleCbr->saleCustomerBankReceiptTaxes;
+                                foreach ($saleCbrTaxes as $saleCbrTax) {
+                                    DB::afterCommit(function () use ($saleCbrTax) {
+                                        optional($saleCbrTax->saleTax)->syncPaidAmount();
+                                    });
+                                    $saleCbrTax->forceDelete();
+                                }
+                                $saleCbr->delete();
+                            }
+                            DB::afterCommit(function () use ($saleInvoice) {
+                                $saleInvoice->syncCbrPaidAmount();
+                            });
                         }
                     }
                 }
