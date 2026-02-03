@@ -41,7 +41,8 @@ class BankReconciliationController extends Controller
 
     public function getBankCheques()
     {
-        $bankCheques = $this->bankReconciliationRepository->getBankCheques();
+        $type = request('type');
+        $bankCheques = $this->bankReconciliationRepository->getBankCheques($type);
         return ResponseHelper::success($bankCheques);
     }
 }

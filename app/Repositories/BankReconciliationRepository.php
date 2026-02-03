@@ -18,7 +18,7 @@ class BankReconciliationRepository implements BankReconciliationRepositoryInterf
         $this->model = $model;
     }
 
-    public function getBankCheques()
+    public function getBankCheques($type='DEBIT')
     {
         return BankCheque::companyFilter()
             ->where('bank_account_id', request()->input('bank_account_id'))
@@ -26,6 +26,7 @@ class BankReconciliationRepository implements BankReconciliationRepositoryInterf
             ->when(request()->has('cheque_number'), function ($query) {
                 $query->where('cheque_number', request()->input('cheque_number'));
             })
+            ->where('type', $type)
             ->with([
             'chequable' => function (MorphTo $morphTo) {
                 $morphTo->morphWith([
