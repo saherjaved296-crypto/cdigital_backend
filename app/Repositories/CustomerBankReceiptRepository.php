@@ -37,11 +37,22 @@ class CustomerBankReceiptRepository implements CustomerBankReceiptRepositoryInte
             ->CompanyFilter()
             ->when($search, function ($query) use ($search) {
                 $query->where('code', 'LIKE', "%{$search}%");
+                $query->orWhereHas('bankAccount', function ($query) use ($search) {
+                    $query->where('name', 'LIKE', "%{$search}%");
+                });
+                $query->orWhereHas('customer', function ($query) use ($search) {
+                    $query->where('name', 'LIKE', "%{$search}%");
+                });
             })
             ->when($status, function ($query) use ($status) {
                 $query->where('status', $status);
             })
-            ->with('attachment', 'reason')->latest()->paginate($itemsPerPage);
+            ->with([
+                'attachment',
+                'reason',
+                'bankChartOfAccount:id,name',
+                'customer:id,name',
+            ])->latest()->paginate($itemsPerPage);
     }
 
     public function find($id)
