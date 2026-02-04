@@ -8,7 +8,7 @@ use Illuminate\Http\Request;
 
 class BankReconciliationController extends Controller
 {
-    protected $bankReconciliationRepository;
+    protected BankReconciliationRepositoryInterface $bankReconciliationRepository;
 
     public function __construct(BankReconciliationRepositoryInterface $bankReconciliationRepository)
     {
@@ -43,6 +43,12 @@ class BankReconciliationController extends Controller
     {
         $type = request('type');
         $bankCheques = $this->bankReconciliationRepository->getBankCheques($type);
+        return ResponseHelper::success($bankCheques);
+    }
+
+    public function getBankAccountBalance($bankAccountId)
+    {
+        $bankCheques = $this->bankReconciliationRepository->getBankAccountBalance($bankAccountId);
         return ResponseHelper::success($bankCheques);
     }
 }

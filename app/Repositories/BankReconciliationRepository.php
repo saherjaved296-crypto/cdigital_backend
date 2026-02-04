@@ -18,6 +18,13 @@ class BankReconciliationRepository implements BankReconciliationRepositoryInterf
         $this->model = $model;
     }
 
+    public function getBankAccountBalance($bankAccountId)
+    {
+        return (float) BankCheque::query()
+            ->withBalance($bankAccountId)
+            ->value('balance');
+    }
+
     public function getBankCheques($type='DEBIT')
     {
         return BankCheque::companyFilter()

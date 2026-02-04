@@ -359,6 +359,8 @@ Route::group(['prefix' => 'v1', 'middleware' => ['auth:sanctum']], function () {
 
     Route::get('get-bank-cheques', [BankReconciliationController::class, 'getBankCheques']);
 
+    Route::get('get-bank-account-balance/{bankAccountId}', [BankReconciliationController::class, 'getBankAccountBalance']);
+
     Route::post('reject', [GlobalSettingController::class, 'reject']);
 
     Route::get('get-records', [GlobalSettingController::class, 'getRecords']);

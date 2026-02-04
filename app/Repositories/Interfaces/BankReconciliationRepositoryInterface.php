@@ -8,4 +8,5 @@ interface BankReconciliationRepositoryInterface
     public function update(array $data);
     public function ValidateChequeNumber($bank_account_id  );
     public function getBankCheques($type);
+    public function getBankAccountBalance($bankAccountId);
 }
