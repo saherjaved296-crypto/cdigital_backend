@@ -3,11 +3,13 @@
 namespace App\Repositories;
 
 use App\Models\BankCheque;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use App\Models\BankTransferVoucherItem;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use App\Repositories\Interfaces\BankReconciliationRepositoryInterface;
+use Illuminate\Support\Facades\Schema;
 
 class BankReconciliationRepository implements BankReconciliationRepositoryInterface
 {
@@ -25,22 +27,75 @@ class BankReconciliationRepository implements BankReconciliationRepositoryInterf
             ->value('balance');
     }
 
-    public function getBankCheques($type='DEBIT')
+    public function getBankCheques($type = 'DEBIT')
     {
-        return BankCheque::companyFilter()
+        $voucherDateInput = request()->input('voucher_date');
+        $cheque_amount = request()->input('cheque_amount');
+        $cheque_number = request()->input('cheque_number');
+
+        $voucherDate = $voucherDateInput
+            ? Carbon::createFromFormat('d-m-Y', $voucherDateInput)->format('Y-m-d')
+            : null;
+
+        $cheques = BankCheque::companyFilter()
             ->where('bank_account_id', request()->input('bank_account_id'))
             ->where('status', request()->input('status'))
-            ->when(request()->has('cheque_number'), function ($query) {
-                $query->where('cheque_number', request()->input('cheque_number'));
+            ->when($cheque_amount, function ($query) use($cheque_amount) {
+                return $query->where('cheque_amount', $cheque_amount);
+            })->when($cheque_number, function ($query) use($cheque_number) {
+                return $query->where('cheque_number', $cheque_number);
+            })->where('type', $type)
+
+            /**
+             * 🔥 DATE FILTER WITH SPECIAL TWIST
+             */
+            ->when($voucherDate, function ($query) use ($voucherDate) {
+
+                $query->where(function ($q) use ($voucherDate) {
+
+                    /**
+                     * CASE 1:
+                     * All chequable models EXCEPT BankTransferVoucherItem
+                     * → filter on chequable.date
+                     */
+                    $q->whereHasMorph(
+                        'chequable',
+                        '*', // all morph types
+                        function ($morphQuery, $type) use ($voucherDate) {
+
+                            if ($type !== BankTransferVoucherItem::class) {
+                                $morphQuery->whereDate('date', $voucherDate);
+                            }
+                        }
+                    );
+
+                    /**
+                     * CASE 2:
+                     * BankTransferVoucherItem
+                     * → filter on bankTransferVoucher.date
+                     */
+                    $q->orWhereHasMorph(
+                        'chequable',
+                        [BankTransferVoucherItem::class],
+                        function ($morphQuery) use ($voucherDate) {
+                            $morphQuery->whereHas('bankTransferVoucher', function ($q2) use ($voucherDate) {
+                                $q2->whereDate('date', $voucherDate);
+                            });
+                        }
+                    );
+                });
             })
-            ->where('type', $type)
+
             ->with([
-            'chequable' => function (MorphTo $morphTo) {
-                $morphTo->morphWith([
-                    BankTransferVoucherItem::class => ['bankTransferVoucher']
-                ]);
-            }
-        ])->get();
+                'chequable' => function (MorphTo $morphTo) {
+                    $morphTo->morphWith([
+                        BankTransferVoucherItem::class => ['bankTransferVoucher']
+                    ]);
+                }
+            ])
+            ->get();
+
+        return $cheques;
     }
 
     public function update(array $data)
