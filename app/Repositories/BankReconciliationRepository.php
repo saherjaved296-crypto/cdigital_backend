@@ -153,4 +153,26 @@ class BankReconciliationRepository implements BankReconciliationRepositoryInterf
             'data' => null,
         ];
     }
+
+    public function getBankStatement($bankAccountId, $data=null)
+    {
+        $cheques = BankCheque::companyFilter()
+            ->where('bank_account_id', $bankAccountId)->with(['chequable'])->get();
+
+        $debits = $cheques->filter(function ($cheque) {
+            return $cheque->type === 'DEBIT' && $cheque->status === 'NON_PRESENTED';
+        })->values();
+        $credits = $cheques->filter(function ($cheque) {
+            return $cheque->type === 'CREDIT' && $cheque->status === 'NON_PRESENTED';
+        })->values();
+        return [
+            'success' => true,
+            'data' => [
+                'book_balance' => round($cheques->sum('cheque_amount'), 2),
+                'debits' => $debits->toArray(),
+                'credits' => $credits->toArray(),
+                'bank_statement' => round($cheques->where('status', '=','PRESENTED')->sum('cheque_amount'), 2),
+            ]
+        ];
+    }
 }

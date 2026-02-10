@@ -126,6 +126,7 @@ class VendorBankPaymentRepository implements VendorBankPaymentRepositoryInterfac
                 'bank_account_id' => $data['bank_account_id'],
                 'cheque_number' => $data['cheque_number'],
                 'cheque_amount' => $data['total_cheque_amount'],
+                //I think we have to add type field while creating vendor bank payments
                 // 'presenting_date' => formatDateYmd($data['presenting_date']),
                 'created_by_id' => Auth::id(),
                 'updated_by_id' => Auth::id(),
@@ -409,11 +410,6 @@ class VendorBankPaymentRepository implements VendorBankPaymentRepositoryInterfac
                             ]);
                         }
 
-//                        $newPaidAmount = ($purchaseVoucher->paid_amount - $pvVbpv->amount) + $voucher['current_voucher_amount'];
-//
-//                        $purchaseVoucher->update([
-//                            'paid_amount' => $newPaidAmount,
-//                        ]);
                         DB::afterCommit(function () use ($purchaseVoucher) {
                             optional($purchaseVoucher)->syncPaidAmount();
                         });
@@ -514,8 +510,8 @@ class VendorBankPaymentRepository implements VendorBankPaymentRepositoryInterfac
 
             $total_taxes_amount = collect($vendorBankPayment->vbpvTaxes)->sum('amount');
 
-            $total_debit = (float) $vendorBankPayment->total_amount;
-            $total_credit = (float) $vendorBankPayment->cheque_amount + $total_taxes_amount;
+            $total_debit = round($vendorBankPayment->total_amount, 2);
+            $total_credit = round($vendorBankPayment->cheque_amount + $total_taxes_amount, 2);
 
             if ($total_debit != $total_credit) {
                 return [
@@ -592,7 +588,8 @@ class VendorBankPaymentRepository implements VendorBankPaymentRepositoryInterfac
 
     public function getPurchaseVoucher($id)
     {
-        return PurchaseVoucher::whereColumn('paid_amount', '<', 'total_amount')->whereHas('vendor.customerAndVendors', function ($query) use ($id) {
+        return PurchaseVoucher::whereColumn('paid_amount', '<', 'total_amount')
+            ->whereHas('vendor.customerAndVendors', function ($query) use ($id) {
             return $query->where('id', $id)->where('type', 'VENDOR');
         })->with('purchaseVoucherTaxes.tax')->get();
     }
@@ -608,7 +605,7 @@ class VendorBankPaymentRepository implements VendorBankPaymentRepositoryInterfac
                 'purchaseVoucherItems.account',
                 'purchaseVoucherTaxes',
             ])
-            ->withTotalPaidAndRemaining()   // scope function on Purchase Voucher
+            ->withTotalPaidAndRemaining()   // scope function on Purchase Voucher Model
             ->havingRaw('total_paid < total_amount')
             ->get();
 
