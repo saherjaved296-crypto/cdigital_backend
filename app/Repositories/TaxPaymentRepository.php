@@ -37,7 +37,7 @@ class TaxPaymentRepository implements TaxPaymentRepositoryInterface
             $query->where('status', $status);
          })
          ->latest()->paginate($row)->appends(request()->query());
- 
+
          return $taxPayment;
     }
 
@@ -63,9 +63,9 @@ class TaxPaymentRepository implements TaxPaymentRepositoryInterface
                 'success' => true,
                 'data' => $taxPayment
         ];
-        
+
     }
-    
+
     public function getVbpvTaxes(){
         $data['vendorBankPaymentVouchers'] = VendorBankPayment::CompanyFilter()->where('status','POSTED')
         ->whereHas('vbpvTaxes',function($query){
@@ -96,7 +96,7 @@ class TaxPaymentRepository implements TaxPaymentRepositoryInterface
                 'code' => $code_response['code'],
                 'number' => $code_response['number'],
                 'date' =>  formatDateYmd($data['date']),
-                'cheque_number' => $data['cheque_number'], 
+                'cheque_number' => $data['cheque_number'],
                 'total_amount' => $data['amount'],
                 'description'          => $data['description'],
                 'created_by_id'    => Auth::id(),
@@ -108,6 +108,7 @@ class TaxPaymentRepository implements TaxPaymentRepositoryInterface
                 'bank_account_id' => $data['bank_account_id'],
                 'cheque_number' => $data['cheque_number'],
                 'cheque_amount' => $data['amount'],
+                'type' => 'CREDIT',
                 // 'presenting_date' => formatDateYmd($data['presenting_date']),
                 'created_by_id' => Auth::id(),
                 'updated_by_id' => Auth::id(),
@@ -153,7 +154,7 @@ class TaxPaymentRepository implements TaxPaymentRepositoryInterface
                 }
                 VbpvTpvTax::insert($VendorBankPaymentTaxPaymentVouchers);
             }
-            
+
             DB::commit();
             return [
                 'success' => true,
@@ -176,7 +177,7 @@ class TaxPaymentRepository implements TaxPaymentRepositoryInterface
                 'status' => 404
             ];
         }
-        
+
         if ($taxPayment->status == 'POSTED') {
             return [
                 'success' => false,
@@ -190,8 +191,8 @@ class TaxPaymentRepository implements TaxPaymentRepositoryInterface
             $taxPayment->update([
                 'bank_account_id' => $data['bank_account_id'],
                 'date' =>  formatDateYmd($data['date']),
-                'cheque_number' => $data['cheque_number'], 
-                'total_amount' => $data['amount'], 
+                'cheque_number' => $data['cheque_number'],
+                'total_amount' => $data['amount'],
                 'description'          => $data['description'],
                 'updated_by_id'    => Auth::id(),
                 'updated_at'       => now(),
@@ -221,6 +222,7 @@ class TaxPaymentRepository implements TaxPaymentRepositoryInterface
                 'bank_account_id' => $data['bank_account_id'],
                 'cheque_number' => $data['cheque_number'],
                 'cheque_amount' => $data['amount'],
+                'type' => 'CREDIT',
                 // 'presenting_date' => formatDateYmd($data['presenting_date']),
                 'updated_by_id' => Auth::id(),
             ]);
@@ -256,7 +258,7 @@ class TaxPaymentRepository implements TaxPaymentRepositoryInterface
                 }
                 VbpvTpvTax::insert($VendorBankPaymentTaxPaymentVouchers);
             }
-            
+
 
             DB::commit();
             return [
@@ -270,8 +272,8 @@ class TaxPaymentRepository implements TaxPaymentRepositoryInterface
     }
 
     public function updateTaxPaymentStatus($id,$status){
-       
-       
+
+
         try {
             $taxPayment = $this->model->where('id', $id)
             ->with(['bank_account','vbpvTpvTaxs'])
@@ -285,11 +287,11 @@ class TaxPaymentRepository implements TaxPaymentRepositoryInterface
                 ];
             }
 
-            
+
             $total_debit = collect($taxPayment->vbpvTpvTaxs)->sum('amount');
             $total_credit = $taxPayment->total_amount;
 
-           
+
             if ($total_debit != $total_credit) {
                 return [
                     'success' => false,
@@ -298,7 +300,7 @@ class TaxPaymentRepository implements TaxPaymentRepositoryInterface
             }
 
             DB::beginTransaction();
-            
+
                 $transaction = Transaction::create([
                     'company_id' => Auth::user()->company_id,
                     'transactionable_id' => $taxPayment->id,
@@ -307,7 +309,7 @@ class TaxPaymentRepository implements TaxPaymentRepositoryInterface
                     'created_by_id'    => Auth::id(),
                     'updated_by_id'    => Auth::id(),
                 ]);
-    
+
                  // vendor transaction
                  TransactionDetail::create([
                     'transaction_id' => $transaction->id,

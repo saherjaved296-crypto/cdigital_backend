@@ -126,7 +126,7 @@ class VendorBankPaymentRepository implements VendorBankPaymentRepositoryInterfac
                 'bank_account_id' => $data['bank_account_id'],
                 'cheque_number' => $data['cheque_number'],
                 'cheque_amount' => $data['total_cheque_amount'],
-                //I think we have to add type field while creating vendor bank payments
+                'type' => 'CREDIT',
                 // 'presenting_date' => formatDateYmd($data['presenting_date']),
                 'created_by_id' => Auth::id(),
                 'updated_by_id' => Auth::id(),
@@ -277,6 +277,7 @@ class VendorBankPaymentRepository implements VendorBankPaymentRepositoryInterfac
                 'bank_account_id' => $data['bank_account_id'],
                 'cheque_number' => $data['cheque_number'],
                 'cheque_amount' => $data['total_cheque_amount'],
+                'type' => 'CREDIT',
                 // 'presenting_date' => formatDateYmd($data['presenting_date']),
                 'updated_by_id' => Auth::id(),
             ]);
