@@ -109,7 +109,6 @@ class TaxPaymentRepository implements TaxPaymentRepositoryInterface
                 'cheque_number' => $data['cheque_number'],
                 'cheque_amount' => $data['amount'],
                 'type' => 'CREDIT',
-                // 'presenting_date' => formatDateYmd($data['presenting_date']),
                 'created_by_id' => Auth::id(),
                 'updated_by_id' => Auth::id(),
             ]);
@@ -223,7 +222,6 @@ class TaxPaymentRepository implements TaxPaymentRepositoryInterface
                 'cheque_number' => $data['cheque_number'],
                 'cheque_amount' => $data['amount'],
                 'type' => 'CREDIT',
-                // 'presenting_date' => formatDateYmd($data['presenting_date']),
                 'updated_by_id' => Auth::id(),
             ]);
 
