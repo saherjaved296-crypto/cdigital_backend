@@ -8,6 +8,7 @@ use App\Traits\CompanyFilterTrait;
 class OtherBankReceipt extends Model
 {
     use softDeletes,CompanyFilterTrait;
+
     protected $guarded=[];
 
     public function scopeFilter($query, array $filters)
@@ -17,7 +18,7 @@ class OtherBankReceipt extends Model
             ->orWhere('code', 'like', '%' . $search . '%');
         });
     }
-    
+
     public function chequable(){
         return $this->morphOne(BankCheque::class, 'chequable');
     }
