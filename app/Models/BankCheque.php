@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Log;
 
 class BankCheque extends Model
 {
@@ -29,32 +30,54 @@ class BankCheque extends Model
     }
 
     public function getCustomerNameAttribute(){
-        $name = "";
-        if($this->relationLoaded('chequable') && $this->type==='CREDIT'){
-            $name = match ($this->chequable_type) {
-                OtherBankReceipt::class, CustomerBankReceipt::class => $this->chequable?->customer?->name,
-                BankTransferVoucherItem::class => 'Interbank Transfer Voucher ('.$this->chequable?->bankTransferVoucher->code.').',
-                default => $this->chequable_type,
-            };
+        if ($this->type !== 'DEBIT' || !$this->chequable) {
+            return '';
         }
-        return $name;
+        return match ($this->chequable_type) {
+            OtherBankReceipt::class, CustomerBankReceipt::class => $this->chequable?->customer?->name,
+            BankTransferVoucherItem::class => 'Interbank Transfer Voucher ('.$this->chequable?->bankTransferVoucher->code.').',
+            default => $this->chequable_type,
+        };
     }
 
     public function getPayeeNameAttribute(){
-        $name = "";
-        if($this->relationLoaded('chequable') && $this->type==='DEBIT') {
-            $name = match ($this->chequable_type) {
-                VendorBankPayment::class => $this->chequable?->chartOfAccount?->name ?? 'Linked Vendor Bank Payment voucher not found',
-                OtherBankPayment::class => $this->chequable?->purchaseRequisition?->vendor?->name ?? 'Other Bank Payment voucher ('.$this->chequable?->code.')',
-                CustomerRefundVoucher::class => $this->chequable?->customer?->name ?? 'Linked Customer Refund voucher not found',
-                AssetDesposal::class => $this->chequable?->bankAccount?->name ?? 'Linked Asset Disposal not found',
-                BankTransferVoucherItem::class => 'Interbank Transfer Voucher ('.$this->chequable?->bankTransferVoucher->code.').',
-                CustomerBankReceipt::class => $this->chequable?->customer?->name?? 'Linked Customer Bank Receipt not found',
-                OtherBankReceipt::class => $this->chequable?->customer?->name?? 'Linked Customer Bank Receipt not found',
-                default => $this->chequable === null? 'No chequable link found': $this->chequable_type,
-            };
+        if ($this->type !== 'CREDIT' || !$this->chequable) {
+            return '';
         }
-        return $name;
+
+        return match ($this->chequable_type) {
+
+            VendorBankPayment::class =>
+                $this->chequable?->chartOfAccount?->name
+                ?? 'Linked Vendor Bank Payment voucher not found',
+
+            OtherBankPayment::class =>
+                $this->chequable?->purchaseRequisition?->vendor?->name
+                ?? 'Other Bank Payment voucher (' . $this->chequable?->code . ')',
+
+            CustomerRefundVoucher::class =>
+                $this->chequable?->customer?->name
+                ?? 'Linked Customer Refund voucher not found',
+
+            AssetDesposal::class =>
+                $this->chequable?->bankAccount?->name
+                ?? 'Linked Asset Disposal not found',
+
+            BankTransferVoucherItem::class =>
+                'Interbank Transfer Voucher (' .
+                $this->chequable?->bankTransferVoucher?->code . ')',
+
+            CustomerBankReceipt::class =>
+                $this->chequable?->customer?->name
+                ?? 'Linked Customer Bank Receipt not found',
+
+            OtherBankReceipt::class =>
+                $this->chequable?->customer?->name
+                ?? 'Linked Other Bank Receipt not found',
+
+            default =>
+            $this->chequable_type,
+        };
     }
 
     #[Scope]

@@ -77,7 +77,6 @@ class OtherBankReceiptRepository implements OtherBankReceiptRepositoryInterface
                 'bill_number' => $data['bill_number'],
                 'bill_date' => formatDateYmd($data['bill_date']),
                 'amount' => $data['amount'],
-                // 'presenting_date' => formatDateYmd($data['presenting_date']),
                 'description'          => $data['description'],
                 'created_by_id'    => Auth::id(),
                 'updated_by_id'    => Auth::id(),
@@ -91,6 +90,7 @@ class OtherBankReceiptRepository implements OtherBankReceiptRepositoryInterface
                 'cheque_number' => $data['cheque_number'],
                 'cheque_amount' => $data['amount'],
                 'type' => 'DEBIT',
+                'chequable_date' => formatDateYmd($data['date']),
                 'created_by_id' => Auth::id(),
                 'updated_by_id' => Auth::id(),
             ]);
@@ -169,6 +169,7 @@ class OtherBankReceiptRepository implements OtherBankReceiptRepositoryInterface
                 'cheque_number' => $data['cheque_number'],
                 'cheque_amount' => $data['amount'],
                 'type' => 'DEBIT',
+                'chequable_date' => formatDateYmd($data['date']),
                 'updated_by_id' => Auth::id(),
             ]);
 

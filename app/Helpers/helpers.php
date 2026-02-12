@@ -4,6 +4,7 @@
 use App\Models\ChartOfAccount;
 use App\Models\TransactionDetail;
 use App\Models\Type;
+use Carbon\Carbon;
 use Haruncpi\LaravelIdGenerator\IdGenerator;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -11,14 +12,46 @@ use Illuminate\Support\Facades\DB;
 if (! function_exists('format_date')) {
     function format_date($date, $format = 'd-m-Y')
     {
-        return \Carbon\Carbon::parse($date)->format($format);
+        return Carbon::parse($date)->format($format);
     }
 }
 
 if (! function_exists('formatDateYmd')) {
     function formatDateYmd($date, $format = 'Y-m-d')
     {
-        return $date ? \Carbon\Carbon::parse($date)->format($format) : null;
+        return $date ? Carbon::parse($date)->format($format) : null;
+    }
+}
+
+if(! function_exists('getFinancialYearRange')) {
+    /**
+     * Get Financial Year Start and End Dates
+     *
+     * @param string|DateTime $date The date to check (format: 'Y-m-d' or DateTime object)
+     * @return array ['fy_start' => 'Y-m-d', 'fy_end' => 'Y-m-d']
+     * @throws DateMalformedStringException
+     */
+    function getFinancialYearRange($date)
+    {
+        // Convert to DateTime object if string is passed
+        $dateObj = $date instanceof DateTime ? $date : new DateTime($date);
+
+        $year = (int)$dateObj->format('Y');
+        $month = (int)$dateObj->format('m');
+
+        // If month is July or later, FY starts this year, else last year
+        if ($month >= 7) {
+            $fyStart = new DateTime("$year-07-01");
+        } else {
+            $fyStart = new DateTime(($year - 1) . "-07-01");
+        }
+
+        $fyEnd = $dateObj; // End date is the passed date
+
+        return [
+            'fy_start_date' => $fyStart->format('Y-m-d'),
+            'fy_end_date'   => $fyEnd->format('Y-m-d'),
+        ];
     }
 }
 

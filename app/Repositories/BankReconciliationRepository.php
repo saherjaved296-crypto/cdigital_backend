@@ -2,13 +2,20 @@
 
 namespace App\Repositories;
 
+use App\Models\AssetDesposal;
 use App\Models\BankCheque;
+use App\Models\CustomerBankReceipt;
+use App\Models\CustomerRefundVoucher;
+use App\Models\OtherBankPayment;
+use App\Models\OtherBankReceipt;
+use App\Models\VendorBankPayment;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use App\Models\BankTransferVoucherItem;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use App\Repositories\Interfaces\BankReconciliationRepositoryInterface;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
 
 class BankReconciliationRepository implements BankReconciliationRepositoryInterface
@@ -156,8 +163,34 @@ class BankReconciliationRepository implements BankReconciliationRepositoryInterf
 
     public function getBankStatement($bankAccountId, $data=null)
     {
+        $asOnDate = formatDateYmd($data['as_on_date'] ?? null);
+
         $cheques = BankCheque::companyFilter()
-            ->where('bank_account_id', $bankAccountId)->with(['chequable'])->get();
+            ->where('bank_account_id', $bankAccountId)
+            ->when($asOnDate, function ($query) use ($asOnDate) {
+                $query->whereBetween('created_at', getFinancialYearRange($asOnDate));
+            })
+            ->with([
+                'chequable' => function ($morphTo) {
+                    $morphTo->morphWith([
+                        VendorBankPayment::class => ['chartOfAccount'],
+                        OtherBankPayment::class => ['purchaseRequisition.vendor'],
+                        CustomerRefundVoucher::class => ['customer'],
+                        AssetDesposal::class => ['bankAccount'],
+                        BankTransferVoucherItem::class => ['bankTransferVoucher'],
+                        CustomerBankReceipt::class => ['customer'],
+                        OtherBankReceipt::class => ['customer'],
+                    ]);
+                }
+            ])
+            ->select(['id', 'type', 'cheque_amount', 'chequable_type', 'chequable_id', 'cheque_number', 'bank_account_id', 'status'])
+            ->get();
+
+        $bookBalance = round($cheques->filter(function (BankCheque $bankCheque) {
+                return $bankCheque->type==='DEBIT';
+            })->sum('cheque_amount')- $cheques->filter(function (BankCheque $bankCheque) {
+                return $bankCheque->type==='CREDIT';
+            })->sum('cheque_amount'), 2);
 
         $debits = $cheques->filter(function ($cheque) {
             return $cheque->type === 'DEBIT' && $cheque->status === 'NON_PRESENTED';
@@ -165,13 +198,15 @@ class BankReconciliationRepository implements BankReconciliationRepositoryInterf
         $credits = $cheques->filter(function ($cheque) {
             return $cheque->type === 'CREDIT' && $cheque->status === 'NON_PRESENTED';
         })->values();
+
+        $bankBalance = round($bookBalance+$credits->sum('cheque_amount')-$debits->sum('cheque_amount'), 2);
         return [
             'success' => true,
             'data' => [
-                'book_balance' => round($cheques->sum('cheque_amount'), 2),
+                'book_balance' => $bookBalance,
                 'debits' => $debits->toArray(),
                 'credits' => $credits->toArray(),
-                'bank_statement' => round($cheques->where('status', '=','PRESENTED')->sum('cheque_amount'), 2),
+                'bank_statement' => $bankBalance,
             ]
         ];
     }

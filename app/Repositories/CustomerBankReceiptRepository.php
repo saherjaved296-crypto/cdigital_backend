@@ -130,7 +130,7 @@ class CustomerBankReceiptRepository implements CustomerBankReceiptRepositoryInte
                 'bank_account_id' => $data['bank_account_id'],
                 'cheque_number' => $data['cheque_number'],
                 'cheque_amount' => $data['total_cheque_amount'],
-                // 'presenting_date' => formatDateYmd($data['presenting_date']),
+                'chequable_date' => formatDateYmd($data['date']),
                 'type' => 'DEBIT',
                 'created_by_id' => Auth::id(),
                 'updated_by_id' => Auth::id(),
@@ -285,7 +285,6 @@ class CustomerBankReceiptRepository implements CustomerBankReceiptRepositoryInte
                 'on_account' => $data['on_account'],
                 'total_amount' => $data['total_sale_invoice_amount'],
                 'cheque_amount' => $data['total_cheque_amount'],
-                // 'presenting_date' => formatDateYmd($data['presenting_date']),
                 'created_by_id' => Auth::id(),
                 'updated_by_id' => Auth::id(),
                 'created_at' => now(),
@@ -296,7 +295,8 @@ class CustomerBankReceiptRepository implements CustomerBankReceiptRepositoryInte
                 'bank_account_id' => $data['bank_account_id'],
                 'cheque_number' => $data['cheque_number'],
                 'cheque_amount' => $data['total_cheque_amount'],
-                // 'presenting_date' => formatDateYmd($data['presenting_date']),
+                'type' => 'DEBIT',
+                'chequable_date' => formatDateYmd($data['date']),
                 'updated_by_id' => Auth::id(),
             ]);
 

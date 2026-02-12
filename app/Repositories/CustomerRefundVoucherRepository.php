@@ -99,7 +99,7 @@ class CustomerRefundVoucherRepository implements CustomerRefundVoucherRepository
                 'cheque_number' => $data['cheque_number'],
                 'cheque_amount' => $data['cheque_amount'],
                 'type' => 'CREDIT',
-                // 'presenting_date' => formatDateYmd($data['presenting_date']),
+                'chequable_date' => formatDateYmd($data['date']),
                 'created_by_id' => Auth::id(),
                 'updated_by_id' => Auth::id(),
             ]);
@@ -170,7 +170,7 @@ class CustomerRefundVoucherRepository implements CustomerRefundVoucherRepository
                 'cheque_number' => $data['cheque_number'],
                 'cheque_amount' => $data['cheque_amount'],
                 'type' => 'CREDIT',
-                // 'presenting_date' => formatDateYmd($data['presenting_date']),
+                'chequable_date' => formatDateYmd($data['date']),
                 'updated_by_id' => Auth::id(),
             ]);
 

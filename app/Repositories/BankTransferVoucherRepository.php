@@ -118,6 +118,7 @@ class BankTransferVoucherRepository implements BankTransferVoucherRepositoryInte
                         'cheque_number' => $data['cheque_number'],
                         'cheque_amount' => $item['debit_amount'] ?? $item['credit_amount'],
                         'type' => ($item['debit_amount'] ? 'DEBIT' : 'CREDIT'),
+                        'chequable_date' => formatDateYmd($data['date']),
                         'created_by_id' => Auth::id(),
                         'updated_by_id' => Auth::id(),
                     ]);
@@ -270,6 +271,7 @@ class BankTransferVoucherRepository implements BankTransferVoucherRepositoryInte
                         'cheque_number' => $data['cheque_number'],
                         'cheque_amount' => $item['debit_amount'] ?? $item['credit_amount'],
                         'type' => ($item['debit_amount'] ? 'DEBIT' : 'CREDIT'),
+                        'chequable_date' => formatDateYmd($data['date']),
                         'created_by_id' => Auth::id(),
                         'updated_by_id' => Auth::id(),
                     ]);
