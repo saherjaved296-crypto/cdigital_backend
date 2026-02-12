@@ -104,7 +104,8 @@ class AssetDesposalRepository implements AssetDesposalRepositoryInterface
                 'bank_account_id' => $data['bank_account_id'],
                 'cheque_number' => $data['cheque_number'],
                 'cheque_amount' => $data['cheque_amount'],
-                // 'presenting_date' => formatDateYmd($data['presenting_date']),
+                'type' => 'DEBIT',
+                'chequable_date' => formatDateYmd($data['date']),
                 'created_by_id' => Auth::id(),
                 'updated_by_id' => Auth::id(),
             ]);
@@ -138,7 +139,7 @@ class AssetDesposalRepository implements AssetDesposalRepositoryInterface
         if (! $model) {
             return [
                 'success' => false,
-                'message' => 'Assest Disposal not found',
+                'message' => 'Asset Disposal not found',
             ];
         }
         try {
@@ -158,7 +159,8 @@ class AssetDesposalRepository implements AssetDesposalRepositoryInterface
             $model->chequable()->update([
                 'bank_account_id' => $data['bank_account_id'],
                 'cheque_number' => $data['cheque_number'],
-                // 'presenting_date' => formatDateYmd($data['presenting_date']),
+                'type' => 'DEBIT',
+                'chequable_date' => formatDateYmd($data['date']),
                 'updated_by_id' => Auth::id(),
             ]);
 
@@ -212,7 +214,7 @@ class AssetDesposalRepository implements AssetDesposalRepositoryInterface
             if (! $profitLossAccount) {
                 return [
                     'success' => false,
-                    'message' => 'No A/c found with categorry name : "Profit Loss".',
+                    'message' => 'No A/c found with category name : "Profit Loss".',
                 ];
             }
             $jvRepo = new JournalVoucherRepository(new JournalVoucher);
@@ -263,7 +265,7 @@ class AssetDesposalRepository implements AssetDesposalRepositoryInterface
                     'type' => $type,
                 ];
             }
-            Log::info($jvData);
+//            Log::info($jvData);
             // create JV (throw error if failed)
             $result = $jvRepo->create('JOURNAL_VOUCHER', $jvData);
             if (! $result['success']) {
