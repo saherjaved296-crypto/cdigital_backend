@@ -54,8 +54,7 @@ class BankReconciliationController extends Controller
 
     public function getBankStatement(string $bankAccountId)
     {
-        $data = request()->all();
-        $statement = $this->bankReconciliationRepository->getBankStatement($bankAccountId, $data);
+        $statement = $this->bankReconciliationRepository->getBankStatement($bankAccountId, request()->all());
         return ResponseHelper::success($statement);
     }
 }

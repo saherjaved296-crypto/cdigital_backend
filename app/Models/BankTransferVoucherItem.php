@@ -10,7 +10,7 @@ class BankTransferVoucherItem extends Model
     use softDeletes;
     protected $guarded=[];
 
-    
+
     public function chartOfAccount()
     {
         return $this->belongsTo(ChartOfAccount::class, 'chart_of_account_id','id');
@@ -24,6 +24,4 @@ class BankTransferVoucherItem extends Model
     {
         return $this->belongsTo(BankTransferVoucher::class, 'bank_transfer_voucher_id','id');
     }
-
-    //
 }
