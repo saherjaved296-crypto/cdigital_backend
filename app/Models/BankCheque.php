@@ -34,7 +34,8 @@ class BankCheque extends Model
             return '';
         }
         return match ($this->chequable_type) {
-            OtherBankReceipt::class, CustomerBankReceipt::class => $this->chequable?->customer?->name,
+            CustomerBankReceipt::class => $this->chequable?->customer?->name,
+            OtherBankReceipt::class => 'Other Bank Receipt Voucher ('.$this->chequable?->code.').',
             BankTransferVoucherItem::class => 'Interbank Transfer Voucher ('.$this->chequable?->bankTransferVoucher->code.').',
             default => $this->chequable_type,
         };

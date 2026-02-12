@@ -168,7 +168,7 @@ class BankReconciliationRepository implements BankReconciliationRepositoryInterf
         $cheques = BankCheque::companyFilter()
             ->where('bank_account_id', $bankAccountId)
             ->when($asOnDate, function ($query) use ($asOnDate) {
-                $query->whereBetween('created_at', getFinancialYearRange($asOnDate));
+                $query->whereBetween('chequable_date', getFinancialYearRange($asOnDate));
             })
             ->with([
                 'chequable' => function ($morphTo) {
@@ -179,11 +179,11 @@ class BankReconciliationRepository implements BankReconciliationRepositoryInterf
                         AssetDesposal::class => ['bankAccount'],
                         BankTransferVoucherItem::class => ['bankTransferVoucher'],
                         CustomerBankReceipt::class => ['customer'],
-                        OtherBankReceipt::class => ['customer'],
+                        // OtherBankReceipt::class => ['customer'],  There is no such relationship
                     ]);
                 }
             ])
-            ->select(['id', 'type', 'cheque_amount', 'chequable_type', 'chequable_id', 'cheque_number', 'bank_account_id', 'status'])
+            ->select(['id', 'type', 'cheque_amount', 'chequable_type', 'chequable_id', 'chequable_date' ,'cheque_number', 'bank_account_id', 'status'])
             ->get();
 
         $bookBalance = round($cheques->filter(function (BankCheque $bankCheque) {
@@ -194,10 +194,10 @@ class BankReconciliationRepository implements BankReconciliationRepositoryInterf
 
         $debits = $cheques->filter(function ($cheque) {
             return $cheque->type === 'DEBIT' && $cheque->status === 'NON_PRESENTED';
-        })->values();
+        })->sortBy('chequable_date')->values();
         $credits = $cheques->filter(function ($cheque) {
             return $cheque->type === 'CREDIT' && $cheque->status === 'NON_PRESENTED';
-        })->values();
+        })->sortBy('chequable_date')->values();
 
         $bankBalance = round($bookBalance+$credits->sum('cheque_amount')-$debits->sum('cheque_amount'), 2);
         return [
