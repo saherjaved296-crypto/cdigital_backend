@@ -41,7 +41,7 @@ class OperatingAgreementRepository implements OperatingAgreementRepositoryInterf
         });
         $paymentTypes = [
             ['title' => 'Monthly', 'value' => 'MONTHLY'],
-            ['title' => 'Quaterly', 'value' => 'QUATERLY'],
+            ['title' => 'Quarterly', 'value' => 'QUATERLY'],
             ['title' => 'Six Monthly', 'value' => 'SIX_MONTHLY'],
             ['title' => 'Yearly', 'value' => 'YEARLY'],
         ];

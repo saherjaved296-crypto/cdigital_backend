@@ -83,10 +83,9 @@ class RentalExpenseVoucherRepository implements RentalExpenseVoucherRepositoryIn
             $rev = RentalExpenseVoucher::create($data);
             foreach ($data['installments'] as $rentalId) {
 
-                // Log::info($rentalId);
                 $rental = OperatingAgreementInstallment::findOrFail($rentalId);
                 $rental->load(['agreement.vendor']);
-                $category = AccountCategory::firstOrFail('id', $rental->agreement->account_category_id);
+                $category = AccountCategory::findOrFail($rental->agreement->account_category_id);
 
                 $expenseAccount = ChartOfAccount::where('account_category_id', $category->id)->first();
                 if (! $expenseAccount) {
