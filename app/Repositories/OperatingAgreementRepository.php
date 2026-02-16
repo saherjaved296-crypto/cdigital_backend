@@ -75,17 +75,16 @@ class OperatingAgreementRepository implements OperatingAgreementRepositoryInterf
         $daysOfMonth = $dateOfAgreement->daysInMonth;
         $rentalAmount = round($agreementAmount / $installments, 2);
 
-        $daysofFirstRental = $daysOfMonth - $startDay;
-        $firstMonthRentalAmount = round(($rentalAmount / $daysOfMonth) * $daysofFirstRental);
+        $daysOfFirstRental = $daysOfMonth - $startDay;
+        $firstMonthRentalAmount = round(($rentalAmount / $daysOfMonth) * $daysOfFirstRental);
 
         $firstRentalDifference = round($rentalAmount - $firstMonthRentalAmount, 2);
-        $progressiveTotal = 0;
 
         $rentals[] = [
             'id' => null,
             'installment_no' => $rentalNumber,
-            'days' => $daysofFirstRental,
-            'due_date' => $dateOfAgreement->addMonth($step)->startOfMonth()->format('Y-m-d'),
+            'days' => $daysOfFirstRental,
+            'due_date' => $dateOfAgreement->addMonths($step)->startOfMonth()->format('Y-m-d'),
             'period' => $dateOfAgreement->startOfMonth()->format('Y-m-d'),
             'total_agreement_amount' => $agreementAmount,
             'installment_amount' => $firstMonthRentalAmount,
@@ -99,7 +98,7 @@ class OperatingAgreementRepository implements OperatingAgreementRepositoryInterf
                 'id' => null,
                 'installment_no' => ++$rentalNumber,
                 'days' => $dateOfAgreement->daysInMonth,
-                'due_date' => $dateOfAgreement->addMonth($step)->startOfMonth()->format('Y-m-d'),
+                'due_date' => $dateOfAgreement->addMonths($step)->startOfMonth()->format('Y-m-d'),
                 'period' => $dateOfAgreement->startOfMonth()->format('Y-m-d'),
                 'total_agreement_amount' => round($agreementAmount - $progressiveTotal, 2),
                 'installment_amount' => $rentalAmount,
@@ -113,8 +112,8 @@ class OperatingAgreementRepository implements OperatingAgreementRepositoryInterf
             $rentals[] = [
                 'id' => null,
                 'installment_no' => ++$rentalNumber,
-                'days' => $daysOfMonth - $daysofFirstRental,
-                'due_date' => $dateOfAgreement->addMonth($step)->startOfMonth()->format('Y-m-d'),
+                'days' => $daysOfMonth - $daysOfFirstRental,
+                'due_date' => $dateOfAgreement->addMonths($step)->startOfMonth()->format('Y-m-d'),
                 'period' => $dateOfAgreement->startOfMonth()->format('Y-m-d'),
                 'total_agreement_amount' => round($agreementAmount - $progressiveTotal, 2),
                 'installment_amount' => $firstRentalDifference,
@@ -147,7 +146,7 @@ class OperatingAgreementRepository implements OperatingAgreementRepositoryInterf
                 $step = 12;
                 break;
         }
-        Log::info("type $type step $step");
+//        Log::info("type $type step $step");
 
         return $step;
     }
@@ -257,8 +256,6 @@ class OperatingAgreementRepository implements OperatingAgreementRepositoryInterf
                 'message' => $ex->getMessage().' at line '.$ex->getLine(),
             ];
         }
-
-        return $model;
     }
 
     public function delete($id)
