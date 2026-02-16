@@ -25,18 +25,19 @@ class TaxPaymentController extends Controller
     public function show($id)
     {
         $taxPayment = $this->taxPaymentRepository->find($id);
-        
+
         if($taxPayment['success'] == true){
             return ResponseHelper::success($taxPayment['data'],200);
         }
         return ResponseHelper::error($taxPayment['message'],400);
     }
     public function updateTaxPaymentStatus($id,$status){
-        
+
         return ResponseHelper::success($this->taxPaymentRepository->updateTaxPaymentStatus($id,$status));
     }
     public function getVbpvTaxes(){
-        $taxes = $this->taxPaymentRepository->getVbpvTaxes();
+        $data = request()->all();
+        $taxes = $this->taxPaymentRepository->getVbpvTaxes($data);
         return ResponseHelper::success($taxes);
     }
 
@@ -47,14 +48,14 @@ class TaxPaymentController extends Controller
             return ResponseHelper::success($response['data'],200);
         }
         return ResponseHelper::error($response['message'],400);
-        
+
     }
 
     public function update(TaxPaymentRequest $request, $id)
     {
         // ✅ Correct: Call update() method with both ID and data
         $response = $this->taxPaymentRepository->update($id, $request->validated());
-        
+
         if ($response['success']) {
             return ResponseHelper::success($response['data'], 200);
         }
