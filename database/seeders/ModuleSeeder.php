@@ -30,6 +30,7 @@ class ModuleSeeder extends Seeder
             'Category',
             'Chart of account',
             'Account category',
+            'demographies',
 
             // Purchases
             'Purchase Requisition',
