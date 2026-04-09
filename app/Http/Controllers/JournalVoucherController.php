@@ -26,9 +26,9 @@ class JournalVoucherController extends Controller
     public function show($type,$id)
     {
         $journalVoucher = $this->journalVoucherRepository->find($type,$id);
-       
+
         if($journalVoucher['success'] == true){
-            return ResponseHelper::success($journalVoucher['data'],200);
+            return ResponseHelper::success($journalVoucher['data'], 200);
         }
         return ResponseHelper::error($journalVoucher['message'],400);
     }
@@ -41,7 +41,7 @@ class JournalVoucherController extends Controller
         }
 
         return ResponseHelper::error($journalVoucher['message'],400);
-        
+
     }
 
     public function update($type,Request $request, $id)

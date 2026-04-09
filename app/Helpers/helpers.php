@@ -4,10 +4,10 @@
 use App\Models\ChartOfAccount;
 use App\Models\TransactionDetail;
 use App\Models\Type;
-use Carbon\Carbon;
 use Haruncpi\LaravelIdGenerator\IdGenerator;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Carbon\Carbon;
 
 if (! function_exists('format_date')) {
     function format_date($date, $format = 'd-m-Y')
@@ -23,7 +23,7 @@ if (! function_exists('formatDateYmd')) {
     }
 }
 
-if(! function_exists('getFinancialYearRange')) {
+if (! function_exists('getFinancialYearRange')) {
     /**
      * Get Financial Year Start and End Dates
      *
@@ -52,6 +52,13 @@ if(! function_exists('getFinancialYearRange')) {
             'fy_start_date' => $fyStart->format('Y-m-d'),
             'fy_end_date'   => $fyEnd->format('Y-m-d'),
         ];
+    }
+}
+
+if (! function_exists('formatMonthYear')) {
+    function formatMonthYear($monthYear, $format = 'Y-m-d')
+    {
+        return \Carbon\Carbon::createFromFormat('m-Y', $monthYear)->format($format);
     }
 }
 
@@ -84,7 +91,7 @@ if (! function_exists('generateVoucherCode')) {
         return IdGenerator::generate([
             'table' => $table,
             'field' => $column,
-            'prefix' => $prefix.$year.'-' ?? '1-'.$year,
+            'prefix' => $prefix . $year . '-' ?? '1-' . $year,
             'length' => $length,
             'reset_on_prefix_change' => true, // only works in newer versions
         ]);
@@ -125,7 +132,7 @@ if (! function_exists('ItemhasAmount')) {
         if ($each_bank_has_amount < $item->amount) {
             return [
                 'success' => false,
-                'message' => 'Insufficient balance in this account.'.getChartOfAccountName($item->chart_of_account_id)->name,
+                'message' => 'Insufficient balance in this account.' . getChartOfAccountName($item->chart_of_account_id)->name,
             ];
         }
 
@@ -226,90 +233,135 @@ if (! function_exists('generateCode')) {
     //         ];
     //     }
 
-    //     $nextNumber = $lastCode->number + 1;
-    //     $formattedNumber = str_pad($nextNumber, 4, '0', STR_PAD_LEFT); // Ensure 4 digits (0001)
+    if (! function_exists('generateCode')) {
+        function generateCode($table, $prefix)
+        {
+            $lastCode = DB::table($table)->where('company_id', Auth::user()->company_id)->orderBy('number', 'desc')->first();
 
-    //     return [
-    //         'code' => "$prefix-{$currentYear}-{$formattedNumber}",
-    //         'number' => $nextNumber,
-    //     ];
-    // }
-}
+            $current_year = date('y');
+            if (! $lastCode) {
+                return [
+                    'code' => "$prefix-{$current_year}-0001",
+                    'number' => 1,
+                ];
+            }
 
-function taxCreation($company_id)
-{
-    DB::table('taxes')->insert(
-        [
+            $nextNumber = $lastCode->number + 1;
+            $leadingZeros = str_pad('', 4 - strlen($nextNumber), '0'); // Ensure 3 digits
+
+            return [
+                'code' => "$prefix-{$current_year}-{$leadingZeros}{$nextNumber}",
+                'number' => $nextNumber,
+            ];
+        }
+        //     function generateCode($table, $prefix)
+        // {
+        //     $currentYear = date('y');
+        //     $lastCode = DB::table($table)
+        //         ->where('company_id', Auth::user()->company_id)
+        //         ->orderBy('number', 'desc')
+        //         ->first();
+
+        //     if (!$lastCode || substr($lastCode->code, -8, 2) != $currentYear) {
+        //         return [
+        //             'code' => "$prefix-{$currentYear}-0001",
+        //             'number' => 1,
+        //         ];
+        //     }
+
+        //     $nextNumber = $lastCode->number + 1;
+        //     $formattedNumber = str_pad($nextNumber, 4, '0', STR_PAD_LEFT); // Ensure 4 digits (0001)
+
+        //     return [
+        //         'code' => "$prefix-{$currentYear}-{$formattedNumber}",
+        //         'number' => $nextNumber,
+        //     ];
+        // }
+    }
+
+    function taxCreation($company_id)
+    {
+        DB::table('taxes')->insert(
             [
-                'company_id' => $company_id,
-                'name' => 'WHT',
-                'description' => 'INCOME TAX (WHT) / SUPPLIER TAX (WHT)',
-                'is_withholding' => 1,
-                'percentage' => '10.00',
-                'fixed_amount' => null,
-                'type' => 'PERCENTAGE',
-                'status' => 'ACTIVE',
-                'created_by_id' => Auth::id(),
-                'updated_by_id' => Auth::id(),
-                'created_at' => now(),
-                'updated_at' => now(),
-            ],
-            [
-                'company_id' => $company_id,
-                'name' => 'GST',
-                'description' => 'SALES TAX PAYABLE ISLAMABAD',
-                'is_withholding' => 0,
-                'percentage' => '18.00',
-                'fixed_amount' => null,
-                'type' => 'PERCENTAGE',
-                'status' => 'ACTIVE',
-                'created_by_id' => Auth::id(),
-                'updated_by_id' => Auth::id(),
-                'created_at' => now(),
-                'updated_at' => now(),
-            ],
-            [
-                'company_id' => $company_id,
-                'name' => 'PST',
-                'description' => 'PUNJAB SALES TAX PAYABLE - PST',
-                'is_withholding' => 0,
-                'percentage' => '17.00',
-                'fixed_amount' => null,
-                'type' => 'PERCENTAGE',
-                'status' => 'ACTIVE',
-                'created_by_id' => Auth::id(),
-                'updated_by_id' => Auth::id(),
-                'created_at' => now(),
-                'updated_at' => now(),
-            ],
-            [
-                'company_id' => $company_id,
-                'name' => 'KPST',
-                'description' => 'KPK SALES TAX PAYABLE - KPST',
-                'is_withholding' => 0,
-                'percentage' => '17.00',
-                'fixed_amount' => null,
-                'type' => 'PERCENTAGE',
-                'status' => 'ACTIVE',
-                'created_by_id' => Auth::id(),
-                'updated_by_id' => Auth::id(),
-                'created_at' => now(),
-                'updated_at' => now(),
-            ],
-            [
-                'company_id' => $company_id,
-                'name' => 'SST',
-                'description' => 'SINDH SALES TAX PAYABLE - SST',
-                'is_withholding' => 0,
-                'percentage' => '17.00',
-                'fixed_amount' => null,
-                'type' => 'PERCENTAGE',
-                'status' => 'ACTIVE',
-                'created_by_id' => Auth::id(),
-                'updated_by_id' => Auth::id(),
-                'created_at' => now(),
-                'updated_at' => now(),
-            ],
-        ]
-    );
+                [
+                    'company_id' => $company_id,
+                    'name' => 'WHT',
+                    'description' => 'INCOME TAX (WHT) / SUPPLIER TAX (WHT)',
+                    'is_withholding' => 1,
+                    'percentage' => '10.00',
+                    'fixed_amount' => null,
+                    'type' => 'PERCENTAGE',
+                    'status' => 'ACTIVE',
+                    'created_by_id' => Auth::id(),
+                    'updated_by_id' => Auth::id(),
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ],
+                [
+                    'company_id' => $company_id,
+                    'name' => 'GST',
+                    'description' => 'SALES TAX PAYABLE ISLAMABAD',
+                    'is_withholding' => 0,
+                    'percentage' => '18.00',
+                    'fixed_amount' => null,
+                    'type' => 'PERCENTAGE',
+                    'status' => 'ACTIVE',
+                    'created_by_id' => Auth::id(),
+                    'updated_by_id' => Auth::id(),
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ],
+                [
+                    'company_id' => $company_id,
+                    'name' => 'PST',
+                    'description' => 'PUNJAB SALES TAX PAYABLE - PST',
+                    'is_withholding' => 0,
+                    'percentage' => '17.00',
+                    'fixed_amount' => null,
+                    'type' => 'PERCENTAGE',
+                    'status' => 'ACTIVE',
+                    'created_by_id' => Auth::id(),
+                    'updated_by_id' => Auth::id(),
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ],
+                [
+                    'company_id' => $company_id,
+                    'name' => 'KPST',
+                    'description' => 'KPK SALES TAX PAYABLE - KPST',
+                    'is_withholding' => 0,
+                    'percentage' => '17.00',
+                    'fixed_amount' => null,
+                    'type' => 'PERCENTAGE',
+                    'status' => 'ACTIVE',
+                    'created_by_id' => Auth::id(),
+                    'updated_by_id' => Auth::id(),
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ],
+                [
+                    'company_id' => $company_id,
+                    'name' => 'SST',
+                    'description' => 'SINDH SALES TAX PAYABLE - SST',
+                    'is_withholding' => 0,
+                    'percentage' => '17.00',
+                    'fixed_amount' => null,
+                    'type' => 'PERCENTAGE',
+                    'status' => 'ACTIVE',
+                    'created_by_id' => Auth::id(),
+                    'updated_by_id' => Auth::id(),
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ],
+            ]
+        );
+        if (! function_exists('getLastDateOfPeriod')) {
+            function getLastDateOfPeriod($period)
+            {
+                [$month, $year] = explode('-', $period);
+
+                return date('Y-m-t', strtotime("$year-$month-01"));
+            }
+        }
+    }
 }

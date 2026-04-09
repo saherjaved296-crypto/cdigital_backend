@@ -10,6 +10,7 @@ use App\Repositories\Interfaces\JournalVoucherRepositoryInterface;
 use App\Services\Base64FileUploader;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class JournalVoucherRepository implements JournalVoucherRepositoryInterface
 {
@@ -57,6 +58,33 @@ class JournalVoucherRepository implements JournalVoucherRepositoryInterface
             })
             ->first();
 
+        if ($journalVoucher) {
+
+            $groupedVoucherItems = [];
+
+            $groupedItemsByType = $journalVoucher->journalVoucherItems->groupBy('type');    // CREDIT or DEBIT
+            $id = 0;
+            foreach ($groupedItemsByType as $type => $items) {
+                $grouped = $items
+                    ->groupBy(function ($item) {
+                        return optional($item->chartOfAccount->parent)->name;
+                    })
+                    ->map(function ($itemsGroupedByParent, $parentName) use (&$id) {
+                        return [
+                            'id' => $id++,  // Required for Row Expansion
+                            'account_name' => $parentName,
+                            'account_number' => $itemsGroupedByParent->first()->chartOfAccount?->parent?->account_number,
+                            'amount' => $itemsGroupedByParent->sum('amount'),
+                            'items' => $itemsGroupedByParent,
+                        ];
+                    })
+                    ->values();
+
+                $groupedVoucherItems[$type] = $grouped;
+            }
+            $journalVoucher->groupedVoucherItems = $groupedVoucherItems;
+        }
+
         if (! $journalVoucher) {
             return [
                 'success' => false,
@@ -86,6 +114,7 @@ class JournalVoucherRepository implements JournalVoucherRepositoryInterface
                 'refrence_number' => $data['refrence_number'],
                 'type' => $data['type'],
                 'description' => $data['description'],
+                'project_id' => $data['project_id'],
                 'created_by_id' => Auth::id(),
                 'updated_by_id' => Auth::id(),
                 'created_at' => now(),
@@ -188,6 +217,7 @@ class JournalVoucherRepository implements JournalVoucherRepositoryInterface
                 'refrence_number' => $data['refrence_number'],
                 'type' => $data['type'],
                 'description' => $data['description'],
+                'project_id' => $data['project_id'],
                 'updated_by_id' => Auth::id(),
                 'updated_at' => now(),
             ]);
@@ -280,6 +310,7 @@ class JournalVoucherRepository implements JournalVoucherRepositoryInterface
 
     public function delete($type, $id)
     {
+        Log::info($type.$id);
         $model = $this->model->findOrFail($id);
         $model->delete();
 
@@ -292,15 +323,18 @@ class JournalVoucherRepository implements JournalVoucherRepositoryInterface
 
             $journalVoucher = $this->model->where('id', $id)->with(['journalVoucherItems'])->first();
 
-            $total_debit = (float) collect($journalVoucher->journalVoucherItems)
+            $total_debit = collect($journalVoucher->journalVoucherItems)
                 ->where('type', 'DEBIT')
                 ->sum('amount');
 
-            $total_credit = (float) collect($journalVoucher->journalVoucherItems)
+            $total_credit = collect($journalVoucher->journalVoucherItems)
                 ->where('type', 'CREDIT')
                 ->sum('amount');
 
-            if ($total_debit != $total_credit) {
+            if (round($total_debit, 2) !== round($total_credit, 2)) {
+                Log::info(sprintf('%.20F', $total_debit));
+                Log::info(sprintf('%.20F', $total_credit));
+
                 return [
                     'success' => false,
                     'message' => 'Debit amount and Credit amount must be equal.',

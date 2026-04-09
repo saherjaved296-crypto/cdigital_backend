@@ -183,6 +183,17 @@ class AppServiceProvider extends ServiceProvider
     }
 
     /*
+        $this->app->bind(EmployeeDetailRepositoryInterface::class, EmployeeDetailRepository::class);
+        $this->app->bind(EmployeeEducationRepositoryInterface::class, EmployeeEducationRepository::class);
+        $this->app->bind(OvertimerateRepositoryInterface::class, OvertimerateRepository::class);
+        $this->app->bind(AllowanceRepositoryInterface::class, AllowanceRepository::class);
+        $this->app->bind(TaxruleRepositoryInterface::class, TaxruleRepository::class);
+        $this->app->bind(EmployeeAllowanceRepositoryInterface::class, EmployeeAllowanceRepository::class);
+        $this->app->bind(PayrollRepositoryInterface::class, PayrollRepository::class);
+        $this->app->bind(PayrollSettingRepositoryInterface::class, PayrollSettingRepository::class);
+    }
+
+    /**
      * Bootstrap any application services.
      */
     public function boot(): void

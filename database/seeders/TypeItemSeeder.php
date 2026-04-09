@@ -31,6 +31,13 @@ class TypeItemSeeder extends Seeder
             AccountService::getVehicleModel(),
             AccountService::getVehicleType(),
             AccountService::getVehicleMake(),
+            AccountService::getMaritalStatus(),
+            AccountService::getLivingWith(),
+            AccountService::getDeficiency(),
+            AccountService::getIllness(),
+            AccountService::getJobTitles(),
+            AccountService::getEducationLevels(),
+            AccountService::getFrequancies(),
         );
 
         try {

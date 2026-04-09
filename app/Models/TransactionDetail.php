@@ -8,7 +8,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class TransactionDetail extends Model
 {
     use softDeletes;
-    protected $guarded=[];
+
+    protected $guarded = [];
 
     //
     public function transaction()
@@ -19,5 +20,13 @@ class TransactionDetail extends Model
     public function chartOfAccount()
     {
         return $this->belongsTo(ChartOfAccount::class);
+    }
+
+    protected static function booted()
+    {
+        static::creating(function ($transaction) {
+            $transaction->created_by_id = auth()->user()->id;
+            $transaction->updated_by_id = auth()->user()->id;
+        });
     }
 }
