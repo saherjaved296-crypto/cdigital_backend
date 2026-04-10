@@ -21,7 +21,6 @@ class CompanyAdminDashboardController extends Controller
 {
     public function widgetsData()
     {
-
         return response()->json([
             'pendingPRs' => PurchaseRequisition::whereStatus('PENDING')->count(),
             'pendingPOs' => PurchaseOrder::whereStatus('PENDING')->count(),
@@ -69,23 +68,12 @@ class CompanyAdminDashboardController extends Controller
 
     private function getOverdueCustomerReceipts()
     {
-        $unPaidSales = Sale::with('saleChartOfAccount')->whereColumn('total_amount', '>', 'paid_amount')->get();
-
-        $overdueAmount = $unPaidSales->map(function ($sale) {
-            $saleDate = \Carbon\Carbon::parse($sale->date);
-            $currentDate = now();
-
-            $daysDiff = $saleDate->diffInDays($currentDate);
-            // Log::info("Sale id :".$sale->id." days difference :". $daysDiff. " credit days :".$sale->saleChartOfAccount->credit_days. " amount due : ".$sale->total_amount - $sale->paid_amount);
-            if ($daysDiff > $sale->saleChartOfAccount->credit_days) {
-                return $sale->total_amount - $sale->paid_amount;
-            }
-
-            return 0;
-        })->sum();
-
-        return $overdueAmount;
+        return Sale::join('chart_of_accounts', 'sales.sale_account_id', '=', 'chart_of_accounts.id')
+            ->whereColumn('sales.total_amount', '>', 'sales.paid_amount')
+            ->whereRaw('DATEDIFF(NOW(), sales.date) > chart_of_accounts.credit_days')
+            ->sum(DB::raw('sales.total_amount - sales.paid_amount'));
     }
+
 
     // -------------------- Sales vs Purchase Chart Data ----------------------
     public function salesVsPurchasesChartData($filter = 'quarter')
