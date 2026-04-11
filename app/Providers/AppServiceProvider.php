@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Repositories\AccountCategoryRepository;
+use App\Repositories\AllowanceRepository;
 use App\Repositories\AssetDepreciationRepository;
 use App\Repositories\AssetDesposalRepository;
 use App\Repositories\AssetRepository;
@@ -21,11 +22,15 @@ use App\Repositories\CustomerRefundVoucherRepository;
 use App\Repositories\CustomerRepository;
 use App\Repositories\DebtorAgingRepository;
 use App\Repositories\DemographyRepository;
+use App\Repositories\EmployeeAllowanceRepository;
+use App\Repositories\EmployeeDetailRepository;
+use App\Repositories\EmployeeEducationRepository;
 use App\Repositories\EmployeeRepository;
 use App\Repositories\ExtentionReportRepository;
 use App\Repositories\GlobalSettingRepository;
 use App\Repositories\GLReportsRepository;
 use App\Repositories\Interfaces\AccountCategoryRepositoryInterface;
+use App\Repositories\Interfaces\AllowanceRepositoryInterface;
 use App\Repositories\Interfaces\AssetDepreciationRepositoryInterface;
 use App\Repositories\Interfaces\AssetDesposalRepositoryInterface;
 use App\Repositories\Interfaces\AssetRepositoryInterface;
@@ -44,6 +49,9 @@ use App\Repositories\Interfaces\CustomerRefundVoucherRepositoryInterface;
 use App\Repositories\Interfaces\CustomerRepositoryInterface;
 use App\Repositories\Interfaces\DebtorAgingInterface;
 use App\Repositories\Interfaces\DemographyRepositoryInterface;
+use App\Repositories\Interfaces\EmployeeAllowanceRepositoryInterface;
+use App\Repositories\Interfaces\EmployeeDetailRepositoryInterface;
+use App\Repositories\Interfaces\EmployeeEducationRepositoryInterface;
 use App\Repositories\Interfaces\EmployeeRepositoryInterface;
 use App\Repositories\Interfaces\ExtentionReportRepositoryInterface;
 use App\Repositories\Interfaces\GlobalSettingRepositoryInterface;
@@ -56,7 +64,10 @@ use App\Repositories\Interfaces\ModuleRepositoryInterface;
 use App\Repositories\Interfaces\OperatingAgreementRepositoryInterface;
 use App\Repositories\Interfaces\OtherBankPaymentRepositoryInterface;
 use App\Repositories\Interfaces\OtherBankReceiptRepositoryInterface;
+use App\Repositories\Interfaces\OvertimerateRepositoryInterface;
 use App\Repositories\Interfaces\PaymentReportsRepositoryInterface;
+use App\Repositories\Interfaces\PayrollRepositoryInterface;
+use App\Repositories\Interfaces\PayrollSettingRepositoryInterface;
 use App\Repositories\Interfaces\PettyCashRepositoryInterface;
 use App\Repositories\Interfaces\ProjectRepositoryInterface;
 use App\Repositories\Interfaces\PurchaseOrderRepositoryInterface;
@@ -76,6 +87,7 @@ use App\Repositories\Interfaces\SaleInvoiceRepositoryInterface;
 use App\Repositories\Interfaces\SalesReportsRepositoryInterface;
 use App\Repositories\Interfaces\TaxPaymentRepositoryInterface;
 use App\Repositories\Interfaces\TaxRepositoryInterface;
+use App\Repositories\Interfaces\TaxruleRepositoryInterface;
 use App\Repositories\Interfaces\TypeRepositoryInterface;
 use App\Repositories\Interfaces\UserRepositoryInterface;
 use App\Repositories\Interfaces\VendorBankPaymentRepositoryInterface;
@@ -89,7 +101,10 @@ use App\Repositories\ModuleRepository;
 use App\Repositories\OperatingAgreementRepository;
 use App\Repositories\OtherBankPaymentRepository;
 use App\Repositories\OtherBankReceiptRepository;
+use App\Repositories\OvertimerateRepository;
 use App\Repositories\PaymentReportsRepository;
+use App\Repositories\PayrollRepository;
+use App\Repositories\PayrollSettingRepository;
 use App\Repositories\PettyCashRepository;
 use App\Repositories\ProjectRepository;
 use App\Repositories\PurchaseOrderRepository;
@@ -109,6 +124,7 @@ use App\Repositories\SaleInvoiceRepository;
 use App\Repositories\SalesReportsRepository;
 use App\Repositories\TaxPaymentRepository;
 use App\Repositories\TaxRepository;
+use App\Repositories\TaxruleRepository;
 use App\Repositories\TypeRepository;
 use App\Repositories\UserRepository;
 use App\Repositories\VendorBankPaymentRepository;
@@ -180,14 +196,19 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(OperatingAgreementRepositoryInterface::class, OperatingAgreementRepository::class);
         $this->app->bind(RentalExpenseVoucherRepositoryInterface::class, RentalExpenseVoucherRepository::class);
         $this->app->bind(RentalBankPaymentVoucherRepositoryInterface::class, RentalBankPaymentVoucherRepository::class);
+        $this->app->bind(EmployeeDetailRepositoryInterface::class, EmployeeDetailRepository::class);
+        $this->app->bind(EmployeeEducationRepositoryInterface::class, EmployeeEducationRepository::class);
+        $this->app->bind(OvertimerateRepositoryInterface::class, OvertimerateRepository::class);
+        $this->app->bind(AllowanceRepositoryInterface::class, AllowanceRepository::class);
+        $this->app->bind(TaxruleRepositoryInterface::class, TaxruleRepository::class);
+        $this->app->bind(EmployeeAllowanceRepositoryInterface::class, EmployeeAllowanceRepository::class);
+        $this->app->bind(PayrollRepositoryInterface::class, PayrollRepository::class);
+        $this->app->bind(PayrollSettingRepositoryInterface::class, PayrollSettingRepository::class);
     }
 
-    /*
-     * Bootstrap any application services.
-     */
+    
     public function boot(): void
     {
-        //
         Paginator::useBootstrapFive();
     }
 }

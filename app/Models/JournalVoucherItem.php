@@ -8,15 +8,19 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class JournalVoucherItem extends Model
 {
     use softDeletes;
-    protected $guarded=[];
+
+    protected $guarded = [];
 
     //
-    public function chartOfAccount(){
-        return $this->belongsTo(ChartOfAccount::class,'account_id','id');
+    public function chartOfAccount()
+    {
+        return $this->belongsTo(ChartOfAccount::class, 'account_id', 'id')
+            ->select('id', 'name', 'parent_id', 'account_number');
     }
 
-    public function journalVoucher(){
-        return $this->belongsTo(JournalVoucher::class,'journal_voucher_id','id');
+    public function journalVoucher()
+    {
+        return $this->belongsTo(JournalVoucher::class, 'journal_voucher_id', 'id');
     }
 
     public function jvItemProjects(){

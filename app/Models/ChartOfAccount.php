@@ -8,22 +8,18 @@ use App\Traits\Updator;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
+
 class ChartOfAccount extends Model
 {
     use CompanyFilterTrait, Creator, SoftDeletes, Updator;
 
     protected $guarded = [];
 
-    protected $with = ['childAccounts'];
+    protected $with = ['childAccounts', 'parent'];
 
     protected $cast = [
         'credit_limit' => 'float',
     ];
-
-    public function parent()
-    {
-        return $this->belongsTo(Type::class, 'parent_id', 'id');
-    }
 
     public function parentAccount()
     {
@@ -33,6 +29,12 @@ class ChartOfAccount extends Model
     public function childAccounts()
     {
         return $this->hasMany(ChartOfAccount::class, 'parent_id', 'id');
+    }
+
+    public function parent()
+    {
+        return $this->belongsTo(ChartOfAccount::class, 'parent_id', 'id')
+            ->select('id', 'name', 'account_number', 'parent_id');
     }
 
     public function type()
@@ -54,6 +56,11 @@ class ChartOfAccount extends Model
     {
         return $this->hasOne(CustomerAndVendor::class, 'chart_of_account_id', 'id');
     }
+
+    // public function bank_payment()
+    // {
+    //     return $this->hasOne(BankPayment::class, 'bank_account_id', 'id');
+    // }
 
     public function accountCategory()
     {

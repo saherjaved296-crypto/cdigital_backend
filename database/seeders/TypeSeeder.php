@@ -33,6 +33,13 @@ class TypeSeeder extends Seeder
             'vehicle_model',
             'vehicle_type',
             'vehicle_make',
+            'marital_status',
+            'living_with',
+            'deficiency',
+            'illness',
+            'job_title',
+            'education_level',
+            'frequancy',
         ];
 
         $mapped_types = array_map(function ($type) {

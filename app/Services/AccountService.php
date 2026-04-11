@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Created by PhpStorm.
  * User: hp
@@ -45,7 +46,7 @@ class AccountService
             ['value' => 'Box', 'type' => 'units'],
             ['value' => 'Pair', 'type' => 'units'],
             ['value' => 'Set', 'type' => 'units'],
-        ];        
+        ];
     }
 
     public static function getRequisitionTypes()
@@ -131,6 +132,87 @@ class AccountService
             ['value' => 'Hyundai', 'type' => 'vehicle_make'],
         ];
     }
+    public static function getMaritalStatus()
+    {
+        return [
+            ['value' => 'Single', 'type' => 'marital_status'],
+            ['value' => 'Married', 'type' => 'marital_status'],
+            ['value' => 'Divorced', 'type' => 'marital_status'],
+            ['value' => 'Widowed', 'type' => 'marital_status'],
+        ];
+    }
 
-    
+    public static function getLivingWith()
+    {
+        return [
+            ['value' => 'Parents', 'type' => 'living_with'],
+            ['value' => 'Spouse', 'type' => 'living_with'],
+            ['value' => 'Alone', 'type' => 'living_with'],
+            ['value' => 'Friends', 'type' => 'living_with'],
+            ['value' => 'Relatives', 'type' => 'living_with'],
+        ];
+    }
+
+    public static function getDeficiency()
+    {
+        return [
+            ['value' => 'Hearing', 'type' => 'deficiency'],
+            ['value' => 'Vision', 'type' => 'deficiency'],
+            ['value' => 'Mobility', 'type' => 'deficiency'],
+            ['value' => 'Speech', 'type' => 'deficiency'],
+            ['value' => 'Learning', 'type' => 'deficiency'],
+        ];
+    }
+
+    public static function getIllness()
+    {
+        return [
+            ['value' => 'Diabetes', 'type' => 'illness'],
+            ['value' => 'Hypertension', 'type' => 'illness'],
+            ['value' => 'Asthma', 'type' => 'illness'],
+            ['value' => 'Heart Disease', 'type' => 'illness'],
+            ['value' => 'Epilepsy', 'type' => 'illness'],
+        ];
+    }
+
+    public static function getJobTitles()
+    {
+        return [
+            ['value' => 'Software Engineer', 'type' => 'job_title'],
+            ['value' => 'Project Manager', 'type' => 'job_title'],
+            ['value' => 'Human Resources Officer', 'type' => 'job_title'],
+            ['value' => 'Accountant', 'type' => 'job_title'],
+            ['value' => 'Marketing Specialist', 'type' => 'job_title'],
+            ['value' => 'Sales Executive', 'type' => 'job_title'],
+            ['value' => 'Customer Support Representative', 'type' => 'job_title'],
+            ['value' => 'Business Analyst', 'type' => 'job_title'],
+            ['value' => 'Quality Assurance Tester', 'type' => 'job_title'],
+            ['value' => 'IT Administrator', 'type' => 'job_title'],
+        ];
+    }
+
+    public static function getEducationLevels()
+    {
+        return [
+            ['value' => 'Primary School', 'type' => 'education_level'],
+            ['value' => 'Middle School', 'type' => 'education_level'],
+            ['value' => 'High School', 'type' => 'education_level'],
+            ['value' => 'Diploma', 'type' => 'education_level'],
+            ['value' => 'Bachelor’s Degree', 'type' => 'education_level'],
+            ['value' => 'Master’s Degree', 'type' => 'education_level'],
+            ['value' => 'Doctorate (PhD)', 'type' => 'education_level'],
+            ['value' => 'Post Doctorate', 'type' => 'education_level'],
+            ['value' => 'Vocational Training', 'type' => 'education_level'],
+            ['value' => 'Professional Certification', 'type' => 'education_level'],
+        ];
+    }
+    public static function getFrequancies()
+    {
+        return [
+            ['value' => 'Monthly', 'type' => 'frequancy'],
+            ['value' => 'Quarterly', 'type' => 'frequancy'],
+            ['value' => 'Bi Annually', 'type' => 'frequancy'],
+            ['value' => 'Annually', 'type' => 'frequancy'],
+        ];
+    }
 }

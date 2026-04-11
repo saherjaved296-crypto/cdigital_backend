@@ -7,7 +7,6 @@ use App\Http\Requests\Auth\LoginRequest;
 use App\Models\GlobalSetting;
 use App\Models\User;
 use Carbon\Carbon;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
@@ -37,6 +36,7 @@ class AuthenticatedSessionController extends Controller
 
     public function getUser(Request $request)
     {
+        // $user = $request->user()->with('company');
         $user = $request->user();
         $user->load('attachment');
 
@@ -46,6 +46,8 @@ class AuthenticatedSessionController extends Controller
         $globalSetting = GlobalSetting::first();
         $currentDate = now();
         $dateBeforeAccountingDays = $currentDate->copy()->subDays($globalSetting->accounting_days);
+        $globalSetting = null;
+        $dateBeforeAccountingDays = null;
 
         if ($user && $user->company_id) {
             $globalSetting = GlobalSetting::where('company_id', $user->company_id)->first();

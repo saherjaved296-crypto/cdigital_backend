@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AccountCategoryController;
 use App\Http\Controllers\Admin\CustomerController;
+use App\Http\Controllers\AllowanceController;
 use App\Http\Controllers\AssetController;
 use App\Http\Controllers\AssetDepreciationController;
 use App\Http\Controllers\AssetDesposalController;
@@ -19,10 +20,14 @@ use App\Http\Controllers\CustomerBankReceiptController;
 use App\Http\Controllers\CustomerCreditNoteController;
 use App\Http\Controllers\CustomerInvoicesReportController;
 use App\Http\Controllers\CustomerRefundVoucherController;
+use App\Http\Controllers\Dashboards\CompanyAdminDashboardController;
 use App\Http\Controllers\DebtorAgingReportController;
 use App\Http\Controllers\DemographyController;
 use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\ExtentionReportController;
+use App\Http\Controllers\EmployeeAllowanceController;
+use App\Http\Controllers\EmployeeDetailController;
+use App\Http\Controllers\EmployeeEducationController;
 use App\Http\Controllers\GlobalSettingController;
 use App\Http\Controllers\ItemController;
 use App\Http\Controllers\JournalVoucherController;
@@ -32,7 +37,10 @@ use App\Http\Controllers\ModuleController;
 use App\Http\Controllers\OperatingAgreementController;
 use App\Http\Controllers\OtherBankPaymentController;
 use App\Http\Controllers\OtherBankReceiptController;
+use App\Http\Controllers\OvertimerateController;
 use App\Http\Controllers\PaymentReportsController;
+use App\Http\Controllers\PayrollController;
+use App\Http\Controllers\PayrollSettingController;
 use App\Http\Controllers\PettyCashController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\PurchaseOrderController;
@@ -54,6 +62,7 @@ use App\Http\Controllers\SaleInvoiceController;
 use App\Http\Controllers\SalesReportsController;
 use App\Http\Controllers\TaxController;
 use App\Http\Controllers\TaxPaymentController;
+use App\Http\Controllers\TaxruleController;
 use App\Http\Controllers\TypeController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\VendorBankPaymentController;
@@ -73,7 +82,10 @@ Route::get('/get-roles', [UserController::class, 'getRoles']);
 Route::get('get_child_types/{parent_type_name}', [TypeController::class, 'getChildType']);
 Route::resource('tax', TaxController::class);
 
+
 Route::group(['prefix' => 'v1', 'middleware' => ['auth:sanctum']], function () {
+    Route::get('company-admin/widgets-data', [CompanyAdminDashboardController::class, 'widgetsData']);
+
     // Role and Permission
     Route::get('/role', [RoleController::class, 'index']);
     Route::get('/role/create', [RoleController::class, 'create']);
@@ -310,6 +322,133 @@ Route::group(['prefix' => 'v1', 'middleware' => ['auth:sanctum']], function () {
     // Employees
     Route::resource('employee', EmployeeController::class);
     Route::get('get-employees', [EmployeeController::class, 'getEmployees']);
+    Route::get('get-report-general-ledger', [ReportGeneralLedgerController::class, 'index']);
+
+    // Credit Note
+    Route::resource('credit-note', CustomerCreditNoteController::class);
+
+    Route::resource('vendor-debit-note', VendorDebitNoteController::class);
+
+    Route::post('post-vendor-debit-note/{id}', [VendorDebitNoteController::class, 'postVendorDebitNote']);
+
+    Route::resource('customer-refund-voucher', CustomerRefundVoucherController::class);
+
+    Route::get('get-customer-refund-vouchers', [CustomerRefundVoucherController::class, 'getCustomerRefundVouchers']);
+
+    Route::get('get-credit-note/{id?}', [CustomerCreditNoteController::class, 'getCreditNotes']);
+
+    Route::post('post-customer-refund-voucher/{id}', [CustomerRefundVoucherController::class, 'postCustomerRefundVoucher']);
+
+    Route::resource('asset', AssetController::class);
+
+    Route::resource('allowance', AllowanceController::class);
+    Route::get('get-allowances', [AllowanceController::class, 'getAllowances']);
+
+    Route::resource('employee-allowance', EmployeeAllowanceController::class);
+
+    Route::post('approve-asset/{id}', [AssetController::class, 'approveAsset']);
+
+    Route::get('get-assets', [AssetController::class, 'getAssets']);
+
+    Route::resource('asset-depreciation', AssetDepreciationController::class);
+
+    Route::get('calculate-assets-accumulated-depreciation', [AssetDepreciationController::class, 'calculateDepreciation']);
+
+    Route::resource('employee', EmployeeController::class);
+    Route::get('get-employees', [EmployeeController::class, 'getEmployees']);
+
+    // Employee Detail
+    Route::get('employee-detail/{employee_id}', [EmployeeDetailController::class, 'index']);
+    Route::post('store-employee-detail', [EmployeeDetailController::class, 'store']);
+    Route::get('show-employee-detail/{employee_id}', [EmployeeDetailController::class, 'show']);
+    Route::put('update-employee-detail/{employee_id}', [EmployeeDetailController::class, 'update']);
+    Route::delete('delete-employee-detail/{id}', [EmployeeDetailController::class, 'destroy']);
+
+    // Employee Education
+    Route::get('employee-education/{employee_id}', [EmployeeEducationController::class, 'index']);
+    Route::post('store-employee-education', [EmployeeEducationController::class, 'store']);
+    Route::get('show-employee-education/{id}', [EmployeeEducationController::class, 'show']);
+    Route::put('update-employee-education/{id}', [EmployeeEducationController::class, 'update']);
+    Route::delete('delete-employee-education/{id}', [EmployeeEducationController::class, 'destroy']);
+
+    Route::resource('overtime-rate', OvertimerateController::class);
+
+    Route::get('get-overtime-rates', [OvertimerateController::class, 'getOvertimeRates']);
+
+    Route::resource('tax-rule', TaxruleController::class);
+
+    Route::get('get-tax-rules', [TaxruleController::class, 'getTaxRules']);
+
+    // Payroll Routes
+    Route::resource('payroll', PayrollController::class);
+    Route::controller(PayrollController::class)->group(function () {
+        Route::get('calculate-payroll', 'calculatePayroll');
+        Route::post('post-payroll/{id}', 'postPayroll');
+        Route::post('unpost-payroll/{id}', 'unPostPayroll');
+        Route::post('reject-payroll/{id}', 'rejectPayroll');
+        Route::get('get-payslips', 'getPayslips');
+    });
+    Route::resource('payroll-settings', PayrollSettingController::class);
+
+    Route::resource('asset-desposal', AssetDesposalController::class);
+
+    Route::post('post-asset-desposal/{assetDesposalId}/{categoryAccountId}', [AssetDesposalController::class, 'postAssetDesposal']);
+
+    // Journal Voucher
+    // Route::resource('journal-voucher', JournalVoucherController::class);
+    Route::get('journal-voucher/{type}', [JournalVoucherController::class, 'index']);
+    Route::get('journal-voucher/{type}/create', [JournalVoucherController::class, 'create']);
+    Route::post('journal-voucher/{type}', [JournalVoucherController::class, 'store']);
+    Route::get('journal-voucher/{type}/{id}', [JournalVoucherController::class, 'show']);
+    Route::put('journal-voucher/{type}/{id}', [JournalVoucherController::class, 'update']);
+    Route::delete('journal-voucher/{type}/{id}', [JournalVoucherController::class, 'destroy']);
+    Route::post('post-journal-voucher/{type}/{id}', [JournalVoucherController::class, 'postJournalVoucher']);
+
+    Route::get('get-journal-vouchers', [JournalVoucherController::class, 'getJournalVouchers']);
+
+    Route::get('validate-cheque-number/{bank_account_id}', [BankReconciliationController::class, 'ValidateChequeNumber']);
+
+    Route::post('post-credit-note/{id}', [CustomerCreditNoteController::class, 'postCustomerCreditNote']);
+
+    Route::put('/global-setting/{global_setting_id}/update', [GlobalSettingController::class, 'update']);
+
+    Route::resource('customer-bank-receipt', CustomerBankReceiptController::class);
+
+    //
+    Route::resource('petty-cash', PettyCashController::class);
+    Route::get('get-petty-cashes', [PettyCashController::class, 'getPettyCahes'])->name('getPettyCahes');
+
+    Route::post('post-petty-cash/{id}', [PettyCashController::class, 'postPettyCash']);
+
+    Route::post('bank-reconciliation', [BankReconciliationController::class, 'update']);
+
+    Route::get('get-bank-cheques', [BankReconciliationController::class, 'getBankCheques']);
+
+    Route::post('reject', [GlobalSettingController::class, 'reject']);
+
+    // Reports
+    Route::get('pv-batch-printing', [PvReportsController::class, 'pvBatchPrinting']);
+    Route::get('account-payable-aging-summery', [PvReportsController::class, 'accountPayableAgingSummery']);
+    Route::get('account-payable-aging-detail', [PvReportsController::class, 'accountPayableAgingDetail']);
+    Route::get('account-payable-over-credit-limit', [PvReportsController::class, 'accountPayableOverCreditLimit']);
+    Route::get('account-payable-over-due-invoices', [PvReportsController::class, 'accountPayableOverDueInvoices']);
+    Route::get('purchase-voucher-journal-report', [PvReportsController::class, 'purchaseVoucherJournal'])->name('purchase_voucher_journal_report');
+
+    // Payment Reports
+    Route::get('payment-detail-bank-wise', [PaymentReportsController::class, 'payment_report_bank_wise'])->name('payment_detail_bank_wise');
+    Route::get('payment-detail-supplier-wise', [PaymentReportsController::class, 'payment_report_supplier_wise'])->name('payment_detail_supplier_wise');
+    // payment reports using dynamic models
+    Route::get('payment-journals-reports/{modelType}', [PaymentReportsController::class, 'paymentJournals'])->name('payment_reports');
+
+    Route::get('sales-journals-reports/{modelType}', [SalesReportsController::class, 'salesJournals'])->name('salesJournals');
+
+    Route::get('receipts-journals-reports/{modelType}', [ReceiptsReportsController::class, 'receiptsJournals'])->name('receiptsJournals');
+
+    Route::get('gl-reports/{modelType}', [ReceiptsReportsController::class, 'GLJournals'])->name('GLJournals');
+
+    Route::get('cbr-batch-printing', [CbrReportsController::class, 'cbrBatchPrinting']);
+
+    Route::get('jv-batch-printing', [JvReportsController::class, 'jvBatchPrinting']);
 
     Route::resource('asset-desposal', AssetDesposalController::class);
     Route::get('get-next-disposal-code', [AssetDesposalController::class, 'getNexDisposalCode']);
@@ -337,86 +476,20 @@ Route::group(['prefix' => 'v1', 'middleware' => ['auth:sanctum']], function () {
 
     Route::get('get-demographies', [DemographyController::class, 'getDemographies']);
 
-    Route::get('get-report-general-ledger', [ReportGeneralLedgerController::class, 'index']);
-
     Route::get('get-creditor-and-debitor', [ChartOfAccountReportController::class, 'index']);
 
-    Route::get('validate-cheque-number/{bank_account_id}', [BankReconciliationController::class, 'ValidateChequeNumber']);
-
-    Route::post('post-credit-note/{id}', [CustomerCreditNoteController::class, 'postCustomerCreditNote']);
-
-    Route::put('/global-setting/{global_setting_id}/update', [GlobalSettingController::class, 'update']);
-
-    Route::resource('customer-bank-receipt', CustomerBankReceiptController::class);
-
-    //
-    Route::resource('petty-cash', PettyCashController::class);
-    Route::get('get-petty-cashes', [PettyCashController::class, 'getPettyCahes'])->name('getPettyCahes');
-
-    Route::post('post-petty-cash/{id}', [PettyCashController::class, 'postPettyCash']);
-
-    Route::post('bank-reconciliation', [BankReconciliationController::class, 'update']);
-
-    Route::get('get-bank-cheques', [BankReconciliationController::class, 'getBankCheques']);
-
-    Route::get('get-bank-account-balance/{bankAccountId}', [BankReconciliationController::class, 'getBankAccountBalance']);
-    Route::get('get-bank-reconciliation-statement-data/{bankAccountId}', [BankReconciliationController::class, 'getBankStatement']);
-
-    Route::post('reject', [GlobalSettingController::class, 'reject']);
-
-    Route::get('get-records', [GlobalSettingController::class, 'getRecords']);
-
-    Route::post('unpost', [GlobalSettingController::class, 'unpost']);
-
-    // Reports
-    // get-report-general-ledger
-    Route::get('get-report-general-ledger', [ReportGeneralLedgerController::class, 'index']);
     Route::get('get-report-gl-trial-balance', [ReportGLTrialBalanceController::class, 'index']);
     Route::get('get-report-complete-trial-balance', [ReportCompleteTrialBalanceController::class, 'index']);
 
     Route::get('get-subsidiary-general-ledger', [ReportGeneralLedgerController::class, 'subSidiaryLedger']);
 
-    Route::get('pv-batch-printing', [PvReportsController::class, 'pvBatchPrinting']);
-    Route::get('account-payable-aging-summery', [PvReportsController::class, 'accountPayableAgingSummery']);
-    Route::get('account-payable-aging-detail', [PvReportsController::class, 'accountPayableAgingDetail']);
-    Route::get('account-payable-over-credit-limit', [PvReportsController::class, 'accountPayableOverCreditLimit']);
-    Route::get('account-payable-over-due-invoices', [PvReportsController::class, 'accountPayableOverDueInvoices']);
-    Route::get('purchase-voucher-journal-report', [PvReportsController::class, 'purchaseVoucherJournal'])->name('purchase_voucher_journal_report');
-
-    // Payment Reports
-    Route::get('payment-detail-bank-wise', [PaymentReportsController::class, 'payment_report_bank_wise'])->name('payment_detail_bank_wise');
-    Route::get('payment-detail-supplier-wise', [PaymentReportsController::class, 'payment_report_supplier_wise'])->name('payment_detail_supplier_wise');
-
-    // payment reports using dynamic models
-    Route::get('payment-journals-reports/{modelType}', [PaymentReportsController::class, 'paymentJournals'])->name('payment_reports');
-
-    Route::get('sales-journals-reports/{modelType}', [SalesReportsController::class, 'salesJournals'])->name('salesJournals');
-
-    Route::get('receipts-journals-reports/{modelType}', [ReceiptsReportsController::class, 'receiptsJournals'])->name('receiptsJournals');
-
-    Route::get('gl-reports/{modelType}', [ReceiptsReportsController::class, 'GLJournals'])->name('GLJournals');
-
-    Route::get('cbr-batch-printing', [CbrReportsController::class, 'cbrBatchPrinting']);
-
     Route::get('obr-batch-printing', [CbrReportsController::class, 'obrBatchPrinting']);
-
-    Route::get('jv-batch-printing', [JvReportsController::class, 'jvBatchPrinting']);
 
     Route::get('obp-batch-printing', [PaymentReportsController::class, 'obpBatchPrinting']);
 
     Route::get('vbp-batch-printing', [PaymentReportsController::class, 'vbpBatchPrinting']);
 
     Route::get('vdn-batch-printing', [PaymentReportsController::class, 'vdnBatchPrinting']);
-
-    Route::get('crv-batch-printing', [PaymentReportsController::class, 'crvBatchPrinting']);
-
-    Route::get('tpv-batch-printing', [PaymentReportsController::class, 'tpvBatchPrinting']);
-
-    Route::get('btv-batch-printing', [PaymentReportsController::class, 'btvBatchPrinting']);
-
-    Route::get('si-batch-printing', [SalesReportsController::class, 'siBatchPrinting']);
-
-    Route::get('ccn-batch-printing', [SalesReportsController::class, 'ccnBatchPrinting']);
 
     Route::get('project-expense', [MiscReportController::class, 'projectExpense']);
     Route::get('extention-expense-report', [ExtentionReportController::class, 'index']);
@@ -438,5 +511,6 @@ Route::group(['prefix' => 'v1', 'middleware' => ['auth:sanctum']], function () {
         Route::post('update-account/{user}', 'updateAccount');
     });
 });
-
 require __DIR__.'/dashboard.php';
+
+// Route::resource('purchase-requisition',PurchaseRequisitionController::class);

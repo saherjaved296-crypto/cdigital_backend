@@ -37,4 +37,12 @@ class Transaction extends Model
     {
         return $this->belongsTo(Company::class, 'company_id', 'id');
     }
+
+    protected static function booted()
+    {
+        static::creating(function ($transaction) {
+            $transaction->created_by_id = auth()->user()->id;
+            $transaction->updated_by_id = auth()->user()->id;
+        });
+    }
 }
