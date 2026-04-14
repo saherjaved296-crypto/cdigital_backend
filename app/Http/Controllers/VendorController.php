@@ -20,11 +20,18 @@ class VendorController extends Controller
         $this->vendorRepository = $vendorRepository;
     }
 
-    public function index()
-    {
-        $vendors = $this->vendorRepository->all();
-        return response()->json($vendors);
-    }
+    public function index(Request $request)
+{
+    $perPage = $request->get('itemsPerPage', 10);
+
+    $vendors = CustomerAndVendor::where('type', 'VENDOR')
+        ->select('id', 'name', 'email', 'ntn_number', 'phone_number') // optimize
+        ->paginate($perPage);
+
+    return response()->json([
+        'data' => $vendors
+    ]);
+}
 
     public function show($id)
     {

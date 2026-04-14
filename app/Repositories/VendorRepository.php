@@ -17,19 +17,29 @@ class VendorRepository implements VendorRepositoryInterface
         $this->model = $model;
     }
 
-    public function all()
-    {
-        $row = (int) request('row', 10);
+   public function all()
+{
+    $perPage = request('itemsPerPage', 10);
+    $search = request('search');
 
-        if ($row < 1 || $row > 100) {
-            abort(400, 'The per-page parameter must be an integer between 1 and 100.');
-        }
-       
+    $query = $this->model::query()
+        ->where('type', 'VENDOR')
+        ->select('id', 'name', 'email', 'ntn_number', 'phone_number', 'country_id', 'city_id')
+        ->with(['country:id,name', 'city:id,name'])
+        ->latest();
 
-        $vendors =  $this->model::with('country','city')->where('type','VENDOR')->filter(request(['search']))->latest()->paginate($row)->appends(request()->query());
-       
-        return $vendors;
+    // ✅ SAFE SEARCH (optimized)
+    if (!empty($search)) {
+        $query->where(function ($q) use ($search) {
+            $q->where('name', 'LIKE', "%{$search}%")
+              ->orWhere('email', 'LIKE', "%{$search}%")
+              ->orWhere('phone_number', 'LIKE', "%{$search}%")
+              ->orWhere('ntn_number', 'LIKE', "%{$search}%");
+        });
     }
+
+    return $query->paginate($perPage)->appends(request()->query());
+}
 
     public function find($id)
     {

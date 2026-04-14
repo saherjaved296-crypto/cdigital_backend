@@ -69,6 +69,7 @@ use App\Http\Controllers\VendorBankPaymentController;
 use App\Http\Controllers\VendorController;
 use App\Http\Controllers\VendorDebitNoteController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Dashboard\OrderTypeWiseReportController;
 
 Route::post('v1/login', [AuthController::class, 'login']);
 
@@ -433,6 +434,8 @@ Route::group(['prefix' => 'v1', 'middleware' => ['auth:sanctum']], function () {
     Route::get('account-payable-over-credit-limit', [PvReportsController::class, 'accountPayableOverCreditLimit']);
     Route::get('account-payable-over-due-invoices', [PvReportsController::class, 'accountPayableOverDueInvoices']);
     Route::get('purchase-voucher-journal-report', [PvReportsController::class, 'purchaseVoucherJournal'])->name('purchase_voucher_journal_report');
+    Route::get('order-type-wise-report', [PvReportsController::class, 'orderTypeWiseReport'])->name('order_type_wise_report');
+    Route::get('order-type-wise-report', [OrderTypeWiseReportController::class, 'index']);
 
     // Payment Reports
     Route::get('payment-detail-bank-wise', [PaymentReportsController::class, 'payment_report_bank_wise'])->name('payment_detail_bank_wise');

@@ -21,30 +21,40 @@ class PurchaseOrderRepository implements PurchaseOrderRepositoryInterface
     }
 
     public function all($data)
-    {
-        $itemsPerPage = $data['itemsPerPage'] ?? 10;
-        $status = $data['status'] ?? null;
-        $search = $data['search'] ?? null;
+{
+    $itemsPerPage = $data['itemsPerPage'] ?? 10;
+    $status = $data['status'] ?? null;
+    $search = $data['search'] ?? null;
 
-        return $this->model
-            ->CompanyFilter()
-            ->when($search, function ($query) use ($search) {
-                $query->where('po_number', 'LIKE', "%{$search}%");
-                $query->orWhere('type', 'LIKE', "%{$search}%");
-                $query->orWhereHas('purchaseQuotation', function ($subQuery) use ($search) {
-                    $subQuery->where('pq_no', 'LIKE', "%{$search}%");
-                    $subQuery->orWhereHas('vendor', function ($subSubQuery) use ($search) {
-                        $subSubQuery->where('name', 'LIKE', "%{$search}%");
-                    });
-                });
-            })
-            ->when($status, function ($query) use ($status) {
-                $query->where('status', $status);
-            })
-            ->with('purchaseQuotation.vendor', 'attachment', 'reason')
-            ->latest()
-            ->paginate($itemsPerPage);
-    }
+    return $this->model
+        ->CompanyFilter()
+
+      
+        ->when(!empty($data['order_type']), function ($query) use ($data) {
+            $query->where('type', $data['order_type']);
+        })
+
+        ->when($search, function ($query) use ($search) {
+            $query->where(function ($q) use ($search) {
+                $q->where('po_number', 'LIKE', "%{$search}%")
+                  ->orWhere('type', 'LIKE', "%{$search}%")
+                  ->orWhereHas('purchaseQuotation', function ($subQuery) use ($search) {
+                      $subQuery->where('pq_no', 'LIKE', "%{$search}%")
+                               ->orWhereHas('vendor', function ($subSubQuery) use ($search) {
+                                   $subSubQuery->where('name', 'LIKE', "%{$search}%");
+                               });
+                  });
+            });
+        })
+
+        ->when($status, function ($query) use ($status) {
+            $query->where('status', $status);
+        })
+
+        ->with('purchaseQuotation.vendor', 'attachment', 'reason')
+        ->latest()
+        ->paginate($itemsPerPage);
+}
 
     public function find($id)
     {
@@ -82,7 +92,7 @@ class PurchaseOrderRepository implements PurchaseOrderRepositoryInterface
 
         try {
 
-            // Create Purchase Order
+         
             $purchaseOrder = $this->model->create([
                 'company_id' => Auth::user()->company_id,
                 'po_number' => $code ?? null,
@@ -99,7 +109,7 @@ class PurchaseOrderRepository implements PurchaseOrderRepositoryInterface
                 'updated_at' => now(),
             ]);
 
-            // Prepare Purchase Order Items for Bulk Insert
+            
             $items = [];
 
             if (! empty($data['purchase_order_items'])) {
@@ -130,7 +140,7 @@ class PurchaseOrderRepository implements PurchaseOrderRepositoryInterface
                 }
             }
 
-            // Bulk Insert Purchase Order Items
+           
             if (! empty($items)) {
                 PurchaseOrderItem::insert($items);
             }

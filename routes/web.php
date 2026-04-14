@@ -32,7 +32,7 @@ Route::get('/dashboard', function () {
     // Route::resource('customer',CustomerController::class);
     
     Route::resource('budget',BudgetController::class);
-    // Route::resource('bank-reconcilation',BankReconciliationController::class);
+    Route::resource('bank-reconcilation',BankReconciliationController::class);
     Route::resource('group-account',VendorController::class);
     Route::resource('chart-of-accounts',ChartOfAccountsController::class);
     Route::get('/settings', [ProfileController::class, 'settings'])->name('settings.index');
